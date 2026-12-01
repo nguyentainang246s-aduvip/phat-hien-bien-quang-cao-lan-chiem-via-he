@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 from datetime import datetime
 
-sys.path.insert(0, os.path.abspath("."))
+sys.path.insert(0, os.path.abspath("src"))
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 
@@ -41,7 +41,7 @@ VIDEOS = [
 
 print("=" * 70)
 print(f"KHỞI CHẠY TẠO HỒ SƠ VI PHẠM MỚI CHO NGÀY HÔM NAY ({datetime.now().strftime('%d/%m/%Y')})")
-print("Sử dụng mô hình YOLOv8n v13_clean mới nhất: models/best.pt")
+print("Sử dụng mô hình YOLO26n v13_clean mới nhất: models/best.onnx / models/best.pt")
 print("=" * 70)
 
 total_today_inserted = 0
@@ -61,7 +61,8 @@ for v_info in VIDEOS:
     fps = cap.get(cv2.CAP_PROP_FPS) or 24.0
     total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) or 0
 
-    tracker = ObjectTracker(model_path="models/best.pt", conf_threshold=0.25, imgsz=1280)
+    model_file = "models/best.onnx" if os.path.exists("models/best.onnx") else "models/best.pt"
+    tracker = ObjectTracker(model_path=model_file, conf_threshold=0.25, imgsz=640)
     roi_mgr = ROIManager(roi_path)
     checker = ViolationChecker(threshold=0.30)
     verifier = TemporalVerifier(confirm_frames=20, confirm_seconds=3.0, source_fps=fps)

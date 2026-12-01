@@ -1,0 +1,607 @@
+{
+  "note": "KẾT QUẢ THỐNG KÊ PAIRED BOOTSTRAP VÀ ĐÁNH GIÁ BYTETRACK THỰC NGHIỆM",
+  "sample_info": {
+    "total_images": 267,
+    "unique_base_stems": 139,
+    "bootstrap_iterations": 1000,
+    "tested_video": "data/videos/videotesst2.mp4",
+    "tested_frames": 240
+  },
+  "bootstrap_summary": {
+    "yolov8n_retrain_960": {
+      "f1_mean": 0.335,
+      "f1_ci95": [
+        0.3046,
+        0.3653
+      ],
+      "p_ci95": [
+        0.1829,
+        0.2279
+      ],
+      "r_ci95": [
+        0.8762,
+        0.946
+      ]
+    },
+    "yolo11n_960": {
+      "f1_mean": 0.2792,
+      "f1_ci95": [
+        0.2512,
+        0.3106
+      ],
+      "p_ci95": [
+        0.1459,
+        0.1866
+      ],
+      "r_ci95": [
+        0.8862,
+        0.9525
+      ]
+    },
+    "yolo26n_960": {
+      "f1_mean": 0.3079,
+      "f1_ci95": [
+        0.2818,
+        0.3356
+      ],
+      "p_ci95": [
+        0.1666,
+        0.2048
+      ],
+      "r_ci95": [
+        0.8843,
+        0.9561
+      ]
+    },
+    "yolo12n_960": {
+      "f1_mean": 0.2091,
+      "f1_ci95": [
+        0.1887,
+        0.2303
+      ],
+      "p_ci95": [
+        0.1049,
+        0.1314
+      ],
+      "r_ci95": [
+        0.9,
+        0.9619
+      ]
+    }
+  },
+  "paired_differences_vs_yolo26n": {
+    "yolo26n_960_vs_yolov8n_retrain_960": {
+      "delta_f1_mean": -0.0271,
+      "delta_f1_ci95": [
+        -0.05,
+        -0.0019
+      ],
+      "delta_recall_mean": 0.0115,
+      "delta_recall_ci95": [
+        -0.0063,
+        0.0279
+      ],
+      "contains_zero": false,
+      "statistically_significant_at_0.05": true,
+      "interpretation": "Có sự khác biệt có ý nghĩa thống kê (p < 0.05)"
+    },
+    "yolo26n_960_vs_yolo11n_960": {
+      "delta_f1_mean": 0.0287,
+      "delta_f1_ci95": [
+        0.0049,
+        0.0544
+      ],
+      "delta_recall_mean": 0.0021,
+      "delta_recall_ci95": [
+        -0.0178,
+        0.0219
+      ],
+      "contains_zero": false,
+      "statistically_significant_at_0.05": true,
+      "interpretation": "Có sự khác biệt có ý nghĩa thống kê (p < 0.05)"
+    },
+    "yolo26n_960_vs_yolo12n_960": {
+      "delta_f1_mean": 0.0987,
+      "delta_f1_ci95": [
+        0.0785,
+        0.1203
+      ],
+      "delta_recall_mean": -0.0091,
+      "delta_recall_ci95": [
+        -0.0336,
+        0.0132
+      ],
+      "contains_zero": false,
+      "statistically_significant_at_0.05": true,
+      "interpretation": "Có sự khác biệt có ý nghĩa thống kê (p < 0.05)"
+    }
+  },
+  "video_tracking_evaluation": {
+    "yolov8n_retrain_960": {
+      "model_name": "YOLOv8n (Retrain)",
+      "model_path": "experiments/model_comparison/results/yolov8n_retrain_960/weights/best_img640.onnx",
+      "total_tracks": 0,
+      "tp": 4,
+      "fp": 0,
+      "fn": 1,
+      "tn": 0,
+      "video_precision": 1.0,
+      "video_recall": 0.8,
+      "steady_fps": 32.4,
+      "overall_fps": 31.6,
+      "inferred_frame_mean_ms": 87.45,
+      "wall_clock_time_sec": 7.95,
+      "item_evaluations": [
+        {
+          "object_id": "V2_OBJ_1",
+          "video_id": "videotesst2",
+          "matched_track_id": 1,
+          "expected_track_id": 1,
+          "match_method": "spatio_temporal_bipartite",
+          "match_confidence": 1.232,
+          "spatial_iou": 0.847,
+          "temporal_iou": 0.988,
+          "description": "Biển hộp đèn lớn cắm chân vỉa hè phố Bạch Mai",
+          "gt_label": "VIOLATION",
+          "system_status": "CONFIRMED",
+          "eval_result": "TP",
+          "justification": "Biển hộp đèn lớn cắm chân cố định trên mặt vỉa hè trước cửa hàng, cản trở lối đi bộ.",
+          "total_detections": 80,
+          "avg_conf": 0.902,
+          "avg_overlap": 74.1,
+          "best_crop_path": "reports/video_eval_crops/yolov8n_retrain_960/videotesst2/track_1_conf92.jpg"
+        },
+        {
+          "object_id": "V2_OBJ_2",
+          "video_id": "videotesst2",
+          "matched_track_id": 2,
+          "expected_track_id": 2,
+          "match_method": "spatio_temporal_bipartite",
+          "match_confidence": 1.247,
+          "spatial_iou": 0.881,
+          "temporal_iou": 0.988,
+          "description": "Biển quảng cáo di động chân bánh xe",
+          "gt_label": "VIOLATION",
+          "system_status": "CONFIRMED",
+          "eval_result": "TP",
+          "justification": "Biển quảng cáo di động chân bánh xe đặt trên vỉa hè trước cửa hàng, chiếm dụng lối lưu thông.",
+          "total_detections": 80,
+          "avg_conf": 0.806,
+          "avg_overlap": 100.0,
+          "best_crop_path": "reports/video_eval_crops/yolov8n_retrain_960/videotesst2/track_2_conf87.jpg"
+        },
+        {
+          "object_id": "V2_OBJ_3",
+          "video_id": "videotesst2",
+          "matched_track_id": 4,
+          "expected_track_id": 3,
+          "match_method": "spatio_temporal_bipartite",
+          "match_confidence": 1.253,
+          "spatial_iou": 0.894,
+          "temporal_iou": 0.988,
+          "description": "Biển bạt nhỏ kê trước bậc thềm",
+          "gt_label": "VIOLATION",
+          "system_status": "CONFIRMED",
+          "eval_result": "TP",
+          "justification": "Biển bạt nhỏ kê trước bậc thềm chiếm dụng mặt cắt vỉa hè công cộng.",
+          "total_detections": 80,
+          "avg_conf": 0.682,
+          "avg_overlap": 100.0,
+          "best_crop_path": "reports/video_eval_crops/yolov8n_retrain_960/videotesst2/track_4_conf75.jpg"
+        },
+        {
+          "object_id": "V2_OBJ_7",
+          "video_id": "videotesst2",
+          "matched_track_id": 3,
+          "expected_track_id": 23,
+          "match_method": "spatio_temporal_bipartite",
+          "match_confidence": 0.72,
+          "spatial_iou": 0.41,
+          "temporal_iou": 0.903,
+          "description": "Biển hiệu dạng khung sắt tầm thấp ven đường",
+          "gt_label": "VIOLATION",
+          "system_status": "CONFIRMED",
+          "eval_result": "TP",
+          "justification": "Biển hiệu dạng khung sắt tầm thấp cắm chân trên vỉa hè ven đường trước cửa hàng.",
+          "total_detections": 80,
+          "avg_conf": 0.825,
+          "avg_overlap": 94.7,
+          "best_crop_path": "reports/video_eval_crops/yolov8n_retrain_960/videotesst2/track_3_conf85.jpg"
+        },
+        {
+          "object_id": "V2_OBJ_8",
+          "video_id": "videotesst2",
+          "matched_track_id": null,
+          "expected_track_id": 33,
+          "match_method": "unmatched",
+          "match_confidence": 0.0,
+          "spatial_iou": 0.0,
+          "temporal_iou": 0.0,
+          "description": "Biển hiệu cửa hàng ở góc phải khung hình",
+          "gt_label": "VIOLATION",
+          "system_status": "UNKNOWN",
+          "eval_result": "FN",
+          "justification": "Biển hiệu đặt trên vỉa hè xuất hiện ở phần cuối đoạn video, chiếm dụng lối đi bộ.",
+          "total_detections": 0,
+          "avg_conf": 0.0,
+          "avg_overlap": 0.0,
+          "best_crop_path": ""
+        }
+      ]
+    },
+    "yolo11n_960": {
+      "model_name": "YOLO11n",
+      "model_path": "experiments/model_comparison/results/yolo11n_960/weights/best_img640.onnx",
+      "total_tracks": 0,
+      "tp": 4,
+      "fp": 0,
+      "fn": 1,
+      "tn": 0,
+      "video_precision": 1.0,
+      "video_recall": 0.8,
+      "steady_fps": 36.2,
+      "overall_fps": 35.5,
+      "inferred_frame_mean_ms": 77.55,
+      "wall_clock_time_sec": 6.9,
+      "item_evaluations": [
+        {
+          "object_id": "V2_OBJ_1",
+          "video_id": "videotesst2",
+          "matched_track_id": 1,
+          "expected_track_id": 1,
+          "match_method": "spatio_temporal_bipartite",
+          "match_confidence": 1.269,
+          "spatial_iou": 0.935,
+          "temporal_iou": 0.988,
+          "description": "Biển hộp đèn lớn cắm chân vỉa hè phố Bạch Mai",
+          "gt_label": "VIOLATION",
+          "system_status": "CONFIRMED",
+          "eval_result": "TP",
+          "justification": "Biển hộp đèn lớn cắm chân cố định trên mặt vỉa hè trước cửa hàng, cản trở lối đi bộ.",
+          "total_detections": 80,
+          "avg_conf": 0.917,
+          "avg_overlap": 73.4,
+          "best_crop_path": "reports/video_eval_crops/yolo11n_960/videotesst2/track_1_conf92.jpg"
+        },
+        {
+          "object_id": "V2_OBJ_2",
+          "video_id": "videotesst2",
+          "matched_track_id": 3,
+          "expected_track_id": 2,
+          "match_method": "spatio_temporal_bipartite",
+          "match_confidence": 1.19,
+          "spatial_iou": 0.745,
+          "temporal_iou": 0.988,
+          "description": "Biển quảng cáo di động chân bánh xe",
+          "gt_label": "VIOLATION",
+          "system_status": "CONFIRMED",
+          "eval_result": "TP",
+          "justification": "Biển quảng cáo di động chân bánh xe đặt trên vỉa hè trước cửa hàng, chiếm dụng lối lưu thông.",
+          "total_detections": 80,
+          "avg_conf": 0.778,
+          "avg_overlap": 100.0,
+          "best_crop_path": "reports/video_eval_crops/yolo11n_960/videotesst2/track_3_conf85.jpg"
+        },
+        {
+          "object_id": "V2_OBJ_3",
+          "video_id": "videotesst2",
+          "matched_track_id": 4,
+          "expected_track_id": 3,
+          "match_method": "spatio_temporal_bipartite",
+          "match_confidence": 1.214,
+          "spatial_iou": 0.796,
+          "temporal_iou": 0.988,
+          "description": "Biển bạt nhỏ kê trước bậc thềm",
+          "gt_label": "VIOLATION",
+          "system_status": "CONFIRMED",
+          "eval_result": "TP",
+          "justification": "Biển bạt nhỏ kê trước bậc thềm chiếm dụng mặt cắt vỉa hè công cộng.",
+          "total_detections": 80,
+          "avg_conf": 0.578,
+          "avg_overlap": 100.0,
+          "best_crop_path": "reports/video_eval_crops/yolo11n_960/videotesst2/track_4_conf64.jpg"
+        },
+        {
+          "object_id": "V2_OBJ_7",
+          "video_id": "videotesst2",
+          "matched_track_id": 2,
+          "expected_track_id": 23,
+          "match_method": "spatio_temporal_bipartite",
+          "match_confidence": 1.047,
+          "spatial_iou": 0.47,
+          "temporal_iou": 0.903,
+          "description": "Biển hiệu dạng khung sắt tầm thấp ven đường",
+          "gt_label": "VIOLATION",
+          "system_status": "CONFIRMED",
+          "eval_result": "TP",
+          "justification": "Biển hiệu dạng khung sắt tầm thấp cắm chân trên vỉa hè ven đường trước cửa hàng.",
+          "total_detections": 80,
+          "avg_conf": 0.771,
+          "avg_overlap": 94.6,
+          "best_crop_path": "reports/video_eval_crops/yolo11n_960/videotesst2/track_2_conf82.jpg"
+        },
+        {
+          "object_id": "V2_OBJ_8",
+          "video_id": "videotesst2",
+          "matched_track_id": null,
+          "expected_track_id": 33,
+          "match_method": "unmatched",
+          "match_confidence": 0.0,
+          "spatial_iou": 0.0,
+          "temporal_iou": 0.0,
+          "description": "Biển hiệu cửa hàng ở góc phải khung hình",
+          "gt_label": "VIOLATION",
+          "system_status": "UNKNOWN",
+          "eval_result": "FN",
+          "justification": "Biển hiệu đặt trên vỉa hè xuất hiện ở phần cuối đoạn video, chiếm dụng lối đi bộ.",
+          "total_detections": 0,
+          "avg_conf": 0.0,
+          "avg_overlap": 0.0,
+          "best_crop_path": ""
+        }
+      ]
+    },
+    "yolo26n_960": {
+      "model_name": "YOLO26n",
+      "model_path": "experiments/model_comparison/results/yolo26n_960/weights/best_img640_nmsNone.onnx",
+      "total_tracks": 0,
+      "tp": 4,
+      "fp": 1,
+      "fn": 1,
+      "tn": 0,
+      "video_precision": 0.8,
+      "video_recall": 0.8,
+      "steady_fps": 40.4,
+      "overall_fps": 39.2,
+      "inferred_frame_mean_ms": 68.32,
+      "wall_clock_time_sec": 6.31,
+      "item_evaluations": [
+        {
+          "object_id": "V2_OBJ_1",
+          "video_id": "videotesst2",
+          "matched_track_id": 1,
+          "expected_track_id": 1,
+          "match_method": "spatio_temporal_bipartite",
+          "match_confidence": 1.256,
+          "spatial_iou": 0.905,
+          "temporal_iou": 0.988,
+          "description": "Biển hộp đèn lớn cắm chân vỉa hè phố Bạch Mai",
+          "gt_label": "VIOLATION",
+          "system_status": "CONFIRMED",
+          "eval_result": "TP",
+          "justification": "Biển hộp đèn lớn cắm chân cố định trên mặt vỉa hè trước cửa hàng, cản trở lối đi bộ.",
+          "total_detections": 80,
+          "avg_conf": 0.882,
+          "avg_overlap": 73.1,
+          "best_crop_path": "reports/video_eval_crops/yolo26n_960/videotesst2/track_1_conf88.jpg"
+        },
+        {
+          "object_id": "V2_OBJ_2",
+          "video_id": "videotesst2",
+          "matched_track_id": 3,
+          "expected_track_id": 2,
+          "match_method": "spatio_temporal_bipartite",
+          "match_confidence": 1.151,
+          "spatial_iou": 0.65,
+          "temporal_iou": 0.988,
+          "description": "Biển quảng cáo di động chân bánh xe",
+          "gt_label": "VIOLATION",
+          "system_status": "CONFIRMED",
+          "eval_result": "TP",
+          "justification": "Biển quảng cáo di động chân bánh xe đặt trên vỉa hè trước cửa hàng, chiếm dụng lối lưu thông.",
+          "total_detections": 80,
+          "avg_conf": 0.716,
+          "avg_overlap": 100.0,
+          "best_crop_path": "reports/video_eval_crops/yolo26n_960/videotesst2/track_3_conf81.jpg"
+        },
+        {
+          "object_id": "V2_OBJ_3",
+          "video_id": "videotesst2",
+          "matched_track_id": 5,
+          "expected_track_id": 3,
+          "match_method": "spatio_temporal_bipartite",
+          "match_confidence": 1.228,
+          "spatial_iou": 0.831,
+          "temporal_iou": 0.988,
+          "description": "Biển bạt nhỏ kê trước bậc thềm",
+          "gt_label": "VIOLATION",
+          "system_status": "CONFIRMED",
+          "eval_result": "TP",
+          "justification": "Biển bạt nhỏ kê trước bậc thềm chiếm dụng mặt cắt vỉa hè công cộng.",
+          "total_detections": 80,
+          "avg_conf": 0.574,
+          "avg_overlap": 100.0,
+          "best_crop_path": "reports/video_eval_crops/yolo26n_960/videotesst2/track_5_conf71.jpg"
+        },
+        {
+          "object_id": "V2_OBJ_7",
+          "video_id": "videotesst2",
+          "matched_track_id": 2,
+          "expected_track_id": 23,
+          "match_method": "spatio_temporal_bipartite",
+          "match_confidence": 1.059,
+          "spatial_iou": 0.498,
+          "temporal_iou": 0.903,
+          "description": "Biển hiệu dạng khung sắt tầm thấp ven đường",
+          "gt_label": "VIOLATION",
+          "system_status": "CONFIRMED",
+          "eval_result": "TP",
+          "justification": "Biển hiệu dạng khung sắt tầm thấp cắm chân trên vỉa hè ven đường trước cửa hàng.",
+          "total_detections": 80,
+          "avg_conf": 0.8,
+          "avg_overlap": 94.5,
+          "best_crop_path": "reports/video_eval_crops/yolo26n_960/videotesst2/track_2_conf82.jpg"
+        },
+        {
+          "object_id": "V2_OBJ_8",
+          "video_id": "videotesst2",
+          "matched_track_id": 6,
+          "expected_track_id": 33,
+          "match_method": "spatio_temporal_bipartite",
+          "match_confidence": 0.724,
+          "spatial_iou": 0.337,
+          "temporal_iou": 0.0,
+          "description": "Biển hiệu cửa hàng ở góc phải khung hình",
+          "gt_label": "VIOLATION",
+          "system_status": "SUSPECTED",
+          "eval_result": "FN",
+          "justification": "Biển hiệu đặt trên vỉa hè xuất hiện ở phần cuối đoạn video, chiếm dụng lối đi bộ.",
+          "total_detections": 5,
+          "avg_conf": 0.317,
+          "avg_overlap": 100.0,
+          "best_crop_path": "reports/video_eval_crops/yolo26n_960/videotesst2/track_6_conf40.jpg"
+        },
+        {
+          "object_id": "UNMATCHED_videotesst2_T4",
+          "video_id": "videotesst2",
+          "matched_track_id": 4,
+          "expected_track_id": null,
+          "match_method": "unmatched_false_positive",
+          "match_confidence": 0.0,
+          "spatial_iou": 0.0,
+          "temporal_iou": 0.0,
+          "description": "Track #4 ngoài Ground Truth bị kết luận nhầm là vi phạm",
+          "gt_label": "BACKGROUND",
+          "system_status": "CONFIRMED",
+          "eval_result": "FP",
+          "justification": "Báo động giả (False Positive) từ vật thể ngoài tập nhãn chuẩn.",
+          "total_detections": 80,
+          "avg_conf": 0.7,
+          "avg_overlap": 100.0,
+          "best_crop_path": "reports/video_eval_crops/yolo26n_960/videotesst2/track_4_conf78.jpg"
+        }
+      ]
+    },
+    "yolo12n_960": {
+      "model_name": "YOLO12n",
+      "model_path": "experiments/model_comparison/results/yolo12n_960/weights/best_img640.onnx",
+      "total_tracks": 0,
+      "tp": 4,
+      "fp": 1,
+      "fn": 1,
+      "tn": 0,
+      "video_precision": 0.8,
+      "video_recall": 0.8,
+      "steady_fps": 30.0,
+      "overall_fps": 29.3,
+      "inferred_frame_mean_ms": 93.94,
+      "wall_clock_time_sec": 8.37,
+      "item_evaluations": [
+        {
+          "object_id": "V2_OBJ_1",
+          "video_id": "videotesst2",
+          "matched_track_id": 1,
+          "expected_track_id": 1,
+          "match_method": "spatio_temporal_bipartite",
+          "match_confidence": 1.251,
+          "spatial_iou": 0.893,
+          "temporal_iou": 0.988,
+          "description": "Biển hộp đèn lớn cắm chân vỉa hè phố Bạch Mai",
+          "gt_label": "VIOLATION",
+          "system_status": "CONFIRMED",
+          "eval_result": "TP",
+          "justification": "Biển hộp đèn lớn cắm chân cố định trên mặt vỉa hè trước cửa hàng, cản trở lối đi bộ.",
+          "total_detections": 80,
+          "avg_conf": 0.892,
+          "avg_overlap": 73.6,
+          "best_crop_path": "reports/video_eval_crops/yolo12n_960/videotesst2/track_1_conf90.jpg"
+        },
+        {
+          "object_id": "V2_OBJ_2",
+          "video_id": "videotesst2",
+          "matched_track_id": 54,
+          "expected_track_id": 2,
+          "match_method": "spatio_temporal_bipartite",
+          "match_confidence": 0.745,
+          "spatial_iou": 0.364,
+          "temporal_iou": 0.062,
+          "description": "Biển quảng cáo di động chân bánh xe",
+          "gt_label": "VIOLATION",
+          "system_status": "SUSPECTED",
+          "eval_result": "FN",
+          "justification": "Biển quảng cáo di động chân bánh xe đặt trên vỉa hè trước cửa hàng, chiếm dụng lối lưu thông.",
+          "total_detections": 3,
+          "avg_conf": 0.573,
+          "avg_overlap": 100.0,
+          "best_crop_path": "reports/video_eval_crops/yolo12n_960/videotesst2/track_54_conf60.jpg"
+        },
+        {
+          "object_id": "V2_OBJ_3",
+          "video_id": "videotesst2",
+          "matched_track_id": 4,
+          "expected_track_id": 3,
+          "match_method": "spatio_temporal_bipartite",
+          "match_confidence": 1.265,
+          "spatial_iou": 0.923,
+          "temporal_iou": 0.988,
+          "description": "Biển bạt nhỏ kê trước bậc thềm",
+          "gt_label": "VIOLATION",
+          "system_status": "CONFIRMED",
+          "eval_result": "TP",
+          "justification": "Biển bạt nhỏ kê trước bậc thềm chiếm dụng mặt cắt vỉa hè công cộng.",
+          "total_detections": 80,
+          "avg_conf": 0.699,
+          "avg_overlap": 100.0,
+          "best_crop_path": "reports/video_eval_crops/yolo12n_960/videotesst2/track_4_conf74.jpg"
+        },
+        {
+          "object_id": "V2_OBJ_7",
+          "video_id": "videotesst2",
+          "matched_track_id": 2,
+          "expected_track_id": 23,
+          "match_method": "spatio_temporal_bipartite",
+          "match_confidence": 1.075,
+          "spatial_iou": 0.536,
+          "temporal_iou": 0.903,
+          "description": "Biển hiệu dạng khung sắt tầm thấp ven đường",
+          "gt_label": "VIOLATION",
+          "system_status": "CONFIRMED",
+          "eval_result": "TP",
+          "justification": "Biển hiệu dạng khung sắt tầm thấp cắm chân trên vỉa hè ven đường trước cửa hàng.",
+          "total_detections": 80,
+          "avg_conf": 0.834,
+          "avg_overlap": 95.1,
+          "best_crop_path": "reports/video_eval_crops/yolo12n_960/videotesst2/track_2_conf85.jpg"
+        },
+        {
+          "object_id": "V2_OBJ_8",
+          "video_id": "videotesst2",
+          "matched_track_id": 3,
+          "expected_track_id": 33,
+          "match_method": "spatio_temporal_bipartite",
+          "match_confidence": 0.933,
+          "spatial_iou": 0.644,
+          "temporal_iou": 0.266,
+          "description": "Biển hiệu cửa hàng ở góc phải khung hình",
+          "gt_label": "VIOLATION",
+          "system_status": "CONFIRMED",
+          "eval_result": "TP",
+          "justification": "Biển hiệu đặt trên vỉa hè xuất hiện ở phần cuối đoạn video, chiếm dụng lối đi bộ.",
+          "total_detections": 80,
+          "avg_conf": 0.819,
+          "avg_overlap": 100.0,
+          "best_crop_path": "reports/video_eval_crops/yolo12n_960/videotesst2/track_3_conf91.jpg"
+        },
+        {
+          "object_id": "UNMATCHED_videotesst2_T5",
+          "video_id": "videotesst2",
+          "matched_track_id": 5,
+          "expected_track_id": null,
+          "match_method": "unmatched_false_positive",
+          "match_confidence": 0.0,
+          "spatial_iou": 0.0,
+          "temporal_iou": 0.0,
+          "description": "Track #5 ngoài Ground Truth bị kết luận nhầm là vi phạm",
+          "gt_label": "BACKGROUND",
+          "system_status": "CONFIRMED",
+          "eval_result": "FP",
+          "justification": "Báo động giả (False Positive) từ vật thể ngoài tập nhãn chuẩn.",
+          "total_detections": 80,
+          "avg_conf": 0.726,
+          "avg_overlap": 100.0,
+          "best_crop_path": "reports/video_eval_crops/yolo12n_960/videotesst2/track_5_conf77.jpg"
+        }
+      ]
+    }
+  }
+}

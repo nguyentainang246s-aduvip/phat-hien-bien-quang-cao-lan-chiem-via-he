@@ -5,7 +5,7 @@ Tính diện tích Bounding Box theo chuẩn COCO Area trên độ phân giải 
 - Small: Area < 32^2 = 1024 px (diện tích chuẩn hóa < 0.0025)
 - Medium: 32^2 <= Area <= 96^2 = 9216 px (0.0025 <= diện tích chuẩn hóa <= 0.0225)
 - Large: Area > 96^2 = 9216 px (diện tích chuẩn hóa > 0.0225)
-Xuất kết quả minh chứng ra reports/test_subset_breakdown.csv và reports/test_environmental_tags.csv
+Xuất kết quả minh chứng ra artifacts/evaluation/test_subset_breakdown.csv và artifacts/evaluation/test_environmental_tags.csv
 ==============================================================================
 """
 

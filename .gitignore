@@ -29,8 +29,8 @@ desktop.ini
 
 # Dữ liệu runtime (sinh ra khi chạy, không cần nộp)
 data/surveillance.db
-evidence/records/
-evidence/crops/
+artifacts/evidence/records/
+artifacts/evidence/crops/
 
 # Model trùng lặp (chỉ giữ models/best.pt & models/best.onnx)
 models/best (*).pt
@@ -41,17 +41,18 @@ models/backup_*/
 # Thư mục ảnh xuất tạm / trung gian
 data/images/output_v13_clean/
 
-# Dataset Roboflow (tải lại bằng script datasets/download_dataset.py)
+# Dataset Roboflow (tải lại bằng script scripts/dataset/download_dataset.py)
 sidewalk-signboard-detection*/
-datasets/raw_images/
-datasets/*/train/
-datasets/*/valid/
-datasets/*/test/
-runs/
+data/datasets/raw_images/
+data/datasets/*/train/
+data/datasets/*/valid/
+data/datasets/*/test/
+artifacts/runs/
 
 # Log & Temp
 *.log
 *.tmp
 ~$*
 *.zip
-scratch/
+trash_review/*
+!trash_review/README.md

@@ -1,0 +1,94 @@
+{
+  "yolov8n_retrain_960": {
+    "val640": {
+      "P": 0.8945,
+      "R": 0.785,
+      "mAP50": 0.8487,
+      "mAP50_95": 0.5791,
+      "inference_ms": 50.4,
+      "preprocess_ms": 1.34,
+      "postprocess_ms": 0.52
+    },
+    "val960": {
+      "P": 0.8497,
+      "R": 0.8279,
+      "mAP50": 0.8781,
+      "mAP50_95": 0.6243,
+      "inference_ms": 115.06,
+      "preprocess_ms": 2.95,
+      "postprocess_ms": 1.26
+    }
+  },
+  "yolo11n_960": {
+    "val640": {
+      "P": 0.8785,
+      "R": 0.7818,
+      "mAP50": 0.8523,
+      "mAP50_95": 0.5749,
+      "inference_ms": 48.16,
+      "preprocess_ms": 1.5,
+      "postprocess_ms": 0.83
+    },
+    "val960": {
+      "P": 0.8883,
+      "R": 0.8191,
+      "mAP50": 0.8892,
+      "mAP50_95": 0.6241,
+      "inference_ms": 112.24,
+      "preprocess_ms": 3.04,
+      "postprocess_ms": 1.08
+    }
+  },
+  "yolo26n_960": {
+    "val640": {
+      "P": 0.8675,
+      "R": 0.7928,
+      "mAP50": 0.8538,
+      "mAP50_95": 0.5705,
+      "inference_ms": 44.32,
+      "preprocess_ms": 1.4,
+      "postprocess_ms": 0.65
+    },
+    "val960": {
+      "P": 0.8667,
+      "R": 0.8265,
+      "mAP50": 0.8805,
+      "mAP50_95": 0.6258,
+      "inference_ms": 101.58,
+      "preprocess_ms": 2.99,
+      "postprocess_ms": 0.72
+    },
+    "val640_e2e": {
+      "P": 0.8537,
+      "R": 0.7749,
+      "mAP50": 0.8333,
+      "mAP50_95": 0.5536
+    },
+    "val960_e2e": {
+      "P": 0.8431,
+      "R": 0.8016,
+      "mAP50": 0.8584,
+      "mAP50_95": 0.6063
+    }
+  },
+  "yolo12n_960": {
+    "val640": {
+      "P": 0.8457,
+      "R": 0.8122,
+      "mAP50": 0.8551,
+      "mAP50_95": 0.5711,
+      "inference_ms": 61.06,
+      "preprocess_ms": 1.43,
+      "postprocess_ms": 0.83
+    },
+    "val960": {
+      "P": 0.8835,
+      "R": 0.8276,
+      "mAP50": 0.8932,
+      "mAP50_95": 0.6258,
+      "inference_ms": 181.24,
+      "preprocess_ms": 3.45,
+      "postprocess_ms": 1.14
+    }
+  }
+}

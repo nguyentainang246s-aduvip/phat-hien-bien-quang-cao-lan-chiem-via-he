@@ -14,7 +14,7 @@ Hệ thống được thiết kế để tự động giám sát, phát hiện d
 ```mermaid
 flowchart TD
     A["Camera CCTV / Video RTSP"] --> B["StreamReader\n(Zero-Latency Frame Buffer)"]
-    B --> C["Tầng 1: YOLO Detector (v13_clean)\nPhát hiện Bounding Box Biển hiệu"]
+    B --> C["Tầng 1: YOLO26n Detector (v13_clean)\nPhát hiện Bounding Box Biển hiệu"]
     C --> D["Tầng 2: Multi-Object Tracking\n(ByteTrack + Coasting + Static Stitching)"]
     D --> E["Tầng 3: Motion Filter\nLoại trừ Xe cộ & Người bưng bê biển (v > 35px/s)"]
     E --> F["Tầng 4: Spatial Reasoning (Hybrid Checker)\n① 3-Point Ground Contact + ② Overlap Ratio ≥ 30%"]
@@ -25,7 +25,7 @@ flowchart TD
 ```
 
 ### 5 Tầng Phân Tách Trách Nhiệm Chặt Chẽ:
-1. **Tầng AI Detection (YOLOv8n - v13_clean):** Nhận diện vị trí không gian của các vật thể biển hiệu (`signboard`). Mô hình **không tự ý kết luận vi phạm**, chỉ cung cấp hộp giới hạn chính xác ($mAP_{50} = 88.2\%$).
+1. **Tầng AI Detection (YOLO26n End-to-End - v13_clean):** Nhận diện vị trí không gian của các vật thể biển hiệu (`signboard`) theo kiến trúc End-to-End NMS-Free. Mô hình **không tự ý kết luận vi phạm**, chỉ cung cấp hộp giới hạn chính xác ($mAP_{50} = 88.65\%$ trên tập Test @960px, $86.33\%$ @640px).
 2. **Tầng Tracking Chống Chớp Tắt (Anti-Flicker Tracking):** Cấp phát `Track ID`, sử dụng **Visual Coasting** (đệm hiển thị khi bị che khuất ngắn) và **Spatial Static Stitching** (hàn gắn lại ID cũ cho biển tĩnh khi xuất hiện lại).
 3. **Tầng Lọc Chuyển Động (Motion Filtering):** Đo đạc vận tốc tức thời và độ dời tâm trong cửa sổ trượt 1.0 giây để loại trừ triệt để xe buýt/xe tải dán quảng cáo và người bưng bê biển (`[BỎ QUA] DI CHUYỂN`).
 4. **Tầng Hình Học Không Gian (Spatial Reasoning):** 
@@ -46,7 +46,7 @@ Toàn bộ các giải pháp tối ưu được can thiệp trực tiếp vào t
 * **Spatial Static Stitching:** Lưu vết tọa độ biển tĩnh trong 180 frames; tự động hàn gắn lại đúng ID cũ khi biển lộ ra sau che khuất dài, không làm reset bộ đếm thời gian vi phạm.
 * **Containment De-duplication:** Khử xung đột 2 bounding box lồng nhau trên cùng 1 biển ($IoS \ge 75\%$), đảm bảo mỗi biển chỉ có duy nhất 1 nhãn ổn định.
 * **Memory-Aware Static Thresholding:** Giữ bám vết ổn định cho cả các biển nhỏ ở hậu cảnh xa (như Track #12) ngay cả khi độ tin cậy dao động quanh ngưỡng kích hoạt.
-* **Tự động bắt cầu môi trường ảo (`.venv`):** Tự động phát hiện và chuyển tiếp môi trường thực thi trong `main.py` và `dashboard/web_app.py`, ngăn chặn lỗi thiếu thư viện `ultralytics`.
+* **Tự động bắt cầu môi trường ảo (`.venv`):** Tự động phát hiện và chuyển tiếp môi trường thực thi trong `main.py` và `src/dashboard/web_app.py`, ngăn chặn lỗi thiếu thư viện `ultralytics`.
 
 ---
 
@@ -54,30 +54,44 @@ Toàn bộ các giải pháp tối ưu được can thiệp trực tiếp vào t
 
 ```
 DATN20224083/
-├── camera/             # Đọc luồng video/RTSP tự động kết nối lại & flush buffer
+├── src/                # Mã nguồn lõi của hệ thống (tách biệt với scripts/ và artifacts/)
+│   ├── camera/         # Đọc luồng video/RTSP tự động kết nối lại & flush buffer
+│   ├── dashboard/      # Web Dashboard (`web_app.py`) và Streamlit (`app.py`)
+│   ├── database/       # SQLite Database Manager với schema migration tự động
+│   ├── detection/      # Wrapper chuẩn hóa đầu ra YOLO26n (PyTorch & ONNX Dynamic E2E)
+│   ├── evaluation/     # Đánh giá video thực địa, Sweep threshold & Benchmark
+│   ├── evidence/       # Module trích xuất, làm mờ mặt (Privacy) và đóng dấu ảnh vi phạm
+│   ├── roi/            # Quản lý đa giác vỉa hè (Multi-ROI, auto-scale resolution)
+│   ├── tracking/       # ObjectTracker, TemporalVerifier và MotionFilter
+│   ├── utils/          # Bộ đếm FPS, vẽ đồ họa bounding box và HUD badge
+│   ├── violation/      # Engine phán quyết vi phạm không gian (3-point + Overlap)
+│   └── roi_drawer.py   # Công cụ vẽ đa giác ROI OpenCV
 ├── configs/            # Tệp cấu hình đa giác vỉa hè (Multi-ROI) & tham số hệ thống
 │   ├── settings.yaml          # Tham số toàn cục: tracking, motion, temporal, evidence
 │   ├── bytetrack_custom.yaml  # Cấu hình tối ưu cho ByteTrack biển hiệu tĩnh
 │   ├── video_ground_truth.json# Nhãn chuẩn thực nghiệm 3 video CCTV
 │   └── roi_*.json             # Tọa độ đa giác vỉa hè cho từng camera
-├── dashboard/          # Web Dashboard Giám sát & Quản lý Phạt nguội
-│   ├── web_app.py      # Máy chủ HTTP Web Dashboard độc lập (Zero Dependency)
-│   └── app.py          # Dashboard giao diện Streamlit thay thế
 ├── data/
-│   ├── videos/         # 6 Video CCTV thực tế kiểm thử (video test, videotesst2, ...)
+│   ├── datasets/       # Dữ liệu huấn luyện YOLO v13_clean (2.674 ảnh: 2.140 train, 267 val, 267 test)
+│   ├── videos/         # Video CCTV thực tế kiểm thử (video test, videotesst2, ...)
+│   ├── images/         # Ảnh mẫu kiểm thử tĩnh
 │   └── surveillance.db # Cơ sở dữ liệu SQLite lưu trữ vết vi phạm
-├── database/           # SQLite Database Manager với schema migration tự động
-├── datasets/           # Dữ liệu huấn luyện YOLO v13_clean (2.674 ảnh, 8.097 box)
-├── detection/          # Wrapper chuẩn hóa đầu ra mô hình YOLOv8
-├── evaluation/         # Đánh giá F1-score, Confusion Matrix, Sweep threshold & Benchmark
-├── evidence/           # Module trích xuất, làm mờ mặt (Privacy) và đóng dấu ảnh vi phạm
 ├── models/             # Trọng số mô hình đã huấn luyện (best.pt & best.onnx)
-├── reports/            # Báo cáo tiến độ Tuần 4–8, 9–11, 12–13, biểu đồ đánh giá
-├── roi/                # Quản lý đa giác vỉa hè (Multi-ROI, auto-scale resolution)
-├── scripts/            # Script tiện ích xuất báo cáo DOCX, kiểm toán nhãn, benchmark
+├── artifacts/          # Đầu ra sinh tự động & bằng chứng thực nghiệm
+│   ├── evidence/       # Ảnh bằng chứng toàn cảnh & crop sinh ra khi chạy
+│   ├── evaluation/     # JSON/CSV metrics, biểu đồ, ảnh crop đánh giá video
+│   ├── experiments/    # Bộ thực nghiệm so sánh 4 mô hình YOLO & baseline benchmark
+│   └── runs/           # Nhật ký/kết quả huấn luyện & kiểm định YOLO
+├── docs/               # Tài liệu đồ án, kế hoạch, báo cáo tiến độ, tài liệu học tập
+│   ├── overview/       # Tài liệu tổng quan dự án & giới hạn kỹ thuật
+│   ├── plans/          # Kế hoạch đồ án, lộ trình & nhật ký tiến độ
+│   ├── reports/        # Báo cáo thực nghiệm, báo cáo tuần (.docx/.md/.xlsx)
+│   ├── study_guides/   # Tài liệu học tập & roadmap AI
+│   └── prompts/        # Prompt đánh giá & phản biện AI
+├── scripts/            # Script tiện ích (test_on_image, dataset/, demos/, exporters/)
 ├── tests/              # Bộ 21 unit test và integration test tự động (pytest)
-├── tracking/           # ObjectTracker, TemporalVerifier và MotionFilter
-├── utils/              # Bộ đếm FPS, vẽ đồ họa bounding box và HUD badge
+├── trash_review/       # Các tệp cũ/trùng lặp/nháp tạm giữ lại để đối soát (kèm README.md)
+├── pytest.ini          # Cấu hình `pythonpath = src` cho pytest
 ├── requirements.txt    # Danh mục thư viện phụ thuộc
 └── main.py             # Điểm khởi chạy thống nhất (Unified Entry Point)
 ```
@@ -150,16 +164,16 @@ python main.py \
 
 ## 5. Kết Quả Huấn Luyện & Đánh Giá Thực Nghiệm
 
-### 5.1. Mô hình YOLOv8n (Bộ dữ liệu `v13_clean`)
-* **Quy mô tập dữ liệu:** **2.674 ảnh** (2.417 train, 153 val, 104 test), **8.097 bounding box** được chuẩn hóa và kiểm toán sạch 100%, 201 ảnh nền (negative samples).
-* **Độ chính xác trên tập Validation:**
-  * $mAP_{50}$: **88.2%** | $mAP_{50-95}$: **66.1%**
-  * Precision: **84.3%** | Recall: **82.9%**
-* **Kích thước mô hình:** Chỉ **3.01 triệu tham số** (dung lượng 6.2 MB bản PyTorch, 11.8 MB bản ONNX FP32, ~3 MB bản INT8), cực kỳ gọn nhẹ cho thiết bị biên.
+### 5.1. Mô hình YOLO26n End-to-End (Bộ dữ liệu `v13_clean`)
+* **Quy mô tập dữ liệu:** **2.674 ảnh** (2.140 train, 267 val, 267 test), **8.097 bounding box** (`signboard`).
+* **Độ chính xác bản PyTorch (`models/best.pt`):**
+  * **Tập Test (267 ảnh, 718 instances):** `@960px` đạt $mAP_{50} =$ **88.65%**, $mAP_{50-95} =$ **63.56%**, Precision **85.39%**, Recall **83.86%**, F1 **84.62%**; `@640px` đạt $mAP_{50} =$ **86.33%**, $mAP_{50-95} =$ **57.69%**, Precision **88.85%**, Recall **80.99%**, F1 **84.74%**.
+  * **Tập Validation (267 ảnh):** `@960px` đạt $mAP_{50} =$ **88.05%**, $mAP_{50-95} =$ **62.58%**, Precision **86.67%**, Recall **82.65%**; `@640px` đạt $mAP_{50} =$ **85.38%**, $mAP_{50-95} =$ **57.05%**, Precision **86.75%**, Recall **79.28%**.
+* **Kích thước & độ phức tạp:** **2.375.031 tham số** sau fuse (**2.38M**, **5.3 GFLOPs**; dung lượng **5.44 MB** bản PyTorch `models/best.pt`, **10.10 MB** bản ONNX Dynamic Shape End-to-End NMS-Free `['batch', 300, 6]` tại `models/best.onnx`).
 
-### 5.2. Đánh giá Thực nghiệm trên 6 Video CCTV Thực tế
-* **Hiện tượng nhảy ID & chớp tắt:** Giảm từ 75 frames/video xuống **0 frame (Duplicate frames = 0)**.
-* **Tỷ lệ F1-Score toàn hệ thống:** Đạt **91.4%** trên bộ dữ liệu kiểm thử thực tế đa dạng góc nhìn, ánh sáng ban ngày và ban đêm.
+### 5.2. Đánh giá Thực nghiệm trên 3 Video CCTV Thực tế & Benchmark Pipeline
+* **Đánh giá toàn hệ thống (`src/evaluation/evaluate_videos.py`, `models/best.onnx` @640px, 720 frames / 30.0s, 18 tracks):** Đạt **13 TP, 2 FP, 1 FN, 2 TN** — System Precision **86.67%**, System Recall **92.86% (13/14)**, System F1-Score **89.66%**; độ ổn định phán quyết qua 3 lần chạy **100.0% (18/18 đối tượng)**; thông lượng pipeline **59.4 – 62.7 FPS** (**62.7 – 67.4 FPS** steady-state).
+* **Benchmark từng module & Ablation (`src/evaluation/benchmark.py`, `models/best.pt` @640px trên `video test.mp4`):** Đạt **19.1 FPS** (tổng độ trễ E2E **52.29 ms**); Temporal Verifier giảm **99.1%** cảnh báo trùng lặp (từ 339 khung hình vi phạm đơn lẻ xuống 3 sự kiện chốt lưu DB).
 
 ---
 

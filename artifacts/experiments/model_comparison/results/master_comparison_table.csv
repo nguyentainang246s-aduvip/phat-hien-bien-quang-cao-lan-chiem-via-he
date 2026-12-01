@@ -1,0 +1,5 @@
+﻿Model,Kiến trúc,Epochs,Params (M),GFLOPs @640,GFLOPs @960,Dung lượng Weights (MB),Precision @960 (%),Recall @960 (%),mAP@50 @960 (%),mAP@50-95 @960 (%),ONNX mAP@50-95 @960 (%),Độ trễ CPU ONNX @640 (ms),FPS CPU ONNX @640
+YOLOv8n (Retrain Baseline),Standard C2f + Decoupled Head + DFL + NMS,100,3.138,8.75,19.69,6.56,85.02,82.46,87.78,62.41,62.31,115.0,8.7
+YOLO11n,C3k2 Blocks + C2PSA Spatial Attention + Decoupled Head + DFL + NMS,100,2.59,6.5,14.8,5.48,88.36,82.18,88.88,62.53,-,-,-
+YOLO26n (NMS Mode),DFL-Free + ProgLoss + STAL + Standard NMS,82,2.504,5.89,12.3,5.44,86.75,82.6,88.07,62.69,62.88,77.5,12.9
+YOLO26n (E2E NMS-Free),Dual-Head End-to-End NMS-Free + DFL-Free,82,2.504,5.89,12.3,5.44,84.5,80.4,85.83,60.65,61.23,75.0,13.33

@@ -1,7 +1,7 @@
 """
 ==============================================================================
 Script trích xuất Bảng Ground Truth Sự Kiện (Event-Level Ground Truth Ledger)
-Trích xuất từ reports/system_eval_results.json thành file CSV chi tiết:
+Trích xuất từ artifacts/evaluation/system_eval_results.json thành file CSV chi tiết:
 - Toàn bộ 18 sự kiện (16 đối tượng Ground Truth và 2 cảnh báo giả) trên 3 video CCTV thực tế Hà Nội.
 - Thông tin: Tuyến phố, Object ID, Loại biển, Cự ly, Overlap %, Confidence %, Kết luận hệ thống, Đánh giá TP/FP/FN/TN, Nguyên nhân kỹ thuật.
 ==============================================================================

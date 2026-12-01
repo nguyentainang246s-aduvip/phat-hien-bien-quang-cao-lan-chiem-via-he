@@ -292,7 +292,7 @@ def create_word_report():
     h3.paragraph_format.space_after = Pt(6)
 
     # Đọc dữ liệu đánh giá từ Single Source of Truth
-    json_path = "reports/system_eval_results.json"
+    json_path = "artifacts/evaluation/system_eval_results.json"
     eval_json = {}
     if os.path.exists(json_path):
         try:
@@ -442,10 +442,10 @@ def create_word_report():
     img_tbl = doc.add_table(rows=2, cols=4)
     img_tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     img_crops = [
-        ("reports/video_eval_crops/video_test/track_1_conf95.jpg", "Biển Cơm bình dân\n(Video 1)"),
-        ("reports/video_eval_crops/video_test/track_2_conf92.jpg", "Biển Tóc nam nữ\n(Video 1)"),
-        ("reports/video_eval_crops/videotesst2/track_1_conf91.jpg", "Biển Shop Hoa Lệ\n(Video 2)"),
-        ("reports/video_eval_crops/video_test3/track_3_conf92.jpg", "Biển Chăn ga Sông Hồng\n(Video 3)")
+        ("artifacts/evaluation/video_eval_crops/video_test/track_1_conf95.jpg", "Biển Cơm bình dân\n(Video 1)"),
+        ("artifacts/evaluation/video_eval_crops/video_test/track_2_conf92.jpg", "Biển Tóc nam nữ\n(Video 1)"),
+        ("artifacts/evaluation/video_eval_crops/videotesst2/track_1_conf91.jpg", "Biển Shop Hoa Lệ\n(Video 2)"),
+        ("artifacts/evaluation/video_eval_crops/video_test3/track_3_conf92.jpg", "Biển Chăn ga Sông Hồng\n(Video 3)")
     ]
     for idx, (img_path, caption) in enumerate(img_crops):
         cell_img = img_tbl.rows[0].cells[idx]
@@ -631,7 +631,7 @@ def create_word_report():
 
         ("3. Tỷ lệ dữ liệu tổng hợp (Synthetic Data) và Kiểm tra Perceptual Hash: ",
          "Trong 862 ảnh huấn luyện, có 782 ảnh (90.7%) là ảnh tổng hợp sinh bởi Generative AI (Gemini, ChatGPT, Duck AI) nhằm bù đắp dữ liệu biển hiệu vỉa hè Việt Nam giai đoạn đầu. "
-         "Kiểm tra mã băm tri giác (dHash 64-bit, reports/perceptual_hash_distances.csv) trên 72 khung hình video lấy mẫu cho thấy khoảng cách Hamming tối thiểu là 13/64 bits (không có cặp nào <= 12 bits), "
+         "Kiểm tra mã băm tri giác (dHash 64-bit, artifacts/evaluation/perceptual_hash_distances.csv) trên 72 khung hình video lấy mẫu cho thấy khoảng cách Hamming tối thiểu là 13/64 bits (không có cặp nào <= 12 bits), "
          "và cả 72 khung hình đều có ảnh train gần nhất là 1 trong 13 ảnh tổng hợp. Điều này khẳng định không phát hiện trùng lặp gần giống ở mức toàn cục (global image level). "
          "Tuy nhiên, khoảng cách phân phối (domain shift) giữa ảnh sinh và cảm biến camera thực tế có thể ảnh hưởng đến năng lực tổng quát hóa trong môi trường thực địa phức tạp."),
 

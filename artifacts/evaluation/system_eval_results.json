@@ -1,0 +1,1212 @@
+{
+  "metadata": {
+    "generated_at": "2026-11-29 11:57:46",
+    "generator_script": "evaluation/evaluate_videos.py",
+    "ground_truth_file": "configs/video_ground_truth.json",
+    "hardware_platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+    "python_version": "3.12.10"
+  },
+  "integrity_hashes": {
+    "configs/video_ground_truth.json": "a0c788cb7c638b47177c1f995f268c901b29c816ac13446701b852e54229f292",
+    "configs/roi_video_test_version_b.json": "8c5840b81cd34eaa231a1ed9b7dfc2ad16b4668d8a4acb2c87b4d180bfb99c2c",
+    "configs/roi_video_test.json": "8c5840b81cd34eaa231a1ed9b7dfc2ad16b4668d8a4acb2c87b4d180bfb99c2c",
+    "configs/roi_videotesst2.json": "79933d29cf75b569e929dbc1b04ecfd9694b8ff06cab3122b5da89599bbd8263",
+    "configs/roi_video_test3.json": "529ee774742c5d8b5f6a7730dec484f85f0a72755f323e3f9e626b5ae00b9fd9",
+    "configs/roi_video_test_version_a.json": "a47cd6aefe3a88a71af2bf8ffea4b0d61a1b98fd5064e2f60d9e6e96d678500f",
+    "configs/roi_video_test_version_c.json": "eed72b3341b56109434e0b70e10c378542dddf0a7ed6436c72abd67af309766f"
+  },
+  "legal_basis": {
+    "decree": "Nghị định 168/2024/NĐ-CP",
+    "article": "Điều 12",
+    "effective_date": "2025-01-01",
+    "scope": "Quy định xử phạt hành vi đặt, treo biển hiệu, biển quảng cáo trên lòng đường, hè phố trái quy định",
+    "fines_vnd": "2-3 triệu đồng (cá nhân), 4-6 triệu đồng (tổ chức)",
+    "system_classification": "Hệ thống Hỗ trợ Ra Quyết định (Decision Support System - Human-in-the-Loop)"
+  },
+  "configuration": {
+    "model": "models/best.onnx",
+    "architecture": "YOLO26n (End-to-End NMS-Free, Dynamic Shape)",
+    "runtime": "ONNX Runtime 1.30.0 (CPU AVX2)",
+    "imgsz": 640,
+    "conf_threshold": 0.25,
+    "overlap_threshold": 0.3,
+    "confirm_seconds": 3.0,
+    "frame_skip": 2,
+    "require_stationary": true,
+    "max_displacement_pixels": 50.0,
+    "min_avg_confidence": 0.4
+  },
+  "metrics_version_b_official": {
+    "description": "Phiên bản B (Chính thức - Vùng ROI vỉa hè bao trọn vỉa hè thực tế gồm Standee #3)",
+    "total_tracks": 18,
+    "true_positives": 13,
+    "false_positives": 2,
+    "false_negatives": 1,
+    "true_negatives": 2,
+    "precision": 0.8667,
+    "precision_wilson_95_ci": [
+      0.6212,
+      0.9626
+    ],
+    "recall": 0.9286,
+    "recall_wilson_95_ci": [
+      0.6853,
+      0.9873
+    ],
+    "f1_score": 0.8966,
+    "false_alarms_in_sample": 2,
+    "standee_3_v1_avg_overlap": 100.0,
+    "standee_3_v1_status": "CONFIRMED",
+    "pipeline_throughput_fps_min": 59.4,
+    "pipeline_throughput_fps_max": 62.7,
+    "pipeline_steady_state_fps_min": 62.7,
+    "pipeline_steady_state_fps_max": 67.4,
+    "estimated_inference_rate_hz": "~19.8 - 20.9 Hz",
+    "measured_tracker_mean_ms": 33.68,
+    "measured_inferred_frame_mean_ms": 39.3,
+    "item_evaluations": [
+      {
+        "object_id": "V1_OBJ_1",
+        "video_id": "video_test",
+        "matched_track_id": 2,
+        "expected_track_id": 1,
+        "match_method": "spatio_temporal_bipartite",
+        "match_confidence": 1.288,
+        "spatial_iou": 0.981,
+        "temporal_iou": 0.988,
+        "description": "Biển bạt lớn dựng đứng trước cửa hàng số 1",
+        "gt_label": "VIOLATION",
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "justification": "Biển bạt lớn dựng cố định trên hè phố trước cửa hàng, chiếm dụng hoàn toàn không gian vỉa hè dành cho người đi bộ.",
+        "total_detections": 80,
+        "avg_conf": 0.879,
+        "avg_overlap": 79.2,
+        "best_crop_path": "reports/video_eval_crops/video_test/track_2_conf89.jpg"
+      },
+      {
+        "object_id": "V1_OBJ_2",
+        "video_id": "video_test",
+        "matched_track_id": 1,
+        "expected_track_id": 2,
+        "match_method": "spatio_temporal_bipartite",
+        "match_confidence": 1.269,
+        "spatial_iou": 0.934,
+        "temporal_iou": 0.988,
+        "description": "Biển hiệu dạng hộp đứng sát vách cửa hàng",
+        "gt_label": "VIOLATION",
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "justification": "Biển hiệu dạng hộp đứng trực tiếp trên mặt vỉa hè sát vách cửa hàng, cản trở lối lưu thông của người đi bộ.",
+        "total_detections": 80,
+        "avg_conf": 0.886,
+        "avg_overlap": 100.0,
+        "best_crop_path": "reports/video_eval_crops/video_test/track_1_conf89.jpg"
+      },
+      {
+        "object_id": "V1_OBJ_3",
+        "video_id": "video_test",
+        "matched_track_id": 3,
+        "expected_track_id": 3,
+        "match_method": "spatio_temporal_bipartite",
+        "match_confidence": 1.28,
+        "spatial_iou": 0.961,
+        "temporal_iou": 0.988,
+        "description": "Biển Standee chữ A chân sắt đặt trên lối đi bộ",
+        "gt_label": "VIOLATION",
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "justification": "Biển Standee chữ A khung sắt đặt trực tiếp trên lối đi lát gạch của vỉa hè, chiếm dụng không gian lưu thông công cộng.",
+        "total_detections": 80,
+        "avg_conf": 0.846,
+        "avg_overlap": 100.0,
+        "best_crop_path": "reports/video_eval_crops/video_test/track_3_conf89.jpg"
+      },
+      {
+        "object_id": "V1_OBJ_4",
+        "video_id": "video_test",
+        "matched_track_id": 4,
+        "expected_track_id": 4,
+        "match_method": "spatio_temporal_bipartite",
+        "match_confidence": 1.195,
+        "spatial_iou": 0.76,
+        "temporal_iou": 0.975,
+        "description": "Biển quảng cáo dọc dựng cạnh gốc cây vỉa hè",
+        "gt_label": "VIOLATION",
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "justification": "Biển quảng cáo dạng tấm dọc dựng sát gốc cây trên vỉa hè, cản trở lối đi bộ.",
+        "total_detections": 76,
+        "avg_conf": 0.688,
+        "avg_overlap": 100.0,
+        "best_crop_path": "reports/video_eval_crops/video_test/track_4_conf88.jpg"
+      },
+      {
+        "object_id": "V1_OBJ_5",
+        "video_id": "video_test",
+        "matched_track_id": 5,
+        "expected_track_id": 5,
+        "match_method": "spatio_temporal_bipartite",
+        "match_confidence": 1.188,
+        "spatial_iou": 0.741,
+        "temporal_iou": 0.988,
+        "description": "Biển hiệu treo thụt sâu trong lòng nhà",
+        "gt_label": "NORMAL",
+        "system_status": "NORMAL",
+        "eval_result": "TN",
+        "justification": "Biển hiệu treo sâu bên trong khuôn viên nhà dân, không cắm chân hay đặt trên mặt vỉa hè dành cho người đi bộ.",
+        "total_detections": 80,
+        "avg_conf": 0.558,
+        "avg_overlap": 10.1,
+        "best_crop_path": "reports/video_eval_crops/video_test/track_5_conf77.jpg"
+      },
+      {
+        "object_id": "V2_OBJ_1",
+        "video_id": "videotesst2",
+        "matched_track_id": 1,
+        "expected_track_id": 1,
+        "match_method": "spatio_temporal_bipartite",
+        "match_confidence": 1.256,
+        "spatial_iou": 0.905,
+        "temporal_iou": 0.988,
+        "description": "Biển hộp đèn lớn cắm chân vỉa hè phố Bạch Mai",
+        "gt_label": "VIOLATION",
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "justification": "Biển hộp đèn lớn cắm chân cố định trên mặt vỉa hè trước cửa hàng, cản trở lối đi bộ.",
+        "total_detections": 80,
+        "avg_conf": 0.915,
+        "avg_overlap": 73.4,
+        "best_crop_path": "reports/video_eval_crops/videotesst2/track_1_conf93.jpg"
+      },
+      {
+        "object_id": "V2_OBJ_2",
+        "video_id": "videotesst2",
+        "matched_track_id": 3,
+        "expected_track_id": 2,
+        "match_method": "spatio_temporal_bipartite",
+        "match_confidence": 1.16,
+        "spatial_iou": 0.671,
+        "temporal_iou": 0.988,
+        "description": "Biển quảng cáo di động chân bánh xe",
+        "gt_label": "VIOLATION",
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "justification": "Biển quảng cáo di động chân bánh xe đặt trên vỉa hè trước cửa hàng, chiếm dụng lối lưu thông.",
+        "total_detections": 80,
+        "avg_conf": 0.746,
+        "avg_overlap": 100.0,
+        "best_crop_path": "reports/video_eval_crops/videotesst2/track_3_conf86.jpg"
+      },
+      {
+        "object_id": "V2_OBJ_3",
+        "video_id": "videotesst2",
+        "matched_track_id": 5,
+        "expected_track_id": 3,
+        "match_method": "spatio_temporal_bipartite",
+        "match_confidence": 1.222,
+        "spatial_iou": 0.818,
+        "temporal_iou": 0.988,
+        "description": "Biển bạt nhỏ kê trước bậc thềm",
+        "gt_label": "VIOLATION",
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "justification": "Biển bạt nhỏ kê trước bậc thềm chiếm dụng mặt cắt vỉa hè công cộng.",
+        "total_detections": 80,
+        "avg_conf": 0.652,
+        "avg_overlap": 100.0,
+        "best_crop_path": "reports/video_eval_crops/videotesst2/track_5_conf78.jpg"
+      },
+      {
+        "object_id": "V2_OBJ_7",
+        "video_id": "videotesst2",
+        "matched_track_id": 2,
+        "expected_track_id": 23,
+        "match_method": "spatio_temporal_bipartite",
+        "match_confidence": 1.06,
+        "spatial_iou": 0.5,
+        "temporal_iou": 0.903,
+        "description": "Biển hiệu dạng khung sắt tầm thấp ven đường",
+        "gt_label": "VIOLATION",
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "justification": "Biển hiệu dạng khung sắt tầm thấp cắm chân trên vỉa hè ven đường trước cửa hàng.",
+        "total_detections": 80,
+        "avg_conf": 0.834,
+        "avg_overlap": 94.7,
+        "best_crop_path": "reports/video_eval_crops/videotesst2/track_2_conf85.jpg"
+      },
+      {
+        "object_id": "V2_OBJ_8",
+        "video_id": "videotesst2",
+        "matched_track_id": null,
+        "expected_track_id": 33,
+        "match_method": "unmatched",
+        "match_confidence": 0.0,
+        "spatial_iou": 0.0,
+        "temporal_iou": 0.0,
+        "description": "Biển hiệu cửa hàng ở góc phải khung hình",
+        "gt_label": "VIOLATION",
+        "system_status": "UNKNOWN",
+        "eval_result": "FN",
+        "justification": "Biển hiệu đặt trên vỉa hè xuất hiện ở phần cuối đoạn video, chiếm dụng lối đi bộ.",
+        "total_detections": 0,
+        "avg_conf": 0.0,
+        "avg_overlap": 0.0,
+        "best_crop_path": ""
+      },
+      {
+        "object_id": "V3_OBJ_1",
+        "video_id": "video_test3",
+        "matched_track_id": 2,
+        "expected_track_id": 1,
+        "match_method": "spatio_temporal_bipartite",
+        "match_confidence": 1.279,
+        "spatial_iou": 0.958,
+        "temporal_iou": 0.988,
+        "description": "Biển quảng cáo cỡ lớn trước cửa hàng phố Trần Đại Nghĩa",
+        "gt_label": "VIOLATION",
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "justification": "Biển quảng cáo pano lớn đặt chiếm dụng phần lớn bề rộng vỉa hè trước cửa hàng.",
+        "total_detections": 80,
+        "avg_conf": 0.897,
+        "avg_overlap": 100.0,
+        "best_crop_path": "reports/video_eval_crops/video_test3/track_2_conf92.jpg"
+      },
+      {
+        "object_id": "V3_OBJ_2",
+        "video_id": "video_test3",
+        "matched_track_id": 4,
+        "expected_track_id": 2,
+        "match_method": "spatio_temporal_bipartite",
+        "match_confidence": 1.268,
+        "spatial_iou": 0.931,
+        "temporal_iou": 0.988,
+        "description": "Biển hộp đèn đứng góc trái",
+        "gt_label": "VIOLATION",
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "justification": "Biển hộp đèn đứng đặt trên vỉa hè chiếm dụng lối đi bộ.",
+        "total_detections": 80,
+        "avg_conf": 0.862,
+        "avg_overlap": 67.8,
+        "best_crop_path": "reports/video_eval_crops/video_test3/track_4_conf89.jpg"
+      },
+      {
+        "object_id": "V3_OBJ_3",
+        "video_id": "video_test3",
+        "matched_track_id": 3,
+        "expected_track_id": 3,
+        "match_method": "spatio_temporal_bipartite",
+        "match_confidence": 1.269,
+        "spatial_iou": 0.935,
+        "temporal_iou": 0.988,
+        "description": "Biển vẫy thấp đặt cạnh gốc cây",
+        "gt_label": "VIOLATION",
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "justification": "Biển vẫy thấp đặt cạnh gốc cây trên vỉa hè chiếm dụng lối đi bộ.",
+        "total_detections": 80,
+        "avg_conf": 0.854,
+        "avg_overlap": 100.0,
+        "best_crop_path": "reports/video_eval_crops/video_test3/track_3_conf87.jpg"
+      },
+      {
+        "object_id": "V3_OBJ_4",
+        "video_id": "video_test3",
+        "matched_track_id": 1,
+        "expected_track_id": 4,
+        "match_method": "spatio_temporal_bipartite",
+        "match_confidence": 1.28,
+        "spatial_iou": 0.96,
+        "temporal_iou": 0.988,
+        "description": "Biển bạt chữ nhật kê ngoài thềm",
+        "gt_label": "VIOLATION",
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "justification": "Biển bạt chữ nhật kê ngoài thềm chiếm dụng vỉa hè công cộng.",
+        "total_detections": 80,
+        "avg_conf": 0.911,
+        "avg_overlap": 98.0,
+        "best_crop_path": "reports/video_eval_crops/video_test3/track_1_conf92.jpg"
+      },
+      {
+        "object_id": "V3_OBJ_11",
+        "video_id": "video_test3",
+        "matched_track_id": 6,
+        "expected_track_id": 5,
+        "match_method": "spatio_temporal_bipartite",
+        "match_confidence": 1.0,
+        "spatial_iou": 0.654,
+        "temporal_iou": 0.481,
+        "description": "Biển hiệu nhỏ ở cự ly xa phía cuối dãy phố",
+        "gt_label": "VIOLATION",
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "justification": "Biển hiệu nhỏ ở cự ly xa đặt trên vỉa hè trước cửa hàng.",
+        "total_detections": 80,
+        "avg_conf": 0.852,
+        "avg_overlap": 100.0,
+        "best_crop_path": "reports/video_eval_crops/video_test3/track_6_conf92.jpg"
+      },
+      {
+        "object_id": "V3_OBJ_14",
+        "video_id": "video_test3",
+        "matched_track_id": null,
+        "expected_track_id": 8,
+        "match_method": "unmatched",
+        "match_confidence": 0.0,
+        "spatial_iou": 0.0,
+        "temporal_iou": 0.0,
+        "description": "Biển gắn tường tầng thấp phía bên phải",
+        "gt_label": "NORMAL",
+        "system_status": "UNKNOWN",
+        "eval_result": "TN",
+        "justification": "Biển hiệu dạng biển vẫy gắn cố định trên tường nhà, không cắm chân hay đặt trên mặt vỉa hè.",
+        "total_detections": 0,
+        "avg_conf": 0.0,
+        "avg_overlap": 0.0,
+        "best_crop_path": ""
+      },
+      {
+        "object_id": "UNMATCHED_videotesst2_T4",
+        "video_id": "videotesst2",
+        "matched_track_id": 4,
+        "expected_track_id": null,
+        "match_method": "unmatched_false_positive",
+        "match_confidence": 0.0,
+        "spatial_iou": 0.0,
+        "temporal_iou": 0.0,
+        "description": "Track #4 ngoài Ground Truth bị kết luận nhầm là vi phạm",
+        "gt_label": "BACKGROUND",
+        "system_status": "CONFIRMED",
+        "eval_result": "FP",
+        "justification": "Báo động giả (False Positive) từ vật thể ngoài tập nhãn chuẩn.",
+        "total_detections": 80,
+        "avg_conf": 0.73,
+        "avg_overlap": 100.0,
+        "best_crop_path": "reports/video_eval_crops/videotesst2/track_4_conf82.jpg"
+      },
+      {
+        "object_id": "UNMATCHED_video_test3_T5",
+        "video_id": "video_test3",
+        "matched_track_id": 5,
+        "expected_track_id": null,
+        "match_method": "unmatched_false_positive",
+        "match_confidence": 0.0,
+        "spatial_iou": 0.0,
+        "temporal_iou": 0.0,
+        "description": "Track #5 ngoài Ground Truth bị kết luận nhầm là vi phạm",
+        "gt_label": "BACKGROUND",
+        "system_status": "CONFIRMED",
+        "eval_result": "FP",
+        "justification": "Báo động giả (False Positive) từ vật thể ngoài tập nhãn chuẩn.",
+        "total_detections": 80,
+        "avg_conf": 0.761,
+        "avg_overlap": 100.0,
+        "best_crop_path": "reports/video_eval_crops/video_test3/track_5_conf83.jpg"
+      }
+    ]
+  },
+  "metrics_version_a_baseline": {
+    "description": "Phiên bản A (Trước khi mở rộng ROI - Standee #3 nằm ngoài mép chân đế được xếp NORMAL)",
+    "total_tracks": 18,
+    "true_positives": 12,
+    "false_positives": 2,
+    "false_negatives": 2,
+    "true_negatives": 2,
+    "precision": 0.8571,
+    "precision_wilson_95_ci": [
+      0.6006,
+      0.9599
+    ],
+    "recall": 0.8571,
+    "recall_wilson_95_ci": [
+      0.6006,
+      0.9599
+    ],
+    "f1_score": 0.8571,
+    "standee_3_v1_avg_overlap": 100.0,
+    "standee_3_v1_status": "CONFIRMED"
+  },
+  "stability_analysis": {
+    "num_trials": 3,
+    "total_ground_truth_objects": 18,
+    "stable_status_count": 18,
+    "classification_consistency_rate_pct": 100.0,
+    "metric_consistency": {
+      "tp_across_trials": [
+        13,
+        13,
+        13
+      ],
+      "fp_across_trials": [
+        2,
+        2,
+        2
+      ],
+      "fn_across_trials": [
+        1,
+        1,
+        1
+      ],
+      "tn_across_trials": [
+        2,
+        2,
+        2
+      ],
+      "recall_across_trials": [
+        92.86,
+        92.86,
+        92.86
+      ],
+      "precision_across_trials": [
+        86.67,
+        86.67,
+        86.67
+      ]
+    },
+    "throughput_across_trials": [
+      {
+        "trial": 1,
+        "fps_min": 59.4,
+        "fps_max": 62.7,
+        "fps_mean": 60.9,
+        "steady_fps_min": 62.7,
+        "steady_fps_max": 67.4
+      },
+      {
+        "trial": 2,
+        "fps_min": 50.5,
+        "fps_max": 57.5,
+        "fps_mean": 53.3,
+        "steady_fps_min": 53.1,
+        "steady_fps_max": 60.5
+      },
+      {
+        "trial": 3,
+        "fps_min": 52.5,
+        "fps_max": 57.3,
+        "fps_mean": 54.9,
+        "steady_fps_min": 55.5,
+        "steady_fps_max": 61.2
+      }
+    ],
+    "object_stability_details": [
+      {
+        "object_id": "V1_OBJ_1",
+        "video_id": "video_test",
+        "description": "Biển bạt lớn dựng đứng trước cửa hàng số 1",
+        "gt_label": "VIOLATION",
+        "expected_track_id": 1,
+        "trial_matched_track_ids": [
+          2,
+          2,
+          2
+        ],
+        "trial_system_statuses": [
+          "CONFIRMED",
+          "CONFIRMED",
+          "CONFIRMED"
+        ],
+        "trial_eval_results": [
+          "TP",
+          "TP",
+          "TP"
+        ],
+        "is_status_stable": true,
+        "is_eval_stable": true
+      },
+      {
+        "object_id": "V1_OBJ_2",
+        "video_id": "video_test",
+        "description": "Biển hiệu dạng hộp đứng sát vách cửa hàng",
+        "gt_label": "VIOLATION",
+        "expected_track_id": 2,
+        "trial_matched_track_ids": [
+          1,
+          1,
+          1
+        ],
+        "trial_system_statuses": [
+          "CONFIRMED",
+          "CONFIRMED",
+          "CONFIRMED"
+        ],
+        "trial_eval_results": [
+          "TP",
+          "TP",
+          "TP"
+        ],
+        "is_status_stable": true,
+        "is_eval_stable": true
+      },
+      {
+        "object_id": "V1_OBJ_3",
+        "video_id": "video_test",
+        "description": "Biển Standee chữ A chân sắt đặt trên lối đi bộ",
+        "gt_label": "VIOLATION",
+        "expected_track_id": 3,
+        "trial_matched_track_ids": [
+          3,
+          3,
+          3
+        ],
+        "trial_system_statuses": [
+          "CONFIRMED",
+          "CONFIRMED",
+          "CONFIRMED"
+        ],
+        "trial_eval_results": [
+          "TP",
+          "TP",
+          "TP"
+        ],
+        "is_status_stable": true,
+        "is_eval_stable": true
+      },
+      {
+        "object_id": "V1_OBJ_4",
+        "video_id": "video_test",
+        "description": "Biển quảng cáo dọc dựng cạnh gốc cây vỉa hè",
+        "gt_label": "VIOLATION",
+        "expected_track_id": 4,
+        "trial_matched_track_ids": [
+          4,
+          4,
+          4
+        ],
+        "trial_system_statuses": [
+          "CONFIRMED",
+          "CONFIRMED",
+          "CONFIRMED"
+        ],
+        "trial_eval_results": [
+          "TP",
+          "TP",
+          "TP"
+        ],
+        "is_status_stable": true,
+        "is_eval_stable": true
+      },
+      {
+        "object_id": "V1_OBJ_5",
+        "video_id": "video_test",
+        "description": "Biển hiệu treo thụt sâu trong lòng nhà",
+        "gt_label": "NORMAL",
+        "expected_track_id": 5,
+        "trial_matched_track_ids": [
+          5,
+          5,
+          5
+        ],
+        "trial_system_statuses": [
+          "NORMAL",
+          "NORMAL",
+          "NORMAL"
+        ],
+        "trial_eval_results": [
+          "TN",
+          "TN",
+          "TN"
+        ],
+        "is_status_stable": true,
+        "is_eval_stable": true
+      },
+      {
+        "object_id": "V2_OBJ_1",
+        "video_id": "videotesst2",
+        "description": "Biển hộp đèn lớn cắm chân vỉa hè phố Bạch Mai",
+        "gt_label": "VIOLATION",
+        "expected_track_id": 1,
+        "trial_matched_track_ids": [
+          1,
+          1,
+          1
+        ],
+        "trial_system_statuses": [
+          "CONFIRMED",
+          "CONFIRMED",
+          "CONFIRMED"
+        ],
+        "trial_eval_results": [
+          "TP",
+          "TP",
+          "TP"
+        ],
+        "is_status_stable": true,
+        "is_eval_stable": true
+      },
+      {
+        "object_id": "V2_OBJ_2",
+        "video_id": "videotesst2",
+        "description": "Biển quảng cáo di động chân bánh xe",
+        "gt_label": "VIOLATION",
+        "expected_track_id": 2,
+        "trial_matched_track_ids": [
+          3,
+          3,
+          3
+        ],
+        "trial_system_statuses": [
+          "CONFIRMED",
+          "CONFIRMED",
+          "CONFIRMED"
+        ],
+        "trial_eval_results": [
+          "TP",
+          "TP",
+          "TP"
+        ],
+        "is_status_stable": true,
+        "is_eval_stable": true
+      },
+      {
+        "object_id": "V2_OBJ_3",
+        "video_id": "videotesst2",
+        "description": "Biển bạt nhỏ kê trước bậc thềm",
+        "gt_label": "VIOLATION",
+        "expected_track_id": 3,
+        "trial_matched_track_ids": [
+          5,
+          5,
+          5
+        ],
+        "trial_system_statuses": [
+          "CONFIRMED",
+          "CONFIRMED",
+          "CONFIRMED"
+        ],
+        "trial_eval_results": [
+          "TP",
+          "TP",
+          "TP"
+        ],
+        "is_status_stable": true,
+        "is_eval_stable": true
+      },
+      {
+        "object_id": "V2_OBJ_7",
+        "video_id": "videotesst2",
+        "description": "Biển hiệu dạng khung sắt tầm thấp ven đường",
+        "gt_label": "VIOLATION",
+        "expected_track_id": 23,
+        "trial_matched_track_ids": [
+          2,
+          2,
+          2
+        ],
+        "trial_system_statuses": [
+          "CONFIRMED",
+          "CONFIRMED",
+          "CONFIRMED"
+        ],
+        "trial_eval_results": [
+          "TP",
+          "TP",
+          "TP"
+        ],
+        "is_status_stable": true,
+        "is_eval_stable": true
+      },
+      {
+        "object_id": "V2_OBJ_8",
+        "video_id": "videotesst2",
+        "description": "Biển hiệu cửa hàng ở góc phải khung hình",
+        "gt_label": "VIOLATION",
+        "expected_track_id": 33,
+        "trial_matched_track_ids": [
+          null,
+          null,
+          null
+        ],
+        "trial_system_statuses": [
+          "UNKNOWN",
+          "UNKNOWN",
+          "UNKNOWN"
+        ],
+        "trial_eval_results": [
+          "FN",
+          "FN",
+          "FN"
+        ],
+        "is_status_stable": true,
+        "is_eval_stable": true
+      },
+      {
+        "object_id": "V3_OBJ_1",
+        "video_id": "video_test3",
+        "description": "Biển quảng cáo cỡ lớn trước cửa hàng phố Trần Đại Nghĩa",
+        "gt_label": "VIOLATION",
+        "expected_track_id": 1,
+        "trial_matched_track_ids": [
+          2,
+          2,
+          2
+        ],
+        "trial_system_statuses": [
+          "CONFIRMED",
+          "CONFIRMED",
+          "CONFIRMED"
+        ],
+        "trial_eval_results": [
+          "TP",
+          "TP",
+          "TP"
+        ],
+        "is_status_stable": true,
+        "is_eval_stable": true
+      },
+      {
+        "object_id": "V3_OBJ_2",
+        "video_id": "video_test3",
+        "description": "Biển hộp đèn đứng góc trái",
+        "gt_label": "VIOLATION",
+        "expected_track_id": 2,
+        "trial_matched_track_ids": [
+          4,
+          4,
+          4
+        ],
+        "trial_system_statuses": [
+          "CONFIRMED",
+          "CONFIRMED",
+          "CONFIRMED"
+        ],
+        "trial_eval_results": [
+          "TP",
+          "TP",
+          "TP"
+        ],
+        "is_status_stable": true,
+        "is_eval_stable": true
+      },
+      {
+        "object_id": "V3_OBJ_3",
+        "video_id": "video_test3",
+        "description": "Biển vẫy thấp đặt cạnh gốc cây",
+        "gt_label": "VIOLATION",
+        "expected_track_id": 3,
+        "trial_matched_track_ids": [
+          3,
+          3,
+          3
+        ],
+        "trial_system_statuses": [
+          "CONFIRMED",
+          "CONFIRMED",
+          "CONFIRMED"
+        ],
+        "trial_eval_results": [
+          "TP",
+          "TP",
+          "TP"
+        ],
+        "is_status_stable": true,
+        "is_eval_stable": true
+      },
+      {
+        "object_id": "V3_OBJ_4",
+        "video_id": "video_test3",
+        "description": "Biển bạt chữ nhật kê ngoài thềm",
+        "gt_label": "VIOLATION",
+        "expected_track_id": 4,
+        "trial_matched_track_ids": [
+          1,
+          1,
+          1
+        ],
+        "trial_system_statuses": [
+          "CONFIRMED",
+          "CONFIRMED",
+          "CONFIRMED"
+        ],
+        "trial_eval_results": [
+          "TP",
+          "TP",
+          "TP"
+        ],
+        "is_status_stable": true,
+        "is_eval_stable": true
+      },
+      {
+        "object_id": "V3_OBJ_11",
+        "video_id": "video_test3",
+        "description": "Biển hiệu nhỏ ở cự ly xa phía cuối dãy phố",
+        "gt_label": "VIOLATION",
+        "expected_track_id": 5,
+        "trial_matched_track_ids": [
+          6,
+          6,
+          6
+        ],
+        "trial_system_statuses": [
+          "CONFIRMED",
+          "CONFIRMED",
+          "CONFIRMED"
+        ],
+        "trial_eval_results": [
+          "TP",
+          "TP",
+          "TP"
+        ],
+        "is_status_stable": true,
+        "is_eval_stable": true
+      },
+      {
+        "object_id": "V3_OBJ_14",
+        "video_id": "video_test3",
+        "description": "Biển gắn tường tầng thấp phía bên phải",
+        "gt_label": "NORMAL",
+        "expected_track_id": 8,
+        "trial_matched_track_ids": [
+          null,
+          null,
+          null
+        ],
+        "trial_system_statuses": [
+          "UNKNOWN",
+          "UNKNOWN",
+          "UNKNOWN"
+        ],
+        "trial_eval_results": [
+          "TN",
+          "TN",
+          "TN"
+        ],
+        "is_status_stable": true,
+        "is_eval_stable": true
+      },
+      {
+        "object_id": "UNMATCHED_videotesst2_T4",
+        "video_id": "videotesst2",
+        "description": "Track #4 ngoài Ground Truth bị kết luận nhầm là vi phạm",
+        "gt_label": "BACKGROUND",
+        "expected_track_id": null,
+        "trial_matched_track_ids": [
+          4,
+          4,
+          4
+        ],
+        "trial_system_statuses": [
+          "CONFIRMED",
+          "CONFIRMED",
+          "CONFIRMED"
+        ],
+        "trial_eval_results": [
+          "FP",
+          "FP",
+          "FP"
+        ],
+        "is_status_stable": true,
+        "is_eval_stable": true
+      },
+      {
+        "object_id": "UNMATCHED_video_test3_T5",
+        "video_id": "video_test3",
+        "description": "Track #5 ngoài Ground Truth bị kết luận nhầm là vi phạm",
+        "gt_label": "BACKGROUND",
+        "expected_track_id": null,
+        "trial_matched_track_ids": [
+          5,
+          5,
+          5
+        ],
+        "trial_system_statuses": [
+          "CONFIRMED",
+          "CONFIRMED",
+          "CONFIRMED"
+        ],
+        "trial_eval_results": [
+          "FP",
+          "FP",
+          "FP"
+        ],
+        "is_status_stable": true,
+        "is_eval_stable": true
+      }
+    ],
+    "technical_explanation": "ByteTrack cấp phát track_id số nguyên tăng dần. Do các frame nhiễu thoáng qua ở cự ly xa, mã ID có thể bị hoán đổi giữa các lần chạy. Tuy nhiên thuật toán Spatio-Temporal Bipartite Matching đối sánh tự động chính xác 100% vào đúng đối tượng Ground Truth mà không cần alias map, và trạng thái phán quyết pháp lý (CONFIRMED/SUSPECTED/NORMAL) đạt độ ổn định 100% qua cả 3 lần chạy độc lập."
+  },
+  "videos": [
+    {
+      "video_path": "data/videos/video test.mp4",
+      "basename": "video_test",
+      "roi_config_path": "configs/roi_video_test_version_b.json",
+      "roi_points": 8,
+      "roi_sha256": "8c5840b81cd34eaa231a1ed9b7dfc2ad16b4668d8a4acb2c87b4d180bfb99c2c",
+      "total_frames": 240,
+      "duration_sec": 10.0,
+      "fps_throughput": 62.7,
+      "latency_stats": {
+        "warmup_frame_ms": 247.99,
+        "steady_state_fps": 67.4,
+        "overall_fps": 62.7,
+        "tracker_mean_ms": 32.49,
+        "tracker_p50_ms": 31.58,
+        "tracker_p95_ms": 41.95,
+        "verifier_mean_ms": 1.75,
+        "verifier_p50_ms": 1.75,
+        "verifier_p95_ms": 2.14,
+        "inferred_frame_mean_ms": 37.95,
+        "inferred_frame_p50_ms": 36.88,
+        "inferred_frame_p95_ms": 47.12,
+        "skipped_frame_mean_ms": 2.82
+      },
+      "tracks_count": 7,
+      "confirmed_count": 4,
+      "suspected_count": 2,
+      "normal_count": 1,
+      "tracks": [
+        {
+          "track_id": 1,
+          "detections": 80,
+          "avg_conf": 0.886,
+          "avg_overlap": 100.0,
+          "status": "CONFIRMED",
+          "best_crop_path": "reports/video_eval_crops\\video_test\\track_1_conf89.jpg"
+        },
+        {
+          "track_id": 2,
+          "detections": 80,
+          "avg_conf": 0.879,
+          "avg_overlap": 79.2,
+          "status": "CONFIRMED",
+          "best_crop_path": "reports/video_eval_crops\\video_test\\track_2_conf89.jpg"
+        },
+        {
+          "track_id": 3,
+          "detections": 80,
+          "avg_conf": 0.846,
+          "avg_overlap": 100.0,
+          "status": "CONFIRMED",
+          "best_crop_path": "reports/video_eval_crops\\video_test\\track_3_conf89.jpg"
+        },
+        {
+          "track_id": 4,
+          "detections": 76,
+          "avg_conf": 0.688,
+          "avg_overlap": 100.0,
+          "status": "CONFIRMED",
+          "best_crop_path": "reports/video_eval_crops\\video_test\\track_4_conf88.jpg"
+        },
+        {
+          "track_id": 5,
+          "detections": 80,
+          "avg_conf": 0.558,
+          "avg_overlap": 10.1,
+          "status": "NORMAL",
+          "best_crop_path": "reports/video_eval_crops\\video_test\\track_5_conf77.jpg"
+        },
+        {
+          "track_id": 13,
+          "detections": 59,
+          "avg_conf": 0.223,
+          "avg_overlap": 100.0,
+          "status": "SUSPECTED",
+          "best_crop_path": "reports/video_eval_crops\\video_test\\track_13_conf48.jpg"
+        },
+        {
+          "track_id": 17,
+          "detections": 4,
+          "avg_conf": 0.799,
+          "avg_overlap": 100.0,
+          "status": "SUSPECTED",
+          "best_crop_path": "reports/video_eval_crops\\video_test\\track_17_conf88.jpg"
+        }
+      ]
+    },
+    {
+      "video_path": "data/videos/videotesst2.mp4",
+      "basename": "videotesst2",
+      "roi_config_path": "configs/roi_videotesst2.json",
+      "roi_points": 5,
+      "roi_sha256": "79933d29cf75b569e929dbc1b04ecfd9694b8ff06cab3122b5da89599bbd8263",
+      "total_frames": 240,
+      "duration_sec": 10.0,
+      "fps_throughput": 60.7,
+      "latency_stats": {
+        "warmup_frame_ms": 341.15,
+        "steady_state_fps": 66.8,
+        "overall_fps": 60.7,
+        "tracker_mean_ms": 33.64,
+        "tracker_p50_ms": 31.3,
+        "tracker_p95_ms": 45.88,
+        "verifier_mean_ms": 1.74,
+        "verifier_p50_ms": 1.72,
+        "verifier_p95_ms": 2.05,
+        "inferred_frame_mean_ms": 38.84,
+        "inferred_frame_p50_ms": 36.57,
+        "inferred_frame_p95_ms": 51.53,
+        "skipped_frame_mean_ms": 2.7
+      },
+      "tracks_count": 6,
+      "confirmed_count": 5,
+      "suspected_count": 0,
+      "normal_count": 1,
+      "tracks": [
+        {
+          "track_id": 1,
+          "detections": 80,
+          "avg_conf": 0.915,
+          "avg_overlap": 73.4,
+          "status": "CONFIRMED",
+          "best_crop_path": "reports/video_eval_crops\\videotesst2\\track_1_conf93.jpg"
+        },
+        {
+          "track_id": 2,
+          "detections": 80,
+          "avg_conf": 0.834,
+          "avg_overlap": 94.7,
+          "status": "CONFIRMED",
+          "best_crop_path": "reports/video_eval_crops\\videotesst2\\track_2_conf85.jpg"
+        },
+        {
+          "track_id": 3,
+          "detections": 80,
+          "avg_conf": 0.746,
+          "avg_overlap": 100.0,
+          "status": "CONFIRMED",
+          "best_crop_path": "reports/video_eval_crops\\videotesst2\\track_3_conf86.jpg"
+        },
+        {
+          "track_id": 4,
+          "detections": 80,
+          "avg_conf": 0.73,
+          "avg_overlap": 100.0,
+          "status": "CONFIRMED",
+          "best_crop_path": "reports/video_eval_crops\\videotesst2\\track_4_conf82.jpg"
+        },
+        {
+          "track_id": 5,
+          "detections": 80,
+          "avg_conf": 0.652,
+          "avg_overlap": 100.0,
+          "status": "CONFIRMED",
+          "best_crop_path": "reports/video_eval_crops\\videotesst2\\track_5_conf78.jpg"
+        },
+        {
+          "track_id": 8,
+          "detections": 71,
+          "avg_conf": 0.211,
+          "avg_overlap": 0.0,
+          "status": "NORMAL",
+          "best_crop_path": "reports/video_eval_crops\\videotesst2\\track_8_conf40.jpg"
+        }
+      ]
+    },
+    {
+      "video_path": "data/videos/video test3.mp4",
+      "basename": "video_test3",
+      "roi_config_path": "configs/roi_video_test3.json",
+      "roi_points": 7,
+      "roi_sha256": "529ee774742c5d8b5f6a7730dec484f85f0a72755f323e3f9e626b5ae00b9fd9",
+      "total_frames": 240,
+      "duration_sec": 10.0,
+      "fps_throughput": 59.4,
+      "latency_stats": {
+        "warmup_frame_ms": 198.68,
+        "steady_state_fps": 62.7,
+        "overall_fps": 59.4,
+        "tracker_mean_ms": 34.9,
+        "tracker_p50_ms": 32.2,
+        "tracker_p95_ms": 54.45,
+        "verifier_mean_ms": 2.58,
+        "verifier_p50_ms": 2.55,
+        "verifier_p95_ms": 3.07,
+        "inferred_frame_mean_ms": 41.1,
+        "inferred_frame_p50_ms": 38.63,
+        "inferred_frame_p95_ms": 60.28,
+        "skipped_frame_mean_ms": 2.9
+      },
+      "tracks_count": 10,
+      "confirmed_count": 6,
+      "suspected_count": 3,
+      "normal_count": 1,
+      "tracks": [
+        {
+          "track_id": 1,
+          "detections": 80,
+          "avg_conf": 0.911,
+          "avg_overlap": 98.0,
+          "status": "CONFIRMED",
+          "best_crop_path": "reports/video_eval_crops\\video_test3\\track_1_conf92.jpg"
+        },
+        {
+          "track_id": 2,
+          "detections": 80,
+          "avg_conf": 0.897,
+          "avg_overlap": 100.0,
+          "status": "CONFIRMED",
+          "best_crop_path": "reports/video_eval_crops\\video_test3\\track_2_conf92.jpg"
+        },
+        {
+          "track_id": 3,
+          "detections": 80,
+          "avg_conf": 0.854,
+          "avg_overlap": 100.0,
+          "status": "CONFIRMED",
+          "best_crop_path": "reports/video_eval_crops\\video_test3\\track_3_conf87.jpg"
+        },
+        {
+          "track_id": 4,
+          "detections": 80,
+          "avg_conf": 0.862,
+          "avg_overlap": 67.8,
+          "status": "CONFIRMED",
+          "best_crop_path": "reports/video_eval_crops\\video_test3\\track_4_conf89.jpg"
+        },
+        {
+          "track_id": 5,
+          "detections": 80,
+          "avg_conf": 0.761,
+          "avg_overlap": 100.0,
+          "status": "CONFIRMED",
+          "best_crop_path": "reports/video_eval_crops\\video_test3\\track_5_conf83.jpg"
+        },
+        {
+          "track_id": 6,
+          "detections": 80,
+          "avg_conf": 0.852,
+          "avg_overlap": 100.0,
+          "status": "CONFIRMED",
+          "best_crop_path": "reports/video_eval_crops\\video_test3\\track_6_conf92.jpg"
+        },
+        {
+          "track_id": 8,
+          "detections": 80,
+          "avg_conf": 0.415,
+          "avg_overlap": 0.0,
+          "status": "NORMAL",
+          "best_crop_path": "reports/video_eval_crops\\video_test3\\track_8_conf65.jpg"
+        },
+        {
+          "track_id": 9,
+          "detections": 53,
+          "avg_conf": 0.161,
+          "avg_overlap": 100.0,
+          "status": "SUSPECTED",
+          "best_crop_path": "reports/video_eval_crops\\video_test3\\track_9_conf34.jpg"
+        },
+        {
+          "track_id": 15,
+          "detections": 63,
+          "avg_conf": 0.251,
+          "avg_overlap": 100.0,
+          "status": "SUSPECTED",
+          "best_crop_path": "reports/video_eval_crops\\video_test3\\track_15_conf39.jpg"
+        },
+        {
+          "track_id": 17,
+          "detections": 32,
+          "avg_conf": 0.181,
+          "avg_overlap": 100.0,
+          "status": "SUSPECTED",
+          "best_crop_path": "reports/video_eval_crops\\video_test3\\track_17_conf42.jpg"
+        }
+      ]
+    }
+  ]
+}

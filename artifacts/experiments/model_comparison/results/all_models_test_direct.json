@@ -1,0 +1,118 @@
+{
+  "imgsz_960": {
+    "yolov8n_retrain_960": {
+      "model_name": "YOLOv8n (Retrain)",
+      "imgsz": 960,
+      "split": "test",
+      "images": 267,
+      "unique_base_stems": 146,
+      "instances": 718,
+      "precision": 0.8724,
+      "recall": 0.8091,
+      "f1": 0.8396,
+      "map50": 0.8738,
+      "map50_95": 0.6043,
+      "eval_time_sec": 33.83
+    },
+    "yolo11n_960": {
+      "model_name": "YOLO11n",
+      "imgsz": 960,
+      "split": "test",
+      "images": 267,
+      "unique_base_stems": 146,
+      "instances": 718,
+      "precision": 0.8581,
+      "recall": 0.8254,
+      "f1": 0.8414,
+      "map50": 0.8786,
+      "map50_95": 0.609,
+      "eval_time_sec": 33.54
+    },
+    "yolo26n_960": {
+      "model_name": "YOLO26n",
+      "imgsz": 960,
+      "split": "test",
+      "images": 267,
+      "unique_base_stems": 146,
+      "instances": 718,
+      "precision": 0.8539,
+      "recall": 0.8386,
+      "f1": 0.8462,
+      "map50": 0.8865,
+      "map50_95": 0.6356,
+      "eval_time_sec": 33.08
+    },
+    "yolo12n_960": {
+      "model_name": "YOLO12n",
+      "imgsz": 960,
+      "split": "test",
+      "images": 267,
+      "unique_base_stems": 146,
+      "instances": 718,
+      "precision": 0.8767,
+      "recall": 0.8024,
+      "f1": 0.8379,
+      "map50": 0.8636,
+      "map50_95": 0.6089,
+      "eval_time_sec": 45.89
+    }
+  },
+  "imgsz_640": {
+    "yolov8n_retrain_960": {
+      "model_name": "YOLOv8n (Retrain)",
+      "imgsz": 640,
+      "split": "test",
+      "images": 267,
+      "unique_base_stems": 146,
+      "instances": 718,
+      "precision": 0.8763,
+      "recall": 0.7795,
+      "f1": 0.8251,
+      "map50": 0.8393,
+      "map50_95": 0.5576,
+      "eval_time_sec": 17.29
+    },
+    "yolo11n_960": {
+      "model_name": "YOLO11n",
+      "imgsz": 640,
+      "split": "test",
+      "images": 267,
+      "unique_base_stems": 146,
+      "instances": 718,
+      "precision": 0.8371,
+      "recall": 0.8064,
+      "f1": 0.8215,
+      "map50": 0.8555,
+      "map50_95": 0.5734,
+      "eval_time_sec": 15.1
+    },
+    "yolo26n_960": {
+      "model_name": "YOLO26n",
+      "imgsz": 640,
+      "split": "test",
+      "images": 267,
+      "unique_base_stems": 146,
+      "instances": 718,
+      "precision": 0.8885,
+      "recall": 0.8099,
+      "f1": 0.8474,
+      "map50": 0.8633,
+      "map50_95": 0.5769,
+      "eval_time_sec": 14.19
+    },
+    "yolo12n_960": {
+      "model_name": "YOLO12n",
+      "imgsz": 640,
+      "split": "test",
+      "images": 267,
+      "unique_base_stems": 146,
+      "instances": 718,
+      "precision": 0.8638,
+      "recall": 0.7949,
+      "f1": 0.8279,
+      "map50": 0.8442,
+      "map50_95": 0.5727,
+      "eval_time_sec": 23.74
+    }
+  }
+}

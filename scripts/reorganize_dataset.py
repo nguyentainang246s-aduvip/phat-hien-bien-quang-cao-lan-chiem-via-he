@@ -73,7 +73,7 @@ def get_group_key(stem: str) -> str:
     return 'base_group:' + base.lower()
 
 
-def reorganize_dataset(src_dir_str: str = "datasets/v13", dst_dir_str: str = "datasets/v13_clean"):
+def reorganize_dataset(src_dir_str: str = "data/datasets/v13", dst_dir_str: str = "data/datasets/v13_clean"):
     src_dir = Path(src_dir_str)
     dst_dir = Path(dst_dir_str)
     

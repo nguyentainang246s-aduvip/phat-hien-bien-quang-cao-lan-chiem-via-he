@@ -2,7 +2,7 @@
 Script tinh toan ma bam tri giac (Perceptual Hash - dHash 64-bit)
 giua cac khung hinh cua 3 video test va toan bo anh trong tap huan luyen (train)
 de danh gia tinh doc lap cau truc anh toan cuc (global image structure).
-Xuat ket qua ra: reports/perceptual_hash_distances.csv
+Xuat ket qua ra: artifacts/evaluation/perceptual_hash_distances.csv
 """
 import os
 import sys
@@ -39,10 +39,10 @@ def main():
     print("=" * 75)
 
     train_patterns = [
-        "datasets/**/train/**/*.jpg",
-        "datasets/**/train/**/*.png",
-        "datasets/train/**/*.jpg",
-        "datasets/train/**/*.png"
+        "data/datasets/**/train/**/*.jpg",
+        "data/datasets/**/train/**/*.png",
+        "data/datasets/train/**/*.jpg",
+        "data/datasets/train/**/*.png"
     ]
     train_imgs = []
     for pat in train_patterns:
@@ -127,7 +127,7 @@ def main():
             print(f"    Frame gan nhat: Frame {closest_vid_pair[0]} ({closest_vid_pair[1]:.2f}s) voi {os.path.basename(closest_vid_pair[2])}")
 
     # Ghi file CSV
-    csv_out_path = "reports/perceptual_hash_distances.csv"
+    csv_out_path = "artifacts/evaluation/perceptual_hash_distances.csv"
     os.makedirs(os.path.dirname(csv_out_path), exist_ok=True)
     fieldnames = [
         "video_name", "video_path", "frame_index", "timestamp_sec",

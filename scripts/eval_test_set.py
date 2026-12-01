@@ -5,7 +5,7 @@ from ultralytics import YOLO
 
 def main():
     model_path = Path("models/best.pt")
-    data_yaml = Path("datasets/v13_clean/data.yaml")
+    data_yaml = Path("data/datasets/v13_clean/data.yaml")
     
     if not model_path.exists():
         print(f"Error: {model_path} does not exist!")
@@ -14,18 +14,18 @@ def main():
     print(f"[*] Loading model: {model_path}...")
     model = YOLO(str(model_path))
     
-    print(f"[*] Running independent test evaluation on {data_yaml} (split='test', imgsz=1280)...")
+    print(f"[*] Running independent test evaluation on {data_yaml} (split='test', imgsz=960)...")
     t0 = time.time()
     
     metrics = model.val(
         data=str(data_yaml),
         split="test",
-        imgsz=1280,
+        imgsz=960,
         batch=4,
         device="cpu",
         plots=True,
-        project="reports/test_evaluation",
-        name="test_v13_clean_local"
+        project="artifacts/evaluation/test_evaluation",
+        name="test_yolo26n_v13_clean_local"
     )
     
     t_elapsed = time.time() - t0

@@ -31,6 +31,10 @@ import argparse
 import time
 import cv2
 
+_SRC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "src")
+if _SRC_DIR not in sys.path:
+    sys.path.insert(0, _SRC_DIR)
+
 try:
     import yaml as _yaml
     def _load_settings(path: str = "configs/settings.yaml") -> dict:
@@ -580,7 +584,7 @@ def run_benchmark_mode(args):
         num_frames=args.max_frames if args.max_frames else 100
     )
     res = bench.run_benchmark(verbose=True)
-    report_file = args.report if hasattr(args, 'report') and args.report else "reports/benchmark_report.md"
+    report_file = args.report if hasattr(args, 'report') and args.report else "artifacts/evaluation/benchmark_report.md"
     bench.export_markdown_report(res, output_file=report_file)
 
 
@@ -620,10 +624,10 @@ Ví dụ sử dụng:
                         help="Thời gian cooldown cảnh báo lại cùng 1 vật thể (mặc định đọc từ settings.yaml: 60.0)")
     parser.add_argument("--max-frames", type=int, default=None,
                         help="Giới hạn số frames chạy (dùng cho đo đạc hiệu năng benchmark hoặc test)")
-    parser.add_argument("--report", type=str, default="reports/benchmark_report.md",
+    parser.add_argument("--report", type=str, default="artifacts/evaluation/benchmark_report.md",
                         help="Đường dẫn file xuất báo cáo Markdown khi chạy benchmark")
-    parser.add_argument("--evidence-dir", type=str, default="evidence",
-                        help="Thư mục lưu trữ hình ảnh bằng chứng (mặc định: evidence)")
+    parser.add_argument("--evidence-dir", type=str, default="artifacts/evidence",
+                        help="Thư mục lưu trữ hình ảnh bằng chứng (mặc định: artifacts/evidence)")
     parser.add_argument("--db", type=str, default="data/surveillance.db",
                         help="Đường dẫn tệp cơ sở dữ liệu SQLite (mặc định: data/surveillance.db)")
     parser.add_argument("--port", type=int, default=8501,

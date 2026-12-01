@@ -1,6 +1,6 @@
 # =============================================================================
 # ĐỒ ÁN TỐT NGHIỆP: PHÁT HIỆN BIỂN HIỆU/BIỂN QUẢNG CÁO LẤN CHIẾM VỈA HÈ QUA CCTV
-# SCRIPT HUẤN LUYỆN YOLOV8N TRÊN GOOGLE COLAB - BẢN DUY NHẤT 1 CELL (ALL-IN-ONE)
+# SCRIPT HUẤN LUYỆN YOLO26N TRÊN GOOGLE COLAB - BẢN DUY NHẤT 1 CELL (ALL-IN-ONE)
 # =============================================================================
 # HƯỚNG DẪN:
 #   1. Chọn GPU: Runtime -> Change runtime type -> T4 GPU.
@@ -25,7 +25,7 @@ print(f"[*] GPU khả dụng    : {torch.cuda.get_device_name(0) if torch.cuda.i
 print("=" * 70)
 
 # BƯỚC 2: Giải nén tập dữ liệu sạch v13_clean
-extract_dir = "/content/datasets/v13_clean"
+extract_dir = "/content/data/datasets/v13_clean"
 os.makedirs(extract_dir, exist_ok=True)
 zip_file = "/content/v13_clean.zip"
 
@@ -42,31 +42,32 @@ if os.path.exists(data_yaml):
 else:
     raise FileNotFoundError("Giải nén thất bại: Không tìm thấy data.yaml")
 
-# BƯỚC 3: Khởi tạo và Huấn luyện mô hình YOLOv8n chuẩn ĐATN
+# BƯỚC 3: Khởi tạo và Huấn luyện mô hình YOLO26n chuẩn ĐATN
 print("\n" + "=" * 70)
-print("[*] Bắt đầu huấn luyện YOLOv8n ở imgsz=1280, batch=8, EarlyStopping patience=20...")
+print("[*] Bắt đầu huấn luyện YOLO26n ở imgsz=960, batch=8, EarlyStopping patience=25...")
 print("=" * 70)
 
-model = YOLO("yolov8n.pt")
+model = YOLO("yolo26n.pt")
 
 results = model.train(
     data=data_yaml,
     epochs=100,
-    patience=20,
+    patience=25,
     batch=8,
-    imgsz=1280,
+    imgsz=960,
     optimizer="AdamW",
     lr0=0.002,
+    lrf=0.01,
     momentum=0.937,
     mosaic=1.0,
     close_mosaic=10,
     erasing=0.4,
-    seed=0,
+    seed=42,
     deterministic=True,
     device=0,
     amp=True,
-    project="runs/detect",
-    name="train_v13_clean",
+    project="artifacts/runs/detect",
+    name="yolo26n_960",
     save=True,
     plots=True
 )
@@ -85,10 +86,10 @@ best_model = YOLO(str(best_pt_path))
 test_results = best_model.val(
     data=data_yaml,
     split="test",
-    imgsz=1280,
+    imgsz=960,
     plots=True,
     project=str(train_save_dir.parent),
-    name="test_v13_clean"
+    name="test_yolo26n_960"
 )
 
 test_save_dir = Path(test_results.save_dir)
@@ -101,9 +102,9 @@ print(f"  • mAP@50                       : {test_results.results_dict.get('met
 print(f"  • mAP@50-95                    : {test_results.results_dict.get('metrics/mAP50-95(B)', 0):.4f}")
 print("=" * 70)
 
-# BƯỚC 5: Xuất mô hình sang định dạng ONNX
-print("\n[*] Đang xuất mô hình sang ONNX phục vụ chạy CPU...")
-best_model.export(format="onnx", imgsz=1280, dynamic=True, simplify=True)
+# BƯỚC 5: Xuất mô hình sang định dạng ONNX End-to-End NMS-Free
+print("\n[*] Đang xuất mô hình sang ONNX (End-to-End NMS-Free, Dynamic Shape) phục vụ chạy CPU...")
+best_model.export(format="onnx", imgsz=640, dynamic=True, simplify=True, nms=False)
 best_onnx_path = train_save_dir / "weights" / "best.onnx"
 
 # BƯỚC 6: Đóng gói artifacts và tải về máy

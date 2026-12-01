@@ -8,7 +8,7 @@ if PROJECT_ROOT not in sys.path:
 """
 ==============================================================================
 ĐỒ ÁN TỐT NGHIỆP: PHÁT HIỆN BIỂN HIỆU/BIỂN QUẢNG CÁO LẤN CHIẾM VỈA HÈ QUA CCTV
-TASK: 09 - Chạy thử nghiệm mô hình AI YOLOv8n trên Video (Milestone M2)
+TASK: 09 - Chạy thử nghiệm mô hình AI YOLO26n trên Video (Milestone M2)
 ==============================================================================
 """
 
@@ -25,20 +25,20 @@ from utils import FPSTracker, draw_fps_badge
 
 def run_yolo_demo():
     print("=" * 65)
-    print("BẮT ĐẦU TASK 09: KHỞI TẠO VÀ CHẠY THỬ MÔ HÌNH AI YOLOV8")
+    print("BẮT ĐẦU TASK 09: KHỞI TẠO VÀ CHẠY THỬ MÔ HÌNH AI YOLO26N")
     print("=" * 65)
     
-    # 1. NẠP MÔ HÌNH YOLOV8 NANO
-    # ultralytics sẽ tự động tải trọng số 'yolov8n.pt' (~6.2 MB) ở lần chạy đầu tiên
+    # 1. NẠP MÔ HÌNH YOLO26N NANO
+    # ultralytics sẽ tự động tải trọng số 'yolo26n.pt' (~5.3 MB) ở lần chạy đầu tiên
     try:
         from ultralytics import YOLO
     except ImportError:
         print("[LỖI] Chưa cài đặt thư viện ultralytics! Vui lòng chờ cài đặt hoàn tất.")
         return False
         
-    print("[+] Đang nạp mô hình YOLOv8n (Nano - phiên bản tối ưu nhẹ nhất)...")
-    model = YOLO("yolov8n.pt")
-    print("[OK] Đã nạp xong mô hình YOLOv8n thành công!")
+    print("[+] Đang nạp mô hình YOLO26n (Nano - phiên bản End-to-End tối ưu nhẹ nhất)...")
+    model = YOLO("yolo26n.pt")
+    print("[OK] Đã nạp xong mô hình YOLO26n thành công!")
 
     # 2. MỞ LUỒNG VIDEO BẰNG MODULE CAMERA
     video_path = "data/videos/sample_cctv.mp4"
@@ -50,7 +50,7 @@ def run_yolo_demo():
     reader = VideoReader(video_path)
     fps_tracker = FPSTracker(alpha=0.15)
     
-    window_name = "TASK 09 - YOLOv8n Object Detection (Nhan 'q' de thoat)"
+    window_name = "TASK 09 - YOLO26n Object Detection (Nhan 'q' de thoat)"
     cv2.namedWindow(window_name, cv2.WINDOW_NORMAL)
     cv2.resizeWindow(window_name, min(reader.width, 720), min(reader.height, 720))
 

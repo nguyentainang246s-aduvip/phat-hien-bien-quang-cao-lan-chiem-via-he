@@ -115,7 +115,7 @@ def main():
                         help="Đường dẫn trọng số YOLO (mặc định: models/best.pt)")
     parser.add_argument("--conf", type=float, default=0.25,
                         help="Ngưỡng tin cậy (mặc định: 0.25)")
-    parser.add_argument("--out-dir", type=str, default="reports/demo_results",
+    parser.add_argument("--out-dir", type=str, default="artifacts/evaluation/demo_results",
                         help="Thư mục lưu ảnh/video kết quả")
     parser.add_argument("--max-frames", type=int, default=150,
                         help="Giới hạn số frames khi xử lý video")

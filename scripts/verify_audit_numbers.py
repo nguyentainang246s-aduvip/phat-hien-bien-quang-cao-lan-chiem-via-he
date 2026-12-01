@@ -9,8 +9,8 @@ print("=" * 70)
 
 # 1. Compare Old v13 vs New v13_clean
 runs = [
-    ("Old v13", Path("runs/detect/train_v13/results.csv")),
-    ("Newest v13_clean", Path("reports/train_v13_clean/content/runs/detect/runs/detect/train_v13_clean/results.csv"))
+    ("Old v13", Path("artifacts/runs/detect/train_v13/results.csv")),
+    ("Newest v13_clean", Path("artifacts/evaluation/train_v13_clean/content/artifacts/runs/detect/artifacts/runs/detect/train_v13_clean/results.csv"))
 ]
 
 for name, path in runs:
@@ -30,11 +30,11 @@ for name, path in runs:
         print("-" * 50)
 
 # 2. Check test evaluation log
-log_path = Path("reports/test_evaluation/test_v13_clean_local")
+log_path = Path("artifacts/evaluation/test_evaluation/test_v13_clean_local")
 print("Local test eval directory exists:", log_path.exists())
 
 # 3. Check system evaluation on video
-sys_eval_path = Path("reports/system_eval_results.json")
+sys_eval_path = Path("artifacts/evaluation/system_eval_results.json")
 if sys_eval_path.exists():
     with open(sys_eval_path, "r", encoding="utf-8") as f:
         sys_data = json.load(f)

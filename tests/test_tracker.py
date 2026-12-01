@@ -4,6 +4,7 @@ Test suite cho module tracking/tracker.py (ByteTrack Object Tracking)
 
 import os
 import sys
+from pathlib import Path
 import cv2
 import numpy as np
 
@@ -21,7 +22,7 @@ def test_object_tracker():
     print("KIỂM THỬ MODULE TRACKING: OBJECT TRACKER (BYTETRACK)")
     print("=" * 60)
 
-    model_path = "models/best.pt" if os.path.exists("models/best.pt") else "yolov8n.pt"
+    model_path = "models/best.onnx" if os.path.exists("models/best.onnx") else ("models/best.pt" if os.path.exists("models/best.pt") else "yolo26n.pt")
     tracker = ObjectTracker(model_path=model_path, conf_threshold=0.20)
 
     # Đọc ảnh test

@@ -18,7 +18,8 @@ def test_detector():
     print("=" * 60)
     
     # 1. Khởi tạo detector
-    detector = YOLODetector(model_path="yolov8n.pt", conf_threshold=0.3)
+    model_path = "models/best.onnx" if os.path.exists("models/best.onnx") else ("models/best.pt" if os.path.exists("models/best.pt") else "yolo26n.pt")
+    detector = YOLODetector(model_path=model_path, conf_threshold=0.3)
     
     # 2. Đọc 1 frame từ video test
     video_path = "data/videos/sample_cctv.mp4"

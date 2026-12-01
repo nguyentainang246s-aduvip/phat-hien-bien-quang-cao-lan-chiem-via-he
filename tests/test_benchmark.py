@@ -34,7 +34,7 @@ class TestSystemBenchmark(unittest.TestCase):
 
     def test_export_report(self):
         results = self.bench.run_benchmark(verbose=False)
-        report_path = "reports/test_report.md"
+        report_path = "artifacts/evaluation/test_report.md"
         out = self.bench.export_markdown_report(results, output_file=report_path)
         self.assertTrue(os.path.exists(out))
         with open(out, "r", encoding="utf-8") as f:

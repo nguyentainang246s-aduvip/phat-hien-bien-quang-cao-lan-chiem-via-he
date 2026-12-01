@@ -2,8 +2,10 @@ import os
 import sys
 # Tự động trỏ về thư mục gốc của đồ án
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-if PROJECT_ROOT not in sys.path:
-    sys.path.insert(0, PROJECT_ROOT)
+SRC_DIR = os.path.join(PROJECT_ROOT, "src")
+for p in (SRC_DIR, PROJECT_ROOT):
+    if p not in sys.path:
+        sys.path.insert(0, p)
 
 """
 ==============================================================================
@@ -38,7 +40,7 @@ def run_tracking_demo(video_path: str = None, model_path: str = "models/best.pt"
         video_path = os.path.join(video_dir, files[0]) if files else "data/videos/sample_cctv.mp4"
 
     if not os.path.exists(model_path):
-        model_path = "yolov8n.pt"
+        model_path = "yolo26n.pt"
 
     # 2. Khởi tạo Tracker & VideoReader
     tracker = ObjectTracker(model_path=model_path, conf_threshold=0.20)

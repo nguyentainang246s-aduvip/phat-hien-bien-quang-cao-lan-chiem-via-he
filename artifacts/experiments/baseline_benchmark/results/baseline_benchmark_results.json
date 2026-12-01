@@ -1,0 +1,270 @@
+{
+  "benchmark_scope": "local_development_machine_only_not_edge_device",
+  "generated_at": "2026-11-11 21:45:14",
+  "machine": {
+    "os": "Windows-11-10.0.26200-SP0",
+    "cpu_name": "Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz",
+    "physical_cores": 4,
+    "logical_cores": 8,
+    "ram": "15.84 GB",
+    "python_version": "3.12.10",
+    "torch_version": "2.14.0+cpu",
+    "cuda_available": false,
+    "torch_num_threads": 4,
+    "onnxruntime_version": "1.30.0",
+    "ort_providers": [
+      "AzureExecutionProvider",
+      "CPUExecutionProvider"
+    ],
+    "ultralytics_version": "8.4.152"
+  },
+  "video": {
+    "path": "data/videos/videotesst2.mp4",
+    "width": 1280,
+    "height": 720,
+    "fps": 24.0,
+    "total_frames": 240
+  },
+  "roi_config": "configs/roi_videotesst2.json",
+  "protocol": {
+    "warmup_frames": 15,
+    "trials_per_config": 3,
+    "conf_threshold": 0.25,
+    "iou_threshold": 0.5,
+    "sync_playback": false
+  },
+  "results": [
+    {
+      "model_path": "models/best.onnx",
+      "model_label": "best.onnx (ORT FP32)",
+      "backend": "ONNX Runtime CPUExecutionProvider",
+      "imgsz": 640,
+      "file_size_mb": 12.87,
+      "detector_skip0": {
+        "trials": 3,
+        "frames_per_trial": 240,
+        "detections_per_trial": [
+          967,
+          967,
+          967
+        ],
+        "read_mean_ms": 2.21,
+        "pre_mean_ms": 3.29,
+        "infer_mean_ms": 31.3,
+        "post_mean_ms": 1.32,
+        "ai_e2e_mean_ms": 36.47,
+        "ai_e2e_std_ms": 1.49,
+        "ai_e2e_p50_ms": 34.08,
+        "ai_e2e_p95_ms": 45.2,
+        "ai_fps_mean": 27.45,
+        "ai_fps_std": 1.1
+      },
+      "pipeline_skip0": {
+        "trials": 3,
+        "frames_total": 240,
+        "inferred_frames": 240,
+        "skipped_frames": 0,
+        "track_mean_ms": 44.52,
+        "logic_mean_ms": 2.15,
+        "infer_frame_mean_ms": 49.2,
+        "infer_frame_std_ms": 3.74,
+        "infer_frame_p50_ms": 45.06,
+        "infer_frame_p95_ms": 69.39,
+        "skipped_frame_mean_ms": 0.0,
+        "pipeline_fps_mean": 20.41,
+        "pipeline_fps_std": 1.62,
+        "effective_ai_hz_mean": 20.41
+      },
+      "pipeline_skip2": {
+        "trials": 3,
+        "frames_total": 240,
+        "inferred_frames": 80,
+        "skipped_frames": 160,
+        "track_mean_ms": 54.47,
+        "logic_mean_ms": 1.64,
+        "infer_frame_mean_ms": 59.48,
+        "infer_frame_std_ms": 8.0,
+        "infer_frame_p50_ms": 52.08,
+        "infer_frame_p95_ms": 98.47,
+        "skipped_frame_mean_ms": 2.85,
+        "pipeline_fps_mean": 46.57,
+        "pipeline_fps_std": 6.17,
+        "effective_ai_hz_mean": 15.52
+      }
+    },
+    {
+      "model_path": "models/best.onnx",
+      "model_label": "best.onnx (ORT FP32)",
+      "backend": "ONNX Runtime CPUExecutionProvider",
+      "imgsz": 960,
+      "file_size_mb": 12.87,
+      "detector_skip0": {
+        "trials": 3,
+        "frames_per_trial": 240,
+        "detections_per_trial": [
+          1354,
+          1354,
+          1354
+        ],
+        "read_mean_ms": 2.54,
+        "pre_mean_ms": 8.1,
+        "infer_mean_ms": 84.71,
+        "post_mean_ms": 1.84,
+        "ai_e2e_mean_ms": 95.35,
+        "ai_e2e_std_ms": 2.98,
+        "ai_e2e_p50_ms": 89.67,
+        "ai_e2e_p95_ms": 126.44,
+        "ai_fps_mean": 10.49,
+        "ai_fps_std": 0.33
+      },
+      "pipeline_skip0": {
+        "trials": 3,
+        "frames_total": 240,
+        "inferred_frames": 240,
+        "skipped_frames": 0,
+        "track_mean_ms": 105.91,
+        "logic_mean_ms": 3.16,
+        "infer_frame_mean_ms": 111.97,
+        "infer_frame_std_ms": 3.97,
+        "infer_frame_p50_ms": 102.91,
+        "infer_frame_p95_ms": 173.71,
+        "skipped_frame_mean_ms": 0.0,
+        "pipeline_fps_mean": 8.94,
+        "pipeline_fps_std": 0.32,
+        "effective_ai_hz_mean": 8.94
+      },
+      "pipeline_skip2": {
+        "trials": 3,
+        "frames_total": 240,
+        "inferred_frames": 80,
+        "skipped_frames": 160,
+        "track_mean_ms": 122.67,
+        "logic_mean_ms": 2.16,
+        "infer_frame_mean_ms": 128.12,
+        "infer_frame_std_ms": 12.05,
+        "infer_frame_p50_ms": 110.5,
+        "infer_frame_p95_ms": 236.37,
+        "skipped_frame_mean_ms": 2.94,
+        "pipeline_fps_mean": 22.51,
+        "pipeline_fps_std": 1.95,
+        "effective_ai_hz_mean": 7.5
+      }
+    },
+    {
+      "model_path": "models/best.pt",
+      "model_label": "best.pt (PyTorch FP32)",
+      "backend": "PyTorch CPU",
+      "imgsz": 640,
+      "file_size_mb": 6.64,
+      "detector_skip0": {
+        "trials": 3,
+        "frames_per_trial": 240,
+        "detections_per_trial": [
+          967,
+          967,
+          967
+        ],
+        "read_mean_ms": 2.44,
+        "pre_mean_ms": 2.48,
+        "infer_mean_ms": 60.49,
+        "post_mean_ms": 1.21,
+        "ai_e2e_mean_ms": 64.87,
+        "ai_e2e_std_ms": 25.41,
+        "ai_e2e_p50_ms": 48.65,
+        "ai_e2e_p95_ms": 105.95,
+        "ai_fps_mean": 16.88,
+        "ai_fps_std": 5.64
+      },
+      "pipeline_skip0": {
+        "trials": 3,
+        "frames_total": 240,
+        "inferred_frames": 240,
+        "skipped_frames": 0,
+        "track_mean_ms": 50.42,
+        "logic_mean_ms": 2.15,
+        "infer_frame_mean_ms": 55.07,
+        "infer_frame_std_ms": 2.36,
+        "infer_frame_p50_ms": 51.49,
+        "infer_frame_p95_ms": 70.86,
+        "skipped_frame_mean_ms": 0.0,
+        "pipeline_fps_mean": 18.18,
+        "pipeline_fps_std": 0.8,
+        "effective_ai_hz_mean": 18.18
+      },
+      "pipeline_skip2": {
+        "trials": 3,
+        "frames_total": 240,
+        "inferred_frames": 80,
+        "skipped_frames": 160,
+        "track_mean_ms": 50.55,
+        "logic_mean_ms": 1.5,
+        "infer_frame_mean_ms": 55.15,
+        "infer_frame_std_ms": 0.86,
+        "infer_frame_p50_ms": 51.94,
+        "infer_frame_p95_ms": 75.7,
+        "skipped_frame_mean_ms": 2.6,
+        "pipeline_fps_mean": 49.7,
+        "pipeline_fps_std": 0.74,
+        "effective_ai_hz_mean": 16.57
+      }
+    },
+    {
+      "model_path": "models/best.pt",
+      "model_label": "best.pt (PyTorch FP32)",
+      "backend": "PyTorch CPU",
+      "imgsz": 960,
+      "file_size_mb": 6.64,
+      "detector_skip0": {
+        "trials": 3,
+        "frames_per_trial": 240,
+        "detections_per_trial": [
+          1354,
+          1354,
+          1354
+        ],
+        "read_mean_ms": 2.73,
+        "pre_mean_ms": 7.03,
+        "infer_mean_ms": 96.87,
+        "post_mean_ms": 1.32,
+        "ai_e2e_mean_ms": 105.98,
+        "ai_e2e_std_ms": 33.94,
+        "ai_e2e_p50_ms": 85.53,
+        "ai_e2e_p95_ms": 181.43,
+        "ai_fps_mean": 10.01,
+        "ai_fps_std": 2.71
+      },
+      "pipeline_skip0": {
+        "trials": 3,
+        "frames_total": 240,
+        "inferred_frames": 240,
+        "skipped_frames": 0,
+        "track_mean_ms": 116.77,
+        "logic_mean_ms": 3.1,
+        "infer_frame_mean_ms": 122.48,
+        "infer_frame_std_ms": 5.97,
+        "infer_frame_p50_ms": 114.43,
+        "infer_frame_p95_ms": 164.82,
+        "skipped_frame_mean_ms": 0.0,
+        "pipeline_fps_mean": 8.18,
+        "pipeline_fps_std": 0.39,
+        "effective_ai_hz_mean": 8.18
+      },
+      "pipeline_skip2": {
+        "trials": 3,
+        "frames_total": 240,
+        "inferred_frames": 80,
+        "skipped_frames": 160,
+        "track_mean_ms": 111.8,
+        "logic_mean_ms": 2.22,
+        "infer_frame_mean_ms": 117.03,
+        "infer_frame_std_ms": 5.95,
+        "infer_frame_p50_ms": 110.01,
+        "infer_frame_p95_ms": 154.64,
+        "skipped_frame_mean_ms": 2.61,
+        "pipeline_fps_mean": 24.58,
+        "pipeline_fps_std": 1.17,
+        "effective_ai_hz_mean": 8.19
+      }
+    }
+  ]
+}

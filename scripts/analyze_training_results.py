@@ -2,7 +2,7 @@ import csv
 import sys
 from pathlib import Path
 
-csv_path = Path("reports/train_v13_clean/content/runs/detect/runs/detect/train_v13_clean/results.csv")
+csv_path = Path("artifacts/evaluation/train_v13_clean/content/artifacts/runs/detect/artifacts/runs/detect/train_v13_clean/results.csv")
 if not csv_path.exists():
     print(f"Error: {csv_path} not found")
     sys.exit(1)

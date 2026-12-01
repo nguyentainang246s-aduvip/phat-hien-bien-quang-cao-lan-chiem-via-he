@@ -1,0 +1,128 @@
+{
+  "created_at": "2026-11-16T06:55:00+07:00",
+  "dataset": "datasets/v13_clean",
+  "train_images": 2140,
+  "val_images": 267,
+  "val_instances": 724,
+  "train_config": {
+    "imgsz": 960,
+    "epochs": 100,
+    "patience": 25,
+    "batch": 8,
+    "seed": 42,
+    "hardware": "Tesla T4 (Google Colab)"
+  },
+  "models": [
+    {
+      "model": "YOLOv8n (Retrain Baseline)",
+      "weights": "yolov8n.pt",
+      "run_name": "yolov8n_retrain_960",
+      "architecture": "Standard C2f + Decoupled Head + DFL + NMS",
+      "epochs_completed": 100,
+      "time_hours": 1.871,
+      "params_M": 3.138,
+      "gflops_640": 8.75,
+      "gflops_960": 19.69,
+      "pt_size_mb": 6.56,
+      "metrics_640": {
+        "precision": 0.8945,
+        "recall": 0.785,
+        "map50": 0.8487,
+        "map50_95": 0.5791,
+        "onnx_map50_95": 0.5752,
+        "onnx_cpu_latency_ms": 115.0,
+        "onnx_cpu_fps": 8.7
+      },
+      "metrics_960": {
+        "precision": 0.8502,
+        "recall": 0.8246,
+        "map50": 0.8778,
+        "map50_95": 0.6241,
+        "onnx_map50_95": 0.6231,
+        "onnx_cpu_latency_ms": 271.7,
+        "onnx_cpu_fps": 3.68
+      }
+    },
+    {
+      "model": "YOLO11n",
+      "weights": "yolo11n.pt",
+      "run_name": "yolo11n_960",
+      "architecture": "C3k2 Blocks + C2PSA Spatial Attention + Decoupled Head + DFL + NMS",
+      "epochs_completed": 100,
+      "best_epoch": 79,
+      "time_hours": 1.717,
+      "params_M": 2.59,
+      "gflops_640": 6.5,
+      "gflops_960": 14.8,
+      "pt_size_mb": 5.48,
+      "metrics_960": {
+        "precision": 0.8836,
+        "recall": 0.8218,
+        "map50": 0.8888,
+        "map50_95": 0.6253
+      }
+    },
+    {
+      "model": "YOLO26n (NMS Mode)",
+      "weights": "yolo26n.pt",
+      "run_name": "yolo26n_960",
+      "architecture": "DFL-Free + ProgLoss + STAL + Standard NMS",
+      "epochs_completed": 82,
+      "best_epoch": 57,
+      "time_hours": 1.87,
+      "params_M": 2.504,
+      "gflops_640": 5.89,
+      "gflops_960": 12.3,
+      "pt_size_mb": 5.44,
+      "metrics_640": {
+        "precision": 0.8675,
+        "recall": 0.7928,
+        "map50": 0.8538,
+        "map50_95": 0.5705,
+        "onnx_map50_95": 0.5697,
+        "onnx_cpu_latency_ms": 77.5,
+        "onnx_cpu_fps": 12.9
+      },
+      "metrics_960": {
+        "precision": 0.8675,
+        "recall": 0.826,
+        "map50": 0.8807,
+        "map50_95": 0.6269,
+        "onnx_map50_95": 0.6288,
+        "onnx_cpu_latency_ms": 185.9,
+        "onnx_cpu_fps": 5.38
+      }
+    },
+    {
+      "model": "YOLO26n (E2E NMS-Free)",
+      "weights": "yolo26n.pt",
+      "run_name": "yolo26n_960",
+      "architecture": "Dual-Head End-to-End NMS-Free + DFL-Free",
+      "epochs_completed": 82,
+      "best_epoch": 57,
+      "time_hours": 1.87,
+      "params_M": 2.504,
+      "gflops_640": 5.89,
+      "gflops_960": 12.3,
+      "pt_size_mb": 5.44,
+      "metrics_640": {
+        "precision": 0.8537,
+        "recall": 0.7749,
+        "map50": 0.8333,
+        "map50_95": 0.5536,
+        "onnx_map50_95": 0.5504,
+        "onnx_cpu_latency_ms": 75.0,
+        "onnx_cpu_fps": 13.33
+      },
+      "metrics_960": {
+        "precision": 0.845,
+        "recall": 0.804,
+        "map50": 0.8583,
+        "map50_95": 0.6065,
+        "onnx_map50_95": 0.6123,
+        "onnx_cpu_latency_ms": 180.0,
+        "onnx_cpu_fps": 5.56
+      }
+    }
+  ]
+}

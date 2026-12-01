@@ -15,11 +15,11 @@ camera:
   buffer_flush: true           # Kích hoạt background thread flush buffer (Zero Latency)
 
 detector:
-  model_path: "models/best.pt" # Trọng số YOLOv8n Version 13 Clean đã huấn luyện (6.64 MB, mAP50 90.44% trên Test)
-  onnx_path: "models/best.onnx" # Bản xuất tối ưu ONNX Runtime Version 13 Clean (12.87 MB, Dynamic Shape)
+  model_path: "models/best.pt" # Trọng số YOLO26n Version 13 Clean đã huấn luyện (5.44 MB, mAP50 88.65% @960 trên Test)
+  onnx_path: "models/best.onnx" # Bản xuất tối ưu ONNX Runtime YOLO26n End-to-End NMS-Free (10.10 MB, Dynamic Shape [batch,300,6])
   imgsz: 640                   # Kích thước ảnh chuẩn khi suy luận (640x640 tối ưu cho CPU)
   conf_threshold: 0.25         # Ngưỡng tin cậy tối thiểu cho bounding box
-  iou_threshold: 0.50          # Ngưỡng Non-Maximum Suppression (NMS)
+  iou_threshold: 0.50          # Ngưỡng IoU (dùng cho ByteTrack / nhánh raw; nhánh End-to-End YOLO26n tự khử trùng lặp)
   device: "cpu"                # 'cpu' hoặc 'cuda:0'
 
 performance:
@@ -83,7 +83,7 @@ enhancements:
     conf_outside_roi: 0.45     # Ngưỡng khắt khe ngoài ROI (tối đa hóa Precision, triệt tiêu báo động giả)
 
 evidence:
-  base_dir: "evidence"
+  base_dir: "artifacts/evidence"
   save_crop: true              # Lưu ảnh cận cảnh phóng to biển hiệu
   save_full: true              # Lưu ảnh toàn cảnh có đóng dấu tem pháp lý (Watermark)
   format: "jpg"

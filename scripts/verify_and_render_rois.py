@@ -4,7 +4,7 @@ import os
 import numpy as np
 
 def main():
-    out_dir = "reports/figures/tuan_4_8"
+    out_dir = "artifacts/evaluation/figures/tuan_4_8"
     os.makedirs(out_dir, exist_ok=True)
 
     mapping = [

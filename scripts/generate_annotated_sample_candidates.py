@@ -4,7 +4,7 @@
 Tác vụ: Sinh tập hợp các mẫu ảnh gán nhãn chuẩn YOLO (5 cột: class_id cx cy w h)
 Mục tiêu: Cung cấp bộ sưu tập đa dạng các góc quay, bối cảnh, ánh sáng
 để người dùng dễ dàng lựa chọn mẫu ưng ý nhất chèn vào báo cáo.
-Lưu vào: reports/figures/annotated_samples/
+Lưu vào: artifacts/evaluation/figures/annotated_samples/
 ==============================================================================
 """
 
@@ -18,9 +18,9 @@ if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
-TRAIN_IMG_DIR = ROOT_DIR / "datasets/v13_clean/train/images"
-TRAIN_LBL_DIR = ROOT_DIR / "datasets/v13_clean/train/labels"
-OUT_DIR = ROOT_DIR / "reports/figures/annotated_samples"
+TRAIN_IMG_DIR = ROOT_DIR / "data/datasets/v13_clean/train/images"
+TRAIN_LBL_DIR = ROOT_DIR / "data/datasets/v13_clean/train/labels"
+OUT_DIR = ROOT_DIR / "artifacts/evaluation/figures/annotated_samples"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
 CANDIDATES = [
@@ -149,7 +149,7 @@ def generate_all():
         
         # Sao chép mẫu 01 (CCTV Thanh Xuân rất đẹp và chuẩn) làm mẫu mặc định cho roboflow_sample_annotated.jpg
         best_default = OUT_DIR / "sample_01_cctv_thanh_xuan.jpg"
-        target_default = ROOT_DIR / "reports/figures/roboflow_sample_annotated.jpg"
+        target_default = ROOT_DIR / "artifacts/evaluation/figures/roboflow_sample_annotated.jpg"
         if best_default.exists():
             import shutil
             shutil.copyfile(str(best_default), str(target_default))
