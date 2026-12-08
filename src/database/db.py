@@ -6,12 +6,27 @@ TASK: 24 - Xây dựng Module database/db.py (Quản lý CSDL SQLite)
 ==============================================================================
 """
 
+import hashlib
 import logging
 import os
 import sqlite3
 from datetime import datetime
 
 logger = logging.getLogger(__name__)
+
+
+def _compute_sha256(filepath: str) -> str:
+    """Tính mã băm SHA-256 của tệp vật lý (trả về chuỗi rỗng nếu tệp chưa tồn tại)."""
+    if not filepath or not os.path.isfile(filepath):
+        return ""
+    h = hashlib.sha256()
+    try:
+        with open(filepath, "rb") as f:
+            while chunk := f.read(65536):
+                h.update(chunk)
+        return h.hexdigest()
+    except Exception:
+        return ""
 
 
 class ViolationDatabase:
@@ -25,20 +40,24 @@ class ViolationDatabase:
         self.init_tables()
 
     def get_connection(self):
-        """Tạo kết nối SQLite với Row Factory để truy vấn dạng dict và kích hoạt WAL Mode."""
+        """Tạo kết nối SQLite với Row Factory và busy_timeout chống lỗi database is locked khi đa tiến trình."""
         conn = sqlite3.connect(self.db_path, timeout=10.0)
         conn.row_factory = sqlite3.Row
         try:
-            conn.execute("PRAGMA journal_mode=WAL;")
+            conn.execute("PRAGMA busy_timeout=10000;")
             conn.execute("PRAGMA synchronous=NORMAL;")
         except Exception as e:
-            logger.warning("Không thể kích hoạt SQLite WAL mode (%s). Tiếp tục với chế độ mặc định.", e)
+            logger.warning("Không thể thiết lập PRAGMA SQLite (%s).", e)
         return conn
 
     def init_tables(self):
-        """Khởi tạo bảng violations và index nếu chưa tồn tại."""
+        """Khởi tạo bảng violations, kích hoạt WAL Mode 1 lần và tự động migrate cột mới."""
         conn = self.get_connection()
         try:
+            try:
+                conn.execute("PRAGMA journal_mode=WAL;")
+            except Exception as e:
+                logger.warning("Không thể kích hoạt SQLite WAL mode (%s).", e)
             cursor = conn.cursor()
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS violations (
@@ -60,6 +79,8 @@ class ViolationDatabase:
                     reviewed_at DATETIME DEFAULT NULL,
                     full_image_path TEXT,
                     crop_image_path TEXT,
+                    raw_image_path TEXT DEFAULT '',
+                    evidence_sha256 TEXT DEFAULT '',
                     created_at DATETIME DEFAULT (datetime('now', 'localtime'))
                 )
             """)
@@ -79,7 +100,9 @@ class ViolationDatabase:
                 ("status", "TEXT DEFAULT 'pending'"),
                 ("reviewed_by", "TEXT DEFAULT NULL"),
                 ("dismiss_reason", "TEXT DEFAULT NULL"),
-                ("reviewed_at", "DATETIME DEFAULT NULL")
+                ("reviewed_at", "DATETIME DEFAULT NULL"),
+                ("raw_image_path", "TEXT DEFAULT ''"),
+                ("evidence_sha256", "TEXT DEFAULT ''"),
             ]
             
             for col_name, col_type in new_columns:
@@ -96,24 +119,20 @@ class ViolationDatabase:
                          confidence: float, overlap_pct: float, 
                          full_image_path: str, crop_image_path: str = "",
                          violation_type: str = "lan_chiem_via_he",
-                         bbox: tuple = None, sidewalk_index: int = 1) -> int:
+                         bbox: tuple = None, sidewalk_index: int = 1,
+                         raw_image_path: str = "", evidence_sha256: str = "") -> int:
         """
-        Ghi một bản ghi vi phạm mới vào CSDL.
-        
-        Args:
-            bbox: Tọa độ bounding box (x1, y1, x2, y2) tại thời điểm vi phạm
-            sidewalk_index: Chỉ số vỉa hè bị lấn chiếm (1, 2, ...)
-            
-        Returns:
-            int: ID của bản ghi vừa thêm
+        Ghi một bản ghi vi phạm mới vào CSDL kèm mã băm toàn vẹn chứng cứ SHA-256.
         """
         x1, y1, x2, y2 = bbox if bbox else (0, 0, 0, 0)
+        computed_hash = evidence_sha256 or _compute_sha256(full_image_path)
         sql = """
             INSERT INTO violations (
                 camera_id, track_id, timestamp, violation_type, 
                 confidence, overlap_pct, full_image_path, crop_image_path,
-                bbox_x1, bbox_y1, bbox_x2, bbox_y2, sidewalk_index
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                bbox_x1, bbox_y1, bbox_x2, bbox_y2, sidewalk_index,
+                raw_image_path, evidence_sha256
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """
         conn = self.get_connection()
         try:
@@ -122,12 +141,60 @@ class ViolationDatabase:
                 camera_id, track_id, timestamp, violation_type,
                 round(confidence, 2), round(overlap_pct, 1),
                 full_image_path, crop_image_path,
-                x1, y1, x2, y2, sidewalk_index
+                x1, y1, x2, y2, sidewalk_index,
+                raw_image_path or "", computed_hash
             ))
             conn.commit()
             return cursor.lastrowid
         finally:
             conn.close()
+
+    def verify_evidence_integrity(self, violation_id: int) -> dict:
+        """Đối chiếu mã băm SHA-256 của ảnh bằng chứng trên đĩa với mã băm gốc lưu trong CSDL."""
+        conn = self.get_connection()
+        try:
+            cursor = conn.cursor()
+            cursor.execute(
+                "SELECT id, full_image_path, raw_image_path, evidence_sha256 FROM violations WHERE id = ?",
+                (violation_id,),
+            )
+            row = cursor.fetchone()
+        finally:
+            conn.close()
+
+        if not row:
+            return {"found": False, "valid": False, "reason": "RECORD_NOT_FOUND"}
+
+        full_path = row["full_image_path"] or ""
+        stored_hash = row["evidence_sha256"] or ""
+        if not full_path or not os.path.isfile(full_path):
+            return {
+                "found": True,
+                "valid": False,
+                "reason": "FILE_MISSING",
+                "full_image_path": full_path,
+                "stored_sha256": stored_hash,
+                "actual_sha256": "",
+            }
+        actual_hash = _compute_sha256(full_path)
+        if not stored_hash:
+            return {
+                "found": True,
+                "valid": False,
+                "reason": "NO_HASH_RECORDED",
+                "full_image_path": full_path,
+                "stored_sha256": "",
+                "actual_sha256": actual_hash,
+            }
+        is_ok = (actual_hash == stored_hash)
+        return {
+            "found": True,
+            "valid": is_ok,
+            "reason": "VERIFIED_INTACT" if is_ok else "HASH_MISMATCH_TAMPERED",
+            "full_image_path": full_path,
+            "stored_sha256": stored_hash,
+            "actual_sha256": actual_hash,
+        }
 
     def is_duplicate_violation(self, camera_id: str, bbox: tuple, time_window_minutes: int = None) -> bool:
         """
@@ -156,7 +223,7 @@ class ViolationDatabase:
                   AND ABS(bbox_x2 - ?) <= ?
                   AND ABS(bbox_y2 - ?) <= ?
                   AND (
-                      (status IN ('pending', 'confirmed') AND DATE(timestamp) = DATE('now', 'localtime'))
+                      status IN ('pending', 'confirmed')
                       OR (status = 'dismissed' AND COALESCE(reviewed_at, timestamp) >= datetime('now', 'localtime', ?))
                   )
             """, (

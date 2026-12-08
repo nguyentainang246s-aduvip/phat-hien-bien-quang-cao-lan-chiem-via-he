@@ -31,6 +31,7 @@ desktop.ini
 data/surveillance.db
 artifacts/evidence/records/
 artifacts/evidence/crops/
+artifacts/evidence/raw/
 
 # Model trùng lặp (chỉ giữ models/best.pt & models/best.onnx)
 models/best (*).pt

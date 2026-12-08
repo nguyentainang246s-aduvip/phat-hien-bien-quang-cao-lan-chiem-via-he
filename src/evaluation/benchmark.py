@@ -20,13 +20,19 @@ if hasattr(sys.stdout, 'reconfigure'):
 if hasattr(sys.stderr, 'reconfigure'):
     sys.stderr.reconfigure(encoding='utf-8')
 
-sys.path.insert(0, os.path.abspath("."))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from camera import StreamReader
 from roi import ROIManager
-from tracking import ObjectTracker, TemporalVerifier, TrackState
-from violation import ViolationChecker
-from utils import FPSTracker, mask_source_url
+from utils import (
+    FPSTracker,
+    mask_source_url,
+    load_settings,
+    resolve_model_path,
+    build_tracker_from_settings,
+    build_checker_from_settings,
+    build_verifier_from_settings,
+)
 
 
 class SystemBenchmark:
@@ -175,21 +181,19 @@ class SystemBenchmark:
             print(f"   • Số khung hình đo   : {self.num_frames} frames")
             print("=" * 78)
 
-        # Khởi tạo các module đồng bộ chuẩn settings.yaml
+        # Khởi tạo các module đồng bộ 100% chuẩn settings.yaml
+        cfg = load_settings()
         reader = StreamReader(self.source)
         roi_mgr = ROIManager(self.config_path)
-        tracker = ObjectTracker(model_path=self.model_path, conf_threshold=0.25, imgsz=640)
-        checker = ViolationChecker(threshold=0.30, ground_contact_rule=True)
-        verifier = TemporalVerifier(
-            confirm_frames=20,
-            confirm_seconds=3.0,
-            cooldown_seconds=60.0,
-            min_stationary_seconds=2.0,
-            source_fps=reader.fps
-        )
-
-        # ISSUE 01 FIX: Validate & auto-scale ROI theo resolution video thực tế
         roi_mgr.validate_resolution(reader.width, reader.height)
+        tracker = build_tracker_from_settings(
+            cfg,
+            model_path=self.model_path,
+            roi_polygons=roi_mgr.polygons,
+            effective_fps=reader.fps,
+        )
+        checker = build_checker_from_settings(cfg)
+        verifier = build_verifier_from_settings(cfg, source_fps=reader.fps)
 
         # Danh sách chứa thời gian từng công đoạn (miliseconds)
         latencies_read = []

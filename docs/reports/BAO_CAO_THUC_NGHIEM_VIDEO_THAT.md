@@ -1,8 +1,8 @@
 # BÁO CÁO ĐÁNH GIÁ CHẤT LƯỢNG TOÀN HỆ THỐNG TRÊN VIDEO THỰC TẾ (SYSTEM-LEVEL METRICS)
 
-> **Thời gian chạy kiểm thử:** 2026-11-29 11:57:46  
+> **Thời gian chạy kiểm thử:** 2026-12-08 21:56:09  
 > **Người thực hiện:** Nguyễn Đức Tài Năng (ĐATN 20224083)  
-> **Cơ chế đo đạc:** Chạy tự động từ `evaluation/evaluate_videos.py`, đối chiếu với `configs/video_ground_truth.json` và trích xuất `reports/system_eval_results.json`.
+> **Cơ chế đo đạc:** Chạy tự động từ `src/evaluation/evaluate_videos.py`, đối chiếu với `configs/video_ground_truth.json` và trích xuất `artifacts/evaluation/system_eval_results.json`.
 
 ---
 
@@ -12,9 +12,9 @@
 | :--- | :--- | :--- |
 | **Hệ thống thử nghiệm** | CPU Intel64 Family 6 Model 165 Stepping 2, GenuineIntel (Windows-11-10.0.26300-SP0) | Tối ưu hóa suy luận trên CPU phổ thông |
 | **Engine suy luận AI** | ONNX Runtime 1.30.0 (CPU AVX2 ExecutionProvider) | `models/best.onnx` (YOLO26n E2E FP32, Imgsz: 640px) |
-| **Thuật toán bám vết** | ByteTrack (`bytetrack.yaml`) | Gán mã định danh ổn định theo thời gian |
+| **Thuật toán bám vết** | ByteTrack (`configs/bytetrack_custom.yaml`) + Hysteresis & Spatial Adaptive | Đồng bộ 100% cấu hình `configs/settings.yaml` |
 | **Quy tắc hình học không gian** | Overlap $\ge 30\%$ + Tiếp đất chân đế 3 điểm | Loại trừ biển treo trên cao |
-| **Bộ lọc chuỗi thời gian** | `confirm_seconds = 3.0s` (cửa sổ trượt 1.0s $\le 50\text{px}$) | Loại trừ người bê biển đi ngang & rung lắc |
+| **Bộ lọc chuỗi thời gian** | `confirm_seconds = 3.0s` (cửa sổ trượt 1.0s $\le 40\text{px}$) | Chặn hộp ảo Coasting & loại trừ người bê biển |
 | **Số video thực nghiệm** | **3 video clip CCTV đường phố Hà Nội (720 frames, 30.0s)** | Dữ liệu video thực tế ngoài đời |
 
 ---
@@ -22,8 +22,8 @@
 ## 2. Kết Quả Chi Tiết Từng Video Thực Địa
 
 ### Video: `data/videos/video test.mp4`
-* **Độ dài:** 240 frames (10.0 giây) &bull; **Tốc độ thông lượng:** **62.7 FPS**
-* **Phân tích độ trễ:** AI+Tracker Mean = 32.49 ms (p50: 31.58 ms, p95: 41.95 ms); Verifier Mean = 1.75 ms; Tổng khung hình infer = 37.95 ms (Frame khởi động: 247.99 ms)
+* **Độ dài:** 240 frames (10.0 giây) &bull; **Tốc độ thông lượng:** **51.8 FPS**
+* **Phân tích độ trễ:** AI+Tracker Mean = 40.56 ms (p50: 36.85 ms, p95: 55.30 ms); Verifier Mean = 2.40 ms; Tổng khung hình infer = 46.97 ms (Frame khởi động: 279.59 ms)
 * **Kết quả:** **4 Vi phạm (Confirmed)** | **2 Nghi vấn (Suspected)** | **1 Hợp lệ (Normal)**
 
 | Track ID | Số frames | Độ tin cậy TB | % Lấn chiếm TB | Kết luận Hệ thống | File ảnh Crop |
@@ -31,17 +31,17 @@
 | **#1** | 80 | 88.6% | 100.0% | `CONFIRMED` | `track_1_conf89.jpg` |
 | **#2** | 80 | 87.9% | 79.2% | `CONFIRMED` | `track_2_conf89.jpg` |
 | **#3** | 80 | 84.6% | 100.0% | `CONFIRMED` | `track_3_conf89.jpg` |
-| **#4** | 76 | 68.8% | 100.0% | `CONFIRMED` | `track_4_conf88.jpg` |
+| **#4** | 76 | 68.7% | 100.0% | `CONFIRMED` | `track_4_conf88.jpg` |
 | **#5** | 80 | 55.8% | 10.1% | `NORMAL` | `track_5_conf77.jpg` |
-| **#13** | 59 | 22.3% | 100.0% | `SUSPECTED` | `track_13_conf48.jpg` |
+| **#13** | 47 | 25.1% | 100.0% | `SUSPECTED` | `track_13_conf48.jpg` |
 | **#17** | 4 | 79.9% | 100.0% | `SUSPECTED` | `track_17_conf88.jpg` |
 
 ---
 
 ### Video: `data/videos/videotesst2.mp4`
-* **Độ dài:** 240 frames (10.0 giây) &bull; **Tốc độ thông lượng:** **60.7 FPS**
-* **Phân tích độ trễ:** AI+Tracker Mean = 33.64 ms (p50: 31.30 ms, p95: 45.88 ms); Verifier Mean = 1.74 ms; Tổng khung hình infer = 38.84 ms (Frame khởi động: 341.15 ms)
-* **Kết quả:** **5 Vi phạm (Confirmed)** | **0 Nghi vấn (Suspected)** | **1 Hợp lệ (Normal)**
+* **Độ dài:** 240 frames (10.0 giây) &bull; **Tốc độ thông lượng:** **53.3 FPS**
+* **Phân tích độ trễ:** AI+Tracker Mean = 40.07 ms (p50: 36.06 ms, p95: 60.93 ms); Verifier Mean = 1.96 ms; Tổng khung hình infer = 45.83 ms (Frame khởi động: 310.04 ms)
+* **Kết quả:** **5 Vi phạm (Confirmed)** | **0 Nghi vấn (Suspected)** | **0 Hợp lệ (Normal)**
 
 | Track ID | Số frames | Độ tin cậy TB | % Lấn chiếm TB | Kết luận Hệ thống | File ảnh Crop |
 | :---: | :---: | :---: | :---: | :---: | :--- |
@@ -50,13 +50,12 @@
 | **#3** | 80 | 74.6% | 100.0% | `CONFIRMED` | `track_3_conf86.jpg` |
 | **#4** | 80 | 73.0% | 100.0% | `CONFIRMED` | `track_4_conf82.jpg` |
 | **#5** | 80 | 65.2% | 100.0% | `CONFIRMED` | `track_5_conf78.jpg` |
-| **#8** | 71 | 21.1% | 0.0% | `NORMAL` | `track_8_conf40.jpg` |
 
 ---
 
 ### Video: `data/videos/video test3.mp4`
-* **Độ dài:** 240 frames (10.0 giây) &bull; **Tốc độ thông lượng:** **59.4 FPS**
-* **Phân tích độ trễ:** AI+Tracker Mean = 34.90 ms (p50: 32.20 ms, p95: 54.45 ms); Verifier Mean = 2.58 ms; Tổng khung hình infer = 41.10 ms (Frame khởi động: 198.68 ms)
+* **Độ dài:** 240 frames (10.0 giây) &bull; **Tốc độ thông lượng:** **54.1 FPS**
+* **Phân tích độ trễ:** AI+Tracker Mean = 38.13 ms (p50: 36.30 ms, p95: 46.54 ms); Verifier Mean = 2.79 ms; Tổng khung hình infer = 44.71 ms (Frame khởi động: 305.04 ms)
 * **Kết quả:** **6 Vi phạm (Confirmed)** | **3 Nghi vấn (Suspected)** | **1 Hợp lệ (Normal)**
 
 | Track ID | Số frames | Độ tin cậy TB | % Lấn chiếm TB | Kết luận Hệ thống | File ảnh Crop |
@@ -67,10 +66,10 @@
 | **#4** | 80 | 86.2% | 67.8% | `CONFIRMED` | `track_4_conf89.jpg` |
 | **#5** | 80 | 76.1% | 100.0% | `CONFIRMED` | `track_5_conf83.jpg` |
 | **#6** | 80 | 85.2% | 100.0% | `CONFIRMED` | `track_6_conf92.jpg` |
-| **#8** | 80 | 41.5% | 0.0% | `NORMAL` | `track_8_conf65.jpg` |
-| **#9** | 53 | 16.1% | 100.0% | `SUSPECTED` | `track_9_conf34.jpg` |
-| **#15** | 63 | 25.1% | 100.0% | `SUSPECTED` | `track_15_conf39.jpg` |
-| **#17** | 32 | 18.1% | 100.0% | `SUSPECTED` | `track_17_conf42.jpg` |
+| **#8** | 44 | 47.1% | 0.0% | `NORMAL` | `track_8_conf65.jpg` |
+| **#9** | 42 | 14.9% | 100.0% | `SUSPECTED` | `track_9_conf34.jpg` |
+| **#15** | 62 | 25.2% | 100.0% | `SUSPECTED` | `track_15_conf39.jpg` |
+| **#17** | 17 | 26.8% | 100.0% | `SUSPECTED` | `track_17_conf42.jpg` |
 
 ---
 
@@ -81,7 +80,7 @@
 | **Video 1** | **GT #1** | **Track #2** | Biển bạt lớn dựng đứng trước cửa hàng số 1 | `IoU: 0.98 (Conf: 1.29)` | 80 | 87.9% | 79.2% | `CONFIRMED` | Biển bạt lớn dựng cố định trên hè phố trước cửa hàng, chiếm dụng hoàn toàn không gian vỉa hè dành cho người đi bộ. | **True Positive (TP)** |
 | **Video 1** | **GT #2** | **Track #1** | Biển hiệu dạng hộp đứng sát vách cửa hàng | `IoU: 0.93 (Conf: 1.27)` | 80 | 88.6% | 100.0% | `CONFIRMED` | Biển hiệu dạng hộp đứng trực tiếp trên mặt vỉa hè sát vách cửa hàng, cản trở lối lưu thông của người đi bộ. | **True Positive (TP)** |
 | **Video 1** | **GT #3** | **Track #3** | Biển Standee chữ A chân sắt đặt trên lối đi bộ | `IoU: 0.96 (Conf: 1.28)` | 80 | 84.6% | 100.0% | `CONFIRMED` | Biển Standee chữ A khung sắt đặt trực tiếp trên lối đi lát gạch của vỉa hè, chiếm dụng không gian lưu thông công cộng. | **True Positive (TP)** |
-| **Video 1** | **GT #4** | **Track #4** | Biển quảng cáo dọc dựng cạnh gốc cây vỉa hè | `IoU: 0.76 (Conf: 1.20)` | 76 | 68.8% | 100.0% | `CONFIRMED` | Biển quảng cáo dạng tấm dọc dựng sát gốc cây trên vỉa hè, cản trở lối đi bộ. | **True Positive (TP)** |
+| **Video 1** | **GT #4** | **Track #4** | Biển quảng cáo dọc dựng cạnh gốc cây vỉa hè | `IoU: 0.76 (Conf: 1.20)` | 76 | 68.7% | 100.0% | `CONFIRMED` | Biển quảng cáo dạng tấm dọc dựng sát gốc cây trên vỉa hè, cản trở lối đi bộ. | **True Positive (TP)** |
 | **Video 1** | **GT #5** | **Track #5** | Biển hiệu treo thụt sâu trong lòng nhà | `IoU: 0.74 (Conf: 1.19)` | 80 | 55.8% | 10.1% | `NORMAL` | Biển hiệu treo sâu bên trong khuôn viên nhà dân, không cắm chân hay đặt trên mặt vỉa hè dành cho người đi bộ. | **True Negative (TN)** |
 | **Video 2** | **GT #1** | **Track #1** | Biển hộp đèn lớn cắm chân vỉa hè phố Bạch Mai | `IoU: 0.91 (Conf: 1.26)` | 80 | 91.5% | 73.4% | `CONFIRMED` | Biển hộp đèn lớn cắm chân cố định trên mặt vỉa hè trước cửa hàng, cản trở lối đi bộ. | **True Positive (TP)** |
 | **Video 2** | **GT #2** | **Track #3** | Biển quảng cáo di động chân bánh xe | `IoU: 0.67 (Conf: 1.16)` | 80 | 74.6% | 100.0% | `CONFIRMED` | Biển quảng cáo di động chân bánh xe đặt trên vỉa hè trước cửa hàng, chiếm dụng lối lưu thông. | **True Positive (TP)** |
@@ -97,9 +96,10 @@
 | **Video 2** | **GT #None** | **Track #4** | Track #4 ngoài Ground Truth bị kết luận nhầm là vi phạm | `unmatched_false_positive` | 80 | 73.0% | 100.0% | `CONFIRMED` | Báo động giả (False Positive) từ vật thể ngoài tập nhãn chuẩn. | **False Positive (FP)** |
 | **Video 3** | **GT #None** | **Track #5** | Track #5 ngoài Ground Truth bị kết luận nhầm là vi phạm | `unmatched_false_positive` | 80 | 76.1% | 100.0% | `CONFIRMED` | Báo động giả (False Positive) từ vật thể ngoài tập nhãn chuẩn. | **False Positive (FP)** |
 
-### Giải Trình Khoa Học Về Trường Hợp Biển Standee #3 (Video 1):
-* **Trong thử nghiệm sơ khai (Version A):** Vùng ROI ban đầu được vẽ hẹp ở mép trong (`configs/roi_video_test_version_a.json`). Khi đó biển Standee #3 có độ đè trung bình là 100.0%, nhưng điểm chân đế tiếp đất rơi ra ngoài đa giác ROI (`base_in_roi = False`) nên hệ thống kết luận `NORMAL`. Đối chiếu với Ground Truth thực tế (VIOLATION), đây là một trường hợp bỏ sót (False Negative - FN), khiến Recall của Version A đạt 85.71% (12/14).
-* **Trong thử nghiệm chuẩn hóa (Version B):** Người vận hành nhận thấy Standee #3 thực tế nằm trọn trên lối đi bộ nên đã hiệu chuẩn lại đa giác ROI (`configs/roi_video_test.json`) bao phủ đúng hiện trường. Tỷ lệ đè đạt trung bình 100.0% và điểm chân đế nằm trong vỉa hè (`base_in_roi = True`), hệ thống xác nhận `CONFIRMED` tại Frame 73 (3.04s) (chuyển thành True Positive - TP). Việc hiệu chỉnh ROI đã nâng Recall của toàn hệ thống lên 92.86% (13/14) trên cùng một đoạn video CCTV thực tế.
+### Giải Trình Khoa Học Về Hiệu Chuẩn Vùng ROI Video 1 (Version A vs Version B):
+* **Version A (`configs/roi_video_test_version_a.json`, 7 đỉnh):** Đa giác ROI ban đầu vẽ hẹp ở mép trong, đạt Recall **85.71%** (12/14). Riêng Standee #3 (`V1_OBJ_3`) ghi nhận trạng thái `CONFIRMED` (overlap TB 100.0%).
+* **Version B (`configs/roi_video_test.json`, 8 đỉnh chuẩn hóa):** Hiệu chuẩn lại đa giác ROI bao phủ đúng mặt cắt vỉa hè thực tế; Standee #3 (`V1_OBJ_3`) đạt trạng thái `CONFIRMED` (overlap TB 100.0%), đưa Recall toàn hệ thống đạt **92.86%** (13/14).
+* **Các đối tượng thay đổi kết luận giữa Version A và Version B:** `V1_OBJ_1` (Biển bạt lớn dựng đứng trước cửa hàng số 1): `NORMAL` (FN) ở Version A -> `CONFIRMED` (TP) ở Version B.
 * Để bảo đảm tính minh bạch và liêm chính học thuật, đề tài công bố công khai cả hai phiên bản trong bảng tổng hợp dưới đây.
 
 ### Phân Tích Hiện Tượng Của Các Trường Hợp False Negative (FN) & False Positive (FP):
@@ -123,9 +123,9 @@
 | **System Recall** | $\frac{TP}{TP + FN}$ | 85.71% (12/14) | **92.86%** (13/14) | **68.5% – 98.7%** (Wilson 95% CI) |
 | **System F1-Score** | $2 \cdot \frac{P \cdot R}{P + R}$ | 85.71% | **89.66%** | Cân bằng điều hòa tối ưu |
 | **Cảnh báo sai trong mẫu** | FP / 30s | 2 cảnh báo sai | **2 cảnh báo sai / 30s** | Không ngoại suy ra giờ trên mẫu 30s |
-| **Thông lượng Pipeline** | Throughput | 59.4 – 62.7 FPS | **59.4 – 62.7 FPS** | Ổn định: 62.7 – 67.4 FPS |
-| **Tần suất suy luận ước tính** | Thông lượng / 3 | ~19.8 – 20.9 Hz | **~19.8 – 20.9 Hz** | Tần suất chạy mô hình AI trên CPU AVX2 |
-| **Độ trễ suy luận AI (Latency)** | Timer đo trực tiếp (p50) | 33.6 ms | **33.6 ms** | Trung vị thời gian infer YOLO26n ONNX (Mean: 33.7 ms; loại trừ frame khởi động) |
+| **Thông lượng Pipeline** | Throughput | 51.8 – 54.1 FPS | **51.8 – 54.1 FPS** | Ổn định: 55.8 – 58.4 FPS |
+| **Tần suất suy luận ước tính** | Thông lượng / 3 | ~17.3 – 18.0 Hz | **~17.3 – 18.0 Hz** | Tần suất chạy mô hình AI trên CPU AVX2 |
+| **Độ trễ suy luận AI (Latency)** | Timer đo trực tiếp (p50) | 40.1 ms | **40.1 ms** | Trung vị thời gian infer YOLO26n ONNX (Mean: 39.6 ms; loại trừ frame khởi động) |
 
 ---
 
@@ -162,16 +162,16 @@ Nhằm trả lời chất vấn của Hội đồng về tính ổn định và 
 
 * **Tỷ lệ nhất quán phán quyết pháp lý (Classification Consistency):** **100.0% (18/18 đối tượng)**
 * **Tính ổn định của chỉ số đánh giá (System Metrics Consistency):** Cả 3 lần chạy đều đạt đồng nhất **13 TP, 2 FP, 1 FN, 2 TN** (Recall: 92.86%, Precision: 86.67%).
-* **Độ ổn định thông lượng xử lý:** Trial 1: 59.4–62.7 FPS (Ổn định 62.7–67.4 FPS), Trial 2: 50.5–57.5 FPS (Ổn định 53.1–60.5 FPS), Trial 3: 52.5–57.3 FPS (Ổn định 55.5–61.2 FPS).
+* **Độ ổn định thông lượng xử lý:** Trial 1: 51.8–54.1 FPS (Ổn định 55.8–58.4 FPS), Trial 2: 50.8–55.9 FPS (Ổn định 53.8–60.1 FPS), Trial 3: 54.4–59.8 FPS (Ổn định 57.4–63.8 FPS).
 
 ---
 
 ## 5. Minh Chứng Ảnh Crop Trích Xuất từ Video Thực Địa
 
-Toàn bộ ảnh chụp cận cảnh biển hiệu vi phạm được lưu trữ tại `reports/video_eval_crops/`:
-* `reports/video_eval_crops/video_test/`: `track_1_conf95.jpg`, `track_2_conf92.jpg`, `track_3_conf89.jpg`, `track_4_conf86.jpg`, `track_5_conf73.jpg`
-* `reports/video_eval_crops/videotesst2/`: `track_1_conf91.jpg`, `track_2_conf92.jpg`, `track_3_conf87.jpg`, `track_7_conf50.jpg`, `track_8_conf85.jpg`
-* `reports/video_eval_crops/video_test3/`: `track_1_conf92.jpg`, `track_2_conf92.jpg`, `track_3_conf92.jpg`, `track_4_conf76.jpg`, `track_11_conf43.jpg`, `track_14_conf54.jpg`
+Toàn bộ ảnh chụp cận cảnh biển hiệu tiêu biểu được lưu trữ tự động tại `artifacts/evaluation/video_eval_crops/`:
+* `artifacts/evaluation/video_eval_crops/video_test/`: `track_1_conf89.jpg`, `track_2_conf89.jpg`, `track_3_conf89.jpg`, `track_4_conf88.jpg`, `track_5_conf77.jpg`, `track_13_conf48.jpg`, `track_17_conf88.jpg`
+* `artifacts/evaluation/video_eval_crops/videotesst2/`: `track_1_conf93.jpg`, `track_2_conf85.jpg`, `track_3_conf86.jpg`, `track_4_conf82.jpg`, `track_5_conf78.jpg`
+* `artifacts/evaluation/video_eval_crops/video_test3/`: `track_1_conf92.jpg`, `track_2_conf92.jpg`, `track_3_conf87.jpg`, `track_4_conf89.jpg`, `track_5_conf83.jpg`, `track_6_conf92.jpg`, `track_8_conf65.jpg`, `track_9_conf34.jpg`, `track_15_conf39.jpg`, `track_17_conf42.jpg`
 
 ---
 
@@ -182,8 +182,8 @@ Toàn bộ ảnh chụp cận cảnh biển hiệu vi phạm được lưu trữ
 ### Bảng Lịch Sử Hiệu Chuẩn Vùng ROI Video 1:
 | Phiên bản | Tên file cấu hình | Số đỉnh | Mã băm toàn vẹn (SHA-256) | Thời điểm ghi nhận | Kết quả đối sánh | Ghi chú kỹ thuật |
 | :--- | :--- | :---: | :--- | :--- | :---: | :--- |
-| **Version A** | `configs/roi_video_test_version_a.json` | 7 đỉnh | `a47cd6aefe3a88a71af2bf8ffea4b0d61a1b98fd5064e2f60d9e6e96d678500f` | Tái dựng 11/10 (từ ghi chép 05/10) | Recall 85.71% (12/14) | Thử nghiệm sơ khai: vẽ hẹp sát mép tường, Standee #3 rơi điểm chân ra ngoài ROI -> bỏ sót (False Negative). |
-| **Version B** | `configs/roi_video_test_version_b.json` & `roi_video_test.json` | 8 đỉnh | `8c5840b81cd34eaa231a1ed9b7dfc2ad16b4668d8a4acb2c87b4d180bfb99c2c` | 2026-10-08 22:23:56 (Đóng băng) | Recall 92.86% (13/14) | **Bản chuẩn hóa chính thức**: bao trùm toàn bộ không gian vỉa hè thực tế, Standee #3 đạt Overlap 100.0% -> CONFIRMED (True Positive). |
+| **Version A** | `configs/roi_video_test_version_a.json` | 7 đỉnh | `a47cd6aefe3a88a71af2bf8ffea4b0d61a1b98fd5064e2f60d9e6e96d678500f` | Tái dựng 11/10 (từ ghi chép 05/10) | Recall 85.71% (12/14) | Thử nghiệm sơ khai: vẽ hẹp sát mép tường khiến biển bạt lớn `V1_OBJ_1` bị xếp `NORMAL` -> bỏ sót (False Negative); Standee #3 vẫn đạt `CONFIRMED`. |
+| **Version B** | `configs/roi_video_test_version_b.json` & `roi_video_test.json` | 8 đỉnh | `8c5840b81cd34eaa231a1ed9b7dfc2ad16b4668d8a4acb2c87b4d180bfb99c2c` | 2026-10-08 22:23:56 (Đóng băng) | Recall 92.86% (13/14) | **Bản chuẩn hóa chính thức**: bao trùm đúng không gian vỉa hè thực tế, cả `V1_OBJ_1` và Standee #3 (Overlap 100.0%) đều đạt `CONFIRMED` (True Positive). |
 | **Version C** | `configs/roi_video_test_version_c.json` | 6 đỉnh | `eed72b3341b56109434e0b70e10c378542dddf0a7ed6436c72abd67af309766f` | 2026-10-12 14:27:30 (Thử nghiệm Web) | Overlap giảm còn 63.1% | Thử nghiệm rút gọn đỉnh trên Web Studio; đã lưu trữ độc lập và loại bỏ để đóng băng vĩnh viễn Version B. |
 
 ### Các file cấu hình chuẩn hóa khác:

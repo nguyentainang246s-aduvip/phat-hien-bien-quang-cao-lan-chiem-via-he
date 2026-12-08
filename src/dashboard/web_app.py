@@ -3440,8 +3440,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     rawPlayer.style.display = 'none';
                 }
                 if (imgPlayer) {
+                    const tabSid = window.__playerTabSid || (window.__playerTabSid = Math.random().toString(36).slice(2, 10));
                     imgPlayer.style.display = 'block';
-                    imgPlayer.src = `/api/stream/video?name=${encodeURIComponent(currentStreamVideo)}&token=${currentStreamToken}&skip=${currentFrameSkip}&overlay=1&conf=${currentConfidence}&imgsz=${currentImgsz}`;
+                    imgPlayer.src = `/api/stream/video?name=${encodeURIComponent(currentStreamVideo)}&token=${currentStreamToken}&sid=${encodeURIComponent(tabSid)}&skip=${currentFrameSkip}&overlay=1&conf=${currentConfidence}&imgsz=${currentImgsz}`;
                 }
             } else {
                 if (imgPlayer) {
@@ -4401,7 +4402,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError, OSError):
             pass
 
-    def stream_ai_video(self, video_name, token, frame_skip=2, overlay=True, conf=0.25, imgsz=640):
+    def stream_ai_video(self, video_name, token, frame_skip=2, overlay=True, conf=0.25, imgsz=640, session_id=None):
         """Truyền phát trực tiếp luồng video AI (MJPEG Stream) kèm nhận diện YOLO & bám vết ByteTrack."""
         video_name = os.path.basename(video_name)
         video_path = os.path.abspath(os.path.join("data", "videos", video_name))
@@ -4412,9 +4413,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.end_headers()
             return
 
+        clean_sid = re.sub(r"[^a-zA-Z0-9_-]", "", str(session_id or ""))[:32]
+        stream_key = f"sid:{clean_sid}" if clean_sid else f"vid:{video_name}:{token}"
+        stream_stamp = (video_name, token)
+
         with _STREAM_LOCK:
-            _ACTIVE_STREAM_TOKENS.clear()
-            _ACTIVE_STREAM_TOKENS[video_name] = token
+            _ACTIVE_STREAM_TOKENS[stream_key] = stream_stamp
             _STREAM_TELEMETRY[video_name] = {
                 "status": "streaming",
                 "video": video_name,
@@ -4443,36 +4447,48 @@ class DashboardHandler(BaseHTTPRequestHandler):
         total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) or 0
         frame_delay = 1.0 / max(10.0, fps_source)
 
-        from tracking import ObjectTracker, TemporalVerifier, TrackState
+        from tracking import TrackState
         from roi import ROIManager
-        from violation import ViolationChecker
-        from utils import FPSTracker, draw_fps_badge, draw_detection
+        from utils import (
+            FPSTracker,
+            draw_fps_badge,
+            draw_detection,
+            load_settings,
+            resolve_model_path,
+            build_tracker_from_settings,
+            build_checker_from_settings,
+            build_verifier_from_settings,
+        )
         from evidence import EvidenceSaver
+
+        cfg = load_settings()
+        cfg_ev = cfg.get("evidence") or {}
 
         roi_info = get_roi_config(video_name)
         config_path = os.path.join("configs", roi_info.get("config_path", ""))
         roi_manager = ROIManager(config_path if os.path.exists(config_path) else "configs/roi_camera1.json")
         camera_clean_id = roi_manager.camera_id or os.path.splitext(video_name)[0]
-        checker = ViolationChecker(threshold=0.30)
+        checker = build_checker_from_settings(cfg)
         # Đồng bộ logic FPS hiệu dụng với main.py và evaluate_videos.py (fps_source / (frame_skip + 1))
         effective_fps = fps_source / (frame_skip + 1) if (frame_skip > 0 and fps_source > 0) else (fps_source or 24.0)
-        verifier = TemporalVerifier(
-            confirm_frames=20,
-            confirm_seconds=3.0,
-            source_fps=effective_fps,
-            min_avg_confidence=0.40,
-            require_stationary=True,
-            max_displacement_pixels=40.0,
-            max_velocity_pixels_per_sec=35.0,
-            min_stationary_seconds=2.0,
-            tolerance_frames=5,
-            max_missing_frames=45
-        )
+        verifier = build_verifier_from_settings(cfg, source_fps=effective_fps)
         fps_tracker = FPSTracker(alpha=0.15)
-        tracker = get_shared_tracker(conf_threshold=conf, imgsz=imgsz)
-        with _TRACKER_INFER_LOCK:
-            tracker.reset()
-        evidence_saver = EvidenceSaver(base_dir="evidence", blur_faces=True)
+        # Khởi tạo ObjectTracker riêng cho mỗi luồng stream (tuân thủ Ultralytics thread-safety, tránh trộn trạng thái Kalman)
+        stream_model = resolve_model_path(cfg, prefer_onnx=True)
+        tracker = build_tracker_from_settings(
+            cfg,
+            model_path=stream_model,
+            conf_threshold=conf,
+            imgsz=imgsz,
+            roi_polygons=roi_manager.polygons,
+            effective_fps=effective_fps,
+        )
+        evidence_saver = EvidenceSaver(
+            base_dir=cfg_ev.get("base_dir", "artifacts/evidence"),
+            blur_faces=cfg_ev.get("privacy_blur_faces", True),
+            save_crop=cfg_ev.get("save_crop", True),
+            save_full=cfg_ev.get("save_full", True),
+        )
 
         frame_idx = 0
         roi_validated = False
@@ -4482,7 +4498,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         try:
             while True:
                 with _STREAM_LOCK:
-                    if _ACTIVE_STREAM_TOKENS.get(video_name) != token:
+                    if _ACTIVE_STREAM_TOKENS.get(stream_key) != stream_stamp:
                         break
 
                 t_start = time.perf_counter()
@@ -4492,8 +4508,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
                     frame_idx = 0
                     verifier.reset()
-                    with _TRACKER_INFER_LOCK:
-                        tracker.reset()
+                    tracker.reset()
                     ret, frame = cap.read()
                     if not ret or frame is None:
                         break
@@ -4502,6 +4517,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 fh, fw = frame.shape[:2]
                 if not roi_validated:
                     roi_manager.validate_resolution(fw, fh)
+                    tracker.set_roi_polygons(roi_manager.polygons)
                     roi_validated = True
 
                 clean_frame = frame.copy()
@@ -4509,9 +4525,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 is_infer = (frame_skip <= 0) or (frame_idx % (frame_skip + 1) == 1)
 
                 if is_infer:
-                    with _TRACKER_INFER_LOCK:
-                        # Kỹ thuật 1 & 3: Hysteresis Thresholding & Spatial Adaptive Thresholding theo ROI
-                        tracked_objs = tracker.track(frame, conf=conf, imgsz=imgsz, roi_polygons=roi_manager.polygons)
+                    # Kỹ thuật 1 & 3: Hysteresis Thresholding & Spatial Adaptive Thresholding theo ROI
+                    tracked_objs = tracker.track(frame, conf=conf, imgsz=imgsz, roi_polygons=roi_manager.polygons)
                     sim_ts = frame_idx / fps_source
                     last_results = verifier.process_frame(
                         tracked_objs, checker, roi_manager.polygons, current_timestamp=sim_ts
@@ -4535,9 +4550,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             if obj.get("is_new_alert", False):
                                 if not db.is_duplicate_violation(camera_clean_id, box):
                                     sw_idx = sp.get("sidewalk_index", 1)
+                                    base_roi_frame = clean_frame.copy()
+                                    roi_manager.draw_overlay(base_roi_frame, alpha=0.25)
                                     ev_res = evidence_saver.save_evidence(
                                         clean_frame, box, track_id=tid, camera_id=camera_clean_id, overlap_pct=sp["overlap_pct"],
-                                        roi_frame=frame
+                                        roi_frame=base_roi_frame
                                     )
                                     if not ev_res:
                                         continue
@@ -4550,7 +4567,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                         full_image_path=ev_res["full_path"],
                                         crop_image_path=ev_res.get("crop_path", ""),
                                         bbox=box,
-                                        sidewalk_index=sw_idx
+                                        sidewalk_index=sw_idx,
+                                        raw_image_path=ev_res.get("raw_path", ""),
+                                        evidence_sha256=ev_res.get("sha256", ""),
                                     )
                                     print(f"   [WEB LIVE AI] Đã lưu bằng chứng & hồ sơ vi phạm #{rec_id} cho Track #{tid} ({camera_clean_id})")
                         elif is_mov or stat == TrackState.MOVING:
@@ -4635,7 +4654,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
         finally:
             cap.release()
             with _STREAM_LOCK:
-                if _ACTIVE_STREAM_TOKENS.get(video_name) == token:
+                if _ACTIVE_STREAM_TOKENS.get(stream_key) == stream_stamp:
+                    _ACTIVE_STREAM_TOKENS.pop(stream_key, None)
+                still_streaming = any(v[0] == video_name for v in _ACTIVE_STREAM_TOKENS.values())
+                if not still_streaming and video_name in _STREAM_TELEMETRY:
                     _STREAM_TELEMETRY[video_name]["status"] = "stopped"
 
     def do_GET(self):
@@ -4739,12 +4761,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 imgsz = int(query_params.get("imgsz", [640])[0])
             except Exception:
                 imgsz = 640
+            session_id = query_params.get("sid", [None])[0]
             if not video_name:
                 self.send_response(400)
                 self.end_headers()
                 self.wfile.write(b"Missing name parameter")
                 return
-            self.stream_ai_video(video_name, token, frame_skip=frame_skip, overlay=overlay, conf=conf, imgsz=imgsz)
+            self.stream_ai_video(video_name, token, frame_skip=frame_skip, overlay=overlay, conf=conf, imgsz=imgsz, session_id=session_id)
 
         elif path == "/api/stream/telemetry":
             query_params = urllib.parse.parse_qs(parsed.query)
@@ -4864,6 +4887,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 except Exception:
                     res_data = None
             self.wfile.write(json.dumps(res_data or {}, ensure_ascii=False).encode("utf-8"))
+        elif re.match(r"^/api/violations/(\d+)/verify$", path):
+            v_id = int(re.match(r"^/api/violations/(\d+)/verify$", path).group(1))
+            verify_res = db.verify_evidence_integrity(v_id)
+            code = 200 if verify_res.get("found", False) else 404
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(json.dumps(verify_res, ensure_ascii=False).encode("utf-8"))
         else:
             self.send_response(404)
             self.end_headers()
@@ -4873,6 +4904,34 @@ class DashboardHandler(BaseHTTPRequestHandler):
         origin = self.headers.get("Origin")
         ok_origin = (not origin) or urllib.parse.urlparse(origin).netloc == host_hdr
         return host_hdr.rsplit(":", 1)[0].strip("[]") in ("127.0.0.1", "localhost", "::1") and ok_origin
+
+    def _read_json_body(self, max_bytes: int = 1_048_576):
+        """Đọc và kiểm tra an toàn kích thước JSON POST body (chống treo RAM do Content-Length quá lớn/âm)."""
+        raw_len = self.headers.get("Content-Length", "0")
+        try:
+            content_length = int(raw_len)
+        except (TypeError, ValueError):
+            self.send_response(400)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(json.dumps({"ok": False, "error": "Invalid Content-Length"}).encode("utf-8"))
+            return None, False
+        if content_length < 0:
+            self.send_response(400)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(json.dumps({"ok": False, "error": "Negative Content-Length"}).encode("utf-8"))
+            return None, False
+        if content_length > max_bytes:
+            self.send_response(413)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(json.dumps({"ok": False, "error": "Payload Too Large"}).encode("utf-8"))
+            return None, False
+        if content_length == 0:
+            return {}, True
+        body = self.rfile.read(content_length).decode("utf-8", errors="replace")
+        return json.loads(body), True
 
     def do_POST(self):
         """Xử lý cập nhật trạng thái vi phạm (Human-in-the-Loop)."""
@@ -4891,10 +4950,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 return
 
             violation_id = int(match.group(1))
-            content_length = int(self.headers.get('Content-Length', 0))
-            body = self.rfile.read(content_length).decode('utf-8')
             try:
-                data = json.loads(body)
+                data, ok_body = self._read_json_body()
+                if not ok_body:
+                    return
                 new_status = data.get('status', '')
                 reviewed_by = data.get('reviewed_by', None)
                 dismiss_reason = data.get('dismiss_reason', None)
@@ -4923,10 +4982,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.wfile.write(b"403 Forbidden: Saving ROI requires local access")
                 return
 
-            content_length = int(self.headers.get('Content-Length', 0))
-            body = self.rfile.read(content_length).decode('utf-8')
             try:
-                data = json.loads(body)
+                data, ok_body = self._read_json_body()
+                if not ok_body:
+                    return
                 res = save_roi_config(data)
                 self.send_response(200 if res.get("ok") else 400)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -4945,10 +5004,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.wfile.write(b"403 Forbidden: Evaluation requires local access")
                 return
 
-            content_length = int(self.headers.get('Content-Length', 0))
-            body = self.rfile.read(content_length).decode('utf-8')
             try:
-                data = json.loads(body) if body else {}
+                data, ok_body = self._read_json_body()
+                if not ok_body:
+                    return
                 mode = data.get("mode", "batch")
                 video_name = data.get("video", "")
 

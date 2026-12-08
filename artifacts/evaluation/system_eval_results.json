@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "generated_at": "2026-11-29 11:57:46",
-    "generator_script": "evaluation/evaluate_videos.py",
+    "generated_at": "2026-12-08 21:56:09",
+    "generator_script": "src/evaluation/evaluate_videos.py",
     "ground_truth_file": "configs/video_ground_truth.json",
     "hardware_platform": "Windows-11-10.0.26300-SP0",
     "processor": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
@@ -28,17 +28,20 @@
     "model": "models/best.onnx",
     "architecture": "YOLO26n (End-to-End NMS-Free, Dynamic Shape)",
     "runtime": "ONNX Runtime 1.30.0 (CPU AVX2)",
+    "tracker_config": "configs/bytetrack_custom.yaml",
     "imgsz": 640,
     "conf_threshold": 0.25,
     "overlap_threshold": 0.3,
     "confirm_seconds": 3.0,
     "frame_skip": 2,
     "require_stationary": true,
-    "max_displacement_pixels": 50.0,
-    "min_avg_confidence": 0.4
+    "max_displacement_pixels": 40.0,
+    "min_avg_confidence": 0.4,
+    "spatial_adaptive_enabled": true,
+    "hysteresis_coasting_enabled": true
   },
   "metrics_version_b_official": {
-    "description": "Phiên bản B (Chính thức - Vùng ROI vỉa hè bao trọn vỉa hè thực tế gồm Standee #3)",
+    "description": "Phiên bản B (Chính thức - Vùng ROI 8 đỉnh chuẩn hóa bao phủ đúng mặt cắt vỉa hè thực tế)",
     "total_tracks": 18,
     "true_positives": 13,
     "false_positives": 2,
@@ -58,13 +61,13 @@
     "false_alarms_in_sample": 2,
     "standee_3_v1_avg_overlap": 100.0,
     "standee_3_v1_status": "CONFIRMED",
-    "pipeline_throughput_fps_min": 59.4,
-    "pipeline_throughput_fps_max": 62.7,
-    "pipeline_steady_state_fps_min": 62.7,
-    "pipeline_steady_state_fps_max": 67.4,
-    "estimated_inference_rate_hz": "~19.8 - 20.9 Hz",
-    "measured_tracker_mean_ms": 33.68,
-    "measured_inferred_frame_mean_ms": 39.3,
+    "pipeline_throughput_fps_min": 51.8,
+    "pipeline_throughput_fps_max": 54.1,
+    "pipeline_steady_state_fps_min": 55.8,
+    "pipeline_steady_state_fps_max": 58.4,
+    "estimated_inference_rate_hz": "~17.3 - 18.0 Hz",
+    "measured_tracker_mean_ms": 39.59,
+    "measured_inferred_frame_mean_ms": 45.84,
     "item_evaluations": [
       {
         "object_id": "V1_OBJ_1",
@@ -83,7 +86,7 @@
         "total_detections": 80,
         "avg_conf": 0.879,
         "avg_overlap": 79.2,
-        "best_crop_path": "reports/video_eval_crops/video_test/track_2_conf89.jpg"
+        "best_crop_path": "artifacts/evaluation/video_eval_crops/video_test/track_2_conf89.jpg"
       },
       {
         "object_id": "V1_OBJ_2",
@@ -102,7 +105,7 @@
         "total_detections": 80,
         "avg_conf": 0.886,
         "avg_overlap": 100.0,
-        "best_crop_path": "reports/video_eval_crops/video_test/track_1_conf89.jpg"
+        "best_crop_path": "artifacts/evaluation/video_eval_crops/video_test/track_1_conf89.jpg"
       },
       {
         "object_id": "V1_OBJ_3",
@@ -121,7 +124,7 @@
         "total_detections": 80,
         "avg_conf": 0.846,
         "avg_overlap": 100.0,
-        "best_crop_path": "reports/video_eval_crops/video_test/track_3_conf89.jpg"
+        "best_crop_path": "artifacts/evaluation/video_eval_crops/video_test/track_3_conf89.jpg"
       },
       {
         "object_id": "V1_OBJ_4",
@@ -138,9 +141,9 @@
         "eval_result": "TP",
         "justification": "Biển quảng cáo dạng tấm dọc dựng sát gốc cây trên vỉa hè, cản trở lối đi bộ.",
         "total_detections": 76,
-        "avg_conf": 0.688,
+        "avg_conf": 0.687,
         "avg_overlap": 100.0,
-        "best_crop_path": "reports/video_eval_crops/video_test/track_4_conf88.jpg"
+        "best_crop_path": "artifacts/evaluation/video_eval_crops/video_test/track_4_conf88.jpg"
       },
       {
         "object_id": "V1_OBJ_5",
@@ -159,7 +162,7 @@
         "total_detections": 80,
         "avg_conf": 0.558,
         "avg_overlap": 10.1,
-        "best_crop_path": "reports/video_eval_crops/video_test/track_5_conf77.jpg"
+        "best_crop_path": "artifacts/evaluation/video_eval_crops/video_test/track_5_conf77.jpg"
       },
       {
         "object_id": "V2_OBJ_1",
@@ -178,7 +181,7 @@
         "total_detections": 80,
         "avg_conf": 0.915,
         "avg_overlap": 73.4,
-        "best_crop_path": "reports/video_eval_crops/videotesst2/track_1_conf93.jpg"
+        "best_crop_path": "artifacts/evaluation/video_eval_crops/videotesst2/track_1_conf93.jpg"
       },
       {
         "object_id": "V2_OBJ_2",
@@ -197,7 +200,7 @@
         "total_detections": 80,
         "avg_conf": 0.746,
         "avg_overlap": 100.0,
-        "best_crop_path": "reports/video_eval_crops/videotesst2/track_3_conf86.jpg"
+        "best_crop_path": "artifacts/evaluation/video_eval_crops/videotesst2/track_3_conf86.jpg"
       },
       {
         "object_id": "V2_OBJ_3",
@@ -216,7 +219,7 @@
         "total_detections": 80,
         "avg_conf": 0.652,
         "avg_overlap": 100.0,
-        "best_crop_path": "reports/video_eval_crops/videotesst2/track_5_conf78.jpg"
+        "best_crop_path": "artifacts/evaluation/video_eval_crops/videotesst2/track_5_conf78.jpg"
       },
       {
         "object_id": "V2_OBJ_7",
@@ -235,7 +238,7 @@
         "total_detections": 80,
         "avg_conf": 0.834,
         "avg_overlap": 94.7,
-        "best_crop_path": "reports/video_eval_crops/videotesst2/track_2_conf85.jpg"
+        "best_crop_path": "artifacts/evaluation/video_eval_crops/videotesst2/track_2_conf85.jpg"
       },
       {
         "object_id": "V2_OBJ_8",
@@ -273,7 +276,7 @@
         "total_detections": 80,
         "avg_conf": 0.897,
         "avg_overlap": 100.0,
-        "best_crop_path": "reports/video_eval_crops/video_test3/track_2_conf92.jpg"
+        "best_crop_path": "artifacts/evaluation/video_eval_crops/video_test3/track_2_conf92.jpg"
       },
       {
         "object_id": "V3_OBJ_2",
@@ -292,7 +295,7 @@
         "total_detections": 80,
         "avg_conf": 0.862,
         "avg_overlap": 67.8,
-        "best_crop_path": "reports/video_eval_crops/video_test3/track_4_conf89.jpg"
+        "best_crop_path": "artifacts/evaluation/video_eval_crops/video_test3/track_4_conf89.jpg"
       },
       {
         "object_id": "V3_OBJ_3",
@@ -311,7 +314,7 @@
         "total_detections": 80,
         "avg_conf": 0.854,
         "avg_overlap": 100.0,
-        "best_crop_path": "reports/video_eval_crops/video_test3/track_3_conf87.jpg"
+        "best_crop_path": "artifacts/evaluation/video_eval_crops/video_test3/track_3_conf87.jpg"
       },
       {
         "object_id": "V3_OBJ_4",
@@ -330,7 +333,7 @@
         "total_detections": 80,
         "avg_conf": 0.911,
         "avg_overlap": 98.0,
-        "best_crop_path": "reports/video_eval_crops/video_test3/track_1_conf92.jpg"
+        "best_crop_path": "artifacts/evaluation/video_eval_crops/video_test3/track_1_conf92.jpg"
       },
       {
         "object_id": "V3_OBJ_11",
@@ -349,7 +352,7 @@
         "total_detections": 80,
         "avg_conf": 0.852,
         "avg_overlap": 100.0,
-        "best_crop_path": "reports/video_eval_crops/video_test3/track_6_conf92.jpg"
+        "best_crop_path": "artifacts/evaluation/video_eval_crops/video_test3/track_6_conf92.jpg"
       },
       {
         "object_id": "V3_OBJ_14",
@@ -387,7 +390,7 @@
         "total_detections": 80,
         "avg_conf": 0.73,
         "avg_overlap": 100.0,
-        "best_crop_path": "reports/video_eval_crops/videotesst2/track_4_conf82.jpg"
+        "best_crop_path": "artifacts/evaluation/video_eval_crops/videotesst2/track_4_conf82.jpg"
       },
       {
         "object_id": "UNMATCHED_video_test3_T5",
@@ -406,12 +409,12 @@
         "total_detections": 80,
         "avg_conf": 0.761,
         "avg_overlap": 100.0,
-        "best_crop_path": "reports/video_eval_crops/video_test3/track_5_conf83.jpg"
+        "best_crop_path": "artifacts/evaluation/video_eval_crops/video_test3/track_5_conf83.jpg"
       }
     ]
   },
   "metrics_version_a_baseline": {
-    "description": "Phiên bản A (Trước khi mở rộng ROI - Standee #3 nằm ngoài mép chân đế được xếp NORMAL)",
+    "description": "Phiên bản A (Trước khi mở rộng ROI - 7 đỉnh vẽ hẹp sát mép tường khiến V1_OBJ_1 bị xếp NORMAL)",
     "total_tracks": 18,
     "true_positives": 12,
     "false_positives": 2,
@@ -471,27 +474,27 @@
     "throughput_across_trials": [
       {
         "trial": 1,
-        "fps_min": 59.4,
-        "fps_max": 62.7,
-        "fps_mean": 60.9,
-        "steady_fps_min": 62.7,
-        "steady_fps_max": 67.4
+        "fps_min": 51.8,
+        "fps_max": 54.1,
+        "fps_mean": 53.1,
+        "steady_fps_min": 55.8,
+        "steady_fps_max": 58.4
       },
       {
         "trial": 2,
-        "fps_min": 50.5,
-        "fps_max": 57.5,
-        "fps_mean": 53.3,
-        "steady_fps_min": 53.1,
-        "steady_fps_max": 60.5
+        "fps_min": 50.8,
+        "fps_max": 55.9,
+        "fps_mean": 53.4,
+        "steady_fps_min": 53.8,
+        "steady_fps_max": 60.1
       },
       {
         "trial": 3,
-        "fps_min": 52.5,
-        "fps_max": 57.3,
-        "fps_mean": 54.9,
-        "steady_fps_min": 55.5,
-        "steady_fps_max": 61.2
+        "fps_min": 54.4,
+        "fps_max": 59.8,
+        "fps_mean": 57.1,
+        "steady_fps_min": 57.4,
+        "steady_fps_max": 63.8
       }
     ],
     "object_stability_details": [
@@ -939,21 +942,21 @@
       "roi_sha256": "8c5840b81cd34eaa231a1ed9b7dfc2ad16b4668d8a4acb2c87b4d180bfb99c2c",
       "total_frames": 240,
       "duration_sec": 10.0,
-      "fps_throughput": 62.7,
+      "fps_throughput": 51.8,
       "latency_stats": {
-        "warmup_frame_ms": 247.99,
-        "steady_state_fps": 67.4,
-        "overall_fps": 62.7,
-        "tracker_mean_ms": 32.49,
-        "tracker_p50_ms": 31.58,
-        "tracker_p95_ms": 41.95,
-        "verifier_mean_ms": 1.75,
-        "verifier_p50_ms": 1.75,
-        "verifier_p95_ms": 2.14,
-        "inferred_frame_mean_ms": 37.95,
-        "inferred_frame_p50_ms": 36.88,
-        "inferred_frame_p95_ms": 47.12,
-        "skipped_frame_mean_ms": 2.82
+        "warmup_frame_ms": 279.59,
+        "steady_state_fps": 55.8,
+        "overall_fps": 51.8,
+        "tracker_mean_ms": 40.56,
+        "tracker_p50_ms": 36.85,
+        "tracker_p95_ms": 55.3,
+        "verifier_mean_ms": 2.4,
+        "verifier_p50_ms": 2.09,
+        "verifier_p95_ms": 2.57,
+        "inferred_frame_mean_ms": 46.97,
+        "inferred_frame_p50_ms": 43.32,
+        "inferred_frame_p95_ms": 61.52,
+        "skipped_frame_mean_ms": 3.02
       },
       "tracks_count": 7,
       "confirmed_count": 4,
@@ -966,7 +969,7 @@
           "avg_conf": 0.886,
           "avg_overlap": 100.0,
           "status": "CONFIRMED",
-          "best_crop_path": "reports/video_eval_crops\\video_test\\track_1_conf89.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test\\track_1_conf89.jpg"
         },
         {
           "track_id": 2,
@@ -974,7 +977,7 @@
           "avg_conf": 0.879,
           "avg_overlap": 79.2,
           "status": "CONFIRMED",
-          "best_crop_path": "reports/video_eval_crops\\video_test\\track_2_conf89.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test\\track_2_conf89.jpg"
         },
         {
           "track_id": 3,
@@ -982,15 +985,15 @@
           "avg_conf": 0.846,
           "avg_overlap": 100.0,
           "status": "CONFIRMED",
-          "best_crop_path": "reports/video_eval_crops\\video_test\\track_3_conf89.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test\\track_3_conf89.jpg"
         },
         {
           "track_id": 4,
           "detections": 76,
-          "avg_conf": 0.688,
+          "avg_conf": 0.687,
           "avg_overlap": 100.0,
           "status": "CONFIRMED",
-          "best_crop_path": "reports/video_eval_crops\\video_test\\track_4_conf88.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test\\track_4_conf88.jpg"
         },
         {
           "track_id": 5,
@@ -998,15 +1001,15 @@
           "avg_conf": 0.558,
           "avg_overlap": 10.1,
           "status": "NORMAL",
-          "best_crop_path": "reports/video_eval_crops\\video_test\\track_5_conf77.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test\\track_5_conf77.jpg"
         },
         {
           "track_id": 13,
-          "detections": 59,
-          "avg_conf": 0.223,
+          "detections": 47,
+          "avg_conf": 0.251,
           "avg_overlap": 100.0,
           "status": "SUSPECTED",
-          "best_crop_path": "reports/video_eval_crops\\video_test\\track_13_conf48.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test\\track_13_conf48.jpg"
         },
         {
           "track_id": 17,
@@ -1014,7 +1017,7 @@
           "avg_conf": 0.799,
           "avg_overlap": 100.0,
           "status": "SUSPECTED",
-          "best_crop_path": "reports/video_eval_crops\\video_test\\track_17_conf88.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test\\track_17_conf88.jpg"
         }
       ]
     },
@@ -1026,26 +1029,26 @@
       "roi_sha256": "79933d29cf75b569e929dbc1b04ecfd9694b8ff06cab3122b5da89599bbd8263",
       "total_frames": 240,
       "duration_sec": 10.0,
-      "fps_throughput": 60.7,
+      "fps_throughput": 53.3,
       "latency_stats": {
-        "warmup_frame_ms": 341.15,
-        "steady_state_fps": 66.8,
-        "overall_fps": 60.7,
-        "tracker_mean_ms": 33.64,
-        "tracker_p50_ms": 31.3,
-        "tracker_p95_ms": 45.88,
-        "verifier_mean_ms": 1.74,
-        "verifier_p50_ms": 1.72,
-        "verifier_p95_ms": 2.05,
-        "inferred_frame_mean_ms": 38.84,
-        "inferred_frame_p50_ms": 36.57,
-        "inferred_frame_p95_ms": 51.53,
-        "skipped_frame_mean_ms": 2.7
+        "warmup_frame_ms": 310.04,
+        "steady_state_fps": 57.5,
+        "overall_fps": 53.3,
+        "tracker_mean_ms": 40.07,
+        "tracker_p50_ms": 36.06,
+        "tracker_p95_ms": 60.93,
+        "verifier_mean_ms": 1.96,
+        "verifier_p50_ms": 1.77,
+        "verifier_p95_ms": 2.87,
+        "inferred_frame_mean_ms": 45.83,
+        "inferred_frame_p50_ms": 41.46,
+        "inferred_frame_p95_ms": 66.59,
+        "skipped_frame_mean_ms": 2.84
       },
-      "tracks_count": 6,
+      "tracks_count": 5,
       "confirmed_count": 5,
       "suspected_count": 0,
-      "normal_count": 1,
+      "normal_count": 0,
       "tracks": [
         {
           "track_id": 1,
@@ -1053,7 +1056,7 @@
           "avg_conf": 0.915,
           "avg_overlap": 73.4,
           "status": "CONFIRMED",
-          "best_crop_path": "reports/video_eval_crops\\videotesst2\\track_1_conf93.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\videotesst2\\track_1_conf93.jpg"
         },
         {
           "track_id": 2,
@@ -1061,7 +1064,7 @@
           "avg_conf": 0.834,
           "avg_overlap": 94.7,
           "status": "CONFIRMED",
-          "best_crop_path": "reports/video_eval_crops\\videotesst2\\track_2_conf85.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\videotesst2\\track_2_conf85.jpg"
         },
         {
           "track_id": 3,
@@ -1069,7 +1072,7 @@
           "avg_conf": 0.746,
           "avg_overlap": 100.0,
           "status": "CONFIRMED",
-          "best_crop_path": "reports/video_eval_crops\\videotesst2\\track_3_conf86.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\videotesst2\\track_3_conf86.jpg"
         },
         {
           "track_id": 4,
@@ -1077,7 +1080,7 @@
           "avg_conf": 0.73,
           "avg_overlap": 100.0,
           "status": "CONFIRMED",
-          "best_crop_path": "reports/video_eval_crops\\videotesst2\\track_4_conf82.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\videotesst2\\track_4_conf82.jpg"
         },
         {
           "track_id": 5,
@@ -1085,15 +1088,7 @@
           "avg_conf": 0.652,
           "avg_overlap": 100.0,
           "status": "CONFIRMED",
-          "best_crop_path": "reports/video_eval_crops\\videotesst2\\track_5_conf78.jpg"
-        },
-        {
-          "track_id": 8,
-          "detections": 71,
-          "avg_conf": 0.211,
-          "avg_overlap": 0.0,
-          "status": "NORMAL",
-          "best_crop_path": "reports/video_eval_crops\\videotesst2\\track_8_conf40.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\videotesst2\\track_5_conf78.jpg"
         }
       ]
     },
@@ -1105,21 +1100,21 @@
       "roi_sha256": "529ee774742c5d8b5f6a7730dec484f85f0a72755f323e3f9e626b5ae00b9fd9",
       "total_frames": 240,
       "duration_sec": 10.0,
-      "fps_throughput": 59.4,
+      "fps_throughput": 54.1,
       "latency_stats": {
-        "warmup_frame_ms": 198.68,
-        "steady_state_fps": 62.7,
-        "overall_fps": 59.4,
-        "tracker_mean_ms": 34.9,
-        "tracker_p50_ms": 32.2,
-        "tracker_p95_ms": 54.45,
-        "verifier_mean_ms": 2.58,
-        "verifier_p50_ms": 2.55,
-        "verifier_p95_ms": 3.07,
-        "inferred_frame_mean_ms": 41.1,
-        "inferred_frame_p50_ms": 38.63,
-        "inferred_frame_p95_ms": 60.28,
-        "skipped_frame_mean_ms": 2.9
+        "warmup_frame_ms": 305.04,
+        "steady_state_fps": 58.4,
+        "overall_fps": 54.1,
+        "tracker_mean_ms": 38.13,
+        "tracker_p50_ms": 36.3,
+        "tracker_p95_ms": 46.54,
+        "verifier_mean_ms": 2.79,
+        "verifier_p50_ms": 2.79,
+        "verifier_p95_ms": 3.27,
+        "inferred_frame_mean_ms": 44.71,
+        "inferred_frame_p50_ms": 43.39,
+        "inferred_frame_p95_ms": 52.88,
+        "skipped_frame_mean_ms": 2.86
       },
       "tracks_count": 10,
       "confirmed_count": 6,
@@ -1132,7 +1127,7 @@
           "avg_conf": 0.911,
           "avg_overlap": 98.0,
           "status": "CONFIRMED",
-          "best_crop_path": "reports/video_eval_crops\\video_test3\\track_1_conf92.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test3\\track_1_conf92.jpg"
         },
         {
           "track_id": 2,
@@ -1140,7 +1135,7 @@
           "avg_conf": 0.897,
           "avg_overlap": 100.0,
           "status": "CONFIRMED",
-          "best_crop_path": "reports/video_eval_crops\\video_test3\\track_2_conf92.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test3\\track_2_conf92.jpg"
         },
         {
           "track_id": 3,
@@ -1148,7 +1143,7 @@
           "avg_conf": 0.854,
           "avg_overlap": 100.0,
           "status": "CONFIRMED",
-          "best_crop_path": "reports/video_eval_crops\\video_test3\\track_3_conf87.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test3\\track_3_conf87.jpg"
         },
         {
           "track_id": 4,
@@ -1156,7 +1151,7 @@
           "avg_conf": 0.862,
           "avg_overlap": 67.8,
           "status": "CONFIRMED",
-          "best_crop_path": "reports/video_eval_crops\\video_test3\\track_4_conf89.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test3\\track_4_conf89.jpg"
         },
         {
           "track_id": 5,
@@ -1164,7 +1159,7 @@
           "avg_conf": 0.761,
           "avg_overlap": 100.0,
           "status": "CONFIRMED",
-          "best_crop_path": "reports/video_eval_crops\\video_test3\\track_5_conf83.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test3\\track_5_conf83.jpg"
         },
         {
           "track_id": 6,
@@ -1172,39 +1167,39 @@
           "avg_conf": 0.852,
           "avg_overlap": 100.0,
           "status": "CONFIRMED",
-          "best_crop_path": "reports/video_eval_crops\\video_test3\\track_6_conf92.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test3\\track_6_conf92.jpg"
         },
         {
           "track_id": 8,
-          "detections": 80,
-          "avg_conf": 0.415,
+          "detections": 44,
+          "avg_conf": 0.471,
           "avg_overlap": 0.0,
           "status": "NORMAL",
-          "best_crop_path": "reports/video_eval_crops\\video_test3\\track_8_conf65.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test3\\track_8_conf65.jpg"
         },
         {
           "track_id": 9,
-          "detections": 53,
-          "avg_conf": 0.161,
+          "detections": 42,
+          "avg_conf": 0.149,
           "avg_overlap": 100.0,
           "status": "SUSPECTED",
-          "best_crop_path": "reports/video_eval_crops\\video_test3\\track_9_conf34.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test3\\track_9_conf34.jpg"
         },
         {
           "track_id": 15,
-          "detections": 63,
-          "avg_conf": 0.251,
+          "detections": 62,
+          "avg_conf": 0.252,
           "avg_overlap": 100.0,
           "status": "SUSPECTED",
-          "best_crop_path": "reports/video_eval_crops\\video_test3\\track_15_conf39.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test3\\track_15_conf39.jpg"
         },
         {
           "track_id": 17,
-          "detections": 32,
-          "avg_conf": 0.181,
+          "detections": 17,
+          "avg_conf": 0.268,
           "avg_overlap": 100.0,
           "status": "SUSPECTED",
-          "best_crop_path": "reports/video_eval_crops\\video_test3\\track_17_conf42.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test3\\track_17_conf42.jpg"
         }
       ]
     }

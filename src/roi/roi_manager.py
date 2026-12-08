@@ -111,7 +111,7 @@ class ROIManager:
             ]
             scaled_polys.append(scaled_poly)
 
-        self.polygons = scaled_polys
+        self.polygons[:] = scaled_polys
         self.current_width = target_width
         self.current_height = target_height
         print(f"[ROI AUTO-SCALE] Da co gian ROI tu {self.orig_width}x{self.orig_height} sang {target_width}x{target_height} (Scale: {scale_x:.3f}x, {scale_y:.3f}y)")

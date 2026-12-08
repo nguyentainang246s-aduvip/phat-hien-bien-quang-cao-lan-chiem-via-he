@@ -58,9 +58,12 @@ class ObjectTracker:
 
         # Cơ chế chống chớp tắt & hàn gắn ID
         self.enable_coasting = enable_coasting
+        self._base_coast_frames = max_coast_frames
         self.max_coast_frames = max_coast_frames
         self.enable_stitching = enable_stitching
+        self._base_stitch_frames = stitch_memory_frames
         self.stitch_memory_frames = stitch_memory_frames
+        self.effective_fps = None
 
         # Bộ nhớ theo dõi biển hiệu tĩnh:
         # canonical_id -> { "box": tuple, "conf": float, "class_id": int, "class_name": str, "hits": int, "miss": int, "in_roi": bool, "last_seen": int }
@@ -94,6 +97,14 @@ class ObjectTracker:
     def set_roi_polygons(self, polygons: list):
         """Cập nhật danh sách đa giác ROI vỉa hè phục vụ Spatial Adaptive Thresholding."""
         self.roi_polygons = polygons or []
+
+    def adapt_to_effective_fps(self, effective_fps: float, reference_hz: float = 8.0):
+        """Quy đổi số frame coasting và stitching theo tần suất suy luận thực tế (chống giãn thời gian ở skip lớn)."""
+        if effective_fps and effective_fps > 0 and reference_hz > 0:
+            self.effective_fps = float(effective_fps)
+            scale = self.effective_fps / float(reference_hz)
+            self.max_coast_frames = max(1, min(self._base_coast_frames, int(round(self._base_coast_frames * scale))))
+            self.stitch_memory_frames = max(4, int(round(self._base_stitch_frames * scale)))
 
     @staticmethod
     def is_box_in_roi(box: tuple, polygons: list, margin: float = 15.0) -> bool:
@@ -310,27 +321,49 @@ class ObjectTracker:
             })
 
         # 4. Kỹ thuật Visual Coasting (Duy trì hiển thị box khi bị che khuất ngắn, chống chớp tắt)
-        if self.enable_coasting:
-            for old_id, rec in self.track_memory.items():
-                if old_id not in current_active_ids and old_id > 0:
-                    rec["miss"] += 1
-                    # Chỉ coast các biển hiệu đã xuất hiện ổn định (hits >= 2) và mất dấu <= max_coast_frames
-                    if rec["hits"] >= 2 and rec["miss"] <= self.max_coast_frames:
-                        # Tránh vẽ box coast đè lên một đối tượng active đang hiện diện tại vị trí đó
-                        is_occupied = any(
-                            self.calc_iou(rec["box"], d["box"]) >= 0.40 or self.calc_ios(rec["box"], d["box"]) >= 0.65
-                            for d in final_tracked
-                        )
-                        if not is_occupied:
-                            final_tracked.append({
-                                "track_id": old_id,
-                                "box": rec["box"],
-                                "conf": round(rec["conf"] * 0.98, 4),
-                                "class_id": rec["class_id"],
-                                "class_name": rec["class_name"],
-                                "in_roi": rec["in_roi"],
-                                "is_coasted": True
-                            })
+        for old_id, rec in self.track_memory.items():
+            if old_id not in current_active_ids and old_id > 0:
+                rec["miss"] += 1
+                rec["conf"] = round(rec["conf"] * 0.94, 4)
+                if (
+                    self.enable_coasting
+                    and rec["hits"] >= 2
+                    and rec["miss"] <= self.max_coast_frames
+                    and rec["conf"] >= self.retention_conf
+                ):
+                    # Tránh vẽ box coast đè lên một đối tượng active đang hiện diện tại vị trí đó
+                    is_occupied = any(
+                        self.calc_iou(rec["box"], d["box"]) >= 0.40 or self.calc_ios(rec["box"], d["box"]) >= 0.65
+                        for d in final_tracked
+                    )
+                    if not is_occupied:
+                        final_tracked.append({
+                            "track_id": old_id,
+                            "box": rec["box"],
+                            "conf": rec["conf"],
+                            "class_id": rec["class_id"],
+                            "class_name": rec["class_name"],
+                            "in_roi": rec["in_roi"],
+                            "is_coasted": True
+                        })
+
+        # 5. Dọn rác bộ nhớ 24/7 (Garbage Collection tránh rò rỉ RAM & suy giảm FPS theo thời gian)
+        expired_ids = {
+            oid for oid, rec in self.track_memory.items()
+            if rec["miss"] > self.stitch_memory_frames
+        }
+        if expired_ids:
+            for oid in expired_ids:
+                self.track_memory.pop(oid, None)
+            self.id_mapping = {
+                raw_k: canon_v for raw_k, canon_v in self.id_mapping.items()
+                if canon_v in self.track_memory
+            }
+        elif len(self.id_mapping) > 2048:
+            self.id_mapping = {
+                raw_k: canon_v for raw_k, canon_v in self.id_mapping.items()
+                if canon_v in self.track_memory
+            }
 
         return final_tracked
 

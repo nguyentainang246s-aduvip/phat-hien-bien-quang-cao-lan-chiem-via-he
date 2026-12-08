@@ -19,7 +19,7 @@ flowchart TD
     D --> E["Tầng 3: Motion Filter\nLoại trừ Xe cộ & Người bưng bê biển (v > 35px/s)"]
     E --> F["Tầng 4: Spatial Reasoning (Hybrid Checker)\n① 3-Point Ground Contact + ② Overlap Ratio ≥ 30%"]
     F --> G["Tầng 5: Temporal Verification Streak\nĐứng yên liên tục ≥ 3.0s | Conf TB ≥ 40%"]
-    G --> H["Lập Hồ Sơ Bằng Chứng Vi Phạm\n(Tự động làm mờ mặt + Watermark thời gian)"]
+    G --> H["Lập Hồ Sơ Bằng Chứng Vi Phạm\n(Làm mờ mặt YuNet + Ảnh gốc raw + SHA-256)"]
     H --> I[("SQLite Database\n(surveillance.db)")]
     I --> J["Web Dashboard Phạt Nguội\n(Cán bộ Đô thị Duyệt / Bác bỏ Hồ sơ)"]
 ```
@@ -42,8 +42,8 @@ flowchart TD
 Toàn bộ các giải pháp tối ưu được can thiệp trực tiếp vào tầng logic bám vết và xử lý thời gian thực, **tăng ngay 5 – 10% F1-Score thực nghiệm mà không cần tốn công gán nhãn hay train lại mô hình**:
 
 * **Hysteresis Dual-Thresholding:** Ngưỡng kích hoạt cao ($0.22 - 0.25$) để lọc nhiễu ban đầu; ngưỡng duy trì thấp ($0.08$) để bám vết bền bỉ khi bị che khuất hoặc ánh sáng thay đổi.
-* **Track Coasting & Visual Persistence:** Đệm hiển thị 16 khung hình (~2.2 giây trên Web) khi vật thể bị người/xe che khuất chớp nhoáng, chấm dứt hoàn toàn hiện tượng biển bị chớp tắt.
-* **Spatial Static Stitching:** Lưu vết tọa độ biển tĩnh trong 180 frames; tự động hàn gắn lại đúng ID cũ khi biển lộ ra sau che khuất dài, không làm reset bộ đếm thời gian vi phạm.
+* **Track Coasting & Visual Persistence:** Đệm hiển thị tối đa 16 khung hình suy luận (tự động co giãn theo `effective_fps`, suy giảm độ tin cậy $0.94\times$/frame) khi vật thể bị người/xe che khuất chớp nhoáng; hộp đệm ảo (`is_coasted=True`) bị chặn tuyệt đối tại `TemporalVerifier` để không cộng khống vào thời gian vi phạm.
+* **Spatial Static Stitching & 24/7 Garbage Collection:** Lưu vết tọa độ biển tĩnh trong 180 frames (co giãn theo `effective_fps`), tự động hàn gắn lại đúng ID cũ sau che khuất và tự thu hồi bộ nhớ các track quá hạn để vận hành RTSP 24/7 không rò rỉ RAM.
 * **Containment De-duplication:** Khử xung đột 2 bounding box lồng nhau trên cùng 1 biển ($IoS \ge 75\%$), đảm bảo mỗi biển chỉ có duy nhất 1 nhãn ổn định.
 * **Memory-Aware Static Thresholding:** Giữ bám vết ổn định cho cả các biển nhỏ ở hậu cảnh xa (như Track #12) ngay cả khi độ tin cậy dao động quanh ngưỡng kích hoạt.
 * **Tự động bắt cầu môi trường ảo (`.venv`):** Tự động phát hiện và chuyển tiếp môi trường thực thi trong `main.py` và `src/dashboard/web_app.py`, ngăn chặn lỗi thiếu thư viện `ultralytics`.
@@ -89,7 +89,7 @@ DATN20224083/
 │   ├── study_guides/   # Tài liệu học tập & roadmap AI
 │   └── prompts/        # Prompt đánh giá & phản biện AI
 ├── scripts/            # Script tiện ích (test_on_image, dataset/, demos/, exporters/)
-├── tests/              # Bộ 21 unit test và integration test tự động (pytest)
+├── tests/              # Bộ 31 unit test, integration test và regression test tự động (pytest)
 ├── trash_review/       # Các tệp cũ/trùng lặp/nháp tạm giữ lại để đối soát (kèm README.md)
 ├── pytest.ini          # Cấu hình `pythonpath = src` cho pytest
 ├── requirements.txt    # Danh mục thư viện phụ thuộc
@@ -156,9 +156,9 @@ python main.py \
   --headless
 ```
 * **`--imgsz 960`**: Bắt trọn các biển hiệu nhỏ và mờ ở hậu cảnh xa.
-* **`--skip-frames 11`**: Quét 2 lần/giây (ở video 24 FPS), giảm tải CPU $12\times$. Mức tải CPU Raspberry Pi 4 chỉ **~30%**, máy chạy mát mẻ ($<50^\circ\text{C}$) bền bỉ 24/7.
+* **`--skip-frames 11`**: Quét 2 lần/giây (ở video 24 FPS), giảm tần suất gọi suy luận AI đi $12\times$ để phù hợp ngân sách tính toán của CPU thiết bị biên *(lưu ý: tốc độ FPS, mức tải CPU và nhiệt độ thực tế trên Raspberry Pi 4 hiện là cấu hình đề xuất sơ bộ, cần đo kiểm trực tiếp khi có phần cứng thật)*.
 * **`--onnx`**: Tăng tốc phần cứng bằng ONNX Runtime CPU AVX2/NEON.
-* **`--headless`**: Tắt giao diện đồ họa, tiết kiệm 20% RAM và CPU.
+* **`--headless`**: Tắt giao diện đồ họa để tiết kiệm bộ nhớ RAM và tài nguyên CPU.
 
 ---
 
@@ -172,8 +172,8 @@ python main.py \
 * **Kích thước & độ phức tạp:** **2.375.031 tham số** sau fuse (**2.38M**, **5.3 GFLOPs**; dung lượng **5.44 MB** bản PyTorch `models/best.pt`, **10.10 MB** bản ONNX Dynamic Shape End-to-End NMS-Free `['batch', 300, 6]` tại `models/best.onnx`).
 
 ### 5.2. Đánh giá Thực nghiệm trên 3 Video CCTV Thực tế & Benchmark Pipeline
-* **Đánh giá toàn hệ thống (`src/evaluation/evaluate_videos.py`, `models/best.onnx` @640px, 720 frames / 30.0s, 18 tracks):** Đạt **13 TP, 2 FP, 1 FN, 2 TN** — System Precision **86.67%**, System Recall **92.86% (13/14)**, System F1-Score **89.66%**; độ ổn định phán quyết qua 3 lần chạy **100.0% (18/18 đối tượng)**; thông lượng pipeline **59.4 – 62.7 FPS** (**62.7 – 67.4 FPS** steady-state).
-* **Benchmark từng module & Ablation (`src/evaluation/benchmark.py`, `models/best.pt` @640px trên `video test.mp4`):** Đạt **19.1 FPS** (tổng độ trễ E2E **52.29 ms**); Temporal Verifier giảm **99.1%** cảnh báo trùng lặp (từ 339 khung hình vi phạm đơn lẻ xuống 3 sự kiện chốt lưu DB).
+* **Đánh giá toàn hệ thống (`src/evaluation/evaluate_videos.py`, `models/best.onnx` @640px, `frame_skip=2`, đồng bộ `configs/settings.yaml` kèm `Spatial Adaptive 0.20/0.45`, 720 frames / 30.0s, 18 tracks):** Đạt **13 TP, 2 FP, 1 FN, 2 TN** — System Precision **86.67%** (Wilson 95% CI: `62.1% – 96.3%`), System Recall **92.86% (13/14)** (Wilson 95% CI: `68.5% – 98.7%`), System F1-Score **89.66%**; độ ổn định phán quyết qua 3 lần chạy **100.0% (18/18 đối tượng)**; thông lượng pipeline **51.8 – 54.1 FPS** (**55.8 – 58.4 FPS** steady-state; độ trễ AI+Tracker trung bình **39.59 ms**, p50 từng video **36.06 – 36.85 ms**; tổng thời gian khung hình infer trung bình **45.84 ms**).
+* **Benchmark từng module & Ablation (`main.py --mode benchmark` / `src/evaluation/benchmark.py`, `models/best.onnx` @640px, `frame_skip=0` trên 100 frames `video test.mp4`):** Đạt **22.7 FPS** (Min `10.1`, Max `26.0`; tổng độ trễ E2E **44.04 ms ± 7.65 ms**, riêng AI + ByteTrack **34.97 ms**); Temporal Verifier giảm **99.1%** cảnh báo trùng lặp (từ 339 khung hình vi phạm đơn lẻ xuống 3 sự kiện chốt lưu DB).
 
 ---
 
@@ -183,12 +183,12 @@ Toàn bộ hệ thống được bảo vệ bởi bộ kiểm thử tự động
 ```bash
 pytest tests/
 ```
-**Kết quả kiểm thử:** `21 passed, 1 skipped (100% PASS)` bao gồm kiểm tra bám vết, lọc chuyển động, khử trùng lặp, cơ sở dữ liệu SQLite và giao diện dòng lệnh CLI.
+**Kết quả kiểm thử:** `30 passed, 1 skipped (100% PASS)` bao gồm kiểm tra bám vết, lọc chuyển động, chặn hộp ảo Coasting, dọn rác RAM 24/7, kiểm chứng toàn vẹn `SHA-256`, cơ sở dữ liệu SQLite và giao diện dòng lệnh CLI.
 
 ---
 
 ## 7. Căn Cứ Pháp Lý & Bản Quyền
 
 * **Căn cứ pháp lý:** Tham chiếu Điều 12 Nghị định 168/2024/NĐ-CP của Chính phủ quy định xử phạt vi phạm hành chính trong lĩnh vực trật tự, an toàn giao thông đường bộ đối với hành vi sử dụng trái phép lòng đường, hè phố để đặt, treo biển hiệu, biển quảng cáo.
-* **Quyền riêng tư:** Hệ thống tích hợp sẵn tính năng tự động làm mờ khuôn mặt người đi đường trên mọi ảnh chụp bằng chứng nhằm tuân thủ các quy định bảo vệ dữ liệu cá nhân.
+* **Quyền riêng tư & Toàn vẹn chứng cứ:** Hệ thống tích hợp sẵn mô hình phát hiện khuôn mặt **YuNet ONNX (`cv2.FaceDetectorYN`)** để làm mờ mặt người đi đường trên ảnh bằng chứng, lưu kèm khung hình nguyên bản (`raw/`) và mã băm **`SHA-256`** trong cơ sở dữ liệu SQLite để chống chỉnh sửa bằng chứng.
 * **Tác giả đề tài:** Nguyễn Đức Tài Năng (Mã SV: 20224083) — Đồ án Tốt nghiệp CNTT.

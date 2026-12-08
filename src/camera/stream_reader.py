@@ -247,14 +247,17 @@ class StreamReader:
         return ret, frame
 
     def _reconnect(self) -> bool:
-        """Cơ chế tự động kết nối lại khi mất mạng (Fault Tolerance)."""
+        """Cơ chế tự động kết nối lại với Exponential Backoff khi mất mạng/khởi động lại router."""
         if not self.is_live_stream and isinstance(self.source, str) and not os.path.exists(self.source):
             return False
         retries = 0
-        while retries < self.max_retries:
+        infinite_retry = (self.max_retries is not None and self.max_retries <= 0)
+        while infinite_retry or retries < self.max_retries:
             retries += 1
-            print(f"[RECONNECT #{retries}/{self.max_retries}] Thử kết nối lại sau {self.reconnect_delay}s...")
-            time.sleep(self.reconnect_delay)
+            wait_sec = min(30.0, self.reconnect_delay * (1.5 ** min(retries - 1, 8)))
+            max_lbl = "INF" if infinite_retry else str(self.max_retries)
+            print(f"[RECONNECT #{retries}/{max_lbl}] Thử kết nối lại sau {wait_sec:.1f}s...")
+            time.sleep(wait_sec)
 
             if self._connect():
                 print("[THÀNH CÔNG] Đã phục hồi luồng camera CCTV an toàn!")

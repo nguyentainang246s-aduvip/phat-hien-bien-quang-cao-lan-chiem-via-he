@@ -39,10 +39,14 @@ sys_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if sys_root not in sys.path:
     sys.path.insert(0, sys_root)
 
-from tracking.tracker import ObjectTracker
-from tracking.verifier import TemporalVerifier, TrackState
-from violation.checker import ViolationChecker
+from tracking.verifier import TrackState
 from roi.roi_manager import ROIManager
+from utils.config_loader import (
+    load_settings,
+    build_tracker_from_settings,
+    build_checker_from_settings,
+    build_verifier_from_settings,
+)
 
 REPORT_FILE = "docs/reports/BAO_CAO_THUC_NGHIEM_VIDEO_THAT.md"
 JSON_OUTPUT = "artifacts/evaluation/system_eval_results.json"
@@ -348,14 +352,14 @@ def evaluate_single_video(
     progress_callback = None
 ):
     """Đánh giá 1 video cụ thể với timer đo đạc chính xác từng khâu."""
-    with open("configs/settings.yaml", "r", encoding="utf-8") as f:
-        cfg = yaml.safe_load(f) or {}
+    cfg = load_settings("configs/settings.yaml")
 
-    # Đọc chính xác khóa cấu hình từ settings.yaml (kèm fallback tương thích ngược)
+    # Đọc chính xác khóa cấu hình từ settings.yaml (đồng bộ 100% với main.py & web_app.py)
     det_cfg = cfg.get("detector") or cfg.get("detection", {})
     spat_cfg = cfg.get("spatial") or cfg.get("spatial_checker", {})
     temp_cfg = cfg.get("temporal") or cfg.get("temporal_verifier", {})
     perf_cfg = cfg.get("performance", {})
+    mot_cfg = (cfg.get("enhancements") or {}).get("motion_filter") or {}
 
     conf_threshold = conf_threshold if conf_threshold is not None else det_cfg.get("conf_threshold", 0.25)
     overlap_threshold = overlap_threshold if overlap_threshold is not None else spat_cfg.get("overlap_threshold", 0.30)
@@ -363,8 +367,7 @@ def evaluate_single_video(
     confirm_seconds = confirm_seconds if confirm_seconds is not None else temp_cfg.get("confirm_seconds", 3.0)
     frame_skip = frame_skip if frame_skip is not None else perf_cfg.get("frame_skip", 2)
     min_avg_conf = temp_cfg.get("min_avg_confidence", 0.40)
-    max_disp = temp_cfg.get("max_displacement_pixels", 50.0)
-    spatial_cooldown_rad = temp_cfg.get("spatial_cooldown_radius", 50.0)
+    max_disp = float(mot_cfg.get("max_displacement_pixels", temp_cfg.get("max_displacement_pixels", 40.0)))
 
     if not os.path.exists(video_path):
         err = f"[LOI] Khong tim thay video: {video_path}"
@@ -395,32 +398,34 @@ def evaluate_single_video(
     if log_file_handle:
         log_file_handle.write(header_msg + "\n")
 
-    tracker = ObjectTracker(model_path=model_path, conf_threshold=conf_threshold, imgsz=det_cfg.get("imgsz", 640))
-    ground_rule = bool(spat_cfg.get("ground_contact_rule", True))
-    checker = ViolationChecker(threshold=overlap_threshold, ground_contact_rule=ground_rule)
-    verifier = TemporalVerifier(
-        confirm_frames=confirm_frames,
-        confirm_seconds=confirm_seconds,
-        cooldown_seconds=temp_cfg.get("cooldown_seconds", 60.0),
-        max_missing_frames=temp_cfg.get("max_missing_frames", 30),
-        tolerance_frames=temp_cfg.get("tolerance_frames", 2),
-        min_avg_confidence=min_avg_conf,
-        require_stationary=temp_cfg.get("require_stationary", True),
-        max_displacement_pixels=max_disp,
-        min_stationary_seconds=temp_cfg.get("min_stationary_seconds", 2.0),
-        spatial_cooldown_radius=spatial_cooldown_rad,
-    )
-
     cap = cv2.VideoCapture(video_path)
     total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
     raw_fps = cap.get(cv2.CAP_PROP_FPS)
     fps = float(raw_fps) if (raw_fps and 5.0 <= raw_fps <= 120.0 and not np.isnan(raw_fps)) else 24.0
-    verifier.source_fps = fps / (frame_skip + 1) if frame_skip > 0 else fps
+    effective_fps = fps / (frame_skip + 1) if frame_skip > 0 else fps
     width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
     height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
 
     if width > 0 and height > 0:
         roi_manager.validate_resolution(width, height)
+
+    tracker = build_tracker_from_settings(
+        cfg,
+        model_path=model_path,
+        conf_threshold=conf_threshold,
+        imgsz=det_cfg.get("imgsz", 640),
+        roi_polygons=roi_manager.polygons,
+        effective_fps=effective_fps,
+    )
+    checker = build_checker_from_settings(cfg, overlap_threshold=overlap_threshold)
+    verifier = build_verifier_from_settings(
+        cfg,
+        confirm_frames=confirm_frames,
+        confirm_seconds=confirm_seconds,
+        min_avg_confidence=min_avg_conf,
+        max_displacement_pixels=max_disp,
+        source_fps=effective_fps,
+    )
 
     video_basename = os.path.splitext(os.path.basename(video_path))[0].replace(" ", "_")
     video_crop_dir = os.path.join(crop_dir, video_basename)
@@ -817,10 +822,16 @@ def run_full_evaluation(progress_callback=None, custom_logger=None):
             "configs/roi_video_test_version_c.json": compute_file_sha256("configs/roi_video_test_version_c.json"),
         }
 
+        _cfg_live = load_settings("configs/settings.yaml")
+        _mot_live = (_cfg_live.get("enhancements") or {}).get("motion_filter") or {}
+        _temp_live = _cfg_live.get("temporal") or {}
+        _actual_max_disp = float(_mot_live.get("max_displacement_pixels", _temp_live.get("max_displacement_pixels", 40.0)))
+        _actual_trk_cfg = (_cfg_live.get("tracking") or {}).get("tracker_config", "configs/bytetrack_custom.yaml")
+
         eval_json_data = {
             "metadata": {
                 "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
-                "generator_script": "evaluation/evaluate_videos.py",
+                "generator_script": "src/evaluation/evaluate_videos.py",
                 "ground_truth_file": GROUND_TRUTH_FILE,
                 "hardware_platform": platform.platform(),
                 "processor": platform.processor(),
@@ -839,17 +850,20 @@ def run_full_evaluation(progress_callback=None, custom_logger=None):
                 "model": "models/best.onnx",
                 "architecture": "YOLO26n (End-to-End NMS-Free, Dynamic Shape)",
                 "runtime": (lambda: f"ONNX Runtime {getattr(__import__('onnxruntime'), '__version__', '1.30')} (CPU AVX2)")(),
+                "tracker_config": _actual_trk_cfg,
                 "imgsz": 640,
                 "conf_threshold": 0.25,
                 "overlap_threshold": 0.30,
                 "confirm_seconds": 3.0,
                 "frame_skip": 2,
                 "require_stationary": True,
-                "max_displacement_pixels": 50.0,
-                "min_avg_confidence": 0.40
+                "max_displacement_pixels": _actual_max_disp,
+                "min_avg_confidence": 0.40,
+                "spatial_adaptive_enabled": bool(((_cfg_live.get("enhancements") or {}).get("spatial_adaptive") or {}).get("enabled", True)),
+                "hysteresis_coasting_enabled": bool(((_cfg_live.get("enhancements") or {}).get("hysteresis_tracking") or {}).get("enable_coasting", True)),
             },
             "metrics_version_b_official": {
-                "description": "Phiên bản B (Chính thức - Vùng ROI vỉa hè bao trọn vỉa hè thực tế gồm Standee #3)",
+                "description": "Phiên bản B (Chính thức - Vùng ROI 8 đỉnh chuẩn hóa bao phủ đúng mặt cắt vỉa hè thực tế)",
                 "total_tracks": metrics_b["total_tracks"],
                 "true_positives": metrics_b["true_positives"],
                 "false_positives": metrics_b["false_positives"],
@@ -873,7 +887,7 @@ def run_full_evaluation(progress_callback=None, custom_logger=None):
                 "item_evaluations": metrics_b.get("item_evaluations", [])
             },
             "metrics_version_a_baseline": {
-                "description": "Phiên bản A (Trước khi mở rộng ROI - Standee #3 nằm ngoài mép chân đế được xếp NORMAL)",
+                "description": "Phiên bản A (Trước khi mở rộng ROI - 7 đỉnh vẽ hẹp sát mép tường khiến V1_OBJ_1 bị xếp NORMAL)",
                 "total_tracks": metrics_a["total_tracks"],
                 "true_positives": metrics_a["true_positives"],
                 "false_positives": metrics_a["false_positives"],
@@ -951,7 +965,7 @@ def run_full_evaluation(progress_callback=None, custom_logger=None):
             mf.write("# BÁO CÁO ĐÁNH GIÁ CHẤT LƯỢNG TOÀN HỆ THỐNG TRÊN VIDEO THỰC TẾ (SYSTEM-LEVEL METRICS)\n\n")
             mf.write(f"> **Thời gian chạy kiểm thử:** {time.strftime('%Y-%m-%d %H:%M:%S')}  \n")
             mf.write(f"> **Người thực hiện:** Nguyễn Đức Tài Năng (ĐATN 20224083)  \n")
-            mf.write(f"> **Cơ chế đo đạc:** Chạy tự động từ `evaluation/evaluate_videos.py`, "
+            mf.write(f"> **Cơ chế đo đạc:** Chạy tự động từ `src/evaluation/evaluate_videos.py`, "
                      f"đối chiếu với `{GROUND_TRUTH_FILE}` và trích xuất `{JSON_OUTPUT}`.\n\n")
             mf.write("---\n\n")
 
@@ -965,9 +979,9 @@ def run_full_evaluation(progress_callback=None, custom_logger=None):
             except Exception:
                 _ort_v = '1.30'
             mf.write(f"| **Engine suy luận AI** | ONNX Runtime {_ort_v} (CPU AVX2 ExecutionProvider) | `models/best.onnx` (YOLO26n E2E FP32, Imgsz: 640px) |\n")
-            mf.write(f"| **Thuật toán bám vết** | ByteTrack (`bytetrack.yaml`) | Gán mã định danh ổn định theo thời gian |\n")
+            mf.write(f"| **Thuật toán bám vết** | ByteTrack (`{_actual_trk_cfg}`) + Hysteresis & Spatial Adaptive | Đồng bộ 100% cấu hình `configs/settings.yaml` |\n")
             mf.write(f"| **Quy tắc hình học không gian** | Overlap $\\ge 30\\%$ + Tiếp đất chân đế 3 điểm | Loại trừ biển treo trên cao |\n")
-            mf.write(f"| **Bộ lọc chuỗi thời gian** | `confirm_seconds = 3.0s` (cửa sổ trượt 1.0s $\\le 50\\text{{px}}$) | Loại trừ người bê biển đi ngang & rung lắc |\n")
+            mf.write(f"| **Bộ lọc chuỗi thời gian** | `confirm_seconds = 3.0s` (cửa sổ trượt 1.0s $\\le {_actual_max_disp:.0f}\\text{{px}}$) | Chặn hộp ảo Coasting & loại trừ người bê biển |\n")
             mf.write(f"| **Số video thực nghiệm** | **3 video clip CCTV đường phố Hà Nội (720 frames, 30.0s)** | Dữ liệu video thực tế ngoài đời |\n\n")
             mf.write("---\n\n")
 
@@ -1009,9 +1023,30 @@ def run_full_evaluation(progress_callback=None, custom_logger=None):
                 )
             mf.write("\n")
 
-            mf.write("### Giải Trình Khoa Học Về Trường Hợp Biển Standee #3 (Video 1):\n")
-            mf.write(f"* **Trong thử nghiệm sơ khai (Version A):** Vùng ROI ban đầu được vẽ hẹp ở mép trong (`configs/roi_video_test_version_a.json`). Khi đó biển Standee #3 có độ đè trung bình là {standee_3_v1_ov_a}%, nhưng điểm chân đế tiếp đất rơi ra ngoài đa giác ROI (`base_in_roi = False`) nên hệ thống kết luận `NORMAL`. Đối chiếu với Ground Truth thực tế (VIOLATION), đây là một trường hợp bỏ sót (False Negative - FN), khiến Recall của Version A đạt {metrics_a['recall']*100:.2f}% ({metrics_a['true_positives']}/{metrics_a['true_positives']+metrics_a['false_negatives']}).\n")
-            mf.write(f"* **Trong thử nghiệm chuẩn hóa (Version B):** Người vận hành nhận thấy Standee #3 thực tế nằm trọn trên lối đi bộ nên đã hiệu chuẩn lại đa giác ROI (`configs/roi_video_test.json`) bao phủ đúng hiện trường. Tỷ lệ đè đạt trung bình {standee_3_v1_ov_b}% và điểm chân đế nằm trong vỉa hè (`base_in_roi = True`), hệ thống xác nhận `CONFIRMED` tại Frame 73 (3.04s) (chuyển thành True Positive - TP). Việc hiệu chỉnh ROI đã nâng Recall của toàn hệ thống lên {metrics_b['recall']*100:.2f}% ({metrics_b['true_positives']}/{metrics_b['true_positives']+metrics_b['false_negatives']}) trên cùng một đoạn video CCTV thực tế.\n")
+            mf.write("### Giải Trình Khoa Học Về Hiệu Chuẩn Vùng ROI Video 1 (Version A vs Version B):\n")
+            map_a_v1 = {it["object_id"]: it for it in metrics_a["item_evaluations"] if it["video_id"] == "video_test"}
+            map_b_v1 = {it["object_id"]: it for it in metrics_b["item_evaluations"] if it["video_id"] == "video_test"}
+            changed_v1 = []
+            for oid, it_b in map_b_v1.items():
+                it_a = map_a_v1.get(oid)
+                if not it_a or it_a.get("eval_result") != it_b.get("eval_result"):
+                    st_a = it_a.get("system_status", "UNMATCHED") if it_a else "UNMATCHED"
+                    ev_a = it_a.get("eval_result", "N/A") if it_a else "N/A"
+                    changed_v1.append(
+                        f"`{oid}` ({it_b.get('description', '')}): `{st_a}` ({ev_a}) ở Version A -> `{it_b['system_status']}` ({it_b['eval_result']}) ở Version B"
+                    )
+            mf.write(
+                f"* **Version A (`configs/roi_video_test_version_a.json`, 7 đỉnh):** Đa giác ROI ban đầu vẽ hẹp ở mép trong, đạt Recall "
+                f"**{metrics_a['recall']*100:.2f}%** ({metrics_a['true_positives']}/{metrics_a['true_positives']+metrics_a['false_negatives']}). "
+                f"Riêng Standee #3 (`V1_OBJ_3`) ghi nhận trạng thái `{standee_3_v1_status_a}` (overlap TB {standee_3_v1_ov_a}%).\n"
+            )
+            mf.write(
+                f"* **Version B (`configs/roi_video_test.json`, 8 đỉnh chuẩn hóa):** Hiệu chuẩn lại đa giác ROI bao phủ đúng mặt cắt vỉa hè thực tế; "
+                f"Standee #3 (`V1_OBJ_3`) đạt trạng thái `{standee_3_v1_status_b}` (overlap TB {standee_3_v1_ov_b}%), đưa Recall toàn hệ thống đạt "
+                f"**{metrics_b['recall']*100:.2f}%** ({metrics_b['true_positives']}/{metrics_b['true_positives']+metrics_b['false_negatives']}).\n"
+            )
+            if changed_v1:
+                mf.write("* **Các đối tượng thay đổi kết luận giữa Version A và Version B:** " + "; ".join(changed_v1) + ".\n")
             mf.write("* Để bảo đảm tính minh bạch và liêm chính học thuật, đề tài công bố công khai cả hai phiên bản trong bảng tổng hợp dưới đây.\n\n")
 
             fn_items = [it for it in metrics_b["item_evaluations"] if it["eval_result"] == "FN"]
@@ -1070,10 +1105,17 @@ def run_full_evaluation(progress_callback=None, custom_logger=None):
             mf.write("---\n\n")
 
             mf.write("## 5. Minh Chứng Ảnh Crop Trích Xuất từ Video Thực Địa\n\n")
-            mf.write("Toàn bộ ảnh chụp cận cảnh biển hiệu vi phạm được lưu trữ tại `reports/video_eval_crops/`:\n")
-            mf.write("* `reports/video_eval_crops/video_test/`: `track_1_conf95.jpg`, `track_2_conf92.jpg`, `track_3_conf89.jpg`, `track_4_conf86.jpg`, `track_5_conf73.jpg`\n")
-            mf.write("* `reports/video_eval_crops/videotesst2/`: `track_1_conf91.jpg`, `track_2_conf92.jpg`, `track_3_conf87.jpg`, `track_7_conf50.jpg`, `track_8_conf85.jpg`\n")
-            mf.write("* `reports/video_eval_crops/video_test3/`: `track_1_conf92.jpg`, `track_2_conf92.jpg`, `track_3_conf92.jpg`, `track_4_conf76.jpg`, `track_11_conf43.jpg`, `track_14_conf54.jpg`\n\n")
+            mf.write("Toàn bộ ảnh chụp cận cảnh biển hiệu tiêu biểu được lưu trữ tự động tại `artifacts/evaluation/video_eval_crops/`:\n")
+            for vid_key, r in results_dict_b.items():
+                v_bname = r["video_basename"]
+                crop_files = [
+                    f"`{os.path.basename(t['best_crop_path'])}`"
+                    for _, t in sorted(r["tracks"].items())
+                    if t.get("best_crop_path")
+                ]
+                crops_joined = ", ".join(crop_files) if crop_files else "Không có"
+                mf.write(f"* `artifacts/evaluation/video_eval_crops/{v_bname}/`: {crops_joined}\n")
+            mf.write("\n")
 
             mf.write("---\n\n")
             mf.write("## 6. Quản Lý Phiên Bản ROI & Mã Băm Toàn Vẹn Dữ Liệu (SHA-256)\n\n")
@@ -1081,8 +1123,8 @@ def run_full_evaluation(progress_callback=None, custom_logger=None):
             mf.write("### Bảng Lịch Sử Hiệu Chuẩn Vùng ROI Video 1:\n")
             mf.write("| Phiên bản | Tên file cấu hình | Số đỉnh | Mã băm toàn vẹn (SHA-256) | Thời điểm ghi nhận | Kết quả đối sánh | Ghi chú kỹ thuật |\n")
             mf.write("| :--- | :--- | :---: | :--- | :--- | :---: | :--- |\n")
-            mf.write(f"| **Version A** | `configs/roi_video_test_version_a.json` | 7 đỉnh | `{tracked_hashes.get('configs/roi_video_test_version_a.json', '')}` | Tái dựng 11/10 (từ ghi chép 05/10) | Recall {metrics_a['recall']*100:.2f}% ({metrics_a['true_positives']}/{metrics_a['true_positives']+metrics_a['false_negatives']}) | Thử nghiệm sơ khai: vẽ hẹp sát mép tường, Standee #3 rơi điểm chân ra ngoài ROI -> bỏ sót (False Negative). |\n")
-            mf.write(f"| **Version B** | `configs/roi_video_test_version_b.json` & `roi_video_test.json` | 8 đỉnh | `{tracked_hashes.get('configs/roi_video_test_version_b.json', '')}` | 2026-10-08 22:23:56 (Đóng băng) | Recall {metrics_b['recall']*100:.2f}% ({metrics_b['true_positives']}/{metrics_b['true_positives']+metrics_b['false_negatives']}) | **Bản chuẩn hóa chính thức**: bao trùm toàn bộ không gian vỉa hè thực tế, Standee #3 đạt Overlap {standee_3_v1_ov_b}% -> CONFIRMED (True Positive). |\n")
+            mf.write(f"| **Version A** | `configs/roi_video_test_version_a.json` | 7 đỉnh | `{tracked_hashes.get('configs/roi_video_test_version_a.json', '')}` | Tái dựng 11/10 (từ ghi chép 05/10) | Recall {metrics_a['recall']*100:.2f}% ({metrics_a['true_positives']}/{metrics_a['true_positives']+metrics_a['false_negatives']}) | Thử nghiệm sơ khai: vẽ hẹp sát mép tường khiến biển bạt lớn `V1_OBJ_1` bị xếp `NORMAL` -> bỏ sót (False Negative); Standee #3 vẫn đạt `{standee_3_v1_status_a}`. |\n")
+            mf.write(f"| **Version B** | `configs/roi_video_test_version_b.json` & `roi_video_test.json` | 8 đỉnh | `{tracked_hashes.get('configs/roi_video_test_version_b.json', '')}` | 2026-10-08 22:23:56 (Đóng băng) | Recall {metrics_b['recall']*100:.2f}% ({metrics_b['true_positives']}/{metrics_b['true_positives']+metrics_b['false_negatives']}) | **Bản chuẩn hóa chính thức**: bao trùm đúng không gian vỉa hè thực tế, cả `V1_OBJ_1` và Standee #3 (Overlap {standee_3_v1_ov_b}%) đều đạt `CONFIRMED` (True Positive). |\n")
             mf.write(f"| **Version C** | `configs/roi_video_test_version_c.json` | 6 đỉnh | `{tracked_hashes.get('configs/roi_video_test_version_c.json', '')}` | 2026-10-12 14:27:30 (Thử nghiệm Web) | Overlap giảm còn 63.1% | Thử nghiệm rút gọn đỉnh trên Web Studio; đã lưu trữ độc lập và loại bỏ để đóng băng vĩnh viễn Version B. |\n\n")
 
             mf.write("### Các file cấu hình chuẩn hóa khác:\n")

@@ -73,6 +73,7 @@ class TemporalVerifier:
         self.confirm_frames = confirm_frames
         self.confirm_seconds = confirm_seconds
         self.cooldown_seconds = cooldown_seconds
+        self._base_missing_frames = max_missing_frames
         self.max_missing_frames = max_missing_frames
         self.tolerance_frames = tolerance_frames
         self.source_fps = source_fps
@@ -105,6 +106,14 @@ class TemporalVerifier:
     # ------------------------------------------------------------------
     # helpers
     # ------------------------------------------------------------------
+
+    def adapt_to_effective_fps(self, effective_fps: float, reference_hz: float = 8.0):
+        """Đồng bộ source_fps và quy đổi max_missing_frames theo tần suất suy luận thực tế."""
+        if effective_fps and effective_fps > 0:
+            self.source_fps = float(effective_fps)
+            if reference_hz > 0:
+                scale = self.source_fps / float(reference_hz)
+                self.max_missing_frames = max(6, int(round(self._base_missing_frames * scale)))
 
     def _elapsed_viol_seconds(self, record: dict, now: float) -> float:
         """Trả về số giây vi phạm liên tiếp thực tế dựa trên mốc bắt đầu vi phạm."""
@@ -165,6 +174,7 @@ class TemporalVerifier:
             track_id = obj.get("track_id", -1)
             box = obj["box"]
             conf = obj["conf"]
+            is_coasted = bool(obj.get("is_coasted", False))
 
             # 1. Kiểm tra hình học không gian
             if precomputed_spatial is not None and idx < len(precomputed_spatial):
@@ -172,6 +182,29 @@ class TemporalVerifier:
             else:
                 spatial_res = checker.check_multi(box, polygons)
             is_spatial_viol = spatial_res["is_violation"]
+
+            # Chặn hộp ảo Visual Coasting bơm thời gian đứng yên giả hoặc kích hoạt CONFIRMED trên vỉa hè trống
+            if is_coasted:
+                rec_existing = self.track_records.get(track_id)
+                hold_status = rec_existing["status"] if rec_existing else TrackState.NORMAL
+                hold_count = rec_existing["count"] if rec_existing else 0
+                hold_sec = round(self._elapsed_viol_seconds(rec_existing, current_timestamp), 2) if rec_existing else 0.0
+                hold_reason = "TAM CHE KHUAT" if hold_status == TrackState.SUSPECTED else ""
+                enriched_results.append({
+                    "track_id": track_id,
+                    "box": box,
+                    "conf": conf,
+                    "spatial_res": spatial_res,
+                    "temporal_status": hold_status,
+                    "suspect_reason": hold_reason,
+                    "is_moving": False,
+                    "is_coasted": True,
+                    "violation_frames": hold_count,
+                    "violation_seconds": hold_sec,
+                    "velocity_px_s": 0.0,
+                    "is_new_alert": False,
+                })
+                continue
 
             # Tính tọa độ tâm và đường chéo hộp giới hạn
             cx = (box[0] + box[2]) / 2.0

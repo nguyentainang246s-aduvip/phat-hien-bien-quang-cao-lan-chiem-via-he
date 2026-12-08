@@ -85,11 +85,18 @@ def run_monitor_mode(args):
 
     from camera import StreamReader
     from roi import ROIManager
-    from tracking import ObjectTracker, TemporalVerifier, TrackState
-    from violation import ViolationChecker
+    from tracking import TrackState
     from evidence import EvidenceSaver
     from database import ViolationDatabase
-    from utils import FPSTracker, draw_fps_badge, draw_detection, mask_source_url
+    from utils import (
+        FPSTracker,
+        draw_fps_badge,
+        draw_detection,
+        mask_source_url,
+        build_tracker_from_settings,
+        build_checker_from_settings,
+        build_verifier_from_settings,
+    )
 
     # 1. Khởi tạo nguồn Camera / Video
     source = args.source
@@ -208,53 +215,35 @@ def run_monitor_mode(args):
     print(f"[*] Bộ lọc thời gian  : Xác nhận sau {confirm_seconds}s ({confirm_frames} frames) | Cooldown {cooldown_sec}s")
     print("-" * 78)
 
-    tracker_cfg_path = cfg_tracking.get("tracker_config", "configs/bytetrack_custom.yaml")
-    track_low_th = float(cfg_tracking.get("track_low_thresh", 0.10))
-    iou_th = float(cfg_detector.get("iou_threshold", 0.50))
-    tracker = ObjectTracker(
+    tracker = build_tracker_from_settings(
+        cfg,
         model_path=model_path,
-        tracker_type=tracker_cfg_path,
-        conf_threshold=conf_thres,
-        track_low_thresh=track_low_th,
-        activation_conf=activation_conf,
-        retention_conf=retention_conf,
-        spatial_adaptive=spatial_adaptive_enabled,
-        conf_inside_roi=conf_inside,
-        conf_outside_roi=conf_outside,
+        conf_threshold=args.conf,
+        imgsz=imgsz,
         roi_polygons=roi_manager.polygons,
-        iou=iou_th,
-        imgsz=imgsz
     )
-    ground_rule = bool(cfg_spatial.get("ground_contact_rule", True))
-    checker = ViolationChecker(threshold=overlap_thres, ground_contact_rule=ground_rule)
+    checker = build_checker_from_settings(cfg, overlap_threshold=overlap_thres)
     allow_moving = getattr(args, "allow_moving", False)
     require_stationary = False if allow_moving else cfg_motion.get("enabled", cfg_temporal.get("require_stationary", True))
     max_disp = args.max_displacement if getattr(args, "max_displacement", None) is not None else float(cfg_motion.get("max_displacement_pixels", cfg_temporal.get("max_displacement_pixels", 40.0)))
-    max_vel = float(cfg_motion.get("max_velocity_pixels_per_sec", 35.0))
-    stat_win = float(cfg_motion.get("stationary_window_seconds", 1.0))
-    adapt_persp = bool(cfg_motion.get("adaptive_perspective_scale", True))
-    min_stat_sec = float(cfg_motion.get("min_stationary_seconds", cfg_temporal.get("min_stationary_seconds", 2.0)))
     min_avg_conf = args.min_avg_conf if getattr(args, "min_avg_conf", None) is not None else float(cfg_temporal.get("min_avg_confidence", 0.40))
 
-    verifier = TemporalVerifier(
+    verifier = build_verifier_from_settings(
+        cfg,
         confirm_frames=confirm_frames,
         confirm_seconds=confirm_seconds,
         cooldown_seconds=cooldown_sec,
-        max_missing_frames=cfg_temporal.get("max_missing_frames", 30),
-        tolerance_frames=cfg_temporal.get("tolerance_frames", 2),
         min_avg_confidence=min_avg_conf,
         require_stationary=require_stationary,
         max_displacement_pixels=max_disp,
-        max_velocity_pixels_per_sec=max_vel,
-        stationary_window_seconds=stat_win,
-        adaptive_perspective_scale=adapt_persp,
-        min_stationary_seconds=min_stat_sec,
-        spatial_cooldown_radius=spatial_cooldown_rad,
     )
     cfg_evidence = cfg.get("evidence", {})
+    ev_dir = args.evidence_dir or cfg_evidence.get("base_dir", "artifacts/evidence")
     evidence_saver = EvidenceSaver(
-        base_dir=args.evidence_dir,
-        blur_faces=cfg_evidence.get("privacy_blur_faces", False)
+        base_dir=ev_dir,
+        blur_faces=cfg_evidence.get("privacy_blur_faces", True),
+        save_crop=cfg_evidence.get("save_crop", True),
+        save_full=cfg_evidence.get("save_full", True),
     )
     db = ViolationDatabase(db_path=args.db)
 
@@ -268,6 +257,7 @@ def run_monitor_mode(args):
 
         fh, fw = frame.shape[:2]
         roi_manager.validate_resolution(fw, fh)
+        tracker.set_roi_polygons(roi_manager.polygons)
 
         tracked_objs = tracker.track(frame)
         clean_frame = frame.copy()
@@ -337,14 +327,18 @@ def run_monitor_mode(args):
     total_confirmed_events = 0
     fps_tracker = FPSTracker(alpha=0.15)
     stream_failed = False
+    cfg_camera = cfg.get("camera", {})
+    rec_delay = float(cfg_camera.get("reconnect_delay", 2.0))
+    max_ret = int(cfg_camera.get("max_retries", 10))
     try:
-        reader = StreamReader(source=source, loop=loop_video)
+        reader = StreamReader(source=source, reconnect_delay=rec_delay, max_retries=max_ret, loop=loop_video)
         if is_live_stream and (reader.cap is None or not reader.cap.isOpened()):
             print(f"[LỖI] Không thể mở luồng camera trực tiếp: {mask_source_url(source)}")
             stream_failed = True
             return False
         effective_fps = (reader.fps / (frame_skip + 1)) if (hasattr(reader, 'fps') and reader.fps > 0) else 30.0
-        verifier.source_fps = effective_fps
+        tracker.adapt_to_effective_fps(effective_fps)
+        verifier.adapt_to_effective_fps(effective_fps)
         window_name = "CCTV Sidewalk Surveillance 2.0 (ByteTrack + Temporal Verifier)"
 
         if not args.headless:
@@ -357,6 +351,7 @@ def run_monitor_mode(args):
         last_verified_render = []
         last_confirmed_count = 0
         last_suspected_count = 0
+        last_moving_count = 0
         last_object_count = 0
 
         target_frame_interval = 1.0 / target_fps if target_fps > 0 else 0.04167
@@ -387,6 +382,7 @@ def run_monitor_mode(args):
             if not roi_validated:
                 fh, fw = frame.shape[:2]
                 roi_manager.validate_resolution(fw, fh)
+                tracker.set_roi_polygons(roi_manager.polygons)
                 roi_validated = True
 
             if hasattr(reader, 'looped') and reader.looped:
@@ -396,6 +392,7 @@ def run_monitor_mode(args):
                 last_verified_render.clear()
                 last_confirmed_count = 0
                 last_suspected_count = 0
+                last_moving_count = 0
                 last_object_count = 0
                 print("[INFO] Video đã tua lại đầu — đã reset Tracker & Verifier.")
 
@@ -453,13 +450,20 @@ def run_monitor_mode(args):
                                             full_image_path=ev_res["full_path"],
                                             crop_image_path=ev_res.get("crop_path", ""),
                                             bbox=box,
-                                            sidewalk_index=sw_idx
+                                            sidewalk_index=sw_idx,
+                                            raw_image_path=ev_res.get("raw_path", ""),
+                                            evidence_sha256=ev_res.get("sha256", ""),
                                         )
                                         print(f" [CẢNH BÁO VI PHẠM MỚI] ID #{track_id} lấn chiếm vỉa hè #{sw_idx} ({sp['overlap_pct']}%)")
                                         print(f"    Ảnh bằng chứng: {ev_res['full_path']} | DB Record #{rec_id}")
                             except Exception as e_rec:
                                 print(f"[CẢNH BÁO LƯU TRỮ] Không thể ghi nhận bằng chứng vi phạm ID #{track_id}: {e_rec}")
 
+                    elif item.get("is_moving", False) or temporal_status == TrackState.MOVING:
+                        current_frame_moving += 1
+                        reason = item.get("suspect_reason", "DI CHUYEN")
+                        label = f"[BO QUA] {reason}"
+                        temporal_status = TrackState.MOVING
                     elif temporal_status == TrackState.SUSPECTED:
                         current_frame_suspected += 1
                         reason = item.get("suspect_reason", "")
@@ -467,10 +471,6 @@ def run_monitor_mode(args):
                             label = f"NGHI VAN [{reason}] ({v_count}/{verifier.confirm_frames})"
                         else:
                             label = f"NGHI VAN ({v_count}/{verifier.confirm_frames})"
-                    elif temporal_status == TrackState.MOVING:
-                        current_frame_moving += 1
-                        reason = item.get("suspect_reason", "DI CHUYEN")
-                        label = f"[BO QUA] {reason}"
                     else:
                         label = f"HOP LE ({sp['overlap_pct']}%)"
 
@@ -488,7 +488,7 @@ def run_monitor_mode(args):
                     draw_detection(frame, box, label, track_id=track_id, status=temporal_status)
                 current_frame_confirmed = last_confirmed_count
                 current_frame_suspected = last_suspected_count
-                current_frame_moving = getattr(locals(), 'last_moving_count', 0)
+                current_frame_moving = last_moving_count
 
             draw_fps_badge(frame, fps_val, reader.fps)
 
@@ -577,10 +577,14 @@ def run_benchmark_mode(args):
     """Chế độ 4: Thực nghiệm & Đo đạc chỉ số (Benchmark & Latency Breakdown)."""
     print(BANNER)
     from evaluation import SystemBenchmark
+    from utils import load_settings, resolve_model_path
+    cfg = load_settings()
+    prefer_onnx = True if (getattr(args, "onnx", False) or getattr(args, "edge", False)) else None
+    bench_model = resolve_model_path(cfg, requested_model=args.model, prefer_onnx=prefer_onnx)
     bench = SystemBenchmark(
         source=args.source,
         config_path=args.config,
-        model_path=args.model,
+        model_path=bench_model,
         num_frames=args.max_frames if args.max_frames else 100
     )
     res = bench.run_benchmark(verbose=True)
