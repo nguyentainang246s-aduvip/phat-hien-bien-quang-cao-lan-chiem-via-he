@@ -265,9 +265,8 @@ def test_temporal_verifier():
     print("\n" + "=" * 65)
     print("[THANH CONG] 100% UNIT TEST BO LOC THOI GIAN (TASK 22) DAT CHUAN TUYET DOI!")
     print("=" * 65)
-    return True
 
 
 if __name__ == "__main__":
-    success = test_temporal_verifier()
-    sys.exit(0 if success else 1)
+    test_temporal_verifier()
+    sys.exit(0)

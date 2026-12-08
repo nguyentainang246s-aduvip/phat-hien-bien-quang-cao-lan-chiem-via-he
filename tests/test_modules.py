@@ -20,8 +20,7 @@ def test_all_modules():
         from camera import VideoReader
         print("[OK] Import Module 'camera.VideoReader' thành công.")
     except Exception as e:
-        print(f"[FAIL] Lỗi module camera: {e}")
-        return False
+        raise AssertionError(f"Lỗi module camera: {e}") from e
         
     # 2. Test Module ROI
     try:
@@ -29,8 +28,7 @@ def test_all_modules():
         roi = ROIManager("configs/roi_camera1.json")
         print(f"[OK] Import Module 'roi.ROIManager' thành công (Camera: {roi.camera_id}).")
     except Exception as e:
-        print(f"[FAIL] Lỗi module roi: {e}")
-        return False
+        raise AssertionError(f"Lỗi module roi: {e}") from e
         
     # 3. Test Module Violation
     try:
@@ -40,8 +38,7 @@ def test_all_modules():
         res = checker.check_multi((100, 760, 400, 900), roi.polygons)
         print(f"[OK] Import Module 'violation.ViolationChecker' thành công (Test overlap: {res['overlap_pct']}%).")
     except Exception as e:
-        print(f"[FAIL] Lỗi module violation: {e}")
-        return False
+        raise AssertionError(f"Lỗi module violation: {e}") from e
         
     # 4. Test Module Utils
     try:
@@ -49,15 +46,13 @@ def test_all_modules():
         fps_tracker = FPSTracker()
         print("[OK] Import Module 'utils' (FPSTracker, Visualizer) thành công.")
     except Exception as e:
-        print(f"[FAIL] Lỗi module utils: {e}")
-        return False
+        raise AssertionError(f"Lỗi module utils: {e}") from e
 
     print("=" * 60)
     print(">> KẾT QUẢ: TOÀN BỘ 4 MODULE ĐÃ KẾT NỐI ĐỒNG BỘ 100%!")
     print(">> HỆ THỐNG SẴN SÀNG ĐÓN NHẬN MÔ HÌNH AI YOLO Ở TASK 09.")
     print("=" * 60)
-    return True
 
 if __name__ == "__main__":
-    success = test_all_modules()
-    sys.exit(0 if success else 1)
+    test_all_modules()
+    sys.exit(0)

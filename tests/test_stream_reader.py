@@ -42,9 +42,8 @@ def test_stream_reader():
     reader.release()
     print("\n[OK] 100% MODULE STREAM READER HOẠT ĐỘNG HOÀN TOÀN CHUẨN XÁC!")
     print("=" * 65)
-    return True
 
 
 if __name__ == "__main__":
-    success = test_stream_reader()
-    sys.exit(0 if success else 1)
+    test_stream_reader()
+    sys.exit(0)

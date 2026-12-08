@@ -32,9 +32,7 @@ def test_detector():
     ret, frame = reader.read()
     reader.release()
     
-    if not ret or frame is None:
-        print("[FAIL] Không thể đọc frame từ video.")
-        return False
+    assert ret and frame is not None, "Không thể đọc frame từ video."
 
     # 3. Chạy hàm detect chuẩn hóa
     detections = detector.detect(frame)
@@ -47,8 +45,7 @@ def test_detector():
     print("=" * 60)
     print(">> KẾT QUẢ: MODULE DETECTION HOẠT ĐỘNG CHUẨN XÁC 100%!")
     print("=" * 60)
-    return True
 
 if __name__ == "__main__":
-    success = test_detector()
-    sys.exit(0 if success else 1)
+    test_detector()
+    sys.exit(0)

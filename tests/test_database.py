@@ -141,9 +141,8 @@ def test_violation_database():
 
     print("\n[OK] 100% CSDL SQLITE HOẠT ĐỘNG HOÀN HẢO THEO CHUẨN ĐỒ ÁN!")
     print("=" * 65)
-    return True
 
 
 if __name__ == "__main__":
-    success = test_violation_database()
-    sys.exit(0 if success else 1)
+    test_violation_database()
+    sys.exit(0)

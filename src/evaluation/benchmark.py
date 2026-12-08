@@ -51,27 +51,41 @@ class SystemBenchmark:
         model_path: str = "models/best.pt",
         num_frames: int = 100
     ):
-        # 1. Xác định nguồn video
+        # 1. Xác định nguồn video (ưu tiên video có sẵn file ROI chuẩn hóa configs/roi_<slug>.json)
         if source is None:
             video_dir = "data/videos"
-            files = [f for f in os.listdir(video_dir) if f.lower().endswith(('.mp4', '.avi', '.mov'))] if os.path.exists(video_dir) else []
-            # ISSUE 02 FIX: Ưu tiên video có liên quan đến bài toán (biển quảng cáo/vỉa hè)
-            relevant_keywords = ['bien', 'via_he', 'sidewalk', 'signboard', 'bang', 'quang_cao']
-            relevant_files = [f for f in files if any(kw in f.lower() for kw in relevant_keywords)]
-            if relevant_files:
-                self.source = os.path.join(video_dir, relevant_files[0])
+            files = sorted(
+                f for f in os.listdir(video_dir)
+                if f.lower().endswith(('.mp4', '.avi', '.mov'))
+            ) if os.path.exists(video_dir) else []
+            matched_with_roi = []
+            for f in files:
+                stem = os.path.splitext(f)[0].lower()
+                clean_stem = stem.replace(" ", "_").replace(",", "").replace("-", "_")
+                if os.path.exists(os.path.join("configs", f"roi_{clean_stem}.json")) or os.path.exists(os.path.join("configs", f"roi_{stem}.json")):
+                    matched_with_roi.append(f)
+            if matched_with_roi:
+                self.source = os.path.join(video_dir, matched_with_roi[0])
             elif files:
                 self.source = os.path.join(video_dir, files[0])
-                print(f"[BENCHMARK CẢNH BÁO] Không tìm thấy video chứa biển hiệu/vỉa hè. "
-                      f"Sử dụng file đầu tiên: {files[0]} — Kết quả có thể không đại diện!")
+                print(f"[BENCHMARK CẢNH BÁO] Chưa có file ROI khớp tên cho {files[0]}, sẽ dùng cấu hình ROI dự phòng.")
             else:
                 self.source = "data/videos/sample_cctv.mp4"
         else:
             self.source = source
 
-        # ISSUE 02 FIX: Auto-match ROI config theo video
+        # 2. Auto-match ROI config theo tên video (đồng bộ quy tắc với main.py)
         if config_path is None:
-            if os.path.exists("configs/roi_pho_bang.json") and any(kw in str(self.source).lower() for kw in ['bang', 'pho']):
+            source_name = os.path.basename(str(self.source)).lower()
+            base_no_ext = os.path.splitext(source_name)[0]
+            clean_no_ext = base_no_ext.replace(" ", "_").replace(",", "").replace("-", "_")
+            cand_1 = os.path.join("configs", f"roi_{clean_no_ext}.json")
+            cand_2 = os.path.join("configs", f"roi_{base_no_ext}.json")
+            if os.path.exists(cand_1):
+                self.config_path = cand_1
+            elif os.path.exists(cand_2):
+                self.config_path = cand_2
+            elif os.path.exists("configs/roi_pho_bang.json") and any(kw in source_name for kw in ['bang', 'pho']):
                 self.config_path = "configs/roi_pho_bang.json"
             elif os.path.exists("configs/roi_moi.json"):
                 self.config_path = "configs/roi_moi.json"

@@ -10,6 +10,7 @@ import os
 import sys
 import json
 import re
+import hmac
 import mimetypes
 import time
 import urllib.parse
@@ -402,6 +403,101 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         .btn-resolve:hover { background: #2563eb; }
         .btn-reopen { background: #64748b; color: white; }
         .btn-reopen:hover { background: #475569; }
+
+        /* Forensic Evidence Bar (SHA-256 + Raw Frame Comparison) */
+        .evidence-forensic-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            margin-top: 0.45rem;
+            padding: 0.45rem 0.6rem;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            border-radius: 8px;
+        }
+        .btn-forensic {
+            background: rgba(56, 189, 248, 0.14);
+            color: #7dd3fc;
+            border: 1px solid rgba(56, 189, 248, 0.35);
+            border-radius: 6px;
+            padding: 4px 9px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.15s;
+        }
+        .btn-forensic:hover { background: rgba(56, 189, 248, 0.28); color: #e0f2fe; }
+        .btn-forensic.btn-raw {
+            background: rgba(168, 85, 247, 0.14);
+            color: #d8b4fe;
+            border-color: rgba(168, 85, 247, 0.35);
+        }
+        .btn-forensic.btn-raw:hover { background: rgba(168, 85, 247, 0.28); color: #f3e8ff; }
+        .integrity-badge {
+            width: 100%;
+            font-size: 0.73rem;
+            padding: 4px 8px;
+            border-radius: 6px;
+            display: none;
+            align-items: center;
+            gap: 6px;
+            word-break: break-all;
+        }
+        .integrity-badge.show { display: flex; }
+        .integrity-badge.ok { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+        .integrity-badge.fail { background: rgba(239, 68, 68, 0.18); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.5); }
+        .integrity-badge.warn { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+
+        .compare-modal-box {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            max-width: 94vw;
+            max-height: 92vh;
+            background: #0f172a;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            overflow: auto;
+        }
+        .compare-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #f8fafc;
+            font-size: 0.95rem;
+            font-weight: 700;
+            gap: 12px;
+        }
+        .compare-modal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 14px;
+        }
+        .compare-pane {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            background: #1e293b;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+        }
+        .compare-pane-title { font-size: 0.82rem; font-weight: 600; color: #cbd5e1; }
+        .compare-pane img { width: 100%; height: auto; max-height: 68vh; object-fit: contain; border-radius: 6px; }
+        .compare-hash-footer {
+            font-family: monospace;
+            font-size: 0.78rem;
+            color: #94a3b8;
+            background: rgba(30, 41, 59, 0.9);
+            padding: 8px 10px;
+            border-radius: 6px;
+            word-break: break-all;
+        }
 
         /* Review Guide & Alert Banners */
         .review-guide-banner {
@@ -2269,6 +2365,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                                 <option value="1">Tần suất: Chuẩn (Skip 1 - Mượt)</option>
                                 <option value="0">Tất cả khung hình (Skip 0)</option>
                             </select>
+
+                            <!-- Tùy chọn ghi nhận lại khi kiểm thử video trùng -->
+                            <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.78rem;color:#cbd5e1;cursor:pointer;padding:5px 9px;border-radius:6px;background:rgba(15,23,42,0.7);border:1px solid var(--border);" title="Cho phép lưu hồ sơ mới khi phát lại video kiểm thử dù vị trí đó đã có hồ sơ chờ duyệt cũ trong CSDL">
+                                <input type="checkbox" id="player-force-save" onchange="onPlayerSettingChange()"> Ghi nhận lại (bỏ chống trùng)
+                            </label>
                         </div>
                     </div>
 
@@ -2278,7 +2379,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                             <i class="fa-solid fa-triangle-exclamation" style="font-size: 1.1rem; color: #ef4444;"></i>
                             <span id="player-viol-alert-text">Đã phát hiện vi phạm lấn chiếm vỉa hè trong video!</span>
                         </div>
-                        <button class="btn-goto-viol-tab" onclick="switchMainTab('violations'); filterByStatus('pending');" title="Chuyển sang Tab 1 để cán bộ đối chiếu và xác nhận xử phạt">
+                        <button class="btn-goto-viol-tab" onclick="currentDateFilter='all'; switchMainTab('violations'); filterByStatus('pending');" title="Chuyển sang Tab 1 để cán bộ đối chiếu và xác nhận xử phạt">
                             <i class="fa-solid fa-clipboard-check"></i> Chuyển Sang Hồ Sơ Vi Phạm Để Xác Nhận &rarr;
                         </button>
                     </div>
@@ -2346,10 +2447,27 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         </div> <!-- /#tab-view-eval -->
     </div>
 
-    <!-- Image Modal Preview -->
+    <!-- Image Modal Preview (Single & Side-by-Side Raw Forensic Comparison) -->
     <div class="modal" id="imageModal" onclick="closeModal()">
         <span class="modal-close">&times;</span>
         <img class="modal-content" id="modalImg">
+        <div class="compare-modal-box" id="compareModalBox" onclick="event.stopPropagation()">
+            <div class="compare-modal-header">
+                <span id="compareModalTitle"><i class="fa-solid fa-scale-balanced"></i> Đối Chiếu Bằng Chứng Pháp Lý</span>
+                <button class="btn-forensic" onclick="closeModal()"><i class="fa-solid fa-xmark"></i> Đóng</button>
+            </div>
+            <div class="compare-modal-grid">
+                <div class="compare-pane">
+                    <div class="compare-pane-title"><i class="fa-solid fa-stamp" style="color: #f87171;"></i> Ảnh Bằng Chứng Đóng Dấu + Đa Giác ROI</div>
+                    <img id="compareFullImg" alt="Ảnh đóng dấu pháp lý">
+                </div>
+                <div class="compare-pane">
+                    <div class="compare-pane-title"><i class="fa-solid fa-camera" style="color: #c084fc;"></i> Ảnh Gốc Nguyên Bản (Raw - Đã làm mờ mặt YuNet)</div>
+                    <img id="compareRawImg" alt="Ảnh gốc nguyên bản">
+                </div>
+            </div>
+            <div class="compare-hash-footer" id="compareModalHash"></div>
+        </div>
     </div>
 
     <!-- Dialog Bác bỏ vi phạm (Dismiss Modal) -->
@@ -2645,13 +2763,19 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         `;
                     }
 
+                    const fullUrl = normImgUrl(v.full_image_path);
+                    const cropUrl = normImgUrl(v.crop_image_path);
+                    const rawUrl = normImgUrl(v.raw_image_path);
+                    const shaHex = v.evidence_sha256 || '';
+                    const shortSha = shaHex ? (shaHex.slice(0, 12) + '…') : '';
+
                     return `
                         <div class="violation-card status-${status}">
                             <div class="card-img-container">
                                 ${statusBadge}
-                                <span class="card-privacy-tag"><i class="fa-solid fa-eye-slash"></i> Face Blurred</span>
-                                <img class="card-img" src="/${v.full_image_path}" alt="Bằng chứng toàn cảnh" onclick="openModal('/${v.full_image_path}')">
-                                ${v.crop_image_path ? `<img class="card-crop-thumb" src="/${v.crop_image_path}" title="Ảnh cận cảnh biển hiệu" onclick="openModal('/${v.crop_image_path}')">` : ''}
+                                <span class="card-privacy-tag"><i class="fa-solid fa-eye-slash"></i> YuNet Blurred</span>
+                                <img class="card-img" src="${fullUrl}" alt="Bằng chứng toàn cảnh" onclick="openModal('${fullUrl}')">
+                                ${cropUrl ? `<img class="card-crop-thumb" src="${cropUrl}" title="Ảnh cận cảnh biển hiệu" onclick="openModal('${cropUrl}')">` : ''}
                             </div>
                             <div class="card-body">
                                 <div class="card-meta">
@@ -2671,6 +2795,16 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                                 </div>
 
                                 ${auditBox}
+
+                                <div class="evidence-forensic-bar">
+                                    <button class="btn-forensic" onclick="verifyEvidenceIntegrity(${v.id}, this)" title="${shaHex ? 'SHA-256: ' + escapeHtml(shaHex) : 'Kiểm tra mã băm SHA-256 trên đĩa'}">
+                                        <i class="fa-solid fa-shield-halved"></i> Kiểm chứng SHA-256${shortSha ? ` (${shortSha})` : ''}
+                                    </button>
+                                    ${rawUrl ? `<button class="btn-forensic btn-raw" onclick="openCompareModal('${fullUrl}', '${rawUrl}', ${v.id}, '${escapeHtml(shaHex)}')" title="Mở đối chiếu song song ảnh đóng dấu và ảnh gốc nguyên bản">
+                                        <i class="fa-solid fa-images"></i> Ảnh gốc (Raw)
+                                    </button>` : ''}
+                                    <div class="integrity-badge" id="integrity-badge-${v.id}"></div>
+                                </div>
 
                                 <div class="card-actions">
                                     ${actionButtons}
@@ -2737,13 +2871,79 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             loadData();
         }
 
+        function normImgUrl(pathStr) {
+            if (!pathStr) return '';
+            let cleaned = String(pathStr).split(String.fromCharCode(92)).join('/');
+            while (cleaned.startsWith('/')) cleaned = cleaned.slice(1);
+            return '/' + cleaned;
+        }
+
         function openModal(src) {
-            document.getElementById('modalImg').src = src;
+            const img = document.getElementById('modalImg');
+            const cmp = document.getElementById('compareModalBox');
+            if (cmp) cmp.style.display = 'none';
+            if (img) {
+                img.style.display = 'block';
+                img.src = src;
+            }
+            document.getElementById('imageModal').style.display = 'flex';
+        }
+
+        function openCompareModal(fullSrc, rawSrc, violId, sha256) {
+            const img = document.getElementById('modalImg');
+            const cmp = document.getElementById('compareModalBox');
+            if (img) img.style.display = 'none';
+            if (cmp) {
+                cmp.style.display = 'flex';
+                document.getElementById('compareModalTitle').innerHTML =
+                    `<i class="fa-solid fa-scale-balanced" style="color:#38bdf8;"></i> Đối Chiếu Bằng Chứng Hồ Sơ #${violId}`;
+                document.getElementById('compareFullImg').src = fullSrc;
+                document.getElementById('compareRawImg').src = rawSrc;
+                document.getElementById('compareModalHash').textContent = sha256
+                    ? `SHA-256 (Ảnh bằng chứng lưu DB): ${sha256}`
+                    : 'Hồ sơ này chưa có mã băm SHA-256 (tạo trước bản cập nhật v2.0).';
+            }
             document.getElementById('imageModal').style.display = 'flex';
         }
 
         function closeModal() {
             document.getElementById('imageModal').style.display = 'none';
+        }
+
+        async function verifyEvidenceIntegrity(id, btnEl) {
+            const badge = document.getElementById(`integrity-badge-${id}`);
+            if (!badge) return;
+            const oldHtml = btnEl ? btnEl.innerHTML : '';
+            if (btnEl) {
+                btnEl.disabled = true;
+                btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang kiểm tra...';
+            }
+            try {
+                const res = await fetch(`/api/violations/${id}/verify`);
+                const data = await res.json();
+                badge.classList.remove('ok', 'fail', 'warn');
+                badge.classList.add('show');
+                if (data.valid && data.reason === 'VERIFIED_INTACT') {
+                    badge.classList.add('ok');
+                    const h = (data.actual_sha256 || '').slice(0, 16);
+                    badge.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span><strong>Nguyên vẹn 100%</strong> &bull; Khớp SHA-256 (<code>${escapeHtml(h)}…</code>)</span>`;
+                } else if (data.reason === 'NO_HASH_RECORDED') {
+                    badge.classList.add('warn');
+                    badge.innerHTML = `<i class="fa-solid fa-circle-info"></i> <span>Hồ sơ cũ chưa có mã băm gốc trong DB.</span>`;
+                } else {
+                    badge.classList.add('fail');
+                    badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> <span><strong>CẢNH BÁO TOÀN VẸN (${escapeHtml(data.reason || 'FAILED')})</strong> &bull; Tệp ảnh đã bị thay đổi hoặc không tồn tại!</span>`;
+                }
+            } catch (err) {
+                badge.classList.remove('ok', 'warn');
+                badge.classList.add('show', 'fail');
+                badge.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Không kết nối được API kiểm chứng SHA-256.';
+            } finally {
+                if (btnEl) {
+                    btnEl.disabled = false;
+                    btnEl.innerHTML = oldHtml;
+                }
+            }
         }
 
         /* Confirm Dialog */
@@ -2803,17 +3003,40 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         }
 
         /* API Call */
+        let dashboardPinRequired = false;
+        fetch('/api/auth/status').then(r => r.json()).then(d => {
+            dashboardPinRequired = !!d.pin_required;
+        }).catch(() => {});
+
+        function getOfficerHeaders() {
+            const headers = { 'Content-Type': 'application/json' };
+            if (dashboardPinRequired) {
+                let pin = sessionStorage.getItem('dashboard_officer_pin') || '';
+                if (!pin) {
+                    pin = prompt('Nhập mã PIN Cán bộ Đội TTĐT để thực hiện thao tác thẩm định:') || '';
+                    if (pin) sessionStorage.setItem('dashboard_officer_pin', pin);
+                }
+                if (pin) headers['X-Officer-Pin'] = pin;
+            }
+            return headers;
+        }
+
         async function updateStatusDirect(id, status, reviewer, reason) {
             try {
                 const res = await fetch(`/api/violations/${id}/status`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: getOfficerHeaders(),
                     body: JSON.stringify({
                         status: status,
                         reviewed_by: reviewer,
                         dismiss_reason: reason
                     })
                 });
+                if (res.status === 401) {
+                    sessionStorage.removeItem('dashboard_officer_pin');
+                    alert('Mã PIN cán bộ không đúng hoặc chưa được cung cấp!');
+                    return;
+                }
                 if (res.ok) {
                     loadData();
                 } else {
@@ -3215,10 +3438,15 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
                 const res = await fetch('/api/roi/save', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: getOfficerHeaders(),
                     body: JSON.stringify(payload)
                 });
 
+                if (res.status === 401) {
+                    sessionStorage.removeItem('dashboard_officer_pin');
+                    alert('Mã PIN cán bộ không đúng hoặc chưa được cung cấp!');
+                    return;
+                }
                 const data = await res.json();
                 if (res.ok && data.ok) {
                     showToast(`Đã lưu thành công ${data.total_regions} vùng vào ${data.config_filename}!`);
@@ -3441,8 +3669,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 }
                 if (imgPlayer) {
                     const tabSid = window.__playerTabSid || (window.__playerTabSid = Math.random().toString(36).slice(2, 10));
+                    const forceSaveEl = document.getElementById('player-force-save');
+                    const forceSaveFlag = (forceSaveEl && forceSaveEl.checked) ? 1 : 0;
                     imgPlayer.style.display = 'block';
-                    imgPlayer.src = `/api/stream/video?name=${encodeURIComponent(currentStreamVideo)}&token=${currentStreamToken}&sid=${encodeURIComponent(tabSid)}&skip=${currentFrameSkip}&overlay=1&conf=${currentConfidence}&imgsz=${currentImgsz}`;
+                    imgPlayer.src = `/api/stream/video?name=${encodeURIComponent(currentStreamVideo)}&token=${currentStreamToken}&sid=${encodeURIComponent(tabSid)}&skip=${currentFrameSkip}&overlay=1&conf=${currentConfidence}&imgsz=${currentImgsz}&force_save=${forceSaveFlag}`;
                 }
             } else {
                 if (imgPlayer) {
@@ -3566,7 +3796,17 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 const violAlertText = document.getElementById('player-viol-alert-text');
                 if (data.violations_count && data.violations_count > 0) {
                     if (violAlert) violAlert.style.display = 'flex';
-                    if (violAlertText) violAlertText.innerHTML = `AI đã phát hiện <strong>${data.violations_count} vi phạm</strong> trong video và tự động lưu vào hàng chờ!`;
+                    if (violAlertText) {
+                        const savedCnt = data.saved_new_count || 0;
+                        const dupCnt = data.dup_skipped_count || 0;
+                        if (savedCnt > 0) {
+                            violAlertText.innerHTML = `AI phát hiện <strong>${data.violations_count} vi phạm</strong> &mdash; đã lưu <strong>${savedCnt} hồ sơ mới</strong> (kèm Ảnh gốc Raw + SHA-256) sang hàng chờ duyệt!`;
+                        } else if (dupCnt > 0) {
+                            violAlertText.innerHTML = `AI phát hiện <strong>${data.violations_count} vi phạm</strong> (bỏ qua ${dupCnt} vị trí vì đã có hồ sơ chờ duyệt cũ &mdash; tích <strong>Ghi nhận lại</strong> nếu muốn lưu thêm).`;
+                        } else {
+                            violAlertText.innerHTML = `AI đã phát hiện <strong>${data.violations_count} vi phạm</strong> trong video!`;
+                        }
+                    }
                 } else {
                     if (violAlert) violAlert.style.display = 'none';
                 }
@@ -4402,7 +4642,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError, OSError):
             pass
 
-    def stream_ai_video(self, video_name, token, frame_skip=2, overlay=True, conf=0.25, imgsz=640, session_id=None):
+    def stream_ai_video(self, video_name, token, frame_skip=2, overlay=True, conf=0.25, imgsz=640, session_id=None, force_save=False):
         """Truyền phát trực tiếp luồng video AI (MJPEG Stream) kèm nhận diện YOLO & bám vết ByteTrack."""
         video_name = os.path.basename(video_name)
         video_path = os.path.abspath(os.path.join("data", "videos", video_name))
@@ -4494,6 +4734,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
         roi_validated = False
         last_results = []
         confirmed_ids = set()
+        saved_new_count = 0
+        dup_skipped_count = 0
 
         try:
             while True:
@@ -4548,7 +4790,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
                             # Tự động lưu bằng chứng ảnh & ghi nhận hồ sơ vi phạm vào CSDL (phục vụ duyệt phạt nguội)
                             if obj.get("is_new_alert", False):
-                                if not db.is_duplicate_violation(camera_clean_id, box):
+                                is_dup = (not force_save) and db.is_duplicate_violation(camera_clean_id, box)
+                                if is_dup:
+                                    dup_skipped_count += 1
+                                    print(f"   [WEB LIVE AI] Bỏ qua lưu trùng Track #{tid} ({camera_clean_id}) — đã có hồ sơ pending/confirmed tại vị trí này.")
+                                else:
                                     sw_idx = sp.get("sidewalk_index", 1)
                                     base_roi_frame = clean_frame.copy()
                                     roi_manager.draw_overlay(base_roi_frame, alpha=0.25)
@@ -4571,6 +4817,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                         raw_image_path=ev_res.get("raw_path", ""),
                                         evidence_sha256=ev_res.get("sha256", ""),
                                     )
+                                    saved_new_count += 1
                                     print(f"   [WEB LIVE AI] Đã lưu bằng chứng & hồ sơ vi phạm #{rec_id} cho Track #{tid} ({camera_clean_id})")
                         elif is_mov or stat == TrackState.MOVING:
                             # Kỹ thuật 2: Đang di chuyển (xe cộ / người bê biển) -> Loại trừ khỏi vi phạm
@@ -4590,6 +4837,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             "fps": round(curr_fps, 1),
                             "objects_count": len(last_results),
                             "violations_count": len(confirmed_ids),
+                            "saved_new_count": saved_new_count,
+                            "dup_skipped_count": dup_skipped_count,
                             "events": events[:8]
                         }
 
@@ -4762,12 +5011,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
             except Exception:
                 imgsz = 640
             session_id = query_params.get("sid", [None])[0]
+            force_save = query_params.get("force_save", ["0"])[0] in ("1", "true", "True")
             if not video_name:
                 self.send_response(400)
                 self.end_headers()
                 self.wfile.write(b"Missing name parameter")
                 return
-            self.stream_ai_video(video_name, token, frame_skip=frame_skip, overlay=overlay, conf=conf, imgsz=imgsz, session_id=session_id)
+            self.stream_ai_video(video_name, token, frame_skip=frame_skip, overlay=overlay, conf=conf, imgsz=imgsz, session_id=session_id, force_save=force_save)
 
         elif path == "/api/stream/telemetry":
             query_params = urllib.parse.parse_qs(parsed.query)
@@ -4887,6 +5137,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 except Exception:
                     res_data = None
             self.wfile.write(json.dumps(res_data or {}, ensure_ascii=False).encode("utf-8"))
+        elif path == "/api/auth/status":
+            pin_configured = bool(os.environ.get("DASHBOARD_OFFICER_PIN", "").strip())
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(json.dumps({"pin_required": pin_configured}).encode("utf-8"))
         elif re.match(r"^/api/violations/(\d+)/verify$", path):
             v_id = int(re.match(r"^/api/violations/(\d+)/verify$", path).group(1))
             verify_res = db.verify_evidence_integrity(v_id)
@@ -4904,6 +5160,22 @@ class DashboardHandler(BaseHTTPRequestHandler):
         origin = self.headers.get("Origin")
         ok_origin = (not origin) or urllib.parse.urlparse(origin).netloc == host_hdr
         return host_hdr.rsplit(":", 1)[0].strip("[]") in ("127.0.0.1", "localhost", "::1") and ok_origin
+
+    def _check_officer_pin(self, body_data: dict = None) -> bool:
+        """Kiểm tra mã PIN cán bộ (nếu biến môi trường DASHBOARD_OFFICER_PIN được thiết lập)."""
+        expected_pin = os.environ.get("DASHBOARD_OFFICER_PIN", "").strip()
+        if not expected_pin:
+            return True
+        provided = (self.headers.get("X-Officer-Pin") or "").strip()
+        if not provided and isinstance(body_data, dict):
+            provided = str(body_data.get("officer_pin") or "").strip()
+        if provided and hmac.compare_digest(provided, expected_pin):
+            return True
+        self.send_response(401)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.end_headers()
+        self.wfile.write(json.dumps({"ok": False, "error": "Unauthorized: Invalid or missing X-Officer-Pin"}, ensure_ascii=False).encode("utf-8"))
+        return False
 
     def _read_json_body(self, max_bytes: int = 1_048_576):
         """Đọc và kiểm tra an toàn kích thước JSON POST body (chống treo RAM do Content-Length quá lớn/âm)."""
@@ -4954,9 +5226,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 data, ok_body = self._read_json_body()
                 if not ok_body:
                     return
+                if not self._check_officer_pin(data):
+                    return
                 new_status = data.get('status', '')
-                reviewed_by = data.get('reviewed_by', None)
-                dismiss_reason = data.get('dismiss_reason', None)
+                raw_reviewer = data.get('reviewed_by', None)
+                reviewed_by = str(raw_reviewer).strip()[:80] if raw_reviewer is not None else None
+                raw_reason = data.get('dismiss_reason', None)
+                dismiss_reason = str(raw_reason).strip()[:300] if raw_reason is not None else None
 
                 success = db.update_violation_status(
                     violation_id=violation_id,
@@ -4985,6 +5261,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             try:
                 data, ok_body = self._read_json_body()
                 if not ok_body:
+                    return
+                if not self._check_officer_pin(data):
                     return
                 res = save_roi_config(data)
                 self.send_response(200 if res.get("ok") else 400)

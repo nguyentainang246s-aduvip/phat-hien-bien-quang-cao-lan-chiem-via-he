@@ -444,3 +444,46 @@ def test_webapp_json_body_guard_blocks_oversized_and_invalid_payloads():
     data_ok, ok_valid = h_ok._read_json_body()
     assert ok_valid is True
     assert data_ok == {"status": "confirmed"}
+
+
+def test_webapp_officer_pin_guard(monkeypatch):
+    """
+    Kiểm tra cơ chế xác thực mã PIN cán bộ (DASHBOARD_OFFICER_PIN):
+      - Khi không thiết lập biến môi trường -> cho phép chế độ demo nội bộ.
+      - Khi thiết lập DASHBOARD_OFFICER_PIN -> từ chối HTTP 401 nếu thiếu/sai PIN,
+        chấp nhận khi khớp X-Officer-Pin.
+    """
+    from dashboard.web_app import DashboardHandler
+
+    class _PinHandler:
+        _check_officer_pin = DashboardHandler._check_officer_pin
+
+        def __init__(self, headers: dict):
+            self.headers = headers
+            self.wfile = io.BytesIO()
+            self.status_code = None
+
+        def send_response(self, code):
+            self.status_code = code
+
+        def send_header(self, k, v):
+            pass
+
+        def end_headers(self):
+            pass
+
+    monkeypatch.delenv("DASHBOARD_OFFICER_PIN", raising=False)
+    assert _PinHandler({})._check_officer_pin() is True
+
+    monkeypatch.setenv("DASHBOARD_OFFICER_PIN", "TTDT-2026")
+    h_missing = _PinHandler({})
+    assert h_missing._check_officer_pin() is False
+    assert h_missing.status_code == 401
+
+    h_wrong = _PinHandler({"X-Officer-Pin": "WRONG"})
+    assert h_wrong._check_officer_pin() is False
+    assert h_wrong.status_code == 401
+
+    h_right = _PinHandler({"X-Officer-Pin": "TTDT-2026"})
+    assert h_right._check_officer_pin() is True
+

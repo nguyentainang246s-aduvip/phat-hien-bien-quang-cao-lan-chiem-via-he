@@ -60,8 +60,7 @@ def test_scenarios():
     print(">> KẾT QUẢ: TẤT CẢ 4 KỊCH BẢN ĐỀU VƯỢT QUA 100%!")
     print(">> MODULE VIOLATION CHECKER HOẠT ĐỘNG HOÀN TOÀN CHÍNH XÁC.")
     print("=" * 65)
-    return True
 
 if __name__ == "__main__":
-    success = test_scenarios()
-    sys.exit(0 if success else 1)
+    test_scenarios()
+    sys.exit(0)

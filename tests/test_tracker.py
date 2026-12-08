@@ -66,9 +66,8 @@ def test_object_tracker():
 
     print("\n[OK] 100% CẤU TRÚC DỮ LIỆU ĐẦU RA TRACKING CHUẨN XÁC!")
     print("=" * 60)
-    return True
 
 
 if __name__ == "__main__":
-    success = test_object_tracker()
-    sys.exit(0 if success else 1)
+    test_object_tracker()
+    sys.exit(0)

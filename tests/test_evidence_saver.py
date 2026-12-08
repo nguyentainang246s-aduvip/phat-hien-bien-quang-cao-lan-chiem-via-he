@@ -56,9 +56,8 @@ def test_evidence_saver():
 
     print("\n[OK] 100% CẤU TRÚC FILE BẰNG CHỨNG VÀ ĐÓNG TEM PHÁP LÝ CHUẨN XÁC!")
     print("=" * 65)
-    return True
 
 
 if __name__ == "__main__":
-    success = test_evidence_saver()
-    sys.exit(0 if success else 1)
+    test_evidence_saver()
+    sys.exit(0)
