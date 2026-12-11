@@ -1,0 +1,24 @@
+[Unit]
+Description=DATN20224083 - Sidewalk Violation Web Dashboard (Human-in-the-Loop)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=__WORKDIR__
+Environment=PYTHONUNBUFFERED=1
+# Bật khóa PIN cán bộ khi vận hành thực tế (đổi giá trị mã PIN trước khi triển khai):
+Environment=DASHBOARD_OFFICER_PIN=TTDT-2026
+ExecStart=__WORKDIR__/.venv/bin/python __WORKDIR__/main.py \
+    --mode dashboard \
+    --port 8501 \
+    --db __WORKDIR__/data/surveillance.db
+Restart=always
+RestartSec=5
+MemoryMax=512M
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

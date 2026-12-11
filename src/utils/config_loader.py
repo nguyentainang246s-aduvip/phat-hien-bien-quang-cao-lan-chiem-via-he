@@ -57,6 +57,7 @@ def build_tracker_from_settings(
     enh_cfg = cfg.get("enhancements") or {}
     hyst_cfg = enh_cfg.get("hysteresis_tracking") or {}
     sa_cfg = enh_cfg.get("spatial_adaptive") or {}
+    zr_cfg = enh_cfg.get("zero_retraining") or {}
 
     default_conf = float(det_cfg.get("conf_threshold", 0.25))
     conf_val = float(conf_threshold) if conf_threshold is not None else default_conf
@@ -105,6 +106,14 @@ def build_tracker_from_settings(
         max_coast_frames=max_coast,
         enable_stitching=enable_stitching,
         stitch_memory_frames=stitch_frames,
+        enable_box_smoothing=bool(zr_cfg.get("enable_box_smoothing", True)),
+        box_ema_alpha=float(zr_cfg.get("box_ema_alpha", 0.45)),
+        enable_lowlight_clahe=bool(zr_cfg.get("enable_lowlight_clahe", True)),
+        lowlight_luma_threshold=float(zr_cfg.get("lowlight_luma_threshold", 65.0)),
+        enable_multiscale_confirm=bool(zr_cfg.get("enable_multiscale_confirm", True)),
+        confirm_imgsz=int(zr_cfg.get("confirm_imgsz", 960)),
+        multiscale_interval=int(zr_cfg.get("multiscale_interval", 16)),
+        multiscale_low_conf=float(zr_cfg.get("multiscale_low_conf", 0.42)),
     )
     if effective_fps and effective_fps > 0:
         tracker.adapt_to_effective_fps(effective_fps)
@@ -142,6 +151,7 @@ def build_verifier_from_settings(
     temp_cfg = cfg.get("temporal") or {}
     enh_cfg = cfg.get("enhancements") or {}
     mot_cfg = enh_cfg.get("motion_filter") or {}
+    zr_cfg = enh_cfg.get("zero_retraining") or {}
 
     c_frames = int(confirm_frames) if confirm_frames is not None else int(temp_cfg.get("confirm_frames", 20))
     c_secs = float(confirm_seconds) if confirm_seconds is not None else float(temp_cfg.get("confirm_seconds", 3.0))
@@ -181,6 +191,9 @@ def build_verifier_from_settings(
         spatial_cooldown_radius=rad,
         adaptive_perspective_scale=adapt_persp,
         min_stationary_seconds=min_stat_sec,
+        adaptive_spatial_cooldown=bool(zr_cfg.get("adaptive_spatial_cooldown", True)),
+        spatial_cooldown_width_ratio=float(zr_cfg.get("spatial_cooldown_width_ratio", 0.45)),
+        min_spatial_cooldown_radius=float(zr_cfg.get("min_spatial_cooldown_radius", 18.0)),
     )
     if source_fps and source_fps > 0:
         verifier.adapt_to_effective_fps(source_fps)

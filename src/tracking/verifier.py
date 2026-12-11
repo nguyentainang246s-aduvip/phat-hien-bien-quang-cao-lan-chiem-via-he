@@ -52,6 +52,9 @@ class TemporalVerifier:
         spatial_cooldown_radius: float = 50.0,
         adaptive_perspective_scale: bool = True,
         min_stationary_seconds: float = None,
+        adaptive_spatial_cooldown: bool = True,
+        spatial_cooldown_width_ratio: float = 0.45,
+        min_spatial_cooldown_radius: float = 18.0,
     ):
         """
         Args:
@@ -98,6 +101,9 @@ class TemporalVerifier:
 
         # Spatial deduplication khi track_id bị đổi
         self.spatial_cooldown_radius = spatial_cooldown_radius
+        self.adaptive_spatial_cooldown = adaptive_spatial_cooldown
+        self.spatial_cooldown_width_ratio = float(spatial_cooldown_width_ratio)
+        self.min_spatial_cooldown_radius = float(min_spatial_cooldown_radius)
         self.confirmed_locations: list = []     # [{cx, cy, time, track_id}, ...]
 
         self.track_records: dict = {}
@@ -312,14 +318,25 @@ class TemporalVerifier:
                             record["status"] = TrackState.CONFIRMED
                             suspect_reason = ""
 
-                        # Khử trùng lặp cảnh báo (Deduplication)
+                        # Khử trùng lặp cảnh báo (Deduplication) với bán kính thích ứng kích thước hộp
                         if record["status"] == TrackState.CONFIRMED:
                             if not record.get("alerted", False):
-                                is_spatially_cooldown = any(
-                                    ((cx - c["cx"]) ** 2 + (cy - c["cy"]) ** 2) ** 0.5 <= self.spatial_cooldown_radius
-                                    and (current_timestamp - c["time"]) < self.cooldown_seconds
-                                    for c in self.confirmed_locations
-                                )
+                                box_w = max(1.0, float(box[2] - box[0]))
+                                is_spatially_cooldown = False
+                                for c in self.confirmed_locations:
+                                    if (current_timestamp - c["time"]) >= self.cooldown_seconds:
+                                        continue
+                                    if self.adaptive_spatial_cooldown:
+                                        ref_w = max(box_w, float(c.get("width", box_w)))
+                                        eff_rad = max(
+                                            self.min_spatial_cooldown_radius,
+                                            min(self.spatial_cooldown_radius, self.spatial_cooldown_width_ratio * ref_w),
+                                        )
+                                    else:
+                                        eff_rad = self.spatial_cooldown_radius
+                                    if ((cx - c["cx"]) ** 2 + (cy - c["cy"]) ** 2) ** 0.5 <= eff_rad:
+                                        is_spatially_cooldown = True
+                                        break
                                 if not is_spatially_cooldown:
                                     is_new_alert = True
                                     record["alerted"] = True
@@ -327,6 +344,7 @@ class TemporalVerifier:
                                     self.confirmed_locations.append({
                                         "cx": cx,
                                         "cy": cy,
+                                        "width": box_w,
                                         "time": current_timestamp,
                                         "track_id": track_id,
                                     })

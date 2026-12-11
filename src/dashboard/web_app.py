@@ -28,7 +28,8 @@ if hasattr(sys.stderr, 'reconfigure'):
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # Tự động kích hoạt môi trường ảo .venv nếu chạy ngoài venv
-_venv_py = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".venv", "Scripts", "python.exe"))
+_venv_subpath = (".venv", "Scripts", "python.exe") if os.name == "nt" else (".venv", "bin", "python")
+_venv_py = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", *_venv_subpath))
 if os.path.exists(_venv_py) and os.path.normcase(sys.executable) != os.path.normcase(_venv_py):
     try:
         import ultralytics

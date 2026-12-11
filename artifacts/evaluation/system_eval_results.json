@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generated_at": "2026-12-08 21:56:09",
+    "generated_at": "2026-12-11 21:06:05",
     "generator_script": "src/evaluation/evaluate_videos.py",
     "ground_truth_file": "configs/video_ground_truth.json",
     "hardware_platform": "Windows-11-10.0.26300-SP0",
@@ -61,13 +61,13 @@
     "false_alarms_in_sample": 2,
     "standee_3_v1_avg_overlap": 100.0,
     "standee_3_v1_status": "CONFIRMED",
-    "pipeline_throughput_fps_min": 51.8,
-    "pipeline_throughput_fps_max": 54.1,
-    "pipeline_steady_state_fps_min": 55.8,
-    "pipeline_steady_state_fps_max": 58.4,
-    "estimated_inference_rate_hz": "~17.3 - 18.0 Hz",
-    "measured_tracker_mean_ms": 39.59,
-    "measured_inferred_frame_mean_ms": 45.84,
+    "pipeline_throughput_fps_min": 45.4,
+    "pipeline_throughput_fps_max": 48.8,
+    "pipeline_steady_state_fps_min": 48.8,
+    "pipeline_steady_state_fps_max": 52.0,
+    "estimated_inference_rate_hz": "~15.1 - 16.3 Hz",
+    "measured_tracker_mean_ms": 46.47,
+    "measured_inferred_frame_mean_ms": 52.62,
     "item_evaluations": [
       {
         "object_id": "V1_OBJ_1",
@@ -84,9 +84,9 @@
         "eval_result": "TP",
         "justification": "Biển bạt lớn dựng cố định trên hè phố trước cửa hàng, chiếm dụng hoàn toàn không gian vỉa hè dành cho người đi bộ.",
         "total_detections": 80,
-        "avg_conf": 0.879,
+        "avg_conf": 0.88,
         "avg_overlap": 79.2,
-        "best_crop_path": "artifacts/evaluation/video_eval_crops/video_test/track_2_conf89.jpg"
+        "best_crop_path": "artifacts/evaluation/video_eval_crops/video_test/track_2_conf90.jpg"
       },
       {
         "object_id": "V1_OBJ_2",
@@ -94,8 +94,8 @@
         "matched_track_id": 1,
         "expected_track_id": 2,
         "match_method": "spatio_temporal_bipartite",
-        "match_confidence": 1.269,
-        "spatial_iou": 0.934,
+        "match_confidence": 1.27,
+        "spatial_iou": 0.936,
         "temporal_iou": 0.988,
         "description": "Biển hiệu dạng hộp đứng sát vách cửa hàng",
         "gt_label": "VIOLATION",
@@ -103,9 +103,9 @@
         "eval_result": "TP",
         "justification": "Biển hiệu dạng hộp đứng trực tiếp trên mặt vỉa hè sát vách cửa hàng, cản trở lối lưu thông của người đi bộ.",
         "total_detections": 80,
-        "avg_conf": 0.886,
+        "avg_conf": 0.882,
         "avg_overlap": 100.0,
-        "best_crop_path": "artifacts/evaluation/video_eval_crops/video_test/track_1_conf89.jpg"
+        "best_crop_path": "artifacts/evaluation/video_eval_crops/video_test/track_1_conf92.jpg"
       },
       {
         "object_id": "V1_OBJ_3",
@@ -122,7 +122,7 @@
         "eval_result": "TP",
         "justification": "Biển Standee chữ A khung sắt đặt trực tiếp trên lối đi lát gạch của vỉa hè, chiếm dụng không gian lưu thông công cộng.",
         "total_detections": 80,
-        "avg_conf": 0.846,
+        "avg_conf": 0.841,
         "avg_overlap": 100.0,
         "best_crop_path": "artifacts/evaluation/video_eval_crops/video_test/track_3_conf89.jpg"
       },
@@ -132,8 +132,8 @@
         "matched_track_id": 4,
         "expected_track_id": 4,
         "match_method": "spatio_temporal_bipartite",
-        "match_confidence": 1.195,
-        "spatial_iou": 0.76,
+        "match_confidence": 1.198,
+        "spatial_iou": 0.768,
         "temporal_iou": 0.975,
         "description": "Biển quảng cáo dọc dựng cạnh gốc cây vỉa hè",
         "gt_label": "VIOLATION",
@@ -141,7 +141,7 @@
         "eval_result": "TP",
         "justification": "Biển quảng cáo dạng tấm dọc dựng sát gốc cây trên vỉa hè, cản trở lối đi bộ.",
         "total_detections": 76,
-        "avg_conf": 0.687,
+        "avg_conf": 0.688,
         "avg_overlap": 100.0,
         "best_crop_path": "artifacts/evaluation/video_eval_crops/video_test/track_4_conf88.jpg"
       },
@@ -151,8 +151,8 @@
         "matched_track_id": 5,
         "expected_track_id": 5,
         "match_method": "spatio_temporal_bipartite",
-        "match_confidence": 1.188,
-        "spatial_iou": 0.741,
+        "match_confidence": 1.19,
+        "spatial_iou": 0.745,
         "temporal_iou": 0.988,
         "description": "Biển hiệu treo thụt sâu trong lòng nhà",
         "gt_label": "NORMAL",
@@ -161,8 +161,8 @@
         "justification": "Biển hiệu treo sâu bên trong khuôn viên nhà dân, không cắm chân hay đặt trên mặt vỉa hè dành cho người đi bộ.",
         "total_detections": 80,
         "avg_conf": 0.558,
-        "avg_overlap": 10.1,
-        "best_crop_path": "artifacts/evaluation/video_eval_crops/video_test/track_5_conf77.jpg"
+        "avg_overlap": 10.3,
+        "best_crop_path": "artifacts/evaluation/video_eval_crops/video_test/track_5_conf79.jpg"
       },
       {
         "object_id": "V2_OBJ_1",
@@ -179,7 +179,7 @@
         "eval_result": "TP",
         "justification": "Biển hộp đèn lớn cắm chân cố định trên mặt vỉa hè trước cửa hàng, cản trở lối đi bộ.",
         "total_detections": 80,
-        "avg_conf": 0.915,
+        "avg_conf": 0.912,
         "avg_overlap": 73.4,
         "best_crop_path": "artifacts/evaluation/video_eval_crops/videotesst2/track_1_conf93.jpg"
       },
@@ -189,8 +189,8 @@
         "matched_track_id": 3,
         "expected_track_id": 2,
         "match_method": "spatio_temporal_bipartite",
-        "match_confidence": 1.16,
-        "spatial_iou": 0.671,
+        "match_confidence": 1.185,
+        "spatial_iou": 0.732,
         "temporal_iou": 0.988,
         "description": "Biển quảng cáo di động chân bánh xe",
         "gt_label": "VIOLATION",
@@ -198,9 +198,9 @@
         "eval_result": "TP",
         "justification": "Biển quảng cáo di động chân bánh xe đặt trên vỉa hè trước cửa hàng, chiếm dụng lối lưu thông.",
         "total_detections": 80,
-        "avg_conf": 0.746,
+        "avg_conf": 0.741,
         "avg_overlap": 100.0,
-        "best_crop_path": "artifacts/evaluation/video_eval_crops/videotesst2/track_3_conf86.jpg"
+        "best_crop_path": "artifacts/evaluation/video_eval_crops/videotesst2/track_3_conf90.jpg"
       },
       {
         "object_id": "V2_OBJ_3",
@@ -208,8 +208,8 @@
         "matched_track_id": 5,
         "expected_track_id": 3,
         "match_method": "spatio_temporal_bipartite",
-        "match_confidence": 1.222,
-        "spatial_iou": 0.818,
+        "match_confidence": 1.225,
+        "spatial_iou": 0.825,
         "temporal_iou": 0.988,
         "description": "Biển bạt nhỏ kê trước bậc thềm",
         "gt_label": "VIOLATION",
@@ -236,9 +236,9 @@
         "eval_result": "TP",
         "justification": "Biển hiệu dạng khung sắt tầm thấp cắm chân trên vỉa hè ven đường trước cửa hàng.",
         "total_detections": 80,
-        "avg_conf": 0.834,
-        "avg_overlap": 94.7,
-        "best_crop_path": "artifacts/evaluation/video_eval_crops/videotesst2/track_2_conf85.jpg"
+        "avg_conf": 0.836,
+        "avg_overlap": 94.8,
+        "best_crop_path": "artifacts/evaluation/video_eval_crops/videotesst2/track_2_conf89.jpg"
       },
       {
         "object_id": "V2_OBJ_8",
@@ -265,8 +265,8 @@
         "matched_track_id": 2,
         "expected_track_id": 1,
         "match_method": "spatio_temporal_bipartite",
-        "match_confidence": 1.279,
-        "spatial_iou": 0.958,
+        "match_confidence": 1.28,
+        "spatial_iou": 0.961,
         "temporal_iou": 0.988,
         "description": "Biển quảng cáo cỡ lớn trước cửa hàng phố Trần Đại Nghĩa",
         "gt_label": "VIOLATION",
@@ -274,7 +274,7 @@
         "eval_result": "TP",
         "justification": "Biển quảng cáo pano lớn đặt chiếm dụng phần lớn bề rộng vỉa hè trước cửa hàng.",
         "total_detections": 80,
-        "avg_conf": 0.897,
+        "avg_conf": 0.899,
         "avg_overlap": 100.0,
         "best_crop_path": "artifacts/evaluation/video_eval_crops/video_test3/track_2_conf92.jpg"
       },
@@ -294,8 +294,8 @@
         "justification": "Biển hộp đèn đứng đặt trên vỉa hè chiếm dụng lối đi bộ.",
         "total_detections": 80,
         "avg_conf": 0.862,
-        "avg_overlap": 67.8,
-        "best_crop_path": "artifacts/evaluation/video_eval_crops/video_test3/track_4_conf89.jpg"
+        "avg_overlap": 67.9,
+        "best_crop_path": "artifacts/evaluation/video_eval_crops/video_test3/track_4_conf94.jpg"
       },
       {
         "object_id": "V3_OBJ_3",
@@ -312,9 +312,9 @@
         "eval_result": "TP",
         "justification": "Biển vẫy thấp đặt cạnh gốc cây trên vỉa hè chiếm dụng lối đi bộ.",
         "total_detections": 80,
-        "avg_conf": 0.854,
+        "avg_conf": 0.857,
         "avg_overlap": 100.0,
-        "best_crop_path": "artifacts/evaluation/video_eval_crops/video_test3/track_3_conf87.jpg"
+        "best_crop_path": "artifacts/evaluation/video_eval_crops/video_test3/track_3_conf89.jpg"
       },
       {
         "object_id": "V3_OBJ_4",
@@ -331,7 +331,7 @@
         "eval_result": "TP",
         "justification": "Biển bạt chữ nhật kê ngoài thềm chiếm dụng vỉa hè công cộng.",
         "total_detections": 80,
-        "avg_conf": 0.911,
+        "avg_conf": 0.908,
         "avg_overlap": 98.0,
         "best_crop_path": "artifacts/evaluation/video_eval_crops/video_test3/track_1_conf92.jpg"
       },
@@ -341,7 +341,7 @@
         "matched_track_id": 6,
         "expected_track_id": 5,
         "match_method": "spatio_temporal_bipartite",
-        "match_confidence": 1.0,
+        "match_confidence": 1.001,
         "spatial_iou": 0.654,
         "temporal_iou": 0.481,
         "description": "Biển hiệu nhỏ ở cự ly xa phía cuối dãy phố",
@@ -349,8 +349,8 @@
         "system_status": "CONFIRMED",
         "eval_result": "TP",
         "justification": "Biển hiệu nhỏ ở cự ly xa đặt trên vỉa hè trước cửa hàng.",
-        "total_detections": 80,
-        "avg_conf": 0.852,
+        "total_detections": 79,
+        "avg_conf": 0.849,
         "avg_overlap": 100.0,
         "best_crop_path": "artifacts/evaluation/video_eval_crops/video_test3/track_6_conf92.jpg"
       },
@@ -388,9 +388,9 @@
         "eval_result": "FP",
         "justification": "Báo động giả (False Positive) từ vật thể ngoài tập nhãn chuẩn.",
         "total_detections": 80,
-        "avg_conf": 0.73,
+        "avg_conf": 0.731,
         "avg_overlap": 100.0,
-        "best_crop_path": "artifacts/evaluation/video_eval_crops/videotesst2/track_4_conf82.jpg"
+        "best_crop_path": "artifacts/evaluation/video_eval_crops/videotesst2/track_4_conf86.jpg"
       },
       {
         "object_id": "UNMATCHED_video_test3_T5",
@@ -407,9 +407,9 @@
         "eval_result": "FP",
         "justification": "Báo động giả (False Positive) từ vật thể ngoài tập nhãn chuẩn.",
         "total_detections": 80,
-        "avg_conf": 0.761,
+        "avg_conf": 0.765,
         "avg_overlap": 100.0,
-        "best_crop_path": "artifacts/evaluation/video_eval_crops/video_test3/track_5_conf83.jpg"
+        "best_crop_path": "artifacts/evaluation/video_eval_crops/video_test3/track_5_conf85.jpg"
       }
     ]
   },
@@ -474,27 +474,27 @@
     "throughput_across_trials": [
       {
         "trial": 1,
-        "fps_min": 51.8,
-        "fps_max": 54.1,
-        "fps_mean": 53.1,
-        "steady_fps_min": 55.8,
-        "steady_fps_max": 58.4
+        "fps_min": 45.4,
+        "fps_max": 48.8,
+        "fps_mean": 47.6,
+        "steady_fps_min": 48.8,
+        "steady_fps_max": 52.0
       },
       {
         "trial": 2,
-        "fps_min": 50.8,
-        "fps_max": 55.9,
-        "fps_mean": 53.4,
-        "steady_fps_min": 53.8,
-        "steady_fps_max": 60.1
+        "fps_min": 43.1,
+        "fps_max": 49.7,
+        "fps_mean": 46.4,
+        "steady_fps_min": 45.2,
+        "steady_fps_max": 54.2
       },
       {
         "trial": 3,
-        "fps_min": 54.4,
-        "fps_max": 59.8,
-        "fps_mean": 57.1,
-        "steady_fps_min": 57.4,
-        "steady_fps_max": 63.8
+        "fps_min": 45.1,
+        "fps_max": 52.9,
+        "fps_mean": 49.3,
+        "steady_fps_min": 48.1,
+        "steady_fps_max": 57.1
       }
     ],
     "object_stability_details": [
@@ -942,21 +942,21 @@
       "roi_sha256": "8c5840b81cd34eaa231a1ed9b7dfc2ad16b4668d8a4acb2c87b4d180bfb99c2c",
       "total_frames": 240,
       "duration_sec": 10.0,
-      "fps_throughput": 51.8,
+      "fps_throughput": 48.6,
       "latency_stats": {
-        "warmup_frame_ms": 279.59,
-        "steady_state_fps": 55.8,
-        "overall_fps": 51.8,
-        "tracker_mean_ms": 40.56,
-        "tracker_p50_ms": 36.85,
-        "tracker_p95_ms": 55.3,
+        "warmup_frame_ms": 272.58,
+        "steady_state_fps": 52.0,
+        "overall_fps": 48.6,
+        "tracker_mean_ms": 44.83,
+        "tracker_p50_ms": 40.97,
+        "tracker_p95_ms": 71.53,
         "verifier_mean_ms": 2.4,
-        "verifier_p50_ms": 2.09,
-        "verifier_p95_ms": 2.57,
-        "inferred_frame_mean_ms": 46.97,
-        "inferred_frame_p50_ms": 43.32,
-        "inferred_frame_p95_ms": 61.52,
-        "skipped_frame_mean_ms": 3.02
+        "verifier_p50_ms": 2.04,
+        "verifier_p95_ms": 2.51,
+        "inferred_frame_mean_ms": 51.04,
+        "inferred_frame_p50_ms": 47.16,
+        "inferred_frame_p95_ms": 78.79,
+        "skipped_frame_mean_ms": 3.01
       },
       "tracks_count": 7,
       "confirmed_count": 4,
@@ -966,23 +966,23 @@
         {
           "track_id": 1,
           "detections": 80,
-          "avg_conf": 0.886,
+          "avg_conf": 0.882,
           "avg_overlap": 100.0,
           "status": "CONFIRMED",
-          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test\\track_1_conf89.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test\\track_1_conf92.jpg"
         },
         {
           "track_id": 2,
           "detections": 80,
-          "avg_conf": 0.879,
+          "avg_conf": 0.88,
           "avg_overlap": 79.2,
           "status": "CONFIRMED",
-          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test\\track_2_conf89.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test\\track_2_conf90.jpg"
         },
         {
           "track_id": 3,
           "detections": 80,
-          "avg_conf": 0.846,
+          "avg_conf": 0.841,
           "avg_overlap": 100.0,
           "status": "CONFIRMED",
           "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test\\track_3_conf89.jpg"
@@ -990,7 +990,7 @@
         {
           "track_id": 4,
           "detections": 76,
-          "avg_conf": 0.687,
+          "avg_conf": 0.688,
           "avg_overlap": 100.0,
           "status": "CONFIRMED",
           "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test\\track_4_conf88.jpg"
@@ -999,14 +999,14 @@
           "track_id": 5,
           "detections": 80,
           "avg_conf": 0.558,
-          "avg_overlap": 10.1,
+          "avg_overlap": 10.3,
           "status": "NORMAL",
-          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test\\track_5_conf77.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test\\track_5_conf79.jpg"
         },
         {
           "track_id": 13,
           "detections": 47,
-          "avg_conf": 0.251,
+          "avg_conf": 0.248,
           "avg_overlap": 100.0,
           "status": "SUSPECTED",
           "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test\\track_13_conf48.jpg"
@@ -1014,7 +1014,7 @@
         {
           "track_id": 17,
           "detections": 4,
-          "avg_conf": 0.799,
+          "avg_conf": 0.78,
           "avg_overlap": 100.0,
           "status": "SUSPECTED",
           "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test\\track_17_conf88.jpg"
@@ -1029,21 +1029,21 @@
       "roi_sha256": "79933d29cf75b569e929dbc1b04ecfd9694b8ff06cab3122b5da89599bbd8263",
       "total_frames": 240,
       "duration_sec": 10.0,
-      "fps_throughput": 53.3,
+      "fps_throughput": 48.8,
       "latency_stats": {
-        "warmup_frame_ms": 310.04,
-        "steady_state_fps": 57.5,
-        "overall_fps": 53.3,
-        "tracker_mean_ms": 40.07,
-        "tracker_p50_ms": 36.06,
-        "tracker_p95_ms": 60.93,
-        "verifier_mean_ms": 1.96,
-        "verifier_p50_ms": 1.77,
-        "verifier_p95_ms": 2.87,
-        "inferred_frame_mean_ms": 45.83,
-        "inferred_frame_p50_ms": 41.46,
-        "inferred_frame_p95_ms": 66.59,
-        "skipped_frame_mean_ms": 2.84
+        "warmup_frame_ms": 251.8,
+        "steady_state_fps": 51.7,
+        "overall_fps": 48.8,
+        "tracker_mean_ms": 46.27,
+        "tracker_p50_ms": 38.76,
+        "tracker_p95_ms": 80.02,
+        "verifier_mean_ms": 1.83,
+        "verifier_p50_ms": 1.76,
+        "verifier_p95_ms": 2.36,
+        "inferred_frame_mean_ms": 51.71,
+        "inferred_frame_p50_ms": 44.15,
+        "inferred_frame_p95_ms": 85.96,
+        "skipped_frame_mean_ms": 2.86
       },
       "tracks_count": 5,
       "confirmed_count": 5,
@@ -1053,7 +1053,7 @@
         {
           "track_id": 1,
           "detections": 80,
-          "avg_conf": 0.915,
+          "avg_conf": 0.912,
           "avg_overlap": 73.4,
           "status": "CONFIRMED",
           "best_crop_path": "artifacts/evaluation/video_eval_crops\\videotesst2\\track_1_conf93.jpg"
@@ -1061,26 +1061,26 @@
         {
           "track_id": 2,
           "detections": 80,
-          "avg_conf": 0.834,
-          "avg_overlap": 94.7,
+          "avg_conf": 0.836,
+          "avg_overlap": 94.8,
           "status": "CONFIRMED",
-          "best_crop_path": "artifacts/evaluation/video_eval_crops\\videotesst2\\track_2_conf85.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\videotesst2\\track_2_conf89.jpg"
         },
         {
           "track_id": 3,
           "detections": 80,
-          "avg_conf": 0.746,
+          "avg_conf": 0.741,
           "avg_overlap": 100.0,
           "status": "CONFIRMED",
-          "best_crop_path": "artifacts/evaluation/video_eval_crops\\videotesst2\\track_3_conf86.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\videotesst2\\track_3_conf90.jpg"
         },
         {
           "track_id": 4,
           "detections": 80,
-          "avg_conf": 0.73,
+          "avg_conf": 0.731,
           "avg_overlap": 100.0,
           "status": "CONFIRMED",
-          "best_crop_path": "artifacts/evaluation/video_eval_crops\\videotesst2\\track_4_conf82.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\videotesst2\\track_4_conf86.jpg"
         },
         {
           "track_id": 5,
@@ -1100,31 +1100,31 @@
       "roi_sha256": "529ee774742c5d8b5f6a7730dec484f85f0a72755f323e3f9e626b5ae00b9fd9",
       "total_frames": 240,
       "duration_sec": 10.0,
-      "fps_throughput": 54.1,
+      "fps_throughput": 45.4,
       "latency_stats": {
-        "warmup_frame_ms": 305.04,
-        "steady_state_fps": 58.4,
-        "overall_fps": 54.1,
-        "tracker_mean_ms": 38.13,
-        "tracker_p50_ms": 36.3,
-        "tracker_p95_ms": 46.54,
-        "verifier_mean_ms": 2.79,
-        "verifier_p50_ms": 2.79,
-        "verifier_p95_ms": 3.27,
-        "inferred_frame_mean_ms": 44.71,
-        "inferred_frame_p50_ms": 43.39,
-        "inferred_frame_p95_ms": 52.88,
-        "skipped_frame_mean_ms": 2.86
+        "warmup_frame_ms": 320.03,
+        "steady_state_fps": 48.8,
+        "overall_fps": 45.4,
+        "tracker_mean_ms": 48.32,
+        "tracker_p50_ms": 44.56,
+        "tracker_p95_ms": 83.96,
+        "verifier_mean_ms": 2.87,
+        "verifier_p50_ms": 2.84,
+        "verifier_p95_ms": 3.42,
+        "inferred_frame_mean_ms": 55.12,
+        "inferred_frame_p50_ms": 51.26,
+        "inferred_frame_p95_ms": 91.21,
+        "skipped_frame_mean_ms": 2.83
       },
-      "tracks_count": 10,
+      "tracks_count": 11,
       "confirmed_count": 6,
-      "suspected_count": 3,
+      "suspected_count": 4,
       "normal_count": 1,
       "tracks": [
         {
           "track_id": 1,
           "detections": 80,
-          "avg_conf": 0.911,
+          "avg_conf": 0.908,
           "avg_overlap": 98.0,
           "status": "CONFIRMED",
           "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test3\\track_1_conf92.jpg"
@@ -1132,7 +1132,7 @@
         {
           "track_id": 2,
           "detections": 80,
-          "avg_conf": 0.897,
+          "avg_conf": 0.899,
           "avg_overlap": 100.0,
           "status": "CONFIRMED",
           "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test3\\track_2_conf92.jpg"
@@ -1140,66 +1140,74 @@
         {
           "track_id": 3,
           "detections": 80,
-          "avg_conf": 0.854,
+          "avg_conf": 0.857,
           "avg_overlap": 100.0,
           "status": "CONFIRMED",
-          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test3\\track_3_conf87.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test3\\track_3_conf89.jpg"
         },
         {
           "track_id": 4,
           "detections": 80,
           "avg_conf": 0.862,
-          "avg_overlap": 67.8,
+          "avg_overlap": 67.9,
           "status": "CONFIRMED",
-          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test3\\track_4_conf89.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test3\\track_4_conf94.jpg"
         },
         {
           "track_id": 5,
           "detections": 80,
-          "avg_conf": 0.761,
+          "avg_conf": 0.765,
           "avg_overlap": 100.0,
           "status": "CONFIRMED",
-          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test3\\track_5_conf83.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test3\\track_5_conf85.jpg"
         },
         {
           "track_id": 6,
-          "detections": 80,
-          "avg_conf": 0.852,
+          "detections": 79,
+          "avg_conf": 0.849,
           "avg_overlap": 100.0,
           "status": "CONFIRMED",
           "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test3\\track_6_conf92.jpg"
         },
         {
+          "track_id": 7,
+          "detections": 1,
+          "avg_conf": 0.763,
+          "avg_overlap": 100.0,
+          "status": "SUSPECTED",
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test3\\track_7_conf76.jpg"
+        },
+        {
           "track_id": 8,
-          "detections": 44,
-          "avg_conf": 0.471,
+          "detections": 67,
+          "avg_conf": 0.503,
           "avg_overlap": 0.0,
           "status": "NORMAL",
-          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test3\\track_8_conf65.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test3\\track_8_conf80.jpg"
         },
         {
           "track_id": 9,
-          "detections": 42,
-          "avg_conf": 0.149,
+          "detections": 55,
+          "avg_conf": 0.148,
           "avg_overlap": 100.0,
           "status": "SUSPECTED",
-          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test3\\track_9_conf34.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test3\\track_9_conf66.jpg"
         },
         {
-          "track_id": 15,
-          "detections": 62,
-          "avg_conf": 0.252,
+          "track_id": 13,
+          "detections": 64,
+          "avg_conf": 0.37,
           "avg_overlap": 100.0,
           "status": "SUSPECTED",
-          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test3\\track_15_conf39.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test3\\track_13_conf71.jpg"
         },
         {
-          "track_id": 17,
+          "track_id": 16,
           "detections": 17,
-          "avg_conf": 0.268,
+          "avg_conf": 0.282,
           "avg_overlap": 100.0,
           "status": "SUSPECTED",
-          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test3\\track_17_conf42.jpg"
+          "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test3\\track_16_conf42.jpg"
         }
       ]
     }

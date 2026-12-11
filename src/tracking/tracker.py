@@ -45,6 +45,14 @@ class ObjectTracker:
         max_coast_frames: int = 16,
         enable_stitching: bool = True,
         stitch_memory_frames: int = 180,
+        enable_box_smoothing: bool = True,
+        box_ema_alpha: float = 0.45,
+        enable_lowlight_clahe: bool = True,
+        lowlight_luma_threshold: float = 65.0,
+        enable_multiscale_confirm: bool = True,
+        confirm_imgsz: int = 960,
+        multiscale_interval: int = 16,
+        multiscale_low_conf: float = 0.42,
     ):
         self.model_path = model_path
         self.conf_threshold = conf_threshold
@@ -64,6 +72,19 @@ class ObjectTracker:
         self._base_stitch_frames = stitch_memory_frames
         self.stitch_memory_frames = stitch_memory_frames
         self.effective_fps = None
+
+        # Combo Zero-Retraining: EMA Box Smoothing, Conditional Low-Light CLAHE, Adaptive Multi-Scale 640->960
+        self.enable_box_smoothing = enable_box_smoothing
+        self.box_ema_alpha = max(0.1, min(1.0, float(box_ema_alpha)))
+        self.enable_lowlight_clahe = enable_lowlight_clahe
+        self.lowlight_luma_threshold = float(lowlight_luma_threshold)
+        self._clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8)) if enable_lowlight_clahe else None
+        self.enable_multiscale_confirm = enable_multiscale_confirm
+        self.confirm_imgsz = int(confirm_imgsz)
+        self.multiscale_interval = max(1, int(multiscale_interval))
+        self.multiscale_low_conf = float(multiscale_low_conf)
+        self.last_lowlight_applied = False
+        self.last_infer_imgsz = imgsz
 
         # Bộ nhớ theo dõi biển hiệu tĩnh:
         # canonical_id -> { "box": tuple, "conf": float, "class_id": int, "class_name": str, "hits": int, "miss": int, "in_roi": bool, "last_seen": int }
@@ -151,6 +172,43 @@ class ObjectTracker:
         min_area = min(a1, a2)
         return (inter / min_area) if min_area > 0 else 0.0
 
+    def preprocess_lowlight(self, frame):
+        """
+        Tự động cân bằng tương phản CLAHE trên kênh L (không gian LAB) CHỈ KHI
+        độ sáng trung bình khung hình thấp hơn ngưỡng (chiều muộn / ban đêm / bóng râm).
+        Ban ngày bỏ qua hoàn toàn (0 ms chi phí, giữ nguyên bản ảnh gốc).
+        """
+        self.last_lowlight_applied = False
+        if not self.enable_lowlight_clahe or self._clahe is None or frame is None or frame.size == 0:
+            return frame
+        small = frame[::4, ::4]
+        gray_small = cv2.cvtColor(small, cv2.COLOR_BGR2GRAY)
+        if float(gray_small.mean()) >= self.lowlight_luma_threshold:
+            return frame
+        lab = cv2.cvtColor(frame, cv2.COLOR_BGR2LAB)
+        l_ch, a_ch, b_ch = cv2.split(lab)
+        l_eq = self._clahe.apply(l_ch)
+        self.last_lowlight_applied = True
+        return cv2.cvtColor(cv2.merge((l_eq, a_ch, b_ch)), cv2.COLOR_LAB2BGR)
+
+    def _select_infer_imgsz(self, base_imgsz: int) -> int:
+        """
+        Chọn độ phân giải suy luận thích ứng: giữ 640px mặc định để đảm bảo tốc độ biên,
+        và định kỳ nâng lên confirm_imgsz (960px) khi có biển nghi vấn độ tin cậy thấp
+        trong ROI hoặc đến chu kỳ quét vét biển nhỏ hậu cảnh.
+        """
+        if not self.enable_multiscale_confirm or base_imgsz >= self.confirm_imgsz:
+            return base_imgsz
+        has_low_conf_roi = any(
+            rec["miss"] == 0 and rec["in_roi"] and rec["conf"] < self.multiscale_low_conf
+            for rec in self.track_memory.values()
+        )
+        if has_low_conf_roi and (self.frame_idx % self.multiscale_interval == 0):
+            return self.confirm_imgsz
+        if self.frame_idx % (self.multiscale_interval * 2) == 0:
+            return self.confirm_imgsz
+        return base_imgsz
+
     def track(self, frame, conf: float = None, imgsz: int = None, roi_polygons: list = None) -> list:
         """
         Thực hiện phát hiện và bám vết đối tượng kết hợp đầy đủ:
@@ -158,11 +216,15 @@ class ObjectTracker:
           - Spatial Adaptive Thresholding
           - Spatial Static Stitching (Hàn gắn ID)
           - Visual Coasting (Duy trì box chống chớp tắt)
+          - Conditional Low-Light CLAHE, Multi-Scale 640->960 & Temporal EMA Box Smoothing
         """
         self.frame_idx += 1
         target_conf = conf if conf is not None else self.activation_conf
-        target_imgsz = imgsz if imgsz is not None else self.imgsz
+        base_imgsz = imgsz if imgsz is not None else self.imgsz
+        target_imgsz = self._select_infer_imgsz(base_imgsz)
+        self.last_infer_imgsz = target_imgsz
         effective_polygons = roi_polygons if roi_polygons is not None else self.roi_polygons
+        infer_frame = self.preprocess_lowlight(frame)
 
         # Hạ infer_conf xuống mức thấp nhất để ByteTrack nhận đủ box vòng 2
         lowest_thresh = min(target_conf, self.retention_conf)
@@ -170,7 +232,7 @@ class ObjectTracker:
             lowest_thresh = min(lowest_thresh, self.conf_inside_roi)
 
         track_kwargs = {
-            "source": frame,
+            "source": infer_frame,
             "persist": True,
             "tracker": self.tracker_type,
             "conf": lowest_thresh,
@@ -183,7 +245,17 @@ class ObjectTracker:
         if self.allowed_classes is not None and all(isinstance(c, int) for c in self.allowed_classes):
             track_kwargs["classes"] = self.allowed_classes
 
-        results = self.model.track(**track_kwargs)
+        try:
+            results = self.model.track(**track_kwargs)
+        except Exception:
+            if target_imgsz != base_imgsz:
+                # Fallback an toàn nếu trọng số ONNX xuất fixed-shape không hỗ trợ đổi imgsz động
+                self.enable_multiscale_confirm = False
+                track_kwargs["imgsz"] = base_imgsz
+                self.last_infer_imgsz = base_imgsz
+                results = self.model.track(**track_kwargs)
+            else:
+                raise
 
         current_active_ids = set()
         current_frame_detections = []
@@ -287,12 +359,14 @@ class ObjectTracker:
                     if raw_tid > 0:
                         self.id_mapping[raw_tid] = canonical_id
 
+            out_box = box_tuple
             if canonical_id > 0:
                 claimed_ids_this_frame.add(canonical_id)
                 current_active_ids.add(canonical_id)
                 if canonical_id not in self.track_memory:
                     self.track_memory[canonical_id] = {
                         "box": box_tuple,
+                        "smooth_box": tuple(float(v) for v in box_tuple),
                         "conf": det["conf"],
                         "class_id": det["class_id"],
                         "class_name": det["class_name"],
@@ -303,7 +377,22 @@ class ObjectTracker:
                     }
                 else:
                     rec = self.track_memory[canonical_id]
-                    rec["box"] = box_tuple
+                    prev_sb = rec.get("smooth_box") or tuple(float(v) for v in rec["box"])
+                    if self.enable_box_smoothing and rec["miss"] == 0:
+                        old_cx = (prev_sb[0] + prev_sb[2]) * 0.5
+                        old_cy = (prev_sb[1] + prev_sb[3]) * 0.5
+                        new_cx = (box_tuple[0] + box_tuple[2]) * 0.5
+                        new_cy = (box_tuple[1] + box_tuple[3]) * 0.5
+                        if math.hypot(new_cx - old_cx, new_cy - old_cy) <= 20.0:
+                            a = self.box_ema_alpha
+                            sb = tuple(a * float(box_tuple[i]) + (1.0 - a) * prev_sb[i] for i in range(4))
+                            rec["smooth_box"] = sb
+                            out_box = tuple(int(round(v)) for v in sb)
+                        else:
+                            rec["smooth_box"] = tuple(float(v) for v in box_tuple)
+                    else:
+                        rec["smooth_box"] = tuple(float(v) for v in box_tuple)
+                    rec["box"] = out_box
                     rec["conf"] = det["conf"]
                     rec["hits"] += 1
                     rec["miss"] = 0
@@ -312,7 +401,7 @@ class ObjectTracker:
 
             final_tracked.append({
                 "track_id": canonical_id,
-                "box": box_tuple,
+                "box": out_box,
                 "conf": round(det["conf"], 4),
                 "class_id": det["class_id"],
                 "class_name": det["class_name"],

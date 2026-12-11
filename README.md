@@ -45,7 +45,7 @@ Toàn bộ các giải pháp tối ưu được can thiệp trực tiếp vào t
 * **Track Coasting & Visual Persistence:** Đệm hiển thị tối đa 16 khung hình suy luận (tự động co giãn theo `effective_fps`, suy giảm độ tin cậy $0.94\times$/frame) khi vật thể bị người/xe che khuất chớp nhoáng; hộp đệm ảo (`is_coasted=True`) bị chặn tuyệt đối tại `TemporalVerifier` để không cộng khống vào thời gian vi phạm.
 * **Spatial Static Stitching & 24/7 Garbage Collection:** Lưu vết tọa độ biển tĩnh trong 180 frames (co giãn theo `effective_fps`), tự động hàn gắn lại đúng ID cũ sau che khuất và tự thu hồi bộ nhớ các track quá hạn để vận hành RTSP 24/7 không rò rỉ RAM.
 * **Containment De-duplication:** Khử xung đột 2 bounding box lồng nhau trên cùng 1 biển ($IoS \ge 75\%$), đảm bảo mỗi biển chỉ có duy nhất 1 nhãn ổn định.
-* **Memory-Aware Static Thresholding:** Giữ bám vết ổn định cho cả các biển nhỏ ở hậu cảnh xa (như Track #12) ngay cả khi độ tin cậy dao động quanh ngưỡng kích hoạt.
+* **Memory-Aware Static Thresholding & Combo Zero-Retraining Nâng Cao:** Giữ bám vết ổn định biển ở hậu cảnh xa kết hợp **Temporal Box Smoothing (EMA $\alpha=0.45$)** ổn định cạnh đáy $y_2$, **Conditional Low-Light CLAHE** tự kích hoạt kênh `L` khi độ sáng `< 65` (`0 ms` ban ngày), **Adaptive Multi-Scale Confirmation (`640px -> 960px`)** định kỳ cho biển nghi vấn độ tin cậy thấp, và **Perspective-Adaptive Spatial Cooldown** (`clamp(0.45 * w, 18, 60)`).
 * **Tự động bắt cầu môi trường ảo (`.venv`):** Tự động phát hiện và chuyển tiếp môi trường thực thi trong `main.py` và `src/dashboard/web_app.py`, ngăn chặn lỗi thiếu thư viện `ultralytics`.
 
 ---
@@ -89,7 +89,7 @@ DATN20224083/
 │   ├── study_guides/   # Tài liệu học tập & roadmap AI
 │   └── prompts/        # Prompt đánh giá & phản biện AI
 ├── scripts/            # Script tiện ích (test_on_image, dataset/, demos/, exporters/)
-├── tests/              # Bộ 32 unit test, integration test và regression test tự động (pytest)
+├── tests/              # Bộ 34 unit test, integration test và regression test tự động (pytest)
 ├── trash_review/       # Các tệp cũ/trùng lặp/nháp tạm giữ lại để đối soát (kèm README.md)
 ├── pytest.ini          # Cấu hình `pythonpath = src` cho pytest
 ├── requirements.txt    # Danh mục thư viện phụ thuộc
@@ -159,6 +159,7 @@ python main.py \
 * **`--skip-frames 11`**: Quét 2 lần/giây (ở video 24 FPS), giảm tần suất gọi suy luận AI đi $12\times$ để phù hợp ngân sách tính toán của CPU thiết bị biên *(lưu ý: tốc độ FPS, mức tải CPU và nhiệt độ thực tế trên Raspberry Pi 4 hiện là cấu hình đề xuất sơ bộ, cần đo kiểm trực tiếp khi có phần cứng thật)*.
 * **`--onnx`**: Tăng tốc phần cứng bằng ONNX Runtime CPU AVX2/NEON.
 * **`--headless`**: Tắt giao diện đồ họa để tiết kiệm bộ nhớ RAM và tài nguyên CPU.
+* **Gói triển khai ARM64 & `systemd` 24/7 sẵn sàng cho Pi 4:** Xem hướng dẫn chi tiết, kịch bản cài đặt `setup_pi4.sh`, cấu hình `systemd` và script đo phần cứng thật `benchmark_pi4.py` tại [`deploy/pi4/README_PI4.md`](deploy/pi4/README_PI4.md).
 
 ---
 
@@ -172,9 +173,9 @@ python main.py \
 * **Kích thước & độ phức tạp:** **2.375.031 tham số** sau fuse (**2.38M**, **5.3 GFLOPs**; dung lượng **5.44 MB** bản PyTorch `models/best.pt`, **10.10 MB** bản ONNX Dynamic Shape End-to-End NMS-Free `['batch', 300, 6]` tại `models/best.onnx`).
 
 ### 5.2. Đánh giá Thực nghiệm trên 3 Video CCTV Thực tế & Benchmark Pipeline
-* **Đánh giá toàn hệ thống (`src/evaluation/evaluate_videos.py`, `models/best.onnx` @640px, `frame_skip=2`, đồng bộ `configs/settings.yaml` kèm `Spatial Adaptive 0.20/0.45`, 720 frames / 30.0s, 18 tracks):** Đạt **13 TP, 2 FP, 1 FN, 2 TN** — System Precision **86.67%** (Wilson 95% CI: `62.1% – 96.3%`), System Recall **92.86% (13/14)** (Wilson 95% CI: `68.5% – 98.7%`), System F1-Score **89.66%**; độ ổn định phán quyết qua 3 lần chạy **100.0% (18/18 đối tượng)**; thông lượng pipeline **51.8 – 54.1 FPS** (**55.8 – 58.4 FPS** steady-state; độ trễ AI+Tracker trung bình **39.59 ms**, p50 từng video **36.06 – 36.85 ms**; tổng thời gian khung hình infer trung bình **45.84 ms**).
+* **Đánh giá toàn hệ thống (`src/evaluation/evaluate_videos.py`, `models/best.onnx` @640px + Zero-Retraining Combo, `frame_skip=2`, đồng bộ `configs/settings.yaml`, 720 frames / 30.0s, 18 tracks):** Đạt **13 TP, 2 FP, 1 FN, 2 TN** — System Precision **86.67%** (Wilson 95% CI: `62.1% – 96.3%`), System Recall **92.86% (13/14)** (Wilson 95% CI: `68.5% – 98.7%`), System F1-Score **89.66%**; độ ổn định phán quyết qua 3 lần chạy **100.0% (18/18 đối tượng)**; thông lượng pipeline **45.4 – 48.8 FPS** (**48.8 – 52.0 FPS** steady-state; độ trễ AI+Tracker trung bình **46.47 ms**; tổng thời gian khung hình infer trung bình **52.62 ms**).
 * **Benchmark từng module & Ablation (`main.py --mode benchmark` / `src/evaluation/benchmark.py`, `models/best.onnx` @640px, `frame_skip=0` trên 100 frames `video test.mp4`):** Đạt **22.7 FPS** (Min `10.1`, Max `26.0`; tổng độ trễ E2E **44.04 ms ± 7.65 ms**, riêng AI + ByteTrack **34.97 ms**); Temporal Verifier giảm **99.1%** cảnh báo trùng lặp (từ 339 khung hình vi phạm đơn lẻ xuống 3 sự kiện chốt lưu DB).
-* **Phụ lục Stress-Test Multi-ROI trên video mô phỏng tổng hợp (`src/evaluation/stress_test_synthetic.py`, tách biệt hoàn toàn với 3 video CCTV thật):** Trên 3 clip mô phỏng đa làn/2 bên vỉa hè (`videotest4–6`, 720 frames / 30.0s, mật độ 5–12 biển/frame), hệ thống duy trì **50.2 – 58.9 FPS** (AI+Tracker mean **39.32 ms**, p50 **35.79 ms**), chặn **48** lượt hộp ảo `is_coasted`, và ghi nhận chi tiết tại `docs/reports/BAO_CAO_STRESS_TEST_MULTI_ROI_SYNTHETIC.md`.
+* **Phụ lục Stress-Test Multi-ROI trên video mô phỏng tổng hợp (`src/evaluation/stress_test_synthetic.py`, tách biệt hoàn toàn với 3 video CCTV thật):** Trên 3 clip mô phỏng đa làn/2 bên vỉa hè (`videotest4–6`, 720 frames / 30.0s, mật độ 5–12 biển/frame), hệ thống duy trì **42.1 – 52.7 FPS** (AI+Tracker mean **47.4 ms**, p50 **41.59 ms**), tăng số cảnh báo vật lý duy nhất từ **24 -> 26** nhờ Multi-Scale `960px` (`videotest4`: `8 -> 9`) và Adaptive Spatial Cooldown (`videotest5`: `4 -> 5`), chi tiết tại `docs/reports/BAO_CAO_STRESS_TEST_MULTI_ROI_SYNTHETIC.md`.
 
 ---
 
@@ -184,7 +185,7 @@ Toàn bộ hệ thống được bảo vệ bởi bộ kiểm thử tự động
 ```bash
 pytest tests/
 ```
-**Kết quả kiểm thử:** `31 passed, 1 skipped, 0 warnings (100% PASS)` bao gồm kiểm tra bám vết, lọc chuyển động, chặn hộp ảo Coasting, dọn rác RAM 24/7, kiểm chứng toàn vẹn `SHA-256`, bảo vệ PIN cán bộ, cơ sở dữ liệu SQLite và giao diện dòng lệnh CLI.
+**Kết quả kiểm thử:** `33 passed, 1 skipped, 0 warnings (100% PASS)` bao gồm kiểm tra bám vết, lọc chuyển động, chặn hộp ảo Coasting, dọn rác RAM 24/7, kiểm chứng toàn vẹn `SHA-256`, bảo vệ PIN cán bộ, bộ 4 kỹ thuật Zero-Retraining, cơ sở dữ liệu SQLite và giao diện dòng lệnh CLI.
 
 ---
 

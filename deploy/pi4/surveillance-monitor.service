@@ -1,0 +1,32 @@
+[Unit]
+Description=DATN20224083 - CCTV Sidewalk Signboard Violation Monitor (Edge AI Pi 4)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=__WORKDIR__
+Environment=PYTHONUNBUFFERED=1
+Environment=OMP_NUM_THREADS=4
+Environment=OPENBLAS_NUM_THREADS=4
+# Thay --source bằng URL RTSP camera thật và --config bằng tệp ROI tương ứng:
+ExecStart=__WORKDIR__/.venv/bin/python __WORKDIR__/main.py \
+    --mode monitor \
+    --source __CAMERA_SOURCE__ \
+    --config __ROI_CONFIG__ \
+    --onnx \
+    --imgsz 640 \
+    --skip-frames 11 \
+    --sync-fps \
+    --headless
+Restart=always
+RestartSec=10
+StartLimitIntervalSec=0
+# Giới hạn RAM bảo vệ Raspberry Pi 4 (2GB/4GB) không bị treo OOM khi chạy 24/7
+MemoryMax=1536M
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

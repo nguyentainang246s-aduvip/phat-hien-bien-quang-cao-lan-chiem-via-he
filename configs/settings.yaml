@@ -82,6 +82,20 @@ enhancements:
     conf_inside_roi: 0.20      # Ngưỡng nhạy cao trong ROI vỉa hè (tối đa hóa Recall, bắt trọn biển mờ)
     conf_outside_roi: 0.45     # Ngưỡng khắt khe ngoài ROI (tối đa hóa Precision, triệt tiêu báo động giả)
 
+  # Kỹ thuật 4: Combo Zero-Retraining Nâng Cao (Làm mượt EMA + CLAHE ban đêm + Đa phân giải 640->960 + Cooldown phối cảnh)
+  zero_retraining:
+    enable_box_smoothing: true        # Làm mượt EMA tọa độ hộp cho biển tĩnh (giảm rung cạnh đáy y2)
+    box_ema_alpha: 0.45               # Trọng số EMA (0.45 mượt tốt, không trễ; tự tắt khi dịch chuyển > 20px)
+    enable_lowlight_clahe: true       # Tự động cân bằng tương phản CLAHE kênh L khi vùng quan sát thiếu sáng
+    lowlight_luma_threshold: 65.0     # Ngưỡng độ sáng trung bình (<65 mới bật CLAHE; ban ngày = 0ms chi phí)
+    enable_multiscale_confirm: true   # Quét xác nhận định kỳ ở 960px cho biển nhỏ hậu cảnh (ONNX Dynamic Shape)
+    confirm_imgsz: 960                # Độ phân giải xác nhận biển xa
+    multiscale_interval: 16           # Chu kỳ khung hình suy luận (mỗi ~16 frame infer khi có biển conf thấp)
+    multiscale_low_conf: 0.42         # Ngưỡng conf nghi vấn kích hoạt xác nhận 960px
+    adaptive_spatial_cooldown: true   # Co giãn bán kính khử trùng lặp theo chiều rộng box (tránh gộp 2 biển xa)
+    spatial_cooldown_width_ratio: 0.45
+    min_spatial_cooldown_radius: 18.0
+
 evidence:
   base_dir: "artifacts/evidence"
   save_crop: true              # Lưu ảnh cận cảnh phóng to biển hiệu

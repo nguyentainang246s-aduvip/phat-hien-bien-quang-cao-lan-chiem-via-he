@@ -487,3 +487,124 @@ def test_webapp_officer_pin_guard(monkeypatch):
     h_right = _PinHandler({"X-Officer-Pin": "TTDT-2026"})
     assert h_right._check_officer_pin() is True
 
+
+def test_temporal_box_smoothing_and_lowlight_clahe_and_multiscale(monkeypatch):
+    """
+    Kiểm tra 3 kỹ thuật Zero-Retraining trong ObjectTracker:
+      1. EMA Box Smoothing làm mượt rung lắc ±8px cho biển tĩnh nhưng không làm trễ vật di chuyển (>20px).
+      2. Conditional Low-Light CLAHE bỏ qua hoàn toàn khung hình ban ngày (>=65), chỉ kích hoạt khi tối (<65)
+         mà không làm biến đổi mảng ảnh gốc đầu vào.
+      3. Multi-Scale Confirmation (640 -> 960) tự nâng độ phân giải khi có track conf thấp trong ROI.
+    """
+    stub_holder = {}
+
+    def _make_stub(model_path):
+        inst = _StubYOLO(model_path)
+        stub_holder["yolo"] = inst
+        return inst
+
+    monkeypatch.setattr(tracker_mod, "YOLO", _make_stub)
+
+    tracker = ObjectTracker(
+        model_path="yolo26n.pt",
+        spatial_adaptive=True,
+        roi_polygons=[[[50, 50], [500, 50], [500, 450], [50, 450]]],
+        enable_box_smoothing=True,
+        box_ema_alpha=0.45,
+        enable_lowlight_clahe=True,
+        lowlight_luma_threshold=65.0,
+        enable_multiscale_confirm=True,
+        confirm_imgsz=960,
+        multiscale_interval=4,
+        multiscale_low_conf=0.42,
+    )
+    stub = stub_holder["yolo"]
+
+    # 1. Conditional CLAHE: khung sáng bỏ qua, khung tối kích hoạt không sửa ảnh gốc
+    bright = np.full((240, 320, 3), 140, dtype=np.uint8)
+    out_bright = tracker.preprocess_lowlight(bright)
+    assert out_bright is bright
+    assert tracker.last_lowlight_applied is False
+
+    rng = np.random.default_rng(42)
+    dark = rng.integers(10, 40, size=(240, 320, 3), dtype=np.uint8)
+    dark_copy = dark.copy()
+    out_dark = tracker.preprocess_lowlight(dark)
+    assert tracker.last_lowlight_applied is True
+    assert np.array_equal(dark, dark_copy), "Không được sửa trực tiếp khung hình gốc đầu vào"
+    assert float(out_dark.std()) > float(dark.std())
+
+    # 2. EMA Box Smoothing + Multi-Scale trigger ở frame_idx == 4 khi conf thấp (0.30 < 0.42)
+    raw_y2_seq = [300, 308, 294, 306]
+    smooth_y2_seq = []
+    for y2 in raw_y2_seq:
+        stub.next_boxes = [_FakeBox([100, 150, 200, y2], conf=0.30, tid=1)]
+        res = tracker.track(bright, imgsz=640)
+        smooth_y2_seq.append(res[0]["box"][3])
+    assert float(np.std(smooth_y2_seq)) < float(np.std(raw_y2_seq))
+    assert tracker.last_infer_imgsz == 960
+
+    # 3. Vật di chuyển nhảy 50px (>20px) -> snap ngay, không bị EMA kéo tụt
+    stub.next_boxes = [_FakeBox([150, 150, 250, 300], conf=0.80, tid=1)]
+    moved = tracker.track(bright, imgsz=640)[0]
+    assert moved["box"][0] == 150
+
+
+def test_adaptive_spatial_cooldown_preserves_adjacent_distant_signs():
+    """
+    Kiểm tra bán kính Spatial Cooldown co giãn theo kích thước hộp (từ thực nghiệm videotest5 & videotest4):
+      1. Hai biển xa đứng sát nhau (cách 40.5px, rộng 28–51px) -> CẢ HAI đều phát cảnh báo mới (không bị gộp nhầm).
+      2. Một biển bị ID-switch tại cùng vị trí (lệch 1.6px) -> vẫn chặn cảnh báo trùng 100%.
+    """
+    checker = ViolationChecker(threshold=0.30)
+    verifier = TemporalVerifier(
+        confirm_frames=4,
+        confirm_seconds=0.5,
+        cooldown_seconds=60.0,
+        source_fps=8.0,
+        require_stationary=False,
+        spatial_cooldown_radius=50.0,
+        adaptive_spatial_cooldown=True,
+        spatial_cooldown_width_ratio=0.45,
+        min_spatial_cooldown_radius=18.0,
+    )
+    roi = [[[700, 200], [950, 200], [950, 450], [700, 450]]]
+    box_sign_a = (839, 269, 867, 331)   # width=28, center=(853, 300)
+    box_sign_b = (789, 273, 840, 352)   # width=51, center=(814.5, 312.5) -> dist=40.5px
+    box_id_switch = (840, 270, 868, 332)  # same sign A with new ID -> dist=1.4px
+
+    alerts_a = alerts_b = alerts_sw = 0
+    for i in range(6):
+        ts = i * 0.125
+        res = verifier.process_frame(
+            [
+                {"track_id": 2, "box": box_sign_a, "conf": 0.80},
+                {"track_id": 3, "box": box_sign_b, "conf": 0.78},
+            ],
+            checker,
+            roi,
+            current_timestamp=ts,
+        )
+        for r in res:
+            if r["track_id"] == 2 and r["is_new_alert"]:
+                alerts_a += 1
+            if r["track_id"] == 3 and r["is_new_alert"]:
+                alerts_b += 1
+
+    # Bơm thêm track ID mới #22 giả lập ID-switch ngay vị trí biển A
+    for i in range(6, 12):
+        ts = i * 0.125
+        res = verifier.process_frame(
+            [{"track_id": 22, "box": box_id_switch, "conf": 0.80}],
+            checker,
+            roi,
+            current_timestamp=ts,
+        )
+        if res[0]["is_new_alert"]:
+            alerts_sw += 1
+
+    assert alerts_a == 1, "Biển A phải phát đúng 1 cảnh báo mới"
+    assert alerts_b == 1, "Biển B sát cạnh ở xa (40.5px) không được bị nuốt bởi bán kính cố định 50px"
+    assert alerts_sw == 0, "ID-switch tại cùng vị trí biển A vẫn phải bị chặn trùng lặp"
+
+
