@@ -11,9 +11,11 @@ import sys
 import json
 import re
 import hmac
+import secrets
 import mimetypes
 import time
 import urllib.parse
+from http.cookies import SimpleCookie
 from http.server import HTTPServer, ThreadingHTTPServer, BaseHTTPRequestHandler
 import cv2
 import threading
@@ -44,6 +46,47 @@ from roi import ROIManager
 PORT = 8501
 DB_PATH = "data/surveillance.db"
 db = ViolationDatabase(DB_PATH)
+
+# Quản lý phiên đăng nhập RBAC trên server (HttpOnly Cookie Session, hạn 8 giờ)
+_SESSIONS = {}
+_SESSION_LOCK = threading.Lock()
+_SESSION_TTL_SEC = 8 * 3600
+
+
+def _create_session(user: dict) -> str:
+    tok = secrets.token_urlsafe(32)
+    with _SESSION_LOCK:
+        now = time.time()
+        # Dọn phiên hết hạn
+        expired = [k for k, v in _SESSIONS.items() if now > v["expires_at"]]
+        for k in expired:
+            _SESSIONS.pop(k, None)
+        _SESSIONS[tok] = {
+            "user": dict(user),
+            "created_at": now,
+            "expires_at": now + _SESSION_TTL_SEC,
+        }
+    return tok
+
+
+def _get_session_user(token: str):
+    if not token:
+        return None
+    with _SESSION_LOCK:
+        entry = _SESSIONS.get(token)
+        if not entry:
+            return None
+        if time.time() > entry["expires_at"]:
+            _SESSIONS.pop(token, None)
+            return None
+        return dict(entry["user"])
+
+
+def _destroy_session(token: str):
+    if not token:
+        return
+    with _SESSION_LOCK:
+        _SESSIONS.pop(token, None)
 
 
 HTML_TEMPLATE = """<!DOCTYPE html>
@@ -498,6 +541,112 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             padding: 8px 10px;
             border-radius: 6px;
             word-break: break-all;
+        }
+
+        /* RBAC Auth Header & Login Modal */
+        .header-user-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: 999px;
+            padding: 5px 12px;
+            font-size: 0.78rem;
+            color: #e2e8f0;
+        }
+        .role-pill {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 2px 8px;
+            border-radius: 999px;
+            letter-spacing: 0.4px;
+        }
+        .role-pill.role-admin { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.5); }
+        .role-pill.role-officer { background: rgba(56, 189, 248, 0.2); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.5); }
+        .role-pill.role-supervisor { background: rgba(245, 158, 11, 0.22); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.5); }
+        .btn-auth-mini {
+            background: rgba(239, 68, 68, 0.16);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-auth-mini:hover { background: rgba(239, 68, 68, 0.3); color: #fff; }
+        .btn-auth-login {
+            background: rgba(59, 130, 246, 0.22);
+            color: #93c5fd;
+            border-color: rgba(59, 130, 246, 0.5);
+        }
+        .btn-auth-login:hover { background: rgba(59, 130, 246, 0.4); color: #fff; }
+        .login-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.86);
+            backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+            padding: 16px;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 440px;
+            background: #0f172a;
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+        }
+        .login-demo-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 12px 0 14px;
+        }
+        .btn-demo-role {
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid var(--border);
+            color: #cbd5e1;
+            border-radius: 8px;
+            padding: 7px 6px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+        }
+        .btn-demo-role:hover { border-color: var(--primary); color: #fff; }
+        .role-lock-note {
+            width: 100%;
+            font-size: 0.76rem;
+            color: #94a3b8;
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px dashed rgba(148, 163, 184, 0.3);
+            border-radius: 6px;
+            padding: 7px 10px;
+            text-align: center;
+        }
+        .audit-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 18px;
+        }
+        .audit-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+        }
+        .user-form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
         }
 
         /* Review Guide & Alert Banners */
@@ -2008,8 +2157,15 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             <button id="btn-tab-eval" class="nav-tab-btn" onclick="switchMainTab('eval')">
                 <i class="fa-solid fa-play-circle"></i> Phát & Kiểm Thử Video AI
             </button>
+            <button id="btn-tab-audit" class="nav-tab-btn" style="display: none;" onclick="switchMainTab('audit')">
+                <i class="fa-solid fa-user-shield"></i> Kiểm Toán & Phân Quyền
+            </button>
         </div>
-        <div class="badge-status">HỆ THỐNG ONLINE &middot; CCTV ACTIVE</div>
+        <div class="header-user-box" id="header-user-box">
+            <i class="fa-solid fa-user-lock" style="color: #94a3b8;"></i>
+            <span>Chưa đăng nhập</span>
+            <button class="btn-auth-mini btn-auth-login" onclick="openLoginModal()">Đăng nhập</button>
+        </div>
     </div>
 
     <div class="container">
@@ -2446,6 +2602,125 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 </div>
             </div>
         </div> <!-- /#tab-view-eval -->
+
+        <!-- TAB 4: NHẬT KÝ KIỂM TOÁN & QUẢN LÝ PHÂN QUYỀN RBAC (SUPERVISOR / ADMIN) -->
+        <div id="tab-view-audit" style="display: none;">
+            <div class="workflow-banner">
+                <div class="workflow-banner-text">
+                    <i class="fa-solid fa-scale-balanced" style="color: #fcd34d; margin-right: 6px;"></i>
+                    <strong>Phân tách trách nhiệm (RBAC — Separation of Duties):</strong>
+                    <code>ADMIN</code> cấu hình ROI &amp; tài khoản (không duyệt phạt) &bull;
+                    <code>OFFICER</code> thẩm định &amp; lập biên bản (không sửa ROI / không mở lại hồ sơ đã đóng) &bull;
+                    <code>SUPERVISOR</code> giám sát kiểm toán, duyệt cấp 2 &amp; mở lại hồ sơ khiếu nại.
+                </div>
+            </div>
+
+            <div class="audit-grid">
+                <!-- Quản lý tài khoản (chỉ ADMIN) -->
+                <div class="audit-card" id="admin-users-panel" style="display: none;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                        <h3 style="margin:0; font-size:1rem; color:#f8fafc;">
+                            <i class="fa-solid fa-users-gear" style="color:#c084fc;"></i> Quản Lý Tài Khoản &amp; Phân Quyền (Chỉ ADMIN)
+                        </h3>
+                        <button class="btn-forensic" onclick="loadUsersList()"><i class="fa-solid fa-rotate"></i> Tải lại</button>
+                    </div>
+                    <div class="user-form-row">
+                        <input type="text" class="dialog-input" id="new-user-username" placeholder="Tên đăng nhập (vd: canbo2)">
+                        <input type="text" class="dialog-input" id="new-user-fullname" placeholder="Họ tên cán bộ">
+                        <select class="dialog-select" id="new-user-role">
+                            <option value="officer">OFFICER — Cán bộ thẩm định</option>
+                            <option value="supervisor">SUPERVISOR — Đội trưởng</option>
+                            <option value="admin">ADMIN — Quản trị kỹ thuật</option>
+                        </select>
+                        <input type="password" class="dialog-input" id="new-user-password" placeholder="Mật khẩu (>=6 ký tự)">
+                        <button class="btn-action btn-confirm" onclick="createUserAccount()"><i class="fa-solid fa-user-plus"></i> Tạo tài khoản</button>
+                    </div>
+                    <div style="overflow-x:auto;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Tài khoản</th>
+                                    <th>Họ tên</th>
+                                    <th>Vai trò</th>
+                                    <th>Trạng thái</th>
+                                    <th>Ngày tạo</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Nhật ký kiểm toán bất biến (SUPERVISOR & ADMIN) -->
+                <div class="audit-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                        <h3 style="margin:0; font-size:1rem; color:#f8fafc;">
+                            <i class="fa-solid fa-clock-rotate-left" style="color:#38bdf8;"></i> Nhật Ký Kiểm Toán Bất Biến (Audit Trail — Append-Only)
+                        </h3>
+                        <button class="btn-forensic" onclick="loadAuditLogs()"><i class="fa-solid fa-rotate"></i> Làm mới</button>
+                    </div>
+                    <div style="overflow-x:auto;">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:155px;">Thời gian</th>
+                                    <th>Tài khoản</th>
+                                    <th style="width:105px;">Vai trò</th>
+                                    <th style="width:130px;">Hành động</th>
+                                    <th style="width:110px;">Đối tượng</th>
+                                    <th>Chi tiết nghiệp vụ</th>
+                                    <th style="width:105px;">IP</th>
+                                </tr>
+                            </thead>
+                            <tbody id="audit-logs-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div> <!-- /#tab-view-audit -->
+    </div>
+
+    <!-- Modal Đăng nhập Hệ thống RBAC -->
+    <div class="login-overlay" id="loginOverlay">
+        <div class="login-card">
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+                <i class="fa-solid fa-shield-halved" style="font-size:1.5rem; color:#38bdf8;"></i>
+                <div>
+                    <div style="font-size:1.08rem; font-weight:700; color:#fff;">Đăng Nhập Hệ Thống Phạt Nguội</div>
+                    <div style="font-size:0.78rem; color:#94a3b8;">Phân quyền 3 vai trò (RBAC) &amp; Lưu vết Kiểm toán</div>
+                </div>
+            </div>
+
+            <div style="font-size:0.75rem; color:#94a3b8; margin-top:10px;">Chọn nhanh tài khoản mẫu để demo phân quyền:</div>
+            <div class="login-demo-grid">
+                <button type="button" class="btn-demo-role" onclick="fillDemoCreds('canbo', 'canbo123')">
+                    <span class="role-pill role-officer">OFFICER</span><br>canbo
+                </button>
+                <button type="button" class="btn-demo-role" onclick="fillDemoCreds('doitruong', 'doitruong123')">
+                    <span class="role-pill role-supervisor">SUPERVISOR</span><br>doitruong
+                </button>
+                <button type="button" class="btn-demo-role" onclick="fillDemoCreds('admin', 'admin123')">
+                    <span class="role-pill role-admin">ADMIN</span><br>admin
+                </button>
+            </div>
+
+            <form onsubmit="submitLogin(event)">
+                <div class="dialog-group">
+                    <label class="dialog-label">Tên đăng nhập:</label>
+                    <input type="text" class="dialog-input" id="login-username" placeholder="canbo / doitruong / admin" required>
+                </div>
+                <div class="dialog-group">
+                    <label class="dialog-label">Mật khẩu:</label>
+                    <input type="password" class="dialog-input" id="login-password" placeholder="Nhập mật khẩu..." required>
+                </div>
+                <div id="login-error-msg" style="display:none; color:#fca5a5; font-size:0.8rem; margin-bottom:10px;"></div>
+                <div class="dialog-actions">
+                    <button type="button" class="btn-cancel" onclick="closeLoginModal()">Xem chỉ đọc</button>
+                    <button type="submit" class="btn-confirm-action" style="background: var(--primary);">Đăng nhập</button>
+                </div>
+            </form>
+        </div>
     </div>
 
     <!-- Image Modal Preview (Single & Side-by-Side Raw Forensic Comparison) -->
@@ -2701,20 +2976,29 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
                 function renderCardHtml(v) {
                     const status = v.status || 'pending';
+                    const role = currentUser ? currentUser.role : 'guest';
+                    const canReview = (role === 'officer' || role === 'supervisor');
+                    const canReopen = (role === 'supervisor');
                     let statusBadge = '';
                     let actionButtons = '';
                     let auditBox = '';
 
                     if (status === 'pending') {
                         statusBadge = `<span class="card-status-badge badge-pending"><i class="fa-solid fa-hourglass-start"></i> Chờ duyệt</span>`;
-                        actionButtons = `
-                            <button class="btn-action btn-confirm" onclick="openConfirmDialog(${v.id})" title="Xác nhận vi phạm để lập biên bản xử phạt">
-                                <i class="fa-solid fa-circle-check"></i> Duyệt vi phạm (Xác nhận)
-                            </button>
-                            <button class="btn-action btn-dismiss" onclick="openDismissDialog(${v.id})" title="Bác bỏ hoặc miễn trừ vi phạm">
-                                <i class="fa-solid fa-ban"></i> Bác bỏ
-                            </button>
-                        `;
+                        if (canReview) {
+                            actionButtons = `
+                                <button class="btn-action btn-confirm" onclick="openConfirmDialog(${v.id})" title="Xác nhận vi phạm để lập biên bản xử phạt">
+                                    <i class="fa-solid fa-circle-check"></i> Duyệt vi phạm (Xác nhận)
+                                </button>
+                                <button class="btn-action btn-dismiss" onclick="openDismissDialog(${v.id})" title="Bác bỏ hoặc miễn trừ vi phạm">
+                                    <i class="fa-solid fa-ban"></i> Bác bỏ
+                                </button>
+                            `;
+                        } else if (role === 'admin') {
+                            actionButtons = `<div class="role-lock-note"><i class="fa-solid fa-lock"></i> Quyền <strong>ADMIN (Kỹ thuật)</strong> chỉ cấu hình hệ thống, không duyệt biên bản phạt.</div>`;
+                        } else {
+                            actionButtons = `<button class="btn-action btn-reopen" onclick="openLoginModal()"><i class="fa-solid fa-right-to-bracket"></i> Đăng nhập Cán bộ để duyệt hồ sơ</button>`;
+                        }
                         auditBox = `
                             <div class="review-audit-box pending-box">
                                 <i class="fa-solid fa-circle-exclamation" style="color: var(--warning);"></i> 
@@ -2723,14 +3007,18 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         `;
                     } else if (status === 'confirmed') {
                         statusBadge = `<span class="card-status-badge badge-confirmed"><i class="fa-solid fa-circle-check"></i> Đã xác nhận</span>`;
-                        actionButtons = `
-                            <button class="btn-action btn-resolve" onclick="updateStatusDirect(${v.id}, 'resolved', null, null)">
-                                <i class="fa-solid fa-gavel"></i> Đã nộp phạt / Xử lý
-                            </button>
-                            <button class="btn-action btn-dismiss" onclick="openDismissDialog(${v.id})">
-                                <i class="fa-solid fa-ban"></i> Bác bỏ lại
-                            </button>
-                        `;
+                        if (canReview) {
+                            actionButtons = `
+                                <button class="btn-action btn-resolve" onclick="updateStatusDirect(${v.id}, 'resolved', null, null)">
+                                    <i class="fa-solid fa-gavel"></i> Đã nộp phạt / Xử lý
+                                </button>
+                                <button class="btn-action btn-dismiss" onclick="openDismissDialog(${v.id})">
+                                    <i class="fa-solid fa-ban"></i> Bác bỏ lại
+                                </button>
+                            `;
+                        } else {
+                            actionButtons = `<div class="role-lock-note"><i class="fa-solid fa-lock"></i> Chỉ tài khoản <strong>OFFICER / SUPERVISOR</strong> được cập nhật xử phạt.</div>`;
+                        }
                         auditBox = `
                             <div class="review-audit-box confirmed-box">
                                 <strong> Người duyệt:</strong> ${escapeHtml(v.reviewed_by || 'Cán bộ TTĐT')}<br>
@@ -2739,11 +3027,15 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         `;
                     } else if (status === 'dismissed') {
                         statusBadge = `<span class="card-status-badge badge-dismissed"><i class="fa-solid fa-ban"></i> Đã bác bỏ</span>`;
-                        actionButtons = `
-                            <button class="btn-action btn-reopen" onclick="updateStatusDirect(${v.id}, 'pending', null, null)">
-                                <i class="fa-solid fa-rotate-left"></i> Phục hồi về chờ duyệt
-                            </button>
-                        `;
+                        if (canReopen) {
+                            actionButtons = `
+                                <button class="btn-action btn-reopen" onclick="updateStatusDirect(${v.id}, 'pending', null, null)">
+                                    <i class="fa-solid fa-rotate-left"></i> Phục hồi về chờ duyệt (Đội trưởng)
+                                </button>
+                            `;
+                        } else {
+                            actionButtons = `<div class="role-lock-note"><i class="fa-solid fa-user-shield"></i> Hồ sơ đã đóng — chỉ <strong>Đội trưởng (SUPERVISOR)</strong> được mở lại.</div>`;
+                        }
                         auditBox = `
                             <div class="review-audit-box dismissed-box">
                                 <strong> Lý do bác bỏ:</strong> ${escapeHtml(v.dismiss_reason || 'Không có lý do chi tiết')}<br>
@@ -2752,11 +3044,15 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         `;
                     } else if (status === 'resolved') {
                         statusBadge = `<span class="card-status-badge badge-resolved"><i class="fa-solid fa-circle-check"></i> Đã hoàn thành</span>`;
-                        actionButtons = `
-                            <button class="btn-action btn-reopen" onclick="updateStatusDirect(${v.id}, 'confirmed', null, null)">
-                                <i class="fa-solid fa-arrow-rotate-left"></i> Đưa về Đã duyệt
-                            </button>
-                        `;
+                        if (canReopen) {
+                            actionButtons = `
+                                <button class="btn-action btn-reopen" onclick="updateStatusDirect(${v.id}, 'confirmed', null, null)">
+                                    <i class="fa-solid fa-arrow-rotate-left"></i> Mở lại về Đã duyệt (Đội trưởng)
+                                </button>
+                            `;
+                        } else {
+                            actionButtons = `<div class="role-lock-note"><i class="fa-solid fa-check-double"></i> Hồ sơ đã hoàn thành — chỉ <strong>Đội trưởng (SUPERVISOR)</strong> được mở lại.</div>`;
+                        }
                         auditBox = `
                             <div class="review-audit-box">
                                 <span style="color: var(--success); font-weight:600;"><i class="fa-solid fa-check-double"></i> Vụ việc đã được chấp hành/nộp phạt.</span>
@@ -2949,8 +3245,14 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
         /* Confirm Dialog */
         function openConfirmDialog(id) {
+            if (!currentUser) { openLoginModal(); return; }
             activeViolIdForConfirm = id;
             document.getElementById('dialog-confirm-id').innerText = id;
+            const inp = document.getElementById('confirm-reviewer');
+            if (inp) {
+                inp.value = `${currentUser.full_name} (@${currentUser.username})`;
+                inp.readOnly = true;
+            }
             document.getElementById('confirmDialog').style.display = 'flex';
         }
 
@@ -2967,8 +3269,14 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
         /* Dismiss Dialog */
         function openDismissDialog(id) {
+            if (!currentUser) { openLoginModal(); return; }
             activeViolIdForDismiss = id;
             document.getElementById('dialog-viol-id').innerText = id;
+            const inp = document.getElementById('dismiss-reviewer');
+            if (inp) {
+                inp.value = `${currentUser.full_name} (@${currentUser.username})`;
+                inp.readOnly = true;
+            }
             document.getElementById('dismissDialog').style.display = 'flex';
         }
 
@@ -3003,15 +3311,191 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             closeDismissDialog();
         }
 
-        /* API Call */
+        /* API Call & RBAC Session State */
+        let currentUser = null;
         let dashboardPinRequired = false;
-        fetch('/api/auth/status').then(r => r.json()).then(d => {
-            dashboardPinRequired = !!d.pin_required;
-        }).catch(() => {});
+
+        function openLoginModal() {
+            const el = document.getElementById('loginOverlay');
+            const err = document.getElementById('login-error-msg');
+            if (err) err.style.display = 'none';
+            if (el) el.style.display = 'flex';
+        }
+
+        function closeLoginModal() {
+            const el = document.getElementById('loginOverlay');
+            if (el) el.style.display = 'none';
+        }
+
+        function fillDemoCreds(u, p) {
+            document.getElementById('login-username').value = u;
+            document.getElementById('login-password').value = p;
+        }
+
+        function renderAuthHeader() {
+            const box = document.getElementById('header-user-box');
+            const auditTabBtn = document.getElementById('btn-tab-audit');
+            const adminPanel = document.getElementById('admin-users-panel');
+            if (!box) return;
+            if (currentUser) {
+                const r = currentUser.role || 'officer';
+                box.innerHTML = `
+                    <i class="fa-solid fa-user-check" style="color: #34d399;"></i>
+                    <span><strong>${escapeHtml(currentUser.full_name)}</strong> (@${escapeHtml(currentUser.username)})</span>
+                    <span class="role-pill role-${escapeHtml(r)}">${escapeHtml(r)}</span>
+                    <button class="btn-auth-mini" onclick="logoutUser()">Đăng xuất</button>
+                `;
+                if (auditTabBtn) auditTabBtn.style.display = (r === 'supervisor' || r === 'admin') ? 'inline-flex' : 'none';
+                if (adminPanel) adminPanel.style.display = (r === 'admin') ? 'block' : 'none';
+            } else {
+                box.innerHTML = `
+                    <i class="fa-solid fa-user-lock" style="color: #94a3b8;"></i>
+                    <span>Chế độ chỉ đọc</span>
+                    <button class="btn-auth-mini btn-auth-login" onclick="openLoginModal()">Đăng nhập</button>
+                `;
+                if (auditTabBtn) auditTabBtn.style.display = 'none';
+                if (adminPanel) adminPanel.style.display = 'none';
+            }
+        }
+
+        async function fetchCurrentUser() {
+            try {
+                const res = await fetch('/api/auth/status');
+                const d = await res.json();
+                dashboardPinRequired = !!d.pin_required;
+                currentUser = d.authenticated ? d.user : null;
+            } catch (e) {
+                currentUser = null;
+            }
+            renderAuthHeader();
+        }
+
+        async function submitLogin(ev) {
+            ev.preventDefault();
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+            const errBox = document.getElementById('login-error-msg');
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                if (res.ok && data.ok) {
+                    currentUser = data.user;
+                    renderAuthHeader();
+                    closeLoginModal();
+                    loadData();
+                } else {
+                    if (errBox) {
+                        errBox.textContent = data.error || 'Đăng nhập thất bại.';
+                        errBox.style.display = 'block';
+                    }
+                }
+            } catch (e) {
+                if (errBox) {
+                    errBox.textContent = 'Không thể kết nối máy chủ.';
+                    errBox.style.display = 'block';
+                }
+            }
+        }
+
+        async function logoutUser() {
+            try { await fetch('/api/auth/logout', { method: 'POST' }); } catch (e) {}
+            currentUser = null;
+            renderAuthHeader();
+            switchMainTab('violations');
+            openLoginModal();
+        }
+
+        async function loadAuditLogs() {
+            const tbody = document.getElementById('audit-logs-tbody');
+            if (!tbody) return;
+            try {
+                const res = await fetch('/api/audit-logs');
+                if (!res.ok) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#fca5a5;">Không có quyền xem Nhật ký Kiểm toán.</td></tr>';
+                    return;
+                }
+                const logs = await res.json();
+                if (!logs.length) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);">Chưa có nhật ký kiểm toán nào.</td></tr>';
+                    return;
+                }
+                tbody.innerHTML = logs.map(l => `
+                    <tr>
+                        <td style="font-family:monospace;font-size:0.78rem;">${escapeHtml(l.timestamp)}</td>
+                        <td><strong>@${escapeHtml(l.username)}</strong><br><span style="font-size:0.72rem;color:var(--text-muted);">${escapeHtml(l.full_name)}</span></td>
+                        <td><span class="role-pill role-${escapeHtml(l.role)}">${escapeHtml(l.role)}</span></td>
+                        <td><code>${escapeHtml(l.action)}</code></td>
+                        <td>${escapeHtml(l.target_type)} ${escapeHtml(l.target_id)}</td>
+                        <td style="font-size:0.8rem;">${escapeHtml(l.details)}</td>
+                        <td style="font-family:monospace;font-size:0.76rem;">${escapeHtml(l.client_ip)}</td>
+                    </tr>
+                `).join('');
+            } catch (e) {}
+        }
+
+        async function loadUsersList() {
+            const tbody = document.getElementById('users-tbody');
+            if (!tbody || !currentUser || currentUser.role !== 'admin') return;
+            try {
+                const res = await fetch('/api/users');
+                if (!res.ok) return;
+                const users = await res.json();
+                tbody.innerHTML = users.map(u => `
+                    <tr>
+                        <td><strong>@${escapeHtml(u.username)}</strong></td>
+                        <td>${escapeHtml(u.full_name)}</td>
+                        <td><span class="role-pill role-${escapeHtml(u.role)}">${escapeHtml(u.role)}</span></td>
+                        <td>${u.is_active ? '<span style="color:#34d399;font-weight:600;">Hoạt động</span>' : '<span style="color:#f87171;font-weight:600;">Đã khóa</span>'}</td>
+                        <td style="font-family:monospace;font-size:0.78rem;">${escapeHtml(u.created_at || '')}</td>
+                        <td>
+                            ${u.username === 'admin' ? '<span style="color:var(--text-muted);font-size:0.75rem;">Mặc định</span>' :
+                                `<button class="btn-auth-mini ${u.is_active ? '' : 'btn-auth-login'}" onclick="toggleUserActive('${escapeHtml(u.username)}', ${!u.is_active})">${u.is_active ? 'Khóa' : 'Mở khóa'}</button>`}
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (e) {}
+        }
+
+        async function createUserAccount() {
+            const username = document.getElementById('new-user-username').value.trim();
+            const full_name = document.getElementById('new-user-fullname').value.trim();
+            const role = document.getElementById('new-user-role').value;
+            const password = document.getElementById('new-user-password').value;
+            const res = await fetch('/api/users', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'create', username, full_name, role, password })
+            });
+            const data = await res.json();
+            alert(data.message || data.error || (res.ok ? 'Thành công' : 'Lỗi tạo tài khoản'));
+            if (res.ok && data.ok) {
+                document.getElementById('new-user-username').value = '';
+                document.getElementById('new-user-fullname').value = '';
+                document.getElementById('new-user-password').value = '';
+                loadUsersList();
+                loadAuditLogs();
+            }
+        }
+
+        async function toggleUserActive(username, isActive) {
+            const res = await fetch('/api/users', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'toggle_active', username, is_active: isActive })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.ok) alert(data.message || data.error || 'Không thể cập nhật tài khoản');
+            loadUsersList();
+            loadAuditLogs();
+        }
 
         function getOfficerHeaders() {
             const headers = { 'Content-Type': 'application/json' };
-            if (dashboardPinRequired) {
+            if (!currentUser && dashboardPinRequired) {
                 let pin = sessionStorage.getItem('dashboard_officer_pin') || '';
                 if (!pin) {
                     pin = prompt('Nhập mã PIN Cán bộ Đội TTĐT để thực hiện thao tác thẩm định:') || '';
@@ -3033,15 +3517,21 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         dismiss_reason: reason
                     })
                 });
+                const payload = await res.json().catch(() => ({}));
                 if (res.status === 401) {
                     sessionStorage.removeItem('dashboard_officer_pin');
-                    alert('Mã PIN cán bộ không đúng hoặc chưa được cung cấp!');
+                    alert(payload.error || 'Yêu cầu đăng nhập tài khoản cán bộ!');
+                    openLoginModal();
+                    return;
+                }
+                if (res.status === 403) {
+                    alert(payload.error || 'Vai trò hiện tại không có quyền thực hiện thao tác này!');
                     return;
                 }
                 if (res.ok) {
                     loadData();
                 } else {
-                    alert('Lỗi cập nhật trạng thái vi phạm!');
+                    alert(payload.error || 'Lỗi cập nhật trạng thái vi phạm!');
                 }
             } catch (err) {
                 console.error('Lỗi API:', err);
@@ -3056,17 +3546,21 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             const tabViol = document.getElementById('tab-view-violations');
             const tabRoi = document.getElementById('tab-view-roi');
             const tabEval = document.getElementById('tab-view-eval');
+            const tabAudit = document.getElementById('tab-view-audit');
             const btnViol = document.getElementById('btn-tab-violations');
             const btnRoi = document.getElementById('btn-tab-roi');
             const btnEval = document.getElementById('btn-tab-eval');
+            const btnAudit = document.getElementById('btn-tab-audit');
 
             // Ẩn tất cả tab và bỏ active class
             if (tabViol) tabViol.style.display = 'none';
             if (tabRoi) tabRoi.style.display = 'none';
             if (tabEval) tabEval.style.display = 'none';
+            if (tabAudit) tabAudit.style.display = 'none';
             if (btnViol) btnViol.classList.remove('active');
             if (btnRoi) btnRoi.classList.remove('active');
             if (btnEval) btnEval.classList.remove('active');
+            if (btnAudit) btnAudit.classList.remove('active');
 
             if (tabName === 'roi') {
                 if (tabRoi) tabRoi.style.display = 'block';
@@ -3078,6 +3572,16 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 if (tabEval) tabEval.style.display = 'block';
                 if (btnEval) btnEval.classList.add('active');
                 initEvalTab();
+            } else if (tabName === 'audit') {
+                if (!currentUser || (currentUser.role !== 'supervisor' && currentUser.role !== 'admin')) {
+                    alert('Chỉ Đội trưởng (SUPERVISOR) hoặc Quản trị viên (ADMIN) được truy cập Nhật ký Kiểm toán.');
+                    switchMainTab('violations');
+                    return;
+                }
+                if (tabAudit) tabAudit.style.display = 'block';
+                if (btnAudit) btnAudit.classList.add('active');
+                loadAuditLogs();
+                if (currentUser.role === 'admin') loadUsersList();
             } else {
                 if (tabViol) tabViol.style.display = 'block';
                 if (btnViol) btnViol.classList.add('active');
@@ -4225,6 +4729,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
         // Khởi động trang web dựa theo tham số URL (?tab=roi hoặc ?tab=eval)
         async function initAppOnLoad() {
+            await fetchCurrentUser();
             await loadDatesList();
             const urlParams = new URLSearchParams(window.location.search);
             const tabParam = urlParams.get('tab');
@@ -4234,6 +4739,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 switchMainTab('eval');
             } else {
                 loadData();
+            }
+            if (!currentUser) {
+                openLoginModal();
             }
         }
 
@@ -5140,10 +5648,42 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.wfile.write(json.dumps(res_data or {}, ensure_ascii=False).encode("utf-8"))
         elif path == "/api/auth/status":
             pin_configured = bool(os.environ.get("DASHBOARD_OFFICER_PIN", "").strip())
+            cur_user = self._get_current_user()
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.end_headers()
-            self.wfile.write(json.dumps({"pin_required": pin_configured}).encode("utf-8"))
+            self.wfile.write(json.dumps({
+                "pin_required": pin_configured,
+                "authenticated": cur_user is not None,
+                "user": cur_user,
+            }, ensure_ascii=False).encode("utf-8"))
+        elif path == "/api/auth/me":
+            cur_user = self._get_current_user()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(json.dumps({
+                "authenticated": cur_user is not None,
+                "user": cur_user,
+            }, ensure_ascii=False).encode("utf-8"))
+        elif path == "/api/audit-logs":
+            user = self._require_roles(("supervisor", "admin"))
+            if not user:
+                return
+            logs = db.get_audit_logs(limit=150)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(json.dumps(logs, ensure_ascii=False).encode("utf-8"))
+        elif path == "/api/users":
+            user = self._require_roles(("admin",))
+            if not user:
+                return
+            users = db.list_users()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(json.dumps(users, ensure_ascii=False).encode("utf-8"))
         elif re.match(r"^/api/violations/(\d+)/verify$", path):
             v_id = int(re.match(r"^/api/violations/(\d+)/verify$", path).group(1))
             verify_res = db.verify_evidence_integrity(v_id)
@@ -5161,6 +5701,66 @@ class DashboardHandler(BaseHTTPRequestHandler):
         origin = self.headers.get("Origin")
         ok_origin = (not origin) or urllib.parse.urlparse(origin).netloc == host_hdr
         return host_hdr.rsplit(":", 1)[0].strip("[]") in ("127.0.0.1", "localhost", "::1") and ok_origin
+
+    def _extract_session_token(self) -> str:
+        """Lấy mã phiên từ Cookie HttpOnly `datn_session` hoặc header `Authorization: Bearer ...`."""
+        auth_hdr = (self.headers.get("Authorization") or "").strip()
+        if auth_hdr.lower().startswith("bearer "):
+            return auth_hdr[7:].strip()
+        cookie_hdr = self.headers.get("Cookie") or ""
+        if cookie_hdr:
+            c = SimpleCookie()
+            try:
+                c.load(cookie_hdr)
+                if "datn_session" in c:
+                    return c["datn_session"].value
+            except Exception:
+                pass
+        return ""
+
+    def _get_current_user(self):
+        return _get_session_user(self._extract_session_token())
+
+    def _require_roles(self, allowed_roles: tuple, body_data: dict = None):
+        """
+        Kiểm tra đăng nhập & phân quyền RBAC trên API.
+        Trả về dict user nếu hợp lệ; tự gửi HTTP 401/403 và trả None nếu bị từ chối.
+        """
+        user = self._get_current_user()
+        if user is None:
+            # Tương thích ngược với script dùng X-Officer-Pin khi DASHBOARD_OFFICER_PIN được đặt
+            expected_pin = os.environ.get("DASHBOARD_OFFICER_PIN", "").strip()
+            provided_pin = (self.headers.get("X-Officer-Pin") or "").strip()
+            if not provided_pin and isinstance(body_data, dict):
+                provided_pin = str(body_data.get("officer_pin") or "").strip()
+            if expected_pin and provided_pin and hmac.compare_digest(provided_pin, expected_pin):
+                user = {
+                    "id": 0,
+                    "username": "pin_officer",
+                    "full_name": "Cán bộ (Xác thực PIN)",
+                    "role": "supervisor",
+                }
+            else:
+                self.send_response(401)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    "ok": False,
+                    "error": "Yêu cầu đăng nhập tài khoản để thực hiện thao tác này.",
+                }, ensure_ascii=False).encode("utf-8"))
+                return None
+
+        if user["role"] not in allowed_roles:
+            self.send_response(403)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(json.dumps({
+                "ok": False,
+                "error": f"Từ chối truy cập: Vai trò '{user['role']}' không có quyền thực hiện thao tác này (Yêu cầu: {', '.join(allowed_roles)}).",
+            }, ensure_ascii=False).encode("utf-8"))
+            return None
+
+        return user
 
     def _check_officer_pin(self, body_data: dict = None) -> bool:
         """Kiểm tra mã PIN cán bộ (nếu biến môi trường DASHBOARD_OFFICER_PIN được thiết lập)."""
@@ -5207,15 +5807,108 @@ class DashboardHandler(BaseHTTPRequestHandler):
         return json.loads(body), True
 
     def do_POST(self):
-        """Xử lý cập nhật trạng thái vi phạm (Human-in-the-Loop)."""
+        """Xử lý đăng nhập RBAC, quản trị tài khoản, cấu hình ROI và thẩm định vi phạm."""
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
+        client_host = self.client_address[0] if self.client_address else ""
+
+        # POST /api/auth/login
+        if path == "/api/auth/login":
+            if client_host not in ("127.0.0.1", "::1", "localhost") or not self._is_local_request():
+                self.send_response(403)
+                self.end_headers()
+                self.wfile.write(b"403 Forbidden: Login requires local access")
+                return
+            try:
+                data, ok_body = self._read_json_body()
+                if not ok_body:
+                    return
+                uname = str(data.get("username", "")).strip()
+                pwd = str(data.get("password", ""))
+                user = db.authenticate_user(uname, pwd)
+                if not user:
+                    db.log_audit(uname or "unknown", "", "anonymous", "LOGIN_FAILED", "auth", uname, "Sai tài khoản/mật khẩu hoặc tài khoản bị khóa", client_host)
+                    self.send_response(401)
+                    self.send_header("Content-Type", "application/json; charset=utf-8")
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"ok": False, "error": "Sai tên đăng nhập, mật khẩu hoặc tài khoản đã bị khóa."}, ensure_ascii=False).encode("utf-8"))
+                    return
+                tok = _create_session(user)
+                db.log_audit(user["username"], user["full_name"], user["role"], "LOGIN", "auth", user["username"], "Đăng nhập thành công", client_host)
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Set-Cookie", f"datn_session={tok}; HttpOnly; Path=/; SameSite=Lax; Max-Age={_SESSION_TTL_SEC}")
+                self.end_headers()
+                self.wfile.write(json.dumps({"ok": True, "user": user}, ensure_ascii=False).encode("utf-8"))
+            except Exception as e:
+                self.send_response(500)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(json.dumps({"ok": False, "error": str(e)}, ensure_ascii=False).encode("utf-8"))
+            return
+
+        # POST /api/auth/logout
+        if path == "/api/auth/logout":
+            tok = self._extract_session_token()
+            cur_user = _get_session_user(tok)
+            if cur_user:
+                db.log_audit(cur_user["username"], cur_user["full_name"], cur_user["role"], "LOGOUT", "auth", cur_user["username"], "Đăng xuất phiên làm việc", client_host)
+            _destroy_session(tok)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Set-Cookie", "datn_session=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0")
+            self.end_headers()
+            self.wfile.write(json.dumps({"ok": True}).encode("utf-8"))
+            return
+
+        # POST /api/users (chỉ ADMIN)
+        if path == "/api/users":
+            if client_host not in ("127.0.0.1", "::1", "localhost") or not self._is_local_request():
+                self.send_response(403)
+                self.end_headers()
+                self.wfile.write(b"403 Forbidden: Local access required")
+                return
+            try:
+                data, ok_body = self._read_json_body()
+                if not ok_body:
+                    return
+                actor = self._require_roles(("admin",), body_data=data)
+                if not actor:
+                    return
+                action = data.get("action", "create")
+                if action == "toggle_active":
+                    target_u = str(data.get("username", "")).strip()
+                    active_val = bool(data.get("is_active", True))
+                    ok_t = db.set_user_active(target_u, active_val)
+                    if ok_t:
+                        db.log_audit(actor["username"], actor["full_name"], actor["role"], "USER_TOGGLE", "user", target_u, f"is_active={active_val}", client_host)
+                    self.send_response(200 if ok_t else 400)
+                    self.send_header("Content-Type", "application/json; charset=utf-8")
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"ok": ok_t, "message": "Đã cập nhật trạng thái tài khoản." if ok_t else "Không thể khóa tài khoản admin mặc định hoặc tài khoản không tồn tại."}, ensure_ascii=False).encode("utf-8"))
+                    return
+                ok_c, msg_c = db.create_user(
+                    username=data.get("username", ""),
+                    full_name=data.get("full_name", ""),
+                    role=data.get("role", "officer"),
+                    password=data.get("password", ""),
+                )
+                if ok_c:
+                    db.log_audit(actor["username"], actor["full_name"], actor["role"], "USER_CREATE", "user", str(data.get("username", "")), msg_c, client_host)
+                self.send_response(200 if ok_c else 400)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(json.dumps({"ok": ok_c, "message": msg_c}, ensure_ascii=False).encode("utf-8"))
+            except Exception as e:
+                self.send_response(500)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(json.dumps({"ok": False, "error": str(e)}, ensure_ascii=False).encode("utf-8"))
+            return
 
         # POST /api/violations/{id}/status
         match = re.match(r'/api/violations/(\d+)/status', path)
         if match:
-            # Kiểm tra bảo mật: chỉ chấp nhận từ localhost
-            client_host = self.client_address[0] if self.client_address else ""
             if client_host not in ("127.0.0.1", "::1", "localhost") or not self._is_local_request():
                 self.send_response(403)
                 self.end_headers()
@@ -5227,11 +5920,35 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 data, ok_body = self._read_json_body()
                 if not ok_body:
                     return
-                if not self._check_officer_pin(data):
+                # Tách quyền (Separation of Duties): chỉ officer & supervisor được duyệt/bác bỏ; admin bị chặn 403
+                actor = self._require_roles(("officer", "supervisor"), body_data=data)
+                if not actor:
                     return
-                new_status = data.get('status', '')
-                raw_reviewer = data.get('reviewed_by', None)
-                reviewed_by = str(raw_reviewer).strip()[:80] if raw_reviewer is not None else None
+                new_status = str(data.get('status', '')).strip()
+                existing_rec = db.get_violation_by_id(violation_id)
+                if not existing_rec:
+                    self.send_response(404)
+                    self.send_header("Content-Type", "application/json; charset=utf-8")
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"ok": False, "error": "Không tìm thấy hồ sơ vi phạm."}, ensure_ascii=False).encode("utf-8"))
+                    return
+                old_status = existing_rec.get("status", "pending")
+                # Chỉ Đội trưởng (supervisor) mới được phép MỞ LẠI hồ sơ đã bác bỏ hoặc đã hoàn thành
+                if old_status in ("dismissed", "resolved") and new_status in ("pending", "confirmed") and actor["role"] != "supervisor":
+                    self.send_response(403)
+                    self.send_header("Content-Type", "application/json; charset=utf-8")
+                    self.end_headers()
+                    self.wfile.write(json.dumps({
+                        "ok": False,
+                        "error": "Chỉ Đội trưởng (Supervisor) mới có quyền mở lại hồ sơ đã bác bỏ hoặc đã xử lý!",
+                    }, ensure_ascii=False).encode("utf-8"))
+                    return
+
+                # Tự động đóng dấu tên cán bộ từ phiên đăng nhập (chống giả mạo reviewed_by)
+                if actor["username"] == "pin_officer" and data.get("reviewed_by"):
+                    reviewed_by = str(data.get("reviewed_by")).strip()[:80]
+                else:
+                    reviewed_by = f"{actor['full_name']} (@{actor['username']})"[:80]
                 raw_reason = data.get('dismiss_reason', None)
                 dismiss_reason = str(raw_reason).strip()[:300] if raw_reason is not None else None
 
@@ -5241,10 +5958,21 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     reviewed_by=reviewed_by,
                     dismiss_reason=dismiss_reason
                 )
+                if success:
+                    db.log_audit(
+                        actor["username"],
+                        actor["full_name"],
+                        actor["role"],
+                        "STATUS_UPDATE",
+                        "violation",
+                        f"#{violation_id}",
+                        f"{old_status} -> {new_status}" + (f" | Lý do: {dismiss_reason}" if dismiss_reason else ""),
+                        client_host,
+                    )
                 self.send_response(200 if success else 400)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
                 self.end_headers()
-                self.wfile.write(json.dumps({"ok": success}).encode("utf-8"))
+                self.wfile.write(json.dumps({"ok": success, "reviewed_by": reviewed_by}, ensure_ascii=False).encode("utf-8"))
             except Exception as e:
                 self.send_response(500)
                 self.send_header("Content-Type", "application/json")
@@ -5252,7 +5980,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.wfile.write(json.dumps({"error": str(e)}).encode("utf-8"))
 
         elif path == "/api/roi/save":
-            client_host = self.client_address[0] if self.client_address else ""
             if client_host not in ("127.0.0.1", "::1", "localhost") or not self._is_local_request():
                 self.send_response(403)
                 self.end_headers()
@@ -5263,9 +5990,22 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 data, ok_body = self._read_json_body()
                 if not ok_body:
                     return
-                if not self._check_officer_pin(data):
+                # Chỉ quản trị kỹ thuật (admin) được sửa vùng ROI vỉa hè
+                actor = self._require_roles(("admin",), body_data=data)
+                if not actor:
                     return
                 res = save_roi_config(data)
+                if res.get("ok"):
+                    db.log_audit(
+                        actor["username"],
+                        actor["full_name"],
+                        actor["role"],
+                        "ROI_SAVE",
+                        "roi",
+                        str(data.get("video", "")),
+                        f"Lưu {res.get('total_regions', 0)} vùng ({res.get('total_points', 0)} đỉnh) -> {res.get('config_filename', '')}",
+                        client_host,
+                    )
                 self.send_response(200 if res.get("ok") else 400)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
                 self.end_headers()
@@ -5276,7 +6016,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(json.dumps({"ok": False, "error": str(e)}, ensure_ascii=False).encode("utf-8"))
         elif path == "/api/eval/run":
-            client_host = self.client_address[0] if self.client_address else ""
             if client_host not in ("127.0.0.1", "::1", "localhost") or not self._is_local_request():
                 self.send_response(403)
                 self.end_headers()
@@ -5286,6 +6025,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
             try:
                 data, ok_body = self._read_json_body()
                 if not ok_body:
+                    return
+                actor = self._require_roles(("admin", "supervisor"), body_data=data)
+                if not actor:
                     return
                 mode = data.get("mode", "batch")
                 video_name = data.get("video", "")
@@ -5309,6 +6051,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     _EVAL_STATE["logs"] = [f"[{time.strftime('%H:%M:%S')}] Khởi động kiểm thử video (Chế độ: {mode.upper()})..."]
                     _EVAL_STATE["error"] = None
 
+                db.log_audit(actor["username"], actor["full_name"], actor["role"], "EVAL_RUN", "eval", mode, video_name or "batch_3_videos", client_host)
                 th = threading.Thread(target=_eval_worker_func, args=(mode, video_name), daemon=True)
                 th.start()
                 self.send_response(200)

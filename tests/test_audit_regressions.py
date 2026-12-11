@@ -608,3 +608,38 @@ def test_adaptive_spatial_cooldown_preserves_adjacent_distant_signs():
     assert alerts_sw == 0, "ID-switch tại cùng vị trí biển A vẫn phải bị chặn trùng lặp"
 
 
+def test_rbac_users_scrypt_auth_and_audit_logs(tmp_path):
+    """
+    Kiểm tra hệ thống tài khoản RBAC (admin / officer / supervisor) & Nhật ký Kiểm toán trong SQLite:
+      1. Tự khởi tạo 3 vai trò mặc định với mật khẩu băm scrypt (không lưu plaintext).
+      2. Đăng nhập đúng/sai mật khẩu, khóa/mở khóa tài khoản, tạo tài khoản mới và chống trùng username.
+      3. Ghi và truy vấn Nhật ký Kiểm toán (audit_logs).
+    """
+    db = ViolationDatabase(db_path=str(tmp_path / "rbac_test.db"))
+
+    # 3 tài khoản mặc định phải đăng nhập thành công đúng vai trò
+    u_admin = db.authenticate_user("admin", "admin123")
+    u_officer = db.authenticate_user("canbo", "canbo123")
+    u_sup = db.authenticate_user("doitruong", "doitruong123")
+    assert u_admin and u_admin["role"] == "admin" and "password_hash" not in u_admin
+    assert u_officer and u_officer["role"] == "officer"
+    assert u_sup and u_sup["role"] == "supervisor"
+    assert db.authenticate_user("canbo", "wrongpass") is None
+
+    # Tạo tài khoản mới + khóa tài khoản -> không cho đăng nhập khi đã khóa
+    ok_c, _ = db.create_user("canbo2", "Nguyễn Văn Cán Bộ", "officer", "secret123")
+    assert ok_c is True
+    assert db.authenticate_user("canbo2", "secret123")["role"] == "officer"
+    assert db.set_user_active("canbo2", False) is True
+    assert db.authenticate_user("canbo2", "secret123") is None
+    assert db.set_user_active("admin", False) is False  # Không cho khóa admin mặc định
+
+    # Ghi và đọc Audit Log
+    db.log_audit("canbo", "Cán bộ TTĐT", "officer", "STATUS_UPDATE", "violation", "#1", "pending -> confirmed", "127.0.0.1")
+    logs = db.get_audit_logs(limit=10)
+    assert len(logs) == 1
+    assert logs[0]["action"] == "STATUS_UPDATE"
+    assert logs[0]["target_id"] == "#1"
+
+
+

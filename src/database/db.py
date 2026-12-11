@@ -7,12 +7,52 @@ TASK: 24 - Xây dựng Module database/db.py (Quản lý CSDL SQLite)
 """
 
 import hashlib
+import hmac
 import logging
 import os
+import secrets
 import sqlite3
 from datetime import datetime
 
 logger = logging.getLogger(__name__)
+
+VALID_ROLES = ("admin", "officer", "supervisor")
+
+
+def hash_password(password: str) -> str:
+    """Băm mật khẩu an toàn bằng scrypt (Python stdlib, chống rainbow table & brute-force)."""
+    salt = secrets.token_hex(16)
+    dk = hashlib.scrypt(
+        password.encode("utf-8"),
+        salt=bytes.fromhex(salt),
+        n=16384,
+        r=8,
+        p=1,
+        dklen=32,
+    )
+    return f"scrypt${salt}${dk.hex()}"
+
+
+def verify_password(password: str, stored_hash: str) -> bool:
+    """Xác thực mật khẩu so sánh constant-time (chống timing attack)."""
+    if not password or not stored_hash or not stored_hash.startswith("scrypt$"):
+        return False
+    parts = stored_hash.split("$")
+    if len(parts) != 3:
+        return False
+    _, salt_hex, expected_hex = parts
+    try:
+        dk = hashlib.scrypt(
+            password.encode("utf-8"),
+            salt=bytes.fromhex(salt_hex),
+            n=16384,
+            r=8,
+            p=1,
+            dklen=32,
+        )
+        return hmac.compare_digest(dk.hex(), expected_hex)
+    except Exception:
+        return False
 
 
 def _compute_sha256(filepath: str) -> str:
@@ -110,7 +150,51 @@ class ViolationDatabase:
                     cursor.execute(f"ALTER TABLE violations ADD COLUMN {col_name} {col_type}")
 
             cursor.execute("CREATE INDEX IF NOT EXISTS idx_status ON violations(status)")
-                
+
+            # Bảng tài khoản người dùng & phân quyền RBAC (admin / officer / supervisor)
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS users (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    username TEXT UNIQUE NOT NULL,
+                    full_name TEXT NOT NULL,
+                    role TEXT NOT NULL,
+                    password_hash TEXT NOT NULL,
+                    is_active INTEGER DEFAULT 1,
+                    created_at DATETIME DEFAULT (datetime('now', 'localtime'))
+                )
+            """)
+
+            # Bảng Nhật ký Kiểm toán bất biến (Audit Trail — chỉ ghi thêm, không xóa/sửa)
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS audit_logs (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    timestamp DATETIME NOT NULL,
+                    username TEXT NOT NULL,
+                    full_name TEXT NOT NULL,
+                    role TEXT NOT NULL,
+                    action TEXT NOT NULL,
+                    target_type TEXT DEFAULT '',
+                    target_id TEXT DEFAULT '',
+                    details TEXT DEFAULT '',
+                    client_ip TEXT DEFAULT ''
+                )
+            """)
+            cursor.execute("CREATE INDEX IF NOT EXISTS idx_audit_ts ON audit_logs(timestamp)")
+
+            # Khởi tạo sẵn 3 tài khoản mẫu đại diện 3 vai trò nếu bảng users đang trống
+            cursor.execute("SELECT COUNT(*) FROM users")
+            if cursor.fetchone()[0] == 0:
+                now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                default_users = [
+                    ("admin", "Kỹ thuật viên Quản trị (Admin)", "admin", hash_password("admin123"), 1, now_str),
+                    ("canbo", "Cán bộ Thẩm định Đội TTĐT", "officer", hash_password("canbo123"), 1, now_str),
+                    ("doitruong", "Đội trưởng Đội TTĐT (Supervisor)", "supervisor", hash_password("doitruong123"), 1, now_str),
+                ]
+                cursor.executemany(
+                    "INSERT INTO users (username, full_name, role, password_hash, is_active, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+                    default_users,
+                )
+
             conn.commit()
         finally:
             conn.close()
@@ -350,6 +434,166 @@ class ViolationDatabase:
             """)
             rows = cursor.fetchall()
             return [{"date": row["viol_date"], "count": row["count"]} for row in rows if row["viol_date"]]
+        finally:
+            conn.close()
+
+    def get_violation_by_id(self, violation_id: int):
+        """Lấy chi tiết 1 hồ sơ vi phạm theo ID."""
+        conn = self.get_connection()
+        try:
+            cursor = conn.cursor()
+            cursor.execute("SELECT * FROM violations WHERE id = ?", (violation_id,))
+            row = cursor.fetchone()
+            return dict(row) if row else None
+        finally:
+            conn.close()
+
+    # =========================================================================
+    # QUẢN LÝ NGƯỜI DÙNG (RBAC) & NHẬT KÝ KIỂM TOÁN (AUDIT TRAIL)
+    # =========================================================================
+
+    def authenticate_user(self, username: str, password: str):
+        """Xác thực đăng nhập, trả về thông tin người dùng (không kèm password_hash) hoặc None."""
+        uname = (username or "").strip().lower()
+        if not uname or not password:
+            return None
+        conn = self.get_connection()
+        try:
+            cursor = conn.cursor()
+            cursor.execute(
+                "SELECT id, username, full_name, role, password_hash, is_active FROM users WHERE LOWER(username) = ?",
+                (uname,),
+            )
+            row = cursor.fetchone()
+            if not row or not row["is_active"]:
+                return None
+            if not verify_password(password, row["password_hash"]):
+                return None
+            return {
+                "id": row["id"],
+                "username": row["username"],
+                "full_name": row["full_name"],
+                "role": row["role"],
+                "is_active": bool(row["is_active"]),
+            }
+        finally:
+            conn.close()
+
+    def list_users(self) -> list:
+        """Liệt kê toàn bộ tài khoản (ẩn password_hash)."""
+        conn = self.get_connection()
+        try:
+            cursor = conn.cursor()
+            cursor.execute(
+                "SELECT id, username, full_name, role, is_active, created_at FROM users ORDER BY id ASC"
+            )
+            return [
+                {
+                    "id": r["id"],
+                    "username": r["username"],
+                    "full_name": r["full_name"],
+                    "role": r["role"],
+                    "is_active": bool(r["is_active"]),
+                    "created_at": r["created_at"],
+                }
+                for r in cursor.fetchall()
+            ]
+        finally:
+            conn.close()
+
+    def create_user(self, username: str, full_name: str, role: str, password: str) -> tuple:
+        """Tạo tài khoản mới với vai trò hợp lệ (admin / officer / supervisor)."""
+        uname = (username or "").strip().lower()
+        fname = (full_name or "").strip()[:80]
+        r_clean = (role or "").strip().lower()
+        if not uname or len(uname) < 3 or len(uname) > 32 or not uname.replace("_", "").isalnum():
+            return False, "Tên đăng nhập phải từ 3–32 ký tự (chữ, số hoặc gạch dưới)."
+        if not fname:
+            return False, "Họ tên không được để trống."
+        if r_clean not in VALID_ROLES:
+            return False, f"Vai trò không hợp lệ (chỉ nhận: {', '.join(VALID_ROLES)})."
+        if not password or len(password) < 6:
+            return False, "Mật khẩu tối thiểu 6 ký tự."
+
+        conn = self.get_connection()
+        try:
+            cursor = conn.cursor()
+            now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            cursor.execute(
+                "INSERT INTO users (username, full_name, role, password_hash, is_active, created_at) VALUES (?, ?, ?, ?, 1, ?)",
+                (uname, fname, r_clean, hash_password(password), now_str),
+            )
+            conn.commit()
+            return True, f"Đã tạo tài khoản @{uname} ({r_clean})."
+        except sqlite3.IntegrityError:
+            return False, f"Tên đăng nhập '@{uname}' đã tồn tại."
+        finally:
+            conn.close()
+
+    def set_user_active(self, username: str, is_active: bool) -> bool:
+        """Khóa hoặc mở khóa tài khoản (không cho phép tự khóa tài khoản admin mặc định)."""
+        uname = (username or "").strip().lower()
+        if uname == "admin" and not is_active:
+            return False
+        conn = self.get_connection()
+        try:
+            cursor = conn.cursor()
+            cursor.execute(
+                "UPDATE users SET is_active = ? WHERE LOWER(username) = ?",
+                (1 if is_active else 0, uname),
+            )
+            conn.commit()
+            return cursor.rowcount > 0
+        finally:
+            conn.close()
+
+    def log_audit(
+        self,
+        username: str,
+        full_name: str,
+        role: str,
+        action: str,
+        target_type: str = "",
+        target_id: str = "",
+        details: str = "",
+        client_ip: str = "",
+    ):
+        """Ghi nhận 1 dòng nhật ký kiểm toán (Audit Log — chỉ ghi thêm)."""
+        conn = self.get_connection()
+        try:
+            cursor = conn.cursor()
+            now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            cursor.execute(
+                """
+                INSERT INTO audit_logs (timestamp, username, full_name, role, action, target_type, target_id, details, client_ip)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    now_str,
+                    str(username or "system")[:40],
+                    str(full_name or "")[:80],
+                    str(role or "")[:20],
+                    str(action or "")[:40],
+                    str(target_type or "")[:30],
+                    str(target_id or "")[:60],
+                    str(details or "")[:300],
+                    str(client_ip or "")[:45],
+                ),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+    def get_audit_logs(self, limit: int = 120) -> list:
+        """Truy vấn lịch sử kiểm toán mới nhất."""
+        conn = self.get_connection()
+        try:
+            cursor = conn.cursor()
+            cursor.execute(
+                "SELECT * FROM audit_logs ORDER BY id DESC LIMIT ?",
+                (max(1, min(500, int(limit))),),
+            )
+            return [dict(r) for r in cursor.fetchall()]
         finally:
             conn.close()
 

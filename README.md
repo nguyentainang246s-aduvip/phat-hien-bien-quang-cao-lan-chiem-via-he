@@ -89,7 +89,7 @@ DATN20224083/
 │   ├── study_guides/   # Tài liệu học tập & roadmap AI
 │   └── prompts/        # Prompt đánh giá & phản biện AI
 ├── scripts/            # Script tiện ích (test_on_image, dataset/, demos/, exporters/)
-├── tests/              # Bộ 34 unit test, integration test và regression test tự động (pytest)
+├── tests/              # Bộ 35 unit test, integration test và regression test tự động (pytest)
 ├── trash_review/       # Các tệp cũ/trùng lặp/nháp tạm giữ lại để đối soát (kèm README.md)
 ├── pytest.ini          # Cấu hình `pythonpath = src` cho pytest
 ├── requirements.txt    # Danh mục thư viện phụ thuộc
@@ -126,7 +126,7 @@ python main.py --mode dashboard --port 8501
   * **Tần suất (Frame Skip):** `Skip 0` (Mượt từng khung hình), `Skip 1` hoặc `Skip 2`.
   * **Độ nét suy luận:** `640px`, `960px` hoặc `1280px`.
   * **Độ nhạy AI:** `15% - Cao`, `25% - Chuẩn` hoặc `40% - Khắt khe`.
-* **Hồ sơ Phạt nguội (Human-in-the-Loop):** Xem chi tiết ảnh phóng to vi phạm, ảnh toàn cảnh có tem pháp lý; duyệt (`APPROVED`) hoặc bác bỏ (`REJECTED`) hồ sơ vi phạm.
+* **Hồ sơ Phạt nguội (Human-in-the-Loop) & Phân quyền RBAC 3 vai trò:** Tích hợp đăng nhập bằng `HttpOnly Session Cookie` (mật khẩu băm `scrypt`) với 3 vai trò tách bạch trách nhiệm (`admin / admin123`, `canbo / canbo123`, `doitruong / doitruong123`), tự động gắn danh tính cán bộ duyệt chống giả mạo, nút **Kiểm chứng SHA-256**, đối chiếu **Ảnh gốc (Raw)** và tab **Nhật ký Kiểm toán (Audit Trail)** bất biến.
 * **Studio Vẽ ROI Vỉa Hè Trực Tuyến:** Vẽ và chỉnh sửa đa giác vỉa hè trực tiếp trên trình duyệt Web.
 
 ---
@@ -185,7 +185,7 @@ Toàn bộ hệ thống được bảo vệ bởi bộ kiểm thử tự động
 ```bash
 pytest tests/
 ```
-**Kết quả kiểm thử:** `33 passed, 1 skipped, 0 warnings (100% PASS)` bao gồm kiểm tra bám vết, lọc chuyển động, chặn hộp ảo Coasting, dọn rác RAM 24/7, kiểm chứng toàn vẹn `SHA-256`, bảo vệ PIN cán bộ, bộ 4 kỹ thuật Zero-Retraining, cơ sở dữ liệu SQLite và giao diện dòng lệnh CLI.
+**Kết quả kiểm thử:** `34 passed, 1 skipped, 0 warnings (100% PASS)` bao gồm kiểm tra bám vết, lọc chuyển động, chặn hộp ảo Coasting, dọn rác RAM 24/7, kiểm chứng toàn vẹn `SHA-256`, đăng nhập RBAC 3 vai trò & Audit Trail, bộ 4 kỹ thuật Zero-Retraining, cơ sở dữ liệu SQLite và giao diện dòng lệnh CLI.
 
 ---
 
