@@ -242,7 +242,6 @@ def run_monitor_mode(args):
     ev_dir = args.evidence_dir or cfg_evidence.get("base_dir", "artifacts/evidence")
     evidence_saver = EvidenceSaver(
         base_dir=ev_dir,
-        blur_faces=cfg_evidence.get("privacy_blur_faces", True),
         save_crop=cfg_evidence.get("save_crop", True),
         save_full=cfg_evidence.get("save_full", True),
     )

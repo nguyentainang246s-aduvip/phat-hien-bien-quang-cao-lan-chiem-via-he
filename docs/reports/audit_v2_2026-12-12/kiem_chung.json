@@ -1,0 +1,512 @@
+{
+  "project": "DATN20224083 v2.0",
+  "review_date_local": "2026-12-12",
+  "workspace": "a224d46 + working tree",
+  "environment": {
+    "os": "Windows x86-64",
+    "python": "3.12.16",
+    "from": "Runtime Python 3.12 tương thích + .venv/Lib/site-packages của workspace, bản sao tạm, CPUExecutionProvider",
+    "ultralytics": "8.4.152",
+    "onnxruntime": "1.30.0",
+    "opencv": "5.0.0",
+    "pytest": "9.1.1",
+    "pi4_hardware_test": false,
+    "real_rtsp_test": false
+  },
+  "pytest": {
+    "args": "-m pytest -p no:cacheprovider -q -rs --tb=short",
+    "passed": 33,
+    "skipped": 1,
+    "seconds": 41.85,
+    "skip": "tests/test_main_cli.py:26 thiếu data/images/Duck-ai-image-2026-09-14-09-20 (1).jpeg"
+  },
+  "model": {
+    "path": "models/best.onnx",
+    "sha256": "8c3b397d354b47a26cbb63239180bfaec616013ac0dd1e4ac58daf5f9f7ec958",
+    "metadata": "YOLO26n, 0 bien-quang-cao, dynamic=True, end2end=True, nms=False, [batch,300,6]"
+  },
+  "integrity": {
+    "matched_system_config_hashes": 7,
+    "matched_stress_roi_hashes": 3,
+    "source": "artifacts/evaluation/system_eval_results.json và synthetic_stress_test_results.json",
+    "video_hashes_present_in_original_report": false
+  },
+  "provenance_scope": "Kiểm tra cục bộ trên 3 video chính. Kiểm tra hash assertion, SHA-256 BMFF v3 trên offset 8 byte big-endian + moov/mdat, chữ ký COSE ES256 bằng khóa nhúng và chữ ký chứng thư lá với CA trung gian nhúng. Chưa kiểm tra trust list gốc, thu hồi, dấu thời gian. Với clip 4–6 chỉ tìm chuỗi. Offset byte tính từ 0.",
+  "videos": [
+    {
+      "path": "data/videos/video test.mp4",
+      "sha256": "d37cb2f5605cebde85bb7b03213628753ed9305ba2626a5447e584608593e94e",
+      "first_creation_text_offset": 6023,
+      "creation_text": "Created by Google Generative AI.",
+      "action": "c2pa.created",
+      "digitalSourceType": "trainedAlgorithmicMedia",
+      "actions_in_claim": {
+        "c2pa.actions.v2": true,
+        "c2pa.hash.bmff.v3": true,
+        "c2pa.ingredient.v3": true
+      },
+      "bmff_included": [
+        "moov",
+        "mdat"
+      ],
+      "bmff_v3_sha256_match": true,
+      "signer": "CN=Google Media Processing Services,OU=Google System 81136,O=Google LLC,C=US",
+      "issuer": "CN=Google C2PA Media Services 1P ICA G3,O=Google LLC,C=US",
+      "issuer_key_verified_leaf": true,
+      "embedded_public_key_verified_claim_ES256": true
+    },
+    {
+      "path": "data/videos/video test3.mp4",
+      "sha256": "0375333d414cc16354f8eb66aa4742b852f72b790d8e720b764a71404900a755",
+      "first_creation_text_offset": 6015,
+      "creation_text": "Created by Google Generative AI.",
+      "action": "c2pa.created",
+      "digitalSourceType": "trainedAlgorithmicMedia",
+      "actions_in_claim": {
+        "c2pa.actions.v2": true,
+        "c2pa.hash.bmff.v3": true,
+        "c2pa.ingredient.v3": true
+      },
+      "bmff_included": [
+        "moov",
+        "mdat"
+      ],
+      "bmff_v3_sha256_match": true,
+      "signer": "CN=Google Media Processing Services,OU=Google System 81136,O=Google LLC,C=US",
+      "issuer": "CN=Google C2PA Media Services 1P ICA G3,O=Google LLC,C=US",
+      "issuer_key_verified_leaf": true,
+      "embedded_public_key_verified_claim_ES256": true
+    },
+    {
+      "path": "data/videos/videotesst2.mp4",
+      "sha256": "497e1d9cb747747af8c4d09e2667a26e579192a244c33606628c4b300eddaccd",
+      "first_creation_text_offset": 6023,
+      "creation_text": "Created by Google Generative AI.",
+      "action": "c2pa.created",
+      "digitalSourceType": "trainedAlgorithmicMedia",
+      "actions_in_claim": {
+        "c2pa.actions.v2": true,
+        "c2pa.hash.bmff.v3": true,
+        "c2pa.ingredient.v3": true
+      },
+      "bmff_included": [
+        "moov",
+        "mdat"
+      ],
+      "bmff_v3_sha256_match": true,
+      "signer": "CN=Google Media Processing Services,OU=Google System 81136,O=Google LLC,C=US",
+      "issuer": "CN=Google C2PA Media Services 1P ICA G3,O=Google LLC,C=US",
+      "issuer_key_verified_leaf": true,
+      "embedded_public_key_verified_claim_ES256": true
+    },
+    {
+      "path": "data/videos/videotest4.mp4",
+      "sha256": "156fa7d47972ab0e2c0bb01a35d99fabceb4bbeb3653bda1b569c4be555b2b4f",
+      "first_creation_text_offset": 6126,
+      "creation_text": "Created by Google Generative AI."
+    },
+    {
+      "path": "data/videos/videotest5.mp4",
+      "sha256": "901a3af1c6a73e008b6e5e48cf592ade7f34510ef509953618bdaf5883b6dd99",
+      "first_creation_text_offset": 6032,
+      "creation_text": "Created by Google Generative AI."
+    },
+    {
+      "path": "data/videos/videotest6.mp4",
+      "sha256": "3188aa577f963cbc9bc023ce00edab93082dcc36713e8f01c29fc516063cd6b2",
+      "first_creation_text_offset": 5938,
+      "creation_text": "Created by Google Generative AI."
+    }
+  ],
+  "replay": {
+    "source": "evaluate_single_video + compute_metrics_from_ground_truth. Một lượt mỗi cấu hình. Dùng thời gian video, ROI B. Đếm thêm is_new_alert và hộp is_coasted từ đầu ra TemporalVerifier.",
+    "video_order": [
+      "video_test",
+      "videotesst2",
+      "video_test3"
+    ],
+    "runs": [
+      {
+        "frame_skip": 2,
+        "nominal_hz": 8,
+        "tracks": [
+          7,
+          5,
+          11
+        ],
+        "coasted": [
+          17,
+          0,
+          95
+        ],
+        "new_alerts": [
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "frame_skip": 11,
+        "nominal_hz": 2,
+        "tracks": [
+          6,
+          5,
+          10
+        ],
+        "coasted": [
+          6,
+          0,
+          22
+        ],
+        "new_alerts": [
+          4,
+          5,
+          6
+        ]
+      }
+    ],
+    "both": {
+      "tp": 13,
+      "fp": 2,
+      "fn": 1,
+      "tn": 2,
+      "precision": 0.8666666666666667,
+      "recall": 0.9285714285714286,
+      "f1": 0.896551724137931,
+      "alert_time_s": 3.042
+    },
+    "details_8Hz": [
+      [
+        "V1_OBJ_1",
+        2,
+        "TP",
+        "CONFIRMED"
+      ],
+      [
+        "V1_OBJ_2",
+        1,
+        "TP",
+        "CONFIRMED"
+      ],
+      [
+        "V1_OBJ_3",
+        3,
+        "TP",
+        "CONFIRMED"
+      ],
+      [
+        "V1_OBJ_4",
+        4,
+        "TP",
+        "CONFIRMED"
+      ],
+      [
+        "V1_OBJ_5",
+        5,
+        "TN",
+        "NORMAL"
+      ],
+      [
+        "V2_OBJ_1",
+        1,
+        "TP",
+        "CONFIRMED"
+      ],
+      [
+        "V2_OBJ_2",
+        3,
+        "TP",
+        "CONFIRMED"
+      ],
+      [
+        "V2_OBJ_3",
+        5,
+        "TP",
+        "CONFIRMED"
+      ],
+      [
+        "V2_OBJ_7",
+        2,
+        "TP",
+        "CONFIRMED"
+      ],
+      [
+        "V2_OBJ_8",
+        null,
+        "FN",
+        "UNKNOWN"
+      ],
+      [
+        "V3_OBJ_1",
+        2,
+        "TP",
+        "CONFIRMED"
+      ],
+      [
+        "V3_OBJ_2",
+        4,
+        "TP",
+        "CONFIRMED"
+      ],
+      [
+        "V3_OBJ_3",
+        3,
+        "TP",
+        "CONFIRMED"
+      ],
+      [
+        "V3_OBJ_4",
+        1,
+        "TP",
+        "CONFIRMED"
+      ],
+      [
+        "V3_OBJ_11",
+        6,
+        "TP",
+        "CONFIRMED"
+      ],
+      [
+        "V3_OBJ_14",
+        null,
+        "TN",
+        "UNKNOWN"
+      ],
+      [
+        "UNMATCHED_videotesst2_T4",
+        4,
+        "FP",
+        "CONFIRMED"
+      ],
+      [
+        "UNMATCHED_video_test3_T5",
+        5,
+        "FP",
+        "CONFIRMED"
+      ]
+    ],
+    "details_columns": [
+      "object_id",
+      "track_id",
+      "result",
+      "status"
+    ]
+  },
+  "monitor": {
+    "args": "3 video lần lượt, --headless --no-sync, skip mặc định 2, ROI tương ứng, SQLite mới. verified_full chỉ tính full.",
+    "num_rows": 15,
+    "all_pending": true,
+    "images_found": 45,
+    "verified_full": 15,
+    "file_bytes": 12345594,
+    "cam_track": [
+      [
+        "video test3",
+        5
+      ],
+      [
+        "video test3",
+        3
+      ],
+      [
+        "video test3",
+        4
+      ],
+      [
+        "video test3",
+        6
+      ],
+      [
+        "video test3",
+        1
+      ],
+      [
+        "video test3",
+        2
+      ],
+      [
+        "videotesst2",
+        5
+      ],
+      [
+        "videotesst2",
+        3
+      ],
+      [
+        "videotesst2",
+        4
+      ],
+      [
+        "videotesst2",
+        2
+      ],
+      [
+        "videotesst2",
+        1
+      ],
+      [
+        "video test",
+        4
+      ],
+      [
+        "video test",
+        2
+      ],
+      [
+        "video test",
+        3
+      ],
+      [
+        "video test",
+        1
+      ]
+    ]
+  },
+  "probe_model_frozen": {
+    "method": "Một khung hình đầu video test.mp4. Model ONNX đã warm up và reset. Bộ đệm live đứng yên, _latest_ret=True, _frame_seq=1. StreamReader.read thật, suy luận mỗi 3 lần đọc, đồng hồ monotonic, verifier 8 Hz. Chỉ đếm is_new_alert, không ghi DB.",
+    "frame_seq": 1,
+    "calls": 19,
+    "real_model_inferences": 7,
+    "seconds": 3.265,
+    "new_alert_ids": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "controlled_probes": {
+    "method": "Hộp cố định cùng ID, conf 0.9 trong ROI. Gap có hai quan sát t=0,3 không có lời gọi giữa hai mốc. Dùng SQLite bộ nhớ cho ca dedup, cùng camera, bản ghi confirmed cũ.",
+    "frozen_buffer": {
+      "reader_calls": 22,
+      "distinct_seq": 1,
+      "fixed_box_infer_calls": 8,
+      "alert_s": 3.281
+    },
+    "gap_3s_at_2Hz": {
+      "violation_seconds": 3,
+      "violation_frames": 2,
+      "temporal_status": "CONFIRMED",
+      "is_new_alert": true
+    },
+    "gap_3s_at_8Hz": {
+      "violation_seconds": 0,
+      "violation_frames": 1,
+      "temporal_status": "SUSPECTED",
+      "is_new_alert": false
+    },
+    "continuous_track_alerts_65s": [
+      3
+    ],
+    "dedup_two_disjoint_20px_signs": true,
+    "inputs_dedup": [
+      [
+        10,
+        10,
+        30,
+        50
+      ],
+      [
+        36,
+        10,
+        56,
+        50
+      ]
+    ],
+    "confirm_frames_999": {
+      "hz8_first_alert_s": 3,
+      "hz8_hits": 25,
+      "hz2_first_alert_s": 3,
+      "hz2_hits": 7
+    },
+    "matcher_disjoint_intervals": {
+      "same_bbox": true,
+      "track_s": [
+        0.041666666666666664,
+        4
+      ],
+      "gt_s": [
+        6,
+        10
+      ],
+      "temporal_iou": 0,
+      "match_confidence": 1,
+      "matched": true
+    }
+  },
+  "benchmark_replay": {
+    "scope": "SystemBenchmark, models/best.onnx, suy luận mỗi khung, đếm lượt thỏa hình học và is_new_alert. Không ghi DB hay chấm FP.",
+    "source": {
+      "source": "data/videos\\video test.mp4",
+      "resolution": "1280x720",
+      "stream_fps": 24,
+      "frames_evaluated": 100
+    },
+    "counters": {
+      "raw_single_frame_alerts": 439,
+      "temporal_verified_alerts": 4,
+      "false_alarm_reduction_pct": 99.1
+    }
+  },
+  "stress_replay": {
+    "method": "run_synthetic_stress_test, mỗi tổ hợp một lần, chỉ thay enable_multiscale_confirm và adaptive_spatial_cooldown trong bộ nhớ. Thứ tự 4, 5, 6. Không có GT.",
+    "runs": [
+      {
+        "multiscale": true,
+        "adaptive": true,
+        "confirmed": [
+          10,
+          5,
+          12
+        ],
+        "alerts": [
+          9,
+          5,
+          12
+        ]
+      },
+      {
+        "multiscale": false,
+        "adaptive": true,
+        "confirmed": [
+          9,
+          5,
+          12
+        ],
+        "alerts": [
+          8,
+          5,
+          12
+        ]
+      },
+      {
+        "multiscale": true,
+        "adaptive": false,
+        "confirmed": [
+          10,
+          5,
+          12
+        ],
+        "alerts": [
+          8,
+          4,
+          12
+        ]
+      },
+      {
+        "multiscale": false,
+        "adaptive": false,
+        "confirmed": [
+          9,
+          5,
+          12
+        ],
+        "alerts": [
+          8,
+          4,
+          12
+        ]
+      }
+    ]
+  }
+}

@@ -144,7 +144,7 @@ def benchmark_profile(
     confirmed_alerts = 0
 
     with tempfile.TemporaryDirectory(prefix="pi4_bench_ev_") as tmp_ev_dir:
-        saver = EvidenceSaver(base_dir=tmp_ev_dir, blur_faces=True, save_crop=True, save_full=True, save_raw=True)
+        saver = EvidenceSaver(base_dir=tmp_ev_dir, save_crop=True, save_full=True, save_raw=True)
         t0 = time.perf_counter()
         f_idx = 0
 
@@ -235,7 +235,7 @@ def export_markdown(report: dict, md_path: str):
         f.write(f"> **Thời điểm đo:** {report['timestamp']}  \n")
         f.write(f"> **Thiết bị đo thực tế:** `{host['board_model']}` (`{host['machine']}`, {host['cpu_cores']} nhân, RAM {host['ram_total_gb']} GB)  \n")
         f.write(f"> **Hệ điều hành / Python:** `{host['os_platform']}` / Python `{host['python_version']}`  \n")
-        f.write(f"> **Mô hình AI:** `{report['model_path']}` (ONNX Runtime CPU + YuNet Face Blur + SHA-256)\n\n")
+        f.write(f"> **Mô hình AI:** `{report['model_path']}` (ONNX Runtime CPU + Evidence 3 lớp + SHA-256)\n\n")
 
         if not host["is_raspberry_pi"]:
             f.write("> [!WARNING]\n")

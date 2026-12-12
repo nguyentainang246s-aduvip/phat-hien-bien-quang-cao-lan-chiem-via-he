@@ -24,10 +24,10 @@
 
 ---
 
-## 3. Bảo vệ quyền riêng tư: Khuôn mặt (Đã nâng cấp YuNet ONNX) vs Biển số xe
+## 3. Phạm vi ẩn danh dữ liệu cá nhân & Bảo mật truy cập
 
-- **Đã khắc phục:** Thay thế Haar Cascade cũ (bị thiếu tệp XML trên OpenCV 5.0 và chỉ bắt mặt chính diện) bằng mô hình **YuNet ONNX (`models/face_detection_yunet_2023mar.onnx`, `cv2.FaceDetectorYN`)** chạy trực tiếp trên CPU, đồng thời lưu kèm ảnh nguyên bản (`artifacts/evidence/raw/`) và mã băm **`SHA-256`** trong bảng `violations` để kiểm chứng toàn vẹn chứng cứ.
-- **Giới hạn còn lại:** Hệ thống hiện mới tự động làm mờ **khuôn mặt người**, chưa tích hợp mô hình phát hiện và làm mờ **biển số xe máy / ô tô** xuất hiện trong khung hình toàn cảnh, và Web Dashboard mới giới hạn truy cập cục bộ (`127.0.0.1` + kiểm tra kích thước POST body) chứ chưa có hệ thống phân quyền tài khoản cán bộ đầy đủ (RBAC/JWT).
+- **Hiện trạng:** Hệ thống lưu đồng thời 3 lớp ảnh bằng chứng (`artifacts/evidence/raw/`, `crops/`, `records/`) kèm mã băm toàn vẹn **`SHA-256`** trong SQLite WAL và tích hợp **phân quyền RBAC 3 vai trò (`admin`, `officer`, `supervisor`) + Audit Trail bất biến** trên Web Dashboard cục bộ (`127.0.0.1:8501`).
+- **Giới hạn & hướng phát triển:** Phiên bản đồ án tập trung vào độ chính xác phát hiện biển hiệu và toàn vẹn chứng cứ nên **chưa tích hợp tự động làm mờ khuôn mặt người đi đường hay biển số xe** trên ảnh toàn cảnh; khi triển khai thực địa cần bổ sung mô-đun ẩn danh dữ liệu cá nhân và cấu hình truyền tải HTTPS/TLS.
 
 ---
 

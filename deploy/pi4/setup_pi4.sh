@@ -34,24 +34,23 @@ source .venv/bin/activate
 pip install --upgrade pip setuptools wheel
 pip install -r deploy/pi4/requirements-pi4.txt
 
-echo "[4/5] Kiểm tra trọng số mô hình AI & YuNet Face Blur..."
-for f in "models/best.onnx" "models/face_detection_yunet_2023mar.onnx" "configs/settings.yaml"; do
+echo "[4/5] Kiểm tra trọng số mô hình AI & cấu hình..."
+for f in "models/best.onnx" "configs/settings.yaml"; do
     if [[ ! -f "$f" ]]; then
         echo "[LỖI] Thiếu tệp bắt buộc: $f"
         exit 1
     fi
 done
 
-echo "[5/5] Kiểm thử khởi động nhanh (ONNX Runtime + YuNet + ROI + SQLite WAL)..."
+echo "[5/5] Kiểm thử khởi động nhanh (ONNX Runtime + EvidenceSaver + ROI + SQLite WAL)..."
 .venv/bin/python -c "
 import cv2, onnxruntime as ort, sys
 sys.path.insert(0, 'src')
 from evidence.saver import EvidenceSaver
 print('  • OpenCV      :', cv2.__version__)
 print('  • ONNXRuntime :', ort.__version__, '| Providers:', ort.get_available_providers())
-saver = EvidenceSaver(base_dir='/tmp/pi4_sanity_ev', blur_faces=True)
-assert saver._face_detector is not None, 'YuNet ONNX load failed!'
-print('  • YuNet Face  : OK (cv2.FaceDetectorYN loaded)')
+saver = EvidenceSaver(base_dir='/tmp/pi4_sanity_ev')
+print('  • Evidence    : OK (3-layer raw/crops/records + SHA-256)')
 "
 
 echo ""

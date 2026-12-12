@@ -277,19 +277,17 @@ def test_roi_resolution_scaling_updates_shared_polygon_reference(tmp_path, monke
     assert ObjectTracker.is_box_in_roi(box_1080p, tracker.roi_polygons) is True
 
 
-def test_evidence_yunet_raw_frame_and_sha256_integrity_verification(tmp_path):
+def test_evidence_raw_frame_and_sha256_integrity_verification(tmp_path):
     """
-    [CRITICAL #3 & HIGH #9] Kiểm tra:
-      1. EvidenceSaver nạp thành công mô hình YuNet ONNX trên OpenCV 5.0 (không phụ thuộc Haar XML).
-      2. Lưu đủ 3 tệp: ảnh toàn cảnh đóng dấu (full), ảnh cận cảnh (crop), ảnh nguyên bản (raw) + SHA-256.
-      3. ViolationDatabase.verify_evidence_integrity phát hiện chính xác ảnh nguyên vẹn,
+    [HIGH #9] Kiểm tra:
+      1. Lưu đủ 3 tệp: ảnh toàn cảnh đóng dấu (full), ảnh cận cảnh (crop), ảnh nguyên bản (raw) + SHA-256.
+      2. ViolationDatabase.verify_evidence_integrity phát hiện chính xác ảnh nguyên vẹn,
          ảnh bị sửa 1 byte (HASH_MISMATCH_TAMPERED) và ảnh bị xóa (FILE_MISSING).
     """
     ev_dir = tmp_path / "evidence"
     db_file = tmp_path / "integrity.db"
 
-    saver = EvidenceSaver(base_dir=str(ev_dir), blur_faces=True, save_crop=True, save_full=True, save_raw=True)
-    assert saver._face_detector is not None, "YuNet ONNX phải được nạp thành công khi blur_faces=True"
+    saver = EvidenceSaver(base_dir=str(ev_dir), save_crop=True, save_full=True, save_raw=True)
 
     raw_frame = np.full((360, 640, 3), 128, dtype=np.uint8)
     ev = saver.save_evidence(

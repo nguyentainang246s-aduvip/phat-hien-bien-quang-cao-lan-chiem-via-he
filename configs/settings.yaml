@@ -101,7 +101,6 @@ evidence:
   save_crop: true              # Lưu ảnh cận cảnh phóng to biển hiệu
   save_full: true              # Lưu ảnh toàn cảnh có đóng dấu tem pháp lý (Watermark)
   format: "jpg"
-  privacy_blur_faces: true     # Tự động làm mờ khuôn mặt người đi đường (Bảo vệ quyền riêng tư)
 
 database:
   db_path: "data/surveillance.db"

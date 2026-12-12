@@ -19,7 +19,7 @@ flowchart TD
     D --> E["Tầng 3: Motion Filter\nLoại trừ Xe cộ & Người bưng bê biển (v > 35px/s)"]
     E --> F["Tầng 4: Spatial Reasoning (Hybrid Checker)\n① 3-Point Ground Contact + ② Overlap Ratio ≥ 30%"]
     F --> G["Tầng 5: Temporal Verification Streak\nĐứng yên liên tục ≥ 3.0s | Conf TB ≥ 40%"]
-    G --> H["Lập Hồ Sơ Bằng Chứng Vi Phạm\n(Làm mờ mặt YuNet + Ảnh gốc raw + SHA-256)"]
+    G --> H["Lập Hồ Sơ Bằng Chứng Vi Phạm\n(3 lớp ảnh raw/crops/records + SHA-256)"]
     H --> I[("SQLite Database\n(surveillance.db)")]
     I --> J["Web Dashboard Phạt Nguội\n(Cán bộ Đô thị Duyệt / Bác bỏ Hồ sơ)"]
 ```
@@ -185,12 +185,12 @@ Toàn bộ hệ thống được bảo vệ bởi bộ kiểm thử tự động
 ```bash
 pytest tests/
 ```
-**Kết quả kiểm thử:** `34 passed, 1 skipped, 0 warnings (100% PASS)` bao gồm kiểm tra bám vết, lọc chuyển động, chặn hộp ảo Coasting, dọn rác RAM 24/7, kiểm chứng toàn vẹn `SHA-256`, đăng nhập RBAC 3 vai trò & Audit Trail, bộ 4 kỹ thuật Zero-Retraining, cơ sở dữ liệu SQLite và giao diện dòng lệnh CLI.
+**Kết quả kiểm thử:** `33 passed, 1 skipped, 0 warnings (100% PASS)` bao gồm kiểm tra bám vết, lọc chuyển động, chặn hộp ảo Coasting, dọn rác RAM 24/7, lưu bằng chứng 3 lớp & kiểm chứng toàn vẹn `SHA-256`, đăng nhập RBAC 3 vai trò & Audit Trail, bộ 4 kỹ thuật Zero-Retraining, cơ sở dữ liệu SQLite và giao diện dòng lệnh CLI.
 
 ---
 
 ## 7. Căn Cứ Pháp Lý & Bản Quyền
 
 * **Căn cứ pháp lý:** Tham chiếu Điều 12 Nghị định 168/2024/NĐ-CP của Chính phủ quy định xử phạt vi phạm hành chính trong lĩnh vực trật tự, an toàn giao thông đường bộ đối với hành vi sử dụng trái phép lòng đường, hè phố để đặt, treo biển hiệu, biển quảng cáo.
-* **Quyền riêng tư & Toàn vẹn chứng cứ:** Hệ thống tích hợp sẵn mô hình phát hiện khuôn mặt **YuNet ONNX (`cv2.FaceDetectorYN`)** để làm mờ mặt người đi đường trên ảnh bằng chứng, lưu kèm khung hình nguyên bản (`raw/`) và mã băm **`SHA-256`** trong cơ sở dữ liệu SQLite để chống chỉnh sửa bằng chứng.
+* **Toàn vẹn chứng cứ:** Hệ thống lưu đồng thời 3 lớp ảnh (`raw/` nguyên bản, `crops/` cận cảnh biển, `records/` toàn cảnh đóng dấu) kèm mã băm **`SHA-256`** trong cơ sở dữ liệu SQLite để phát hiện mọi hành vi chỉnh sửa bằng chứng.
 * **Tác giả đề tài:** Nguyễn Đức Tài Năng (Mã SV: 20224083) — Đồ án Tốt nghiệp CNTT.

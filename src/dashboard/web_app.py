@@ -2738,7 +2738,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     <img id="compareFullImg" alt="Ảnh đóng dấu pháp lý">
                 </div>
                 <div class="compare-pane">
-                    <div class="compare-pane-title"><i class="fa-solid fa-camera" style="color: #c084fc;"></i> Ảnh Gốc Nguyên Bản (Raw - Đã làm mờ mặt YuNet)</div>
+                    <div class="compare-pane-title"><i class="fa-solid fa-camera" style="color: #c084fc;"></i> Ảnh Gốc Nguyên Bản (Raw — Chưa vẽ lớp phủ)</div>
                     <img id="compareRawImg" alt="Ảnh gốc nguyên bản">
                 </div>
             </div>
@@ -3070,7 +3070,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         <div class="violation-card status-${status}">
                             <div class="card-img-container">
                                 ${statusBadge}
-                                <span class="card-privacy-tag"><i class="fa-solid fa-eye-slash"></i> YuNet Blurred</span>
                                 <img class="card-img" src="${fullUrl}" alt="Bằng chứng toàn cảnh" onclick="openModal('${fullUrl}')">
                                 ${cropUrl ? `<img class="card-crop-thumb" src="${cropUrl}" title="Ảnh cận cảnh biển hiệu" onclick="openModal('${cropUrl}')">` : ''}
                             </div>
@@ -5234,7 +5233,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
         )
         evidence_saver = EvidenceSaver(
             base_dir=cfg_ev.get("base_dir", "artifacts/evidence"),
-            blur_faces=cfg_ev.get("privacy_blur_faces", True),
             save_crop=cfg_ev.get("save_crop", True),
             save_full=cfg_ev.get("save_full", True),
         )

@@ -1,6 +1,6 @@
 # Hướng Dẫn Triển Khai Thiết Bị Biên — Raspberry Pi 4 (ARM64 24/7)
 
-Tài liệu này cung cấp quy trình cài đặt, đo kiểm hiệu năng thực tế và vận hành tự động 24/7 cho hệ thống **DATN20224083 (YOLO26n End-to-End ONNX + ByteTrack + YuNet + SQLite WAL)** trên **Raspberry Pi 4 Model B (RAM 4GB hoặc 8GB)**.
+Tài liệu này cung cấp quy trình cài đặt, đo kiểm hiệu năng thực tế và vận hành tự động 24/7 cho hệ thống **DATN20224083 (YOLO26n End-to-End ONNX + ByteTrack + SHA-256 + SQLite WAL)** trên **Raspberry Pi 4 Model B (RAM 4GB hoặc 8GB)**.
 
 ---
 
@@ -24,7 +24,7 @@ SSH vào Raspberry Pi 4 rồi chạy:
 git clone https://github.com/nguyentainang246s-aduvip/phat-hien-bien-quang-cao-lan-chiem-via-he.git
 cd phat-hien-bien-quang-cao-lan-chiem-via-he
 
-# 2. Cài đặt môi trường ARM64 (.venv + opencv-headless + onnxruntime + YuNet check)
+# 2. Cài đặt môi trường ARM64 (.venv + opencv-headless + onnxruntime)
 bash deploy/pi4/setup_pi4.sh
 ```
 

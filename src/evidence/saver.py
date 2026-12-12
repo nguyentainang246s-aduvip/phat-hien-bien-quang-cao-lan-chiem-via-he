@@ -1,20 +1,16 @@
 """
 ==============================================================================
 ĐỒ ÁN TỐT NGHIỆP: PHÁT HIỆN BIỂN HIỆU/BIỂN QUẢNG CÁO LẤN CHIẾM VỈA HÈ QUA CCTV
-Chủ đề: Evidence Management, Privacy Protection & Cryptographic Integrity
-TASK: 23 - Xây dựng Module src/evidence/saver.py
+Chủ đề: Evidence Management & Cryptographic Integrity (SHA-256)
 ==============================================================================
 """
 
 import datetime
 import hashlib
-import logging
 import os
 import re
 import cv2
 import numpy as np
-
-logger = logging.getLogger(__name__)
 
 
 def _safe_imwrite(path: str, img: np.ndarray) -> bool:
@@ -43,109 +39,24 @@ def _file_sha256(path: str) -> str:
 class EvidenceSaver:
     """
     Quản lý lưu trữ bằng chứng hình ảnh khi phát hiện vi phạm lấn chiếm vỉa hè.
-    Lưu 3 cấp độ bằng chứng kèm mã băm toàn vẹn SHA-256 phục vụ phạt nguội:
-      1. Ảnh Toàn Cảnh Đóng Dấu (Full Stamped Frame): Kèm thời gian, camera, ROI, SHA-256.
+    Lưu 3 cấp độ bằng chứng kèm mã băm toàn vẹn SHA-256 phục vụ đối chiếu xử lý:
+      1. Ảnh Toàn Cảnh Đóng Dấu (Full Stamped Frame): Kèm thời gian, camera, ROI, RawSHA.
       2. Ảnh Cận Cảnh (Cropped Image): Phóng to riêng tấm biển hiệu.
-      3. Ảnh Gốc Nguyên Bản (Raw Original Frame): Chưa vẽ đè để đối chứng pháp lý khi khiếu nại.
-    Hỗ trợ bảo vệ quyền riêng tư bằng mô hình YuNet ONNX (cv2.FaceDetectorYN) siêu nhẹ trên CPU.
+      3. Ảnh Gốc Nguyên Bản (Raw Original Frame): Chưa vẽ đè để đối chứng nguyên bản.
     """
-
-    DEFAULT_YUNET_REL = os.path.join("models", "face_detection_yunet_2023mar.onnx")
 
     def __init__(
         self,
         base_dir: str = "artifacts/evidence",
-        blur_faces: bool = False,
         save_crop: bool = True,
         save_full: bool = True,
         save_raw: bool = True,
-        face_model_path: str = None,
     ):
         self.base_dir = base_dir
-        self.blur_faces = blur_faces
         self.save_crop = save_crop
         self.save_full = save_full
         self.save_raw = save_raw
-        self._face_detector = None
-        self._face_cascade = None
-
-        if self.blur_faces:
-            self._init_face_detector(face_model_path)
-
         os.makedirs(self.base_dir, exist_ok=True)
-
-    def _init_face_detector(self, face_model_path: str = None):
-        """Khởi tạo bộ phát hiện khuôn mặt ưu tiên YuNet ONNX (OpenCV Zoo), fallback sang Haar Cascade."""
-        repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-        candidates = []
-        if face_model_path:
-            candidates.append(face_model_path)
-        candidates.append(self.DEFAULT_YUNET_REL)
-        candidates.append(os.path.join(repo_root, self.DEFAULT_YUNET_REL))
-
-        if hasattr(cv2, "FaceDetectorYN"):
-            for cand in candidates:
-                if cand and os.path.isfile(cand):
-                    try:
-                        self._face_detector = cv2.FaceDetectorYN.create(
-                            cand, "", (320, 320), 0.55, 0.3, 5000
-                        )
-                        return
-                    except Exception as e:
-                        logger.warning("[EVIDENCE] Không thể nạp YuNet ONNX tại %s: %s", cand, e)
-
-        try:
-            cascade_dir = getattr(cv2.data, "haarcascades", "")
-            cascade_path = os.path.join(cascade_dir, "haarcascade_frontalface_default.xml")
-            if os.path.isfile(cascade_path):
-                self._face_cascade = cv2.CascadeClassifier(cascade_path)
-            else:
-                logger.warning(
-                    "[EVIDENCE] Không tìm thấy model YuNet ONNX (%s) hoặc Haar XML (%s). Tính năng face blur bị tắt.",
-                    self.DEFAULT_YUNET_REL,
-                    cascade_path,
-                )
-        except Exception as e:
-            logger.warning("[EVIDENCE] Lỗi khởi tạo bộ làm mờ mặt: %s", e)
-
-    def _detect_faces(self, frame: np.ndarray) -> list:
-        """Phát hiện danh sách hộp khuôn mặt [(x, y, w, h), ...] trên ảnh BGR."""
-        h, w = frame.shape[:2]
-        if h <= 0 or w <= 0:
-            return []
-
-        if self._face_detector is not None:
-            max_side = 640
-            scale = 1.0
-            inp = frame
-            if max(w, h) > max_side:
-                scale = max_side / float(max(w, h))
-                sw, sh = max(32, int(round(w * scale))), max(32, int(round(h * scale)))
-                inp = cv2.resize(frame, (sw, sh), interpolation=cv2.INTER_LINEAR)
-            else:
-                sw, sh = w, h
-
-            self._face_detector.setInputSize((sw, sh))
-            _, faces = self._face_detector.detect(inp)
-            boxes = []
-            if faces is not None:
-                inv = 1.0 / scale
-                for row in faces:
-                    fx = max(0, int(round(row[0] * inv)))
-                    fy = max(0, int(round(row[1] * inv)))
-                    fw = max(1, int(round(row[2] * inv)))
-                    fh = max(1, int(round(row[3] * inv)))
-                    boxes.append((fx, fy, min(w - fx, fw), min(h - fy, fh)))
-            return boxes
-
-        if self._face_cascade is not None:
-            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-            dets = self._face_cascade.detectMultiScale(
-                gray, scaleFactor=1.2, minNeighbors=4, minSize=(30, 30)
-            )
-            return [(int(x), int(y), int(fw), int(fh)) for (x, y, fw, fh) in dets]
-
-        return []
 
     def save_evidence(
         self,
@@ -178,48 +89,20 @@ class EvidenceSaver:
         x2_clamped, y2_clamped = min(w, x2), min(h, y2)
 
         stamped_frame = roi_frame.copy() if roi_frame is not None else frame.copy()
-        clean_blurred_frame = frame.copy()
-        privacy_blurred = False
+        clean_frame = frame.copy()
 
-        if self.blur_faces and (self._face_detector is not None or self._face_cascade is not None):
-            try:
-                faces = self._detect_faces(frame)
-                for (fx, fy, fw_box, fh_box) in faces:
-                    is_inside_sign = (
-                        fx >= x1_clamped
-                        and fx + fw_box <= x2_clamped
-                        and fy >= y1_clamped
-                        and fy + fh_box <= y2_clamped
-                    )
-                    if not is_inside_sign and fw_box > 0 and fh_box > 0:
-                        k_w = max(15, (fw_box // 2) * 2 + 1)
-                        k_h = max(15, (fh_box // 2) * 2 + 1)
-                        f_roi = stamped_frame[fy : fy + fh_box, fx : fx + fw_box]
-                        if f_roi.size > 0:
-                            stamped_frame[fy : fy + fh_box, fx : fx + fw_box] = cv2.GaussianBlur(
-                                f_roi, (k_w, k_h), 20
-                            )
-                        c_roi = clean_blurred_frame[fy : fy + fh_box, fx : fx + fw_box]
-                        if c_roi.size > 0:
-                            clean_blurred_frame[fy : fy + fh_box, fx : fx + fw_box] = cv2.GaussianBlur(
-                                c_roi, (k_w, k_h), 20
-                            )
-                        privacy_blurred = True
-            except Exception as e:
-                logger.warning("[EVIDENCE] Lỗi khi làm mờ khuôn mặt: %s", e)
-
-        # 1. Lưu ảnh gốc đã che mặt (chưa vẽ bất kỳ lớp phủ nào) để đối chứng nguyên bản
+        # 1. Lưu ảnh gốc nguyên bản (chưa vẽ bất kỳ lớp phủ nào)
         raw_path = ""
         if self.save_raw:
             raw_filename = f"raw_id{track_id}_{time_str}.jpg"
             raw_candidate = os.path.join(raw_dir, raw_filename)
-            if _safe_imwrite(raw_candidate, clean_blurred_frame):
+            if _safe_imwrite(raw_candidate, clean_frame):
                 raw_path = raw_candidate
 
         # 2. Lưu ảnh cận cảnh (Cropped Target Sign)
         crop_path = ""
         if self.save_crop:
-            cropped_img = clean_blurred_frame[y1_clamped:y2_clamped, x1_clamped:x2_clamped].copy()
+            cropped_img = clean_frame[y1_clamped:y2_clamped, x1_clamped:x2_clamped].copy()
             crop_filename = f"crop_id{track_id}_{time_str}.jpg"
             crop_candidate = os.path.join(crop_dir, crop_filename)
             if cropped_img.size > 0 and _safe_imwrite(crop_candidate, cropped_img):
@@ -271,5 +154,4 @@ class EvidenceSaver:
             "camera_id": camera_id,
             "track_id": track_id,
             "overlap_pct": overlap_pct,
-            "privacy_blurred": privacy_blurred,
         }
