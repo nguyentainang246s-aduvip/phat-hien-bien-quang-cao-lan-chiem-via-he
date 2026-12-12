@@ -1,0 +1,517 @@
+{
+  "project": "DATN20224083 v2.0",
+  "stage": 3,
+  "git_base": "61cee6d5d75c12ef1c760fd79096b077f7f38e3c",
+  "verification_date_local": "2026-12-13",
+  "scope": "Thử nguồn một khung trong bộ nhớ và 6 video mô phỏng AI. Windows x64 trên Intel i5-10300H, Python 3.12.10. Không dùng camera mạng hay phần cứng Pi.",
+  "frozen_capture": {
+    "before": {
+      "read_attempts": 22,
+      "capture_frames": 1,
+      "delivered": 22,
+      "elapsed_s": 3.86,
+      "inferences": 8,
+      "verifications": 8,
+      "alerts": 4,
+      "max_viol_seconds": 3.65,
+      "db_rows": 4,
+      "evidence_files": 12
+    },
+    "after": {
+      "read_attempts": 22,
+      "capture_frames": 1,
+      "delivered": 1,
+      "elapsed_s": 3.5,
+      "inferences": 1,
+      "verifications": 1,
+      "alerts": 0,
+      "max_viol_seconds": 0.0,
+      "db_rows": 0,
+      "evidence_files": 0
+    },
+    "source": "Khung đầu data/videos/video test.mp4, ROI phiên bản B. Giả lập cv2.VideoCapture chỉ cấp một lần rồi chặn. Giới hạn 22 lần đọc. Cùng monitor, ONNX và SQLite riêng cho mỗi lượt.",
+    "probe_sha256": "d1c3ae8b2b19b74633f84b91bf86805cd569120c3535e502304f47f2eb1caaf3"
+  },
+  "tests": {
+    "collected": 72,
+    "passed": 71,
+    "failed": 0,
+    "skipped": 1,
+    "warnings_reported": 0,
+    "added": 18,
+    "skip": "SKIPPED [1] tests\\test_main_cli.py:26: Image not found: data/images/Duck-ai-image-2026-09-14-09-20 (1).jpeg",
+    "pytest_seconds": 29.38
+  },
+  "previous_tests": {
+    "collected": 54,
+    "passed": 53,
+    "failed": 0,
+    "skipped": 1,
+    "warnings_reported": 0,
+    "added": 20,
+    "skip": "SKIPPED [1] tests\\test_main_cli.py:26: Image not found: data/images/Duck-ai-image-2026-09-14-09-20 (1).jpeg",
+    "pytest_seconds": 26.4
+  },
+  "repeat_live_tests": "18 passed in 5.31s",
+  "settings_effective": {
+    "model": "models/best.onnx",
+    "runtime": "ONNX Runtime 1.30.0",
+    "device": "cpu",
+    "tracker_config": "configs/bytetrack_custom.yaml",
+    "imgsz": 640,
+    "frame_skip": 2,
+    "conf_threshold": 0.25,
+    "activation_conf": 0.22,
+    "retention_conf": 0.08,
+    "overlap_threshold": 0.3,
+    "ground_contact_rule": true,
+    "confirm_frames": 20,
+    "confirm_seconds": 3.0,
+    "cooldown_seconds": 60.0,
+    "min_avg_confidence": 0.4,
+    "require_stationary": true,
+    "max_displacement_pixels": 40.0,
+    "stationary_window_seconds": 1.0,
+    "spatial_adaptive_enabled": true,
+    "hysteresis_coasting_enabled": true,
+    "confirm_imgsz": 960,
+    "enable_multiscale_confirm": true
+  },
+  "quality_previous": {
+    "A": {
+      "total_tracks": 18,
+      "true_positives": 12,
+      "false_positives": 2,
+      "false_negatives": 2,
+      "true_negatives": 2,
+      "precision": 0.8571,
+      "recall": 0.8571,
+      "f1_score": 0.8571
+    },
+    "B": {
+      "total_tracks": 18,
+      "true_positives": 13,
+      "false_positives": 2,
+      "false_negatives": 1,
+      "true_negatives": 2,
+      "precision": 0.8667,
+      "recall": 0.9286,
+      "f1_score": 0.8966
+    }
+  },
+  "quality_after": {
+    "A": {
+      "total_tracks": 18,
+      "true_positives": 12,
+      "false_positives": 2,
+      "false_negatives": 2,
+      "true_negatives": 2,
+      "precision": 0.8571,
+      "recall": 0.8571,
+      "f1_score": 0.8571
+    },
+    "B": {
+      "total_tracks": 18,
+      "true_positives": 13,
+      "false_positives": 2,
+      "false_negatives": 1,
+      "true_negatives": 2,
+      "precision": 0.8667,
+      "recall": 0.9286,
+      "f1_score": 0.8966
+    }
+  },
+  "trials": {
+    "tp_across_trials": [
+      13,
+      13,
+      13
+    ],
+    "fp_across_trials": [
+      2,
+      2,
+      2
+    ],
+    "fn_across_trials": [
+      1,
+      1,
+      1
+    ],
+    "tn_across_trials": [
+      2,
+      2,
+      2
+    ],
+    "recall_across_trials": [
+      92.86,
+      92.86,
+      92.86
+    ],
+    "precision_across_trials": [
+      86.67,
+      86.67,
+      86.67
+    ]
+  },
+  "comparison": {
+    "previous_rows_equal": 18,
+    "fields_compared": [
+      "object_id",
+      "video_id",
+      "gt_label",
+      "matched_track_id",
+      "system_status",
+      "eval_result",
+      "spatial_iou",
+      "temporal_iou",
+      "match_confidence"
+    ],
+    "full_items_equal_to_archived": true,
+    "items": [
+      {
+        "object_id": "V1_OBJ_1",
+        "video_id": "video_test",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 2,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.981,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.288
+      },
+      {
+        "object_id": "V1_OBJ_2",
+        "video_id": "video_test",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 1,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.936,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.27
+      },
+      {
+        "object_id": "V1_OBJ_3",
+        "video_id": "video_test",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 3,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.961,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.28
+      },
+      {
+        "object_id": "V1_OBJ_4",
+        "video_id": "video_test",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 4,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.768,
+        "temporal_iou": 0.975,
+        "match_confidence": 1.198
+      },
+      {
+        "object_id": "V1_OBJ_5",
+        "video_id": "video_test",
+        "gt_label": "NORMAL",
+        "matched_track_id": 5,
+        "system_status": "NORMAL",
+        "eval_result": "TN",
+        "spatial_iou": 0.745,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.19
+      },
+      {
+        "object_id": "V2_OBJ_1",
+        "video_id": "videotesst2",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 1,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.905,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.256
+      },
+      {
+        "object_id": "V2_OBJ_2",
+        "video_id": "videotesst2",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 3,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.732,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.185
+      },
+      {
+        "object_id": "V2_OBJ_3",
+        "video_id": "videotesst2",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 5,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.825,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.225
+      },
+      {
+        "object_id": "V2_OBJ_7",
+        "video_id": "videotesst2",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 2,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.5,
+        "temporal_iou": 0.903,
+        "match_confidence": 1.06
+      },
+      {
+        "object_id": "V2_OBJ_8",
+        "video_id": "videotesst2",
+        "gt_label": "VIOLATION",
+        "matched_track_id": null,
+        "system_status": "UNKNOWN",
+        "eval_result": "FN",
+        "spatial_iou": 0.0,
+        "temporal_iou": 0.0,
+        "match_confidence": 0.0
+      },
+      {
+        "object_id": "V3_OBJ_1",
+        "video_id": "video_test3",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 2,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.961,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.28
+      },
+      {
+        "object_id": "V3_OBJ_2",
+        "video_id": "video_test3",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 4,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.931,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.268
+      },
+      {
+        "object_id": "V3_OBJ_3",
+        "video_id": "video_test3",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 3,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.935,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.269
+      },
+      {
+        "object_id": "V3_OBJ_4",
+        "video_id": "video_test3",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 1,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.96,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.28
+      },
+      {
+        "object_id": "V3_OBJ_11",
+        "video_id": "video_test3",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 6,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.654,
+        "temporal_iou": 0.481,
+        "match_confidence": 1.001
+      },
+      {
+        "object_id": "V3_OBJ_14",
+        "video_id": "video_test3",
+        "gt_label": "NORMAL",
+        "matched_track_id": null,
+        "system_status": "UNKNOWN",
+        "eval_result": "TN",
+        "spatial_iou": 0.0,
+        "temporal_iou": 0.0,
+        "match_confidence": 0.0
+      },
+      {
+        "object_id": "UNMATCHED_videotesst2_T4",
+        "video_id": "videotesst2",
+        "gt_label": "BACKGROUND",
+        "matched_track_id": 4,
+        "system_status": "CONFIRMED",
+        "eval_result": "FP",
+        "spatial_iou": 0.0,
+        "temporal_iou": 0.0,
+        "match_confidence": 0.0
+      },
+      {
+        "object_id": "UNMATCHED_video_test3_T5",
+        "video_id": "video_test3",
+        "gt_label": "BACKGROUND",
+        "matched_track_id": 5,
+        "system_status": "CONFIRMED",
+        "eval_result": "FP",
+        "spatial_iou": 0.0,
+        "temporal_iou": 0.0,
+        "match_confidence": 0.0
+      }
+    ]
+  },
+  "stress": {
+    "aggregate": {
+      "num_videos": 3,
+      "total_frames": 720,
+      "total_duration_sec": 30.0,
+      "throughput_fps_min": 58.2,
+      "throughput_fps_max": 68.3,
+      "tracker_mean_ms": 34.36,
+      "tracker_p50_ms": 32.61,
+      "total_confirmed_tracks": 27,
+      "total_unique_alerts_after_spatial_cooldown": 26,
+      "duplicate_alerts_suppressed_by_spatial_cooldown": 1
+    },
+    "by_clip": {
+      "videotest4": 9,
+      "videotest5": 5,
+      "videotest6": 12
+    },
+    "matches_previous": true
+  },
+  "benchmark": {
+    "pt": {
+      "model": "models/best.pt",
+      "frames": 100,
+      "frame_skip": 0,
+      "fps": 17.6,
+      "mean_ms": 56.77,
+      "spatial_hits": 439,
+      "new_alerts": 4
+    },
+    "onnx": {
+      "model": "models/best.onnx",
+      "frames": 100,
+      "frame_skip": 0,
+      "fps": 26.3,
+      "mean_ms": 38.03,
+      "spatial_hits": 439,
+      "new_alerts": 4
+    }
+  },
+  "db_checks": {
+    "skip2": {
+      "integrity_check": "ok",
+      "pending": 15,
+      "cameras": {
+        "video test": 4,
+        "videotesst2": 5,
+        "video test3": 6
+      },
+      "layers": {
+        "records": 15,
+        "raw": 15,
+        "crops": 15
+      },
+      "records_sha256_match": 15
+    },
+    "skip11": {
+      "integrity_check": "ok",
+      "pending": 15,
+      "cameras": {
+        "video test": 4,
+        "videotesst2": 5,
+        "video test3": 6
+      },
+      "layers": {
+        "records": 15,
+        "raw": 15,
+        "crops": 15
+      },
+      "records_sha256_match": 15
+    }
+  },
+  "guard": {
+    "files_checked_before": 6859,
+    "files_preserved": 6855,
+    "unchanged_staged_inputs": 67,
+    "original_db_sha256": "4db3bb7b6118d3ec614a387f11bd60e897460a57cdca32be7e0dc1661c356752",
+    "unchanged_evidence_files": 824,
+    "unchanged_evaluation_files": 553,
+    "unchanged_model_sha256": {
+      "models/best.onnx": "8c3b397d354b47a26cbb63239180bfaec616013ac0dd1e4ac58daf5f9f7ec958",
+      "models/best.pt": "76f8787dd4c76690b45a8fa66d88b1d213d0ef03e437cfab3ddf6ee926487a12"
+    },
+    "evaluation_input_sha256": {
+      "configs/video_ground_truth.json": "a0c788cb7c638b47177c1f995f268c901b29c816ac13446701b852e54229f292",
+      "configs/roi_video_test_version_b.json": "8c5840b81cd34eaa231a1ed9b7dfc2ad16b4668d8a4acb2c87b4d180bfb99c2c",
+      "configs/roi_video_test.json": "8c5840b81cd34eaa231a1ed9b7dfc2ad16b4668d8a4acb2c87b4d180bfb99c2c",
+      "configs/roi_videotesst2.json": "79933d29cf75b569e929dbc1b04ecfd9694b8ff06cab3122b5da89599bbd8263",
+      "configs/roi_video_test3.json": "529ee774742c5d8b5f6a7730dec484f85f0a72755f323e3f9e626b5ae00b9fd9",
+      "configs/roi_video_test_version_a.json": "a47cd6aefe3a88a71af2bf8ffea4b0d61a1b98fd5064e2f60d9e6e96d678500f",
+      "configs/roi_video_test_version_c.json": "eed72b3341b56109434e0b70e10c378542dddf0a7ed6436c72abd67af309766f",
+      "configs/settings.yaml": "1da5841f6fb089f72f96366a448cdef5bc94c379eb85c959462743a0835c00d5",
+      "configs/bytetrack_custom.yaml": "1c25c9903e64d62b5c77f49de3d62c2eca6c86b3ab4d6d07ebc9334524cc299a",
+      "models/best.onnx": "8c3b397d354b47a26cbb63239180bfaec616013ac0dd1e4ac58daf5f9f7ec958"
+    },
+    "changes": {
+      "src/camera/stream_reader.py": {
+        "before": "078e51a4a8525c273ae52b45827e26707dad88ee2d99b33bc37097732e1e9ac0",
+        "after": "6142fd453aacb1738b850db81c0b3e364e80647028656cb4c91946b95deebf5e"
+      },
+      "main.py": {
+        "before": "a7c2fb7969b68c6e6dfb8f7de0777d7fc6ad97d32521dfddb3c9c7a8bf454313",
+        "after": "d24e501050db8908d437bc101638ac23702a6ae7d81cb3cea95127bd9c5f052a"
+      },
+      "src/evaluation/benchmark.py": {
+        "before": "2cd520a72093a6b3ea38f8dc94a4f023e89e212c2e4315f20019dec2418fbcc8",
+        "after": "b7b451318def5addd7cb9cf621931dd2cb1524656887e774bfea9972e3387718"
+      },
+      "tests/test_audit_regressions.py": {
+        "before": "8beb2b5fa98673ec7b298c94a9d997bb3831df779682093bd8804b15537226fd",
+        "after": "52ff06e4ddf81497575ee2da8e1bd1db319aafb603f02c8c7a04b2c194b61c1f"
+      },
+      "tests/test_live_stream.py": {
+        "before": null,
+        "after": "48dfd23dc75af7ca1263df742523d3c555cc22f741a64f19e1e70da6bb869a7d"
+      }
+    }
+  },
+  "checks_in_isolated_copy": [
+    "eval exit=0 seconds=41.52",
+    "stress exit=0 seconds=14.85",
+    "bench_pt exit=0 seconds=12.45",
+    "bench_onnx exit=0 seconds=8.45",
+    "monitor_video_test exit=0 seconds=7.25",
+    "monitor_videotesst2 exit=0 seconds=7.24",
+    "monitor_video_test3 exit=0 seconds=7.42",
+    "slow_video_test exit=0 seconds=5.08",
+    "slow_videotesst2 exit=0 seconds=4.92",
+    "slow_video_test3 exit=0 seconds=5.13"
+  ],
+  "commands_in_isolated_copy": [
+    "python probe_single.py before  (bản mục 02)",
+    "python probe_single.py after   (bản mục 03)",
+    "python -m pytest tests/ -v -p no:cacheprovider --tb=short -rs",
+    "python -m pytest tests/test_live_stream.py -q --tb=short -p no:cacheprovider",
+    "python src/evaluation/evaluate_videos.py",
+    "python src/evaluation/stress_test_synthetic.py",
+    "python src/evaluation/benchmark.py --frames 100 --model models/best.pt --report artifacts/evaluation/bench_pt.md",
+    "python main.py --mode benchmark --onnx --max-frames 100 --report artifacts/evaluation/bench_onnx.md",
+    "python main.py --mode monitor --source \"data/videos/video test.mp4\" --config configs/roi_video_test_version_b.json --headless --no-sync --db data/stream03.db --evidence-dir artifacts/stream03_evidence",
+    "python main.py --mode monitor --source \"data/videos/videotesst2.mp4\" --config configs/roi_videotesst2.json --headless --no-sync --db data/stream03.db --evidence-dir artifacts/stream03_evidence",
+    "python main.py --mode monitor --source \"data/videos/video test3.mp4\" --config configs/roi_video_test3.json --headless --no-sync --db data/stream03.db --evidence-dir artifacts/stream03_evidence",
+    "python main.py --mode monitor --source \"data/videos/video test.mp4\" --config configs/roi_video_test_version_b.json --headless --no-sync --skip-frames 11 --db data/slow03.db --evidence-dir artifacts/slow03_evidence",
+    "python main.py --mode monitor --source \"data/videos/videotesst2.mp4\" --config configs/roi_videotesst2.json --headless --no-sync --skip-frames 11 --db data/slow03.db --evidence-dir artifacts/slow03_evidence",
+    "python main.py --mode monitor --source \"data/videos/video test3.mp4\" --config configs/roi_video_test3.json --headless --no-sync --skip-frames 11 --db data/slow03.db --evidence-dir artifacts/slow03_evidence"
+  ]
+}

@@ -367,20 +367,15 @@ def test_database_dedup_across_midnight_and_stream_exponential_backoff(tmp_path,
     assert db.is_duplicate_violation("cam_night", bbox) is False
 
     # Kiểm tra dãy thời gian chờ Exponential Backoff của StreamReader._reconnect
-    import threading
     slept_delays = []
-    monkeypatch.setattr("camera.stream_reader.time.sleep", lambda s: slept_delays.append(round(s, 2)))
+    monkeypatch.setattr(StreamReader, "_connect", lambda self: False)
+    reader = StreamReader("rtsp://127.0.0.1:8554/nonexistent", reconnect_delay=2.0, max_retries=8)
 
-    reader = StreamReader.__new__(StreamReader)
-    reader.is_live_stream = True
-    reader.source = "rtsp://127.0.0.1:8554/nonexistent"
-    reader.reconnect_delay = 2.0
-    reader.max_retries = 8
-    reader.cap = None
-    reader._stop_event = threading.Event()
-    reader._thread = None
-    reader._lock = threading.Lock()
-    reader._connect = lambda: False
+    def record_delay(seconds):
+        slept_delays.append(round(seconds, 2))
+        return False
+
+    monkeypatch.setattr(reader._closed, "wait", record_delay)
 
     assert reader._reconnect() is False
     assert len(slept_delays) == 8

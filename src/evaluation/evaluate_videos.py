@@ -387,7 +387,7 @@ def evaluate_single_video(
         f"[START] BAT DAU DANH GIA VIDEO: {video_path}\n"
         f"   - ROI Config: {roi_config_path} (Points: {roi_pts_count}, SHA-256: {roi_sha256})\n"
         f"   - Model     : {model_path} (Conf: {conf_threshold*100:.0f}%, Overlap: {overlap_threshold*100:.0f}%)\n"
-        f"   - Temporal  : confirm_seconds={confirm_seconds}s (fallback frames: {confirm_frames}, min_conf: {min_avg_conf}, max_disp: {max_disp}px)\n"
+        f"   - Temporal  : confirm_seconds={confirm_seconds}s (frames if seconds=0: {confirm_frames}, min_conf: {min_avg_conf}, max_disp: {max_disp}px)\n"
         f"   - Perf      : frame_skip={frame_skip} (suy luan 1 trong moi {frame_skip + 1} frames, cac frame bo qua chi doc video)\n"
         f"{'='*75}"
     )
@@ -955,6 +955,7 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
             mf.write(f"| **Bám vết** | ByteTrack (`{run['tracker_config']}`) | conf={run['conf_threshold']}, kích hoạt={run['activation_conf']}, duy trì={run['retention_conf']} |\n")
             mf.write(f"| **Quy tắc không gian** | Overlap ≥ {run['overlap_threshold']:.1%} | Kiểm tra tiếp đất={run['ground_contact_rule']} |\n")
             mf.write(f"| **Bộ lọc thời gian** | confirm_seconds={run['confirm_seconds']}s, min_avg_confidence={run['min_avg_confidence']} | Đứng yên={run['require_stationary']}, cửa sổ={run['stationary_window_seconds']}s, độ dời={run['max_displacement_pixels']}px |\n")
+            mf.write(f"| **Mật độ quan sát** | Tối thiểu {run['min_observation_ratio']:.0%} lượt suy luận gần nhất | Mất dấu quá {run['max_observation_gap_seconds']:g}s thì bắt đầu lại. Ngưỡng {run['confirm_frames']} mẫu chỉ áp dụng nếu confirm_seconds=0. |\n")
             mf.write(f"| **Số video thực nghiệm** | **3 video clip CCTV đường phố Hà Nội (720 frames, 30.0s)** | Dữ liệu video thực tế ngoài đời |\n\n")
             mf.write("---\n\n")
 

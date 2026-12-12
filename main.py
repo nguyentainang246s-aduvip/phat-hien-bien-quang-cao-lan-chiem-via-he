@@ -30,7 +30,9 @@ if os.path.exists(_venv_py) and os.path.normcase(sys.executable) != os.path.norm
 
 import argparse
 import time
+
 import cv2
+import numpy as np
 
 _SRC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "src")
 if _SRC_DIR not in sys.path:
@@ -164,7 +166,7 @@ def run_monitor_mode(args):
     cfg = settings_for_cli(args)
     perf = cfg["performance"]
     frame_skip = perf["frame_skip"]
-    sync_playback = perf["sync_playback"] and not is_stream
+    sync_playback = perf["sync_playback"] and not is_live_stream
     target_fps = perf["target_fps"]
     tracker = build_tracker_from_settings(cfg, roi_polygons=roi_manager.polygons)
     checker = build_checker_from_settings(cfg)
@@ -181,7 +183,9 @@ def run_monitor_mode(args):
     if tracker.spatial_adaptive:
         print(f"[*] Thích ứng không gian: Trong ROI: {tracker.conf_inside_roi:.1%} | Ngoài ROI: {tracker.conf_outside_roi:.1%}")
     print(f"[*] Ngưỡng đè vỉa hè  : {checker.threshold:.1%}")
-    print(f"[*] Bộ lọc thời gian  : {verifier.confirm_seconds:g}s (dự phòng {verifier.confirm_frames} frames) | Cooldown: {verifier.cooldown_seconds:g}s")
+    gate = (f"{verifier.confirm_seconds:g}s quan sát" if verifier.confirm_seconds > 0
+            else f"{verifier.confirm_frames} mẫu thật")
+    print(f"[*] Bộ lọc thời gian  : {gate} | Cooldown: {verifier.cooldown_seconds:g}s")
     print("-" * 78)
 
     # 4. XỬ LÝ ẢNH TĨNH
@@ -268,13 +272,7 @@ def run_monitor_mode(args):
     max_ret = cfg["camera"]["max_retries"]
     try:
         reader = StreamReader(source=source, reconnect_delay=rec_delay, max_retries=max_ret, loop=loop_video)
-        if is_live_stream and (reader.cap is None or not reader.cap.isOpened()):
-            print(f"[LỖI] Không thể mở luồng camera trực tiếp: {mask_source_url(source)}")
-            stream_failed = True
-            return False
-        effective_fps = (reader.fps / (frame_skip + 1)) if (hasattr(reader, 'fps') and reader.fps > 0) else 30.0
-        tracker.adapt_to_effective_fps(effective_fps)
-        verifier.adapt_to_effective_fps(effective_fps)
+        # Chờ khung hợp lệ đầu tiên trước khi lấy FPS, kể cả sau lỗi mở ban đầu.
         window_name = "CCTV Sidewalk Surveillance 2.0 (ByteTrack + Temporal Verifier)"
 
         if not args.headless:
@@ -292,56 +290,68 @@ def run_monitor_mode(args):
 
         target_frame_interval = 1.0 / target_fps if target_fps > 0 else 0.04167
 
-        fail_count = 0
+        session_frame = 0
+        previous_status = None
         while True:
             loop_start_time = time.perf_counter()
             ret, frame = reader.read()
             if not ret or frame is None:
-                if not getattr(reader, 'is_live_stream', False) and not loop_video:
+                if reader.pending:
+                    if previous_status != reader.status:
+                        msg = "DANG KET NOI LAI CAMERA" if reader.status == "reconnecting" else "DANG CHO KHUNG HINH MOI"
+                        if reader.status == "reconnecting":
+                            print("[CẢNH BÁO MẤT LUỒNG] Đang kết nối lại camera.")
+                        if not args.headless:
+                            blank = np.zeros((reader.height, reader.width, 3), dtype=np.uint8)
+                            cv2.putText(blank, msg, (20, 50), cv2.FONT_HERSHEY_SIMPLEX, 0.8,
+                                        (0, 190, 255), 2, cv2.LINE_AA)
+                            cv2.imshow(window_name, blank)
+                        previous_status = reader.status
+                    if not args.headless and (cv2.waitKey(10) & 0xFF) in (ord('q'), 27):
+                        break
+                    continue
+                if reader.status == "eof" and not loop_video:
                     print(">> Đã đọc hết tệp video, kết thúc giám sát.")
-                    break
-                fail_count += 1
-                max_fails = 5 if getattr(reader, 'is_live_stream', False) else 150
-                if fail_count > max_fails:
+                else:
+                    stream_failed = True
                     print("[LỖI] Mất nguồn video/camera, dừng giám sát.")
-                    if getattr(reader, 'is_live_stream', False):
-                        stream_failed = True
-                    break
-                if not args.headless and (cv2.waitKey(10) & 0xFF) in (ord('q'), 27):
-                    break
-                time.sleep(0.01)
-                continue
-            fail_count = 0
+                break
+            previous_status = reader.status
 
-            fps_val = fps_tracker.update()
-
-            if not roi_validated:
-                fh, fw = frame.shape[:2]
-                roi_manager.validate_resolution(fw, fh)
-                tracker.set_roi_polygons(roi_manager.polygons)
-                roi_validated = True
-
-            if hasattr(reader, 'looped') and reader.looped:
-                reader.looped = False
+            if reader.looped or reader.discontinuity:
                 tracker.reset()
                 verifier.reset()
                 last_verified_render.clear()
-                last_confirmed_count = 0
-                last_suspected_count = 0
-                last_moving_count = 0
-                last_object_count = 0
-                print("[INFO] Video đã tua lại đầu — đã reset Tracker & Verifier.")
+                last_confirmed_count = last_suspected_count = last_moving_count = last_object_count = 0
+                session_frame = 0
+                fps_tracker = FPSTracker(alpha=0.15)
+                print("[INFO] Luồng gián đoạn hoặc video lặp. Bắt đầu chuỗi quan sát mới.")
 
+            if session_frame == 0:
+                fh, fw = frame.shape[:2]
+                if roi_validated:
+                    # Co giãn từ đa giác gốc, cả khi camera trở về độ phân giải ban đầu.
+                    roi_manager.adapt_to_resolution(fw, fh)
+                else:
+                    roi_manager.validate_resolution(fw, fh)
+                    roi_validated = True
+                tracker.set_roi_polygons(roi_manager.polygons)
+                effective_fps = reader.fps / (frame_skip + 1)
+                tracker.adapt_to_effective_fps(effective_fps)
+                verifier.adapt_to_effective_fps(effective_fps)
+
+            fps_val = fps_tracker.update()
             frame_count += 1
-            is_infer_frame = (frame_skip <= 0) or (frame_count % (frame_skip + 1) == 1)
+            is_infer_frame = session_frame % (frame_skip + 1) == 0
+            session_frame += 1
 
             if is_infer_frame:
                 tracked_objects = tracker.track(frame)
                 clean_frame = frame.copy()
                 roi_manager.draw_overlay(frame, alpha=0.25)
                 base_roi_frame = frame.copy()
-                # Dùng mốc thời gian nội tại nếu là video file có FPS xác định; dùng time.time() nếu là live stream
-                current_ts = (frame_count / reader.fps) if (not reader.is_live_stream and getattr(reader, 'fps', 0) > 0) else time.time()
+                # Thời gian quan sát độc lập với độ trễ xử lý và thay đổi đồng hồ hệ thống.
+                current_ts = reader.captured_at if reader.is_live_stream else session_frame / reader.fps
                 verified_objects = verifier.process_frame(
                     tracked_objects, checker, roi_manager.polygons, current_timestamp=current_ts
                 )
@@ -357,7 +367,9 @@ def run_monitor_mode(args):
                     conf = item["conf"]
                     sp = item["spatial_res"]
                     temporal_status = item["temporal_status"]
-                    v_count = item["violation_frames"]
+                    progress = (f"{item['violation_seconds']:.1f}/{verifier.confirm_seconds:g}s"
+                                if verifier.confirm_seconds > 0
+                                else f"{item['violation_frames']}/{verifier.confirm_frames}")
                     is_new_alert = item["is_new_alert"]
 
                     if temporal_status == TrackState.CONFIRMED:
@@ -403,10 +415,8 @@ def run_monitor_mode(args):
                     elif temporal_status == TrackState.SUSPECTED:
                         current_frame_suspected += 1
                         reason = item.get("suspect_reason", "")
-                        if reason:
-                            label = f"NGHI VAN [{reason}] ({v_count}/{verifier.confirm_frames})"
-                        else:
-                            label = f"NGHI VAN ({v_count}/{verifier.confirm_frames})"
+                        detail = f" [{reason}]" if reason else ""
+                        label = f"NGHI VAN{detail} ({progress})"
                     else:
                         label = f"HOP LE ({sp['overlap_pct']}%)"
 
@@ -555,7 +565,7 @@ Ví dụ sử dụng:
     parser.add_argument("--overlap", type=float, default=None,
                         help="Ghi đè spatial.overlap_threshold")
     parser.add_argument("--confirm-frames", type=int, default=None,
-                        help="Số khung dự phòng nếu không có thời gian quan sát")
+                        help="Số mẫu thật khi temporal.confirm_seconds = 0")
     parser.add_argument("--cooldown", type=float, default=None,
                         help="Ghi đè temporal.cooldown_seconds")
     parser.add_argument("--max-frames", type=int, default=None,

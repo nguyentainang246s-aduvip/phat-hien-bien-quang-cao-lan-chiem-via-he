@@ -10,6 +10,7 @@ Tích hợp:
 ==============================================================================
 """
 
+import math
 import time
 from collections import deque
 from .motion_filter import MotionFilter
@@ -55,11 +56,15 @@ class TemporalVerifier:
         adaptive_spatial_cooldown: bool = True,
         spatial_cooldown_width_ratio: float = 0.45,
         min_spatial_cooldown_radius: float = 18.0,
+        max_observation_gap_seconds: float = 1.5,
+        min_observation_ratio: float = 0.75,
     ):
         """
         Args:
-            confirm_frames:            Số frames liên tiếp vi phạm tối thiểu (fallback).
-            confirm_seconds:           Thời gian vi phạm liên tiếp tối thiểu (giây).
+            confirm_frames:            Số mẫu thật nếu chọn chế độ đếm (confirm_seconds=0).
+            confirm_seconds:           Thời gian quan sát hợp lệ cần tích lũy.
+            max_observation_gap_seconds: Mất dấu lâu hơn mức này thì bắt đầu chuỗi mới.
+            min_observation_ratio:     Tỷ lệ mẫu hợp lệ tối thiểu trong các lượt suy luận gần nhất.
             cooldown_seconds:          Thời gian chờ (giây) chống gửi cảnh báo trùng lặp.
             max_missing_frames:        Xóa track khỏi RAM nếu mất dấu quá số frame này.
             tolerance_frames:          Dung sai frame rung lắc/flicker trước khi reset bộ đếm.
@@ -81,6 +86,8 @@ class TemporalVerifier:
         self.tolerance_frames = tolerance_frames
         self.source_fps = source_fps
         self.min_avg_confidence = min_avg_confidence
+        self.max_observation_gap_seconds = max_observation_gap_seconds
+        self.min_observation_ratio = min_observation_ratio
 
         # --- Motion Filter config ---
         self.require_stationary = require_stationary
@@ -97,6 +104,7 @@ class TemporalVerifier:
             window_seconds=self.stationary_window_seconds,
             min_stationary_seconds=self.min_stationary_seconds,
             adaptive_perspective_scale=self.adaptive_perspective_scale,
+            max_observation_gap_seconds=self.max_observation_gap_seconds,
         )
 
         # Spatial deduplication khi track_id bị đổi
@@ -108,6 +116,7 @@ class TemporalVerifier:
 
         self.track_records: dict = {}
         self.current_frame_index = 0
+        self._last_time = None
 
     # ------------------------------------------------------------------
     # helpers
@@ -121,31 +130,39 @@ class TemporalVerifier:
                 scale = self.source_fps / float(reference_hz)
                 self.max_missing_frames = max(6, int(round(self._base_missing_frames * scale)))
 
-    def _elapsed_viol_seconds(self, record: dict, now: float) -> float:
-        """Trả về số giây vi phạm liên tiếp thực tế dựa trên mốc bắt đầu vi phạm."""
-        if not record.get("viol_confs") or record.get("viol_start_time") is None:
+    @property
+    def observation_window(self):
+        """Số lượt suy luận dùng để kiểm tra mật độ, tính cả mẫu ở t=0."""
+        if self.confirm_seconds > 0 and self.source_fps:
+            return math.ceil(self.confirm_seconds * self.source_fps) + 1
+        return self.confirm_frames
+
+    @staticmethod
+    def _clear_candidate(record):
+        record["viol_confs"].clear()
+        record["valid_steps"].clear()
+        record.update(count=0, observed_seconds=0.0, last_viol_timestamp=None,
+                      last_viol_frame=None, non_viol_streak=0, status=TrackState.NORMAL)
+
+    def _credit(self, previous_frame, previous_time, now):
+        # Không tính cả khoảng bị che và khoảng nối qua lần tái xuất.
+        if previous_frame != self.current_frame_index - 1 or previous_time is None:
             return 0.0
-        return max(0.0, now - record["viol_start_time"])
+        dt = now - previous_time
+        if dt <= 0 or dt > self.max_observation_gap_seconds:
+            return 0.0
+        # Một cặp quan sát chỉ chứng minh tối đa một chu kỳ suy luận.
+        return min(dt, 1.0 / self.source_fps) if self.source_fps else dt
 
-    def _is_stationary(self, record: dict, now: float) -> bool:
-        """Kiểm tra xem đối tượng có đang đứng yên không (tương thích ngược)."""
-        if not self.require_stationary:
-            return True
-        track_id = record.get("track_id")
-        if track_id is not None:
-            res = self.motion_filter.estimate_motion(track_id, now)
-            return not res["is_moving"]
-        return True
-
-    def _confirm_threshold_reached(self, record: dict, now: float) -> bool:
-        """
-        Kiểm tra đã đạt ngưỡng xác nhận chưa.
-        Ưu tiên: giây thực nếu có thể tính được (viol_start_time tồn tại),
-        fallback về số frame.
-        """
-        if record.get("viol_start_time") is not None and record.get("viol_confs"):
-            return self._elapsed_viol_seconds(record, now) >= self.confirm_seconds
-        return record["count"] >= self.confirm_frames
+    def _confirm_threshold_reached(self, record):
+        if self.confirm_seconds > 0:
+            if record["observed_seconds"] + 1e-9 < self.confirm_seconds:
+                return False
+        elif record["count"] < self.confirm_frames:
+            return False
+        # Đếm theo số lượt AI thực sự chạy, không phạt CPU vì khung đã bỏ có chủ đích.
+        span = min(self.observation_window, self.current_frame_index - record["first_step"] + 1)
+        return len(record["valid_steps"]) >= self.min_observation_ratio * span
 
     # ------------------------------------------------------------------
     # public API
@@ -166,14 +183,26 @@ class TemporalVerifier:
             tracked_objects:     Danh sách đối tượng từ ObjectTracker (box, conf, track_id)
             checker:             ViolationChecker để kiểm tra hình học không gian
             polygons:            Danh sách đa giác vỉa hè (Multi-ROI)
-            current_timestamp:   Mốc thời gian thực (time.time()); mặc định lấy từ hệ thống
+            current_timestamp:   Mốc nhận ảnh hoặc thời gian video, mặc định dùng đồng hồ đơn điệu.
             precomputed_spatial: Kết quả spatial đã tính trước (tránh tính 2 lần trong benchmark)
         """
         if current_timestamp is None:
-            current_timestamp = time.time()
+            current_timestamp = time.monotonic()
+        if not math.isfinite(current_timestamp):
+            raise ValueError("Mốc thời gian phải hữu hạn")
+        if self._last_time is not None and current_timestamp < self._last_time:
+            self.reset()
+        if current_timestamp != self._last_time:
+            self.current_frame_index += 1
+            self._last_time = current_timestamp
 
-        self.current_frame_index += 1
-        active_ids: set = set()
+        for tid, rec in self.track_records.items():
+            last = rec["last_viol_timestamp"]
+            if last is not None and current_timestamp - last > self.max_observation_gap_seconds:
+                self._clear_candidate(rec)
+                rec["alerted"] = False
+            if current_timestamp - rec["last_seen_time"] > self.max_observation_gap_seconds:
+                self.motion_filter.reset(tid)
         enriched_results: list = []
 
         for idx, obj in enumerate(tracked_objects):
@@ -190,12 +219,13 @@ class TemporalVerifier:
             is_spatial_viol = spatial_res["is_violation"]
 
             # Chặn hộp ảo Visual Coasting bơm thời gian đứng yên giả hoặc kích hoạt CONFIRMED trên vỉa hè trống
-            if is_coasted:
-                rec_existing = self.track_records.get(track_id)
+            rec_existing = self.track_records.get(track_id)
+            repeated = rec_existing is not None and rec_existing["last_seen"] == self.current_frame_index
+            if is_coasted or repeated:
                 hold_status = rec_existing["status"] if rec_existing else TrackState.NORMAL
                 hold_count = rec_existing["count"] if rec_existing else 0
-                hold_sec = round(self._elapsed_viol_seconds(rec_existing, current_timestamp), 2) if rec_existing else 0.0
-                hold_reason = "TAM CHE KHUAT" if hold_status == TrackState.SUSPECTED else ""
+                hold_sec = round(rec_existing["observed_seconds"], 2) if rec_existing else 0.0
+                hold_reason = "TAM CHE KHUAT" if is_coasted and hold_status == TrackState.SUSPECTED else ""
                 enriched_results.append({
                     "track_id": track_id,
                     "box": box,
@@ -204,7 +234,7 @@ class TemporalVerifier:
                     "temporal_status": hold_status,
                     "suspect_reason": hold_reason,
                     "is_moving": False,
-                    "is_coasted": True,
+                    "is_coasted": is_coasted,
                     "violation_frames": hold_count,
                     "violation_seconds": hold_sec,
                     "velocity_px_s": 0.0,
@@ -218,7 +248,9 @@ class TemporalVerifier:
 
             # Cập nhật và đánh giá chuyển động qua MotionFilter
             if track_id > 0 and self.require_stationary:
-                motion_res = self.motion_filter.update(track_id, box, current_timestamp)
+                observed_dt = self._credit(rec_existing["last_seen"], rec_existing["last_seen_time"],
+                                           current_timestamp) if rec_existing else 0.0
+                motion_res = self.motion_filter.update(track_id, box, current_timestamp, observed_dt=observed_dt)
                 is_moving = motion_res["is_moving"]
                 is_stationary_long_enough = motion_res["is_stationary"]
                 velocity = motion_res["velocity_px_s"]
@@ -246,25 +278,16 @@ class TemporalVerifier:
                 })
                 continue
 
-            active_ids.add(track_id)
-
-            # 2. Khởi tạo bản ghi nếu là ID mới
-            if track_id not in self.track_records:
-                self.track_records[track_id] = {
-                    "track_id": track_id,
-                    "count": 0,
-                    "viol_start_time": None,
-                    "last_viol_timestamp": None,
-                    "status": TrackState.NORMAL,
-                    "last_seen": self.current_frame_index,
-                    "last_alert_time": None,
-                    "alerted": False,
-                    "non_viol_streak": 0,
-                    "viol_confs": deque(maxlen=200),
+            if rec_existing is None:
+                rec_existing = {
+                    "track_id": track_id, "alerted": False, "last_alert_time": None,
+                    "viol_confs": deque(maxlen=200), "valid_steps": deque(),
                 }
-
-            record = self.track_records[track_id]
+                self._clear_candidate(rec_existing)
+                self.track_records[track_id] = rec_existing
+            record = rec_existing
             record["last_seen"] = self.current_frame_index
+            record["last_seen_time"] = current_timestamp
 
             # 3. Cập nhật bộ đếm thời gian & phân tích trạng thái
             is_new_alert = False
@@ -274,39 +297,34 @@ class TemporalVerifier:
                 if is_moving:
                     # KỸ THUẬT 2: ĐỐI TƯỢNG ĐANG DI CHUYỂN TRÊN VỈA HÈ (Xe buýt, người bê biển)
                     # Giữ ở diện nghi vấn SUSPECTED với lý do DI CHUYEN, loại trừ hoàn toàn khỏi CONFIRMED
+                    self._clear_candidate(record)
                     record["status"] = TrackState.SUSPECTED
                     suspect_reason = f"DI CHUYEN ({velocity:.0f}px/s)"
-                    record["viol_confs"].clear()
-                    record["count"] = 0
-                    record["viol_start_time"] = None
-                    record["last_viol_timestamp"] = current_timestamp
 
                 else:
                     # Đối tượng đang ở vị trí vi phạm và TĨNH (không di chuyển nhanh)
-                    frame_interval = (1.0 / self.source_fps) if self.source_fps else 0.04
-                    max_allowed_gap = max(0.6, (self.tolerance_frames + 2) * frame_interval)
-                    if record["last_viol_timestamp"] is not None:
-                        gap = current_timestamp - record["last_viol_timestamp"]
-                        if gap > max_allowed_gap:
-                            record["viol_confs"].clear()
-                            record["viol_start_time"] = current_timestamp
-                            record["count"] = 0
-                            record["status"] = TrackState.SUSPECTED
-
-                    if record["viol_start_time"] is None:
-                        record["viol_start_time"] = current_timestamp
-
+                    if not record["count"]:
+                        record["first_step"] = self.current_frame_index
+                    record["observed_seconds"] += self._credit(
+                        record["last_viol_frame"], record["last_viol_timestamp"], current_timestamp
+                    )
+                    record["last_viol_frame"] = self.current_frame_index
                     record["last_viol_timestamp"] = current_timestamp
                     record["viol_confs"].append((current_timestamp, conf))
-                    record["count"] = len(record["viol_confs"])
+                    record["count"] += 1
                     record["non_viol_streak"] = 0
+                    steps = record["valid_steps"]
+                    steps.append(self.current_frame_index)
+                    cutoff = self.current_frame_index - self.observation_window
+                    while steps and steps[0] <= cutoff:
+                        steps.popleft()
 
                     # Tính confidence trung bình trên chuỗi quan sát
                     confs = [c for t, c in record["viol_confs"]]
                     avg_conf = (sum(confs) / len(confs)) if confs else 0.0
 
                     # Kiểm tra đã đạt ngưỡng thời gian/frame chưa
-                    if self._confirm_threshold_reached(record, current_timestamp):
+                    if self._confirm_threshold_reached(record):
                         if not is_stationary_long_enough and self.require_stationary:
                             # Vừa mới dừng lại, chưa đủ thời gian đứng yên tối thiểu
                             record["status"] = TrackState.SUSPECTED
@@ -354,37 +372,19 @@ class TemporalVerifier:
                                         if (current_timestamp - c["time"]) <= self.cooldown_seconds * 2
                                     ]
                     else:
-                        if record["status"] != TrackState.CONFIRMED:
-                            record["status"] = TrackState.SUSPECTED
-                        suspect_reason = ""
+                        record["status"] = TrackState.SUSPECTED
+                        if self.confirm_seconds > 0 and record["observed_seconds"] >= self.confirm_seconds:
+                            suspect_reason = "THIEU QUAN SAT"
 
             else:
                 # Không vi phạm ở khung hình này (hợp lệ hoặc nằm ngoài vỉa hè)
                 record["non_viol_streak"] += 1
-                tolerance_time = (self.tolerance_frames / self.source_fps) if (self.source_fps and self.source_fps > 0) else None
-                if tolerance_time is not None and record["last_viol_timestamp"] is not None:
-                    streak_exceeded = (current_timestamp - record["last_viol_timestamp"]) > tolerance_time
-                else:
-                    streak_exceeded = record["non_viol_streak"] > self.tolerance_frames
-
-                if streak_exceeded:
-                    record["count"] = 0
-                    record["viol_confs"].clear()
-                    record["viol_start_time"] = None
-                    record["last_viol_timestamp"] = None
-                    record["status"] = TrackState.NORMAL
+                if (record["non_viol_streak"] > self.tolerance_frames
+                        or record["non_viol_streak"] >= record["count"]):
+                    self._clear_candidate(record)
                     record["alerted"] = False
                 else:
-                    if record["viol_confs"]:
-                        record["viol_confs"].popleft()
-                    record["count"] = len(record["viol_confs"])
-                    if record["count"] == 0:
-                        record["viol_start_time"] = None
-                        record["last_viol_timestamp"] = None
-                        record["status"] = TrackState.NORMAL
-                        record["alerted"] = False
-                    else:
-                        record["viol_start_time"] = record["viol_confs"][0][0]
+                    record["status"] = TrackState.SUSPECTED
 
             enriched_results.append({
                 "track_id": track_id,
@@ -395,43 +395,13 @@ class TemporalVerifier:
                 "suspect_reason": suspect_reason,
                 "is_moving": is_moving,
                 "violation_frames": record["count"],
-                "violation_seconds": round(self._elapsed_viol_seconds(record, current_timestamp), 2),
+                "violation_seconds": round(record["observed_seconds"], 2),
                 "velocity_px_s": round(velocity, 1),
                 "is_new_alert": is_new_alert,
             })
 
-        # 4. Decay các track bị che khuất (Missing Occlusion Decay)
-        for tid, r in self.track_records.items():
-            if tid not in active_ids:
-                missing_streak = self.current_frame_index - r["last_seen"]
-                tolerance_time = (self.tolerance_frames / self.source_fps) if (self.source_fps and self.source_fps > 0) else None
-                if tolerance_time is not None and r["last_viol_timestamp"] is not None:
-                    missing_exceeded = (current_timestamp - r["last_viol_timestamp"]) > tolerance_time
-                else:
-                    missing_exceeded = missing_streak > self.tolerance_frames
-
-                if missing_exceeded:
-                    if missing_streak > (self.max_missing_frames // 2):
-                        r["status"] = TrackState.NORMAL
-                        r["alerted"] = False
-                        r["viol_confs"].clear()
-                        r["count"] = 0
-                        r["viol_start_time"] = None
-                        r["last_viol_timestamp"] = None
-                    else:
-                        if r["viol_confs"]:
-                            r["viol_confs"].popleft()
-                        r["count"] = len(r["viol_confs"])
-                        if r["count"] == 0:
-                            r["viol_start_time"] = None
-                            r["last_viol_timestamp"] = None
-                            r["status"] = TrackState.NORMAL
-                        else:
-                            r["viol_start_time"] = r["viol_confs"][0][0]
-                            if r["status"] == TrackState.CONFIRMED and not self._confirm_threshold_reached(r, current_timestamp):
-                                r["status"] = TrackState.SUSPECTED
-
-        # 5. Garbage Collection – xóa track cũ khỏi RAM
+        # Che ngắn giữ nguyên thời lượng. Khoảng ngắt dài đã được xử lý trước khi ghép ID.
+        # Dọn các ID cũ kể cả khi chỉ có hộp dự đoán.
         stale_ids = [
             tid for tid, r in self.track_records.items()
             if (self.current_frame_index - r["last_seen"]) > self.max_missing_frames
@@ -447,5 +417,6 @@ class TemporalVerifier:
         self.track_records.clear()
         self.confirmed_locations.clear()
         self.current_frame_index = 0
+        self._last_time = None
         if hasattr(self, 'motion_filter'):
             self.motion_filter.reset()

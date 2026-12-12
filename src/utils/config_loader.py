@@ -66,7 +66,10 @@ def _validate_settings(cfg):
     temporal = _section(cfg, "temporal")
     _check(temporal, confirm_frames=(20, 1), confirm_seconds=(3.0, 0), cooldown_seconds=(60.0, 0),
            max_missing_frames=(45, 1), tolerance_frames=(5, 0), min_avg_confidence=(0.4, 0, 1),
-           spatial_cooldown_radius=(50.0, 0))
+           spatial_cooldown_radius=(50.0, 0), max_observation_gap_seconds=(1.5, 0),
+           min_observation_ratio=(0.75, 0, 1))
+    if not temporal["max_observation_gap_seconds"] or not temporal["min_observation_ratio"]:
+        raise ConfigError("max_observation_gap_seconds và min_observation_ratio phải lớn hơn 0")
     enh = _section(cfg, "enhancements")
     motion = _section(enh, "motion_filter")
     # Tương thích YAML cũ. Giá trị trong motion_filter luôn có ưu tiên cao hơn.
@@ -174,6 +177,8 @@ def pipeline_metadata(tracker, checker, verifier, frame_skip):
         "activation_conf": tracker.activation_conf, "retention_conf": tracker.retention_conf,
         "overlap_threshold": checker.threshold, "ground_contact_rule": checker.ground_contact_rule,
         "confirm_frames": verifier.confirm_frames, "confirm_seconds": verifier.confirm_seconds,
+        "max_observation_gap_seconds": verifier.max_observation_gap_seconds,
+        "min_observation_ratio": verifier.min_observation_ratio,
         "cooldown_seconds": verifier.cooldown_seconds, "min_avg_confidence": verifier.min_avg_confidence,
         "require_stationary": verifier.require_stationary,
         "max_displacement_pixels": verifier.max_displacement_pixels,
@@ -268,6 +273,8 @@ def build_verifier_from_settings(
         cooldown_seconds=temporal["cooldown_seconds"] if cooldown_seconds is None else cooldown_seconds,
         max_missing_frames=temporal["max_missing_frames"], tolerance_frames=temporal["tolerance_frames"],
         source_fps=source_fps,
+        max_observation_gap_seconds=temporal["max_observation_gap_seconds"],
+        min_observation_ratio=temporal["min_observation_ratio"],
         min_avg_confidence=temporal["min_avg_confidence"] if min_avg_confidence is None else min_avg_confidence,
         require_stationary=motion["enabled"] if require_stationary is None else require_stationary,
         max_displacement_pixels=(motion["max_displacement_pixels"] if max_displacement_pixels is None

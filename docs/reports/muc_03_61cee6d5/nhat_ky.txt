@@ -1,0 +1,194 @@
+MỤC 03 · Kết quả thử nghiệm và mã tái hiện
+
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.1.1, pluggy-1.6.0 -- <project>\.venv\Scripts\python.exe
+rootdir: <isolated-copy>
+configfile: pytest.ini
+plugins: anyio-4.15.1
+collecting ... collected 72 items
+
+tests/test_audit_regressions.py::test_coasted_boxes_never_trigger_false_confirmed[8.0] PASSED [  1%]
+tests/test_audit_regressions.py::test_coasted_boxes_never_trigger_false_confirmed[2.0] PASSED [  2%]
+tests/test_audit_regressions.py::test_tracker_24_7_garbage_collection_and_coast_decay PASSED [  4%]
+tests/test_audit_regressions.py::test_effective_fps_scaling_for_low_rate_edge_inference PASSED [  5%]
+tests/test_audit_regressions.py::test_unified_config_loader_consistency PASSED [  6%]
+tests/test_audit_regressions.py::test_roi_resolution_scaling_updates_shared_polygon_reference PASSED [  8%]
+tests/test_audit_regressions.py::test_evidence_raw_frame_and_sha256_integrity_verification PASSED [  9%]
+tests/test_audit_regressions.py::test_database_dedup_across_midnight_and_stream_exponential_backoff PASSED [ 11%]
+tests/test_audit_regressions.py::test_webapp_json_body_guard_blocks_oversized_and_invalid_payloads PASSED [ 12%]
+tests/test_audit_regressions.py::test_webapp_officer_pin_guard PASSED    [ 13%]
+tests/test_audit_regressions.py::test_temporal_box_smoothing_and_lowlight_clahe_and_multiscale PASSED [ 15%]
+tests/test_audit_regressions.py::test_adaptive_spatial_cooldown_preserves_adjacent_distant_signs PASSED [ 16%]
+tests/test_audit_regressions.py::test_rbac_users_scrypt_auth_and_audit_logs PASSED [ 18%]
+tests/test_benchmark.py::TestSystemBenchmark::test_export_report PASSED  [ 19%]
+tests/test_benchmark.py::TestSystemBenchmark::test_hardware_info PASSED  [ 20%]
+tests/test_benchmark.py::TestSystemBenchmark::test_run_benchmark PASSED  [ 22%]
+tests/test_configuration.py::test_cli_only_overrides_provided_values PASSED [ 23%]
+tests/test_configuration.py::test_model_selection_and_local_fallback PASSED [ 25%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[[]] PASSED [ 26%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[detector: [640]] PASSED [ 27%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[performance: {frame_skip: -1}] PASSED [ 29%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[performance: {frame_skip: 1.5}] PASSED [ 30%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[performance: {use_onnx: 'false'}] PASSED [ 31%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[performance: {target_fps: 0}] PASSED [ 33%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[temporal: {confirm_seconds: .nan}] PASSED [ 34%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[detector: {imgsz: 0}] PASSED [ 36%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[spatial: {overlap_threshold: 1.1}] PASSED [ 37%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[detector: {conf_threshold: true}] PASSED [ 38%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[database: {db_path: ''}] PASSED [ 40%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[enhancements: {zero_retraining: {multiscale_interval: 0}}] PASSED [ 41%]
+tests/test_configuration.py::test_authoritative_tracker_yaml_and_legacy_motion PASSED [ 43%]
+tests/test_configuration.py::test_metadata_uses_real_objects PASSED      [ 44%]
+tests/test_configuration.py::test_dashboard_uses_config_for_player_and_paths PASSED [ 45%]
+tests/test_configuration.py::test_pi_profiles_and_seed_wrapper PASSED    [ 47%]
+tests/test_configuration.py::test_web_request_forwards_validated_config PASSED [ 48%]
+tests/test_configuration.py::test_nondefault_yaml_single_video_and_benchmark PASSED [ 50%]
+tests/test_database.py::test_violation_database PASSED                   [ 51%]
+tests/test_enhancements_pipeline.py::test_motion_filter_stationary PASSED [ 52%]
+tests/test_enhancements_pipeline.py::test_motion_filter_moving_vehicle PASSED [ 54%]
+tests/test_enhancements_pipeline.py::test_spatial_adaptive_logic PASSED  [ 55%]
+tests/test_enhancements_pipeline.py::test_combined_temporal_moving_rejection PASSED [ 56%]
+tests/test_enhancements_pipeline.py::test_combined_stationary_confirmation PASSED [ 58%]
+tests/test_evidence_saver.py::test_evidence_saver PASSED                 [ 59%]
+tests/test_live_stream.py::test_one_sequence_never_replayed[0_0] PASSED  [ 61%]
+tests/test_live_stream.py::test_one_sequence_never_replayed[0_1] PASSED  [ 62%]
+tests/test_live_stream.py::test_one_sequence_never_replayed[rtsp://local.invalid/live] PASSED [ 63%]
+tests/test_live_stream.py::test_identical_pixels_are_valid_new_observations PASSED [ 65%]
+tests/test_live_stream.py::test_drop_old_unconsumed_frame_then_deliver_latest PASSED [ 66%]
+tests/test_live_stream.py::test_gap_or_resolution_change_breaks_continuity_without_reconnect[3.1-size0] PASSED [ 68%]
+tests/test_live_stream.py::test_gap_or_resolution_change_breaks_continuity_without_reconnect[0.1-size1] PASSED [ 69%]
+tests/test_live_stream.py::test_stuck_worker_cannot_publish_after_new_session PASSED [ 70%]
+tests/test_live_stream.py::test_short_reconnect_resets_even_when_frame_interval_is_small[None] PASSED [ 72%]
+tests/test_live_stream.py::test_short_reconnect_resets_even_when_frame_interval_is_small[failure1] PASSED [ 73%]
+tests/test_live_stream.py::test_two_stuck_backends_bound_workers_and_fail_closed PASSED [ 75%]
+tests/test_live_stream.py::test_release_during_read_is_idempotent PASSED [ 76%]
+tests/test_live_stream.py::test_retries_end_after_configured_count PASSED [ 77%]
+tests/test_live_stream.py::test_release_cancels_infinite_backoff PASSED  [ 79%]
+tests/test_live_stream.py::test_monitor_wait_and_reset_before_next_inference PASSED [ 80%]
+tests/test_live_stream.py::test_static_scene_can_confirm_from_distinct_captures PASSED [ 81%]
+tests/test_live_stream.py::test_local_video_loop_is_still_sequential PASSED [ 83%]
+tests/test_live_stream.py::test_benchmark_uses_capture_time_and_ignores_waits PASSED [ 84%]
+tests/test_main_cli.py::TestMainCLI::test_main_help PASSED               [ 86%]
+tests/test_main_cli.py::TestMainCLI::test_main_invalid_source PASSED     [ 87%]
+tests/test_main_cli.py::TestMainCLI::test_main_live_stream_masked_password PASSED [ 88%]
+tests/test_main_cli.py::TestMainCLI::test_main_live_stream_missing_roi PASSED [ 90%]
+tests/test_main_cli.py::TestMainCLI::test_main_monitor_image_headless SKIPPED [ 91%]
+tests/test_main_cli.py::TestMainCLI::test_main_monitor_video_max_frames PASSED [ 93%]
+tests/test_modules.py::test_all_modules PASSED                           [ 94%]
+tests/test_stream_reader.py::test_stream_reader PASSED                   [ 95%]
+tests/test_temporal_verifier.py::test_temporal_verifier PASSED           [ 97%]
+tests/test_tracker.py::test_object_tracker PASSED                        [ 98%]
+tests/test_violation_checker.py::test_scenarios PASSED                   [100%]
+
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_main_cli.py:26: Image not found: data/images/Duck-ai-image-2026-09-14-09-20 (1).jpeg
+======================= 71 passed, 1 skipped in 29.38s ========================
+
+..................                                                       [100%]
+18 passed in 5.31s
+
+
+Các lệnh thử video trong thư mục riêng, mã thoát và thời gian đo
+eval exit=0 seconds=41.52
+stress exit=0 seconds=14.85
+bench_pt exit=0 seconds=12.45
+bench_onnx exit=0 seconds=8.45
+monitor_video_test exit=0 seconds=7.25
+monitor_videotesst2 exit=0 seconds=7.24
+monitor_video_test3 exit=0 seconds=7.42
+slow_video_test exit=0 seconds=5.08
+slow_videotesst2 exit=0 seconds=4.92
+slow_video_test3 exit=0 seconds=5.13
+
+Trước sửa (phiên bản 61cee6d5)
+{
+  "read_attempts": 22,
+  "capture_frames": 1,
+  "delivered": 22,
+  "elapsed_s": 3.86,
+  "inferences": 8,
+  "verifications": 8,
+  "alerts": 4,
+  "max_viol_seconds": 3.65,
+  "db_rows": 4,
+  "evidence_files": 12
+}
+Sau sửa
+{
+  "read_attempts": 22,
+  "capture_frames": 1,
+  "delivered": 1,
+  "elapsed_s": 3.5,
+  "inferences": 1,
+  "verifications": 1,
+  "alerts": 0,
+  "max_viol_seconds": 0.0,
+  "db_rows": 0,
+  "evidence_files": 0
+}
+
+Phép thử đứng hình · probe_single.py
+Chạy trong bản sao tạm của dự án từ thư mục gốc với .venv, dùng DB mới.
+Dùng python probe_single.py before ở bản cũ và python probe_single.py after ở bản mới. Tạo sẵn thư mục logs/.
+
+import sys, json, threading, time, sqlite3
+from pathlib import Path
+from unittest.mock import patch
+import main,cv2
+from camera import StreamReader
+from tracking.tracker import ObjectTracker
+from tracking.verifier import TemporalVerifier
+
+tag=sys.argv[1]
+source=cv2.VideoCapture("data/videos/video test.mp4")
+ok,image=source.read()
+source.release()
+assert ok
+gate=threading.Event()
+class SingleCapture:
+    delivered=0
+    def __init__(self,*a,**kw):
+        pass
+    def isOpened(self):return True
+    def get(self,key):
+        return {cv2.CAP_PROP_FRAME_WIDTH:image.shape[1],cv2.CAP_PROP_FRAME_HEIGHT:image.shape[0],cv2.CAP_PROP_FPS:24.0}.get(key,0.0)
+    def read(self):
+        if not SingleCapture.delivered:
+            SingleCapture.delivered+=1
+            return True,image
+        gate.wait(15)
+        return False,None
+    def release(self): pass
+actual_read=StreamReader.read
+actual_track=ObjectTracker.track
+actual_process=TemporalVerifier.process_frame
+reads=[];inferences=[];calls=[]
+class EndProbe(RuntimeError):pass
+def read(self,*a,**kwargs):
+    if len(reads)==22:
+        gate.set()
+        raise EndProbe()
+    result=actual_read(self,*a,**kwargs)
+    reads.append((time.monotonic(),bool(result[0])))
+    return result
+def track(self,*a,**kw):
+    inferences.append(time.monotonic())
+    return actual_track(self,*a,**kw)
+def process(self,*a,**kw):
+    result=actual_process(self,*a,**kw)
+    calls.append((kw['current_timestamp'],sum(bool(x['is_new_alert']) for x in result),max([x['violation_seconds'] for x in result]+[0.])))
+    return result
+db_path=f'data/frozen_{tag}.db'
+assert not Path(db_path).exists()
+with patch.object(cv2,"VideoCapture",SingleCapture),patch.object(StreamReader,"read",read),patch.object(ObjectTracker,"track",track),patch.object(TemporalVerifier,"process_frame",process):
+    try:
+        main.main(['--mode','monitor','--source','0','--config','configs/roi_video_test_version_b.json','--headless','--no-sync','--db',db_path,'--evidence-dir',f'artifacts/frozen_{tag}'])
+    except EndProbe:
+        pass
+    finally:
+        gate.set()
+with sqlite3.connect(db_path) as db:
+    n=db.execute('select count(*) from violations').fetchone()[0]
+stats=dict(read_attempts=len(reads),capture_frames=SingleCapture.delivered,delivered=sum(x[1] for x in reads),elapsed_s=round(reads[-1][0]-reads[0][0],3),inferences=len(inferences),verifications=len(calls),alerts=sum(x[1] for x in calls),max_viol_seconds=max(x[2] for x in calls),db_rows=n,evidence_files=len(list(Path(f'artifacts/frozen_{tag}').rglob('*.jpg'))))
+print(json.dumps(stats,indent=2))
+Path(f'logs/probe_{tag}.json').write_text(json.dumps(stats,indent=2),encoding="utf8")

@@ -192,6 +192,21 @@ class SystemBenchmark:
         cfg = self.cfg
         reader = StreamReader(self.source, reconnect_delay=cfg["camera"]["reconnect_delay"],
                               max_retries=cfg["camera"]["max_retries"])
+        try:
+            return self._measure(reader, verbose)
+        finally:
+            reader.release()
+
+    def _measure(self, reader, verbose):
+        cfg = self.cfg
+
+        def next_frame():
+            # Tính cả thời gian chờ trong độ trễ đọc, chỉ đếm khung thực nhận.
+            while True:
+                ok, image = reader.read()
+                if ok or not reader.pending:
+                    return ok, image
+
         roi_mgr = ROIManager(self.config_path)
         roi_mgr.validate_resolution(reader.width, reader.height)
         tracker = build_tracker_from_settings(
@@ -217,12 +232,13 @@ class SystemBenchmark:
 
         # Khởi động (Warmup) 3 frames trước khi tính giờ
         for _ in range(3):
-            ret, frame = reader.read()
-            if ret and frame is not None:
-                _ = tracker.track(frame)
+            ret, frame = next_frame()
+            if not ret or frame is None:
+                break
+            _ = tracker.track(frame)
 
         # Rewind video offline và làm sạch trạng thái tracker/verifier sau warmup
-        if hasattr(reader, "cap") and reader.cap is not None and not getattr(reader, "is_live_stream", False):
+        if not reader.is_live_stream and reader.cap is not None:
             reader.cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
         tracker.reset()
         verifier.reset()
@@ -233,11 +249,18 @@ class SystemBenchmark:
             t0 = time.perf_counter()
 
             # 1. Đọc frame
-            ret, frame = reader.read()
+            ret, frame = next_frame()
             if not ret or frame is None:
                 break
             t1 = time.perf_counter()
 
+            if reader.is_live_stream and (processed_frames == 0 or reader.discontinuity):
+                tracker.reset()
+                verifier.reset()
+                roi_mgr.adapt_to_resolution(reader.width, reader.height)
+                tracker.set_roi_polygons(roi_mgr.polygons)
+                tracker.adapt_to_effective_fps(reader.fps)
+                verifier.adapt_to_effective_fps(reader.fps)
             # 2. AI Detect + ByteTrack
             tracked_objs = tracker.track(frame)
             t2 = time.perf_counter()
@@ -252,7 +275,7 @@ class SystemBenchmark:
             t3 = time.perf_counter()
 
             # 4. Bộ lọc xác minh thời gian (Temporal Verifier)
-            simulated_ts = (processed_frames + 1) / (reader.fps if getattr(reader, 'fps', 0) > 0 else 24.0)
+            simulated_ts = reader.captured_at if reader.is_live_stream else (processed_frames + 1) / reader.fps
             verified_objs = verifier.process_frame(
                 tracked_objs, checker, roi_mgr.polygons, current_timestamp=simulated_ts, precomputed_spatial=spatial_results
             )
@@ -275,7 +298,8 @@ class SystemBenchmark:
 
             processed_frames += 1
 
-        reader.release()
+        if not processed_frames and reader.is_live_stream:
+            raise RuntimeError("Không có khung camera hợp lệ để đo hiệu năng.")
 
         # Tính toán thống kê
         total_lat_avg = statistics.mean(latencies_total) if latencies_total else 0.0
@@ -336,6 +360,7 @@ class SystemBenchmark:
         v_cfg = res.get("verifier_config", {})
         c_frames = v_cfg.get("confirm_frames", 20)
         c_secs = v_cfg.get("confirm_seconds", 3.0)
+        gate = f"{c_secs:g}s quan sát" if c_secs > 0 else f"{c_frames} mẫu thật"
 
         print("\n" + "=" * 78)
         print(" BẢNG TỔNG HỢP HIỆU NĂNG THỰC NGHIỆM (BENCHMARK SUMMARY)")
@@ -355,7 +380,7 @@ class SystemBenchmark:
         print("-" * 78)
         print("5. Nghiên cứu bóc tách thành phần (Ablation Study - Temporal Verification):")
         print(f"   • Cảnh báo thô từng frame (No Temporal) : {abl['raw_single_frame_alerts']} lần (dễ bị spam/báo giả)")
-        print(f"   • Cảnh báo chốt sau {c_frames} frames ({c_secs}s) (Proposed): {abl['temporal_verified_alerts']} sự kiện xác thực")
+        print(f"   • Cảnh báo chốt sau {gate} (Proposed): {abl['temporal_verified_alerts']} sự kiện xác thực")
         print(f"   => Tỷ lệ giảm thiểu và loại trừ báo động giả/spam   : {abl['false_alarm_reduction_pct']}%")
         print("=" * 78)
 
@@ -375,6 +400,7 @@ class SystemBenchmark:
         v_cfg = results.get("verifier_config", {})
         c_frames = v_cfg.get("confirm_frames", 20)
         c_secs = v_cfg.get("confirm_seconds", 3.0)
+        gate = f"{c_secs:g}s quan sát" if c_secs > 0 else f"{c_frames} mẫu thật"
         cool_secs = v_cfg.get("cooldown_seconds", 60.0)
 
         md_content = f"""# CHƯƠNG 7: THỰC NGHIỆM VÀ ĐÁNH GIÁ KẾT QUẢ HỆ THỐNG
@@ -409,7 +435,7 @@ Hệ thống được kiểm thử và đánh giá hiệu năng thực tế trê
 | 1 | **Đọc khung hình (Camera Ingestion)** | {lat['camera_read_avg']} ms | {round(lat['camera_read_avg']/lat['total_end_to_end_avg']*100, 1) if lat['total_end_to_end_avg'] else 0}% | StreamReader xử lý buffer flush |
 | 2 | **AI Object Detection + ByteTrack** | **{lat['yolo_track_avg']} ms** | **{round(lat['yolo_track_avg']/lat['total_end_to_end_avg']*100, 1) if lat['total_end_to_end_avg'] else 0}%** | **YOLO26n E2E + gán định danh track_id** |
 | 3 | **Phán quyết hình học (Spatial Check)** | {lat['spatial_check_avg']} ms | {round(lat['spatial_check_avg']/lat['total_end_to_end_avg']*100, 1) if lat['total_end_to_end_avg'] else 0}% | Tọa độ chân $P_{{base}} \\in ROI$ & Overlap |
-| 4 | **Bộ lọc thời gian (Temporal Verifier)** | {lat['temporal_verifier_avg']} ms | {round(lat['temporal_verifier_avg']/lat['total_end_to_end_avg']*100, 1) if lat['total_end_to_end_avg'] else 0}% | Máy trạng thái 3 cấp độ ({c_frames} frames / {c_secs}s) |
+| 4 | **Bộ lọc thời gian (Temporal Verifier)** | {lat['temporal_verifier_avg']} ms | {round(lat['temporal_verifier_avg']/lat['total_end_to_end_avg']*100, 1) if lat['total_end_to_end_avg'] else 0}% | Ngưỡng {gate} |
 | 5 | **Vẽ & Trực quan hóa (Rendering)** | {lat['render_overlay_avg']} ms | {round(lat['render_overlay_avg']/lat['total_end_to_end_avg']*100, 1) if lat['total_end_to_end_avg'] else 0}% | Lớp phủ đa giác bán trong suốt + HUD |
 | **—** | **TỔNG THỜI GIAN ĐẦU-CUỐI (E2E Latency)** | **{lat['total_end_to_end_avg']} ms** | **100%** | **Độ lệch chuẩn: ±{lat['total_std_dev']} ms** |
 
@@ -432,14 +458,14 @@ Hệ thống được kiểm thử và đánh giá hiệu năng thực tế trê
 
 Để làm rõ đóng góp khoa học của giải pháp kiểm định thời gian nhiều khung hình, thực nghiệm so sánh hai kịch bản đã được thực hiện:
 1. **Kịch bản cơ sở (Baseline - Không có Temporal Verifier):** Phán quyết vi phạm tức thời theo từng khung hình độc lập (Single-frame).
-2. **Kịch bản đề xuất (Proposed System):** Tích hợp máy trạng thái xác thực {c_frames} khung hình ({c_secs}s) và cơ chế làm nguội (Cooldown {cool_secs}s).
+2. **Kịch bản đề xuất (Proposed System)** dùng ngưỡng {gate}, tỷ lệ hiện diện tối thiểu {run['min_observation_ratio']:.0%}, giới hạn mất dấu {run['max_observation_gap_seconds']:g}s và thời gian chờ {cool_secs}s.
 
 ### Bảng 7.3. Kết quả so sánh khả năng giảm thiểu và loại trừ báo động giả
 
 | Kịch bản đánh giá | Tổng số cảnh báo sinh ra | Số vụ vi phạm chốt lưu DB | Tỷ lệ giảm báo giả/spam |
 | :--- | :---: | :---: | :---: |
 | **Baseline (Từng frame đơn lẻ)** | {abl['raw_single_frame_alerts']} cảnh báo | {abl['raw_single_frame_alerts']} (bị spam liên tục mỗi frame) | 0% |
-| **Proposed (Bộ lọc {c_frames} frames + Cooldown)** | {abl['temporal_verified_alerts']} sự kiện | {abl['temporal_verified_alerts']} sự kiện | **{abl['false_alarm_reduction_pct']}%** |
+| **Proposed (Bộ lọc {gate} + Cooldown)** | {abl['temporal_verified_alerts']} sự kiện | {abl['temporal_verified_alerts']} sự kiện | **{abl['false_alarm_reduction_pct']}%** |
 
 > **Kết luận:**
 """

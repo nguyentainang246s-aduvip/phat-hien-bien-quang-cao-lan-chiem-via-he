@@ -39,11 +39,13 @@ spatial:
   # Tỷ lệ giao luôn tính trên diện tích hộp.
 
 temporal:
-  confirm_frames: 20           # Dự phòng khi không tính được thời gian quan sát
-  confirm_seconds: 3.0         # Thời gian vi phạm tối thiểu quy ra giây (3.0s - 10.0s trên camera thật)
+  confirm_frames: 20           # Số mẫu thật cần có trong chế độ đếm (confirm_seconds = 0)
+  confirm_seconds: 3.0         # Tích lũy thời gian giữa các lần thấy thật liên tiếp
+  max_observation_gap_seconds: 1.5 # Quá ngưỡng này phải tính lại cho từng ID
+  min_observation_ratio: 0.75   # Tỷ lệ lượt suy luận gần nhất thấy biển tĩnh trong ROI
   cooldown_seconds: 60.0       # Thời gian chờ (giây) chống gửi cảnh báo trùng lặp
-  max_missing_frames: 45       # Xóa track khỏi RAM nếu mất dấu quá 45 frames (~1.5s - 2s)
-  tolerance_frames: 5          # Dung sai frames rung lắc/flicker/che khuất ngắn trước khi reset
+  max_missing_frames: 45       # Số lượt suy luận ở 8 Hz, tự co giãn theo nhịp
+  tolerance_frames: 5          # Dung sai khi chân biển chập chờn ngoài ROI
   min_avg_confidence: 0.40     # Ngưỡng confidence trung bình tối thiểu để CONFIRMED
   # Cấu hình chuyển động tại enhancements.motion_filter.
   spatial_cooldown_radius: 50.0 # Bán kính không gian (pixels) để khử trùng khi nhảy ID
