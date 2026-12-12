@@ -15,10 +15,11 @@ def test_all_modules():
     print("KIỂM TRA TÍCH HỢP TOÀN BỘ MODULE (TASK 08)")
     print("=" * 60)
     
-    # 1. Test Module Camera
+    # 1. Test Module Camera (v2.0 StreamReader)
     try:
-        from camera import VideoReader
-        print("[OK] Import Module 'camera.VideoReader' thành công.")
+        from camera import StreamReader
+        assert StreamReader is not None
+        print("[OK] Import Module 'camera.StreamReader' thành công.")
     except Exception as e:
         raise AssertionError(f"Lỗi module camera: {e}") from e
         
@@ -40,11 +41,14 @@ def test_all_modules():
     except Exception as e:
         raise AssertionError(f"Lỗi module violation: {e}") from e
         
-    # 4. Test Module Utils
+    # 4. Test Module Utils (v2.0 FPSTracker + Security + ConfigLoader)
     try:
-        from utils import FPSTracker, draw_fps_badge, draw_detection
+        from utils import FPSTracker, mask_source_url, load_settings
         fps_tracker = FPSTracker()
-        print("[OK] Import Module 'utils' (FPSTracker, Visualizer) thành công.")
+        assert fps_tracker is not None
+        assert "***@" in mask_source_url("rtsp://admin:secret@192.168.1.10/live")
+        assert isinstance(load_settings(), dict)
+        print("[OK] Import Module 'utils' (FPSTracker, security, config_loader) thành công.")
     except Exception as e:
         raise AssertionError(f"Lỗi module utils: {e}") from e
 

@@ -1,7 +1,6 @@
 """
-Package evaluation: Đánh giá thực nghiệm và đo đạc chỉ số hệ thống phục vụ ĐATN.
+Package evaluation: Đánh giá thực nghiệm và đo đạc chỉ số hệ thống phục vụ ĐATN (v2.0).
 """
 from .benchmark import SystemBenchmark
-from .eval_system import SystemEvaluator
 
-__all__ = ["SystemBenchmark", "SystemEvaluator"]
+__all__ = ["SystemBenchmark"]
