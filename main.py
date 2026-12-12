@@ -36,18 +36,10 @@ _SRC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "src")
 if _SRC_DIR not in sys.path:
     sys.path.insert(0, _SRC_DIR)
 
-try:
-    import yaml as _yaml
-    def _load_settings(path: str = "configs/settings.yaml") -> dict:
-        """Nạp cấu hình từ settings.yaml. Trả về dict rỗng nếu file không tồn tại."""
-        if not os.path.exists(path):
-            return {}
-        with open(path, encoding="utf-8") as f:
-            return _yaml.safe_load(f) or {}
-except ImportError:
-    def _load_settings(path: str = "configs/settings.yaml") -> dict:
-        print("[WARN] PyYAML chưa cài. Cài bằng: pip install pyyaml")
-        return {}
+from utils.config_loader import (
+    ConfigError, build_evidence_from_settings, load_settings, model_runtime,
+    resolve_model_path, with_overrides,
+)
 
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
@@ -69,6 +61,29 @@ BANNER = r"""
 """
 
 
+def settings_for_cli(args):
+    """Ưu tiên cờ tường minh, sau đó đến hồ sơ Edge và cấu hình YAML."""
+    cfg = load_settings()
+    sync = None
+    if args.no_sync:
+        sync = False
+    elif args.sync_fps or args.edge:
+        sync = True
+    cfg = with_overrides(
+        cfg, conf=args.conf, imgsz=args.imgsz, skip_frames=args.skip_frames,
+        target_fps=args.target_fps, sync_playback=sync, overlap=args.overlap,
+        confirm_frames=args.confirm_frames, cooldown=args.cooldown, min_avg_conf=args.min_avg_conf,
+        require_stationary=False if args.allow_moving else None, max_displacement=args.max_displacement,
+        db=args.db, evidence_dir=args.evidence_dir,
+    )
+    if args.onnx or args.edge:
+        cfg["performance"]["use_onnx"] = True
+    if args.model is not None:
+        # Giữ đường dẫn chỉ định kể cả khi đó là mô hình PT mặc định.
+        cfg["requested_model"] = resolve_model_path(cfg, args.model)
+    return cfg
+
+
 def run_monitor_mode(args):
     """
     Chế độ 1: Pipeline giám sát thông minh 24/7.
@@ -87,7 +102,6 @@ def run_monitor_mode(args):
     from camera import StreamReader
     from roi import ROIManager
     from tracking import TrackState
-    from evidence import EvidenceSaver
     from database import ViolationDatabase
     from utils import (
         FPSTracker,
@@ -147,105 +161,28 @@ def run_monitor_mode(args):
         print(f"[LỖI CẤU HÌNH] Tệp ROI '{config_path}' không chứa đa giác vỉa hè nào! Hệ thống từ chối chạy ở trạng thái mù.")
         return False
 
-    # 3. Nạp cấu hình tham số tập trung (settings.yaml)
-    cfg = _load_settings()
-    cfg_temporal = cfg.get("temporal", {})
-    cfg_detector = cfg.get("detector", {})
-    cfg_spatial = cfg.get("spatial", {})
-    cfg_perf = cfg.get("performance", {})
-    cfg_tracking = cfg.get("tracking", {})
-    cfg_enh = cfg.get("enhancements", {})
-    cfg_hyst = cfg_enh.get("hysteresis_tracking", {})
-    cfg_motion = cfg_enh.get("motion_filter", {})
-    cfg_spatial_adapt = cfg_enh.get("spatial_adaptive", {})
+    cfg = settings_for_cli(args)
+    perf = cfg["performance"]
+    frame_skip = perf["frame_skip"]
+    sync_playback = perf["sync_playback"] and not is_stream
+    target_fps = perf["target_fps"]
+    tracker = build_tracker_from_settings(cfg, roi_polygons=roi_manager.polygons)
+    checker = build_checker_from_settings(cfg)
+    verifier = build_verifier_from_settings(cfg)
+    evidence_saver = build_evidence_from_settings(cfg)
+    db = ViolationDatabase(db_path=cfg["database"]["db_path"])
 
-    is_edge_mode = getattr(args, "edge", False)
-
-    model_path = args.model
-    if getattr(args, "onnx", False) or is_edge_mode or (model_path == "models/best.pt" and cfg_perf.get("use_onnx", False)):
-        if os.path.exists("models/best.onnx"):
-            model_path = "models/best.onnx"
-        elif os.path.exists(cfg_detector.get("onnx_path", "")):
-            model_path = cfg_detector["onnx_path"]
-
-    imgsz = args.imgsz if getattr(args, "imgsz", None) is not None else cfg_detector.get("imgsz", 640)
-
-    if is_edge_mode:
-        frame_skip = args.skip_frames if getattr(args, "skip_frames", None) is not None else 2
-    else:
-        frame_skip = args.skip_frames if getattr(args, "skip_frames", None) is not None else cfg_perf.get("frame_skip", 2)
-
-    sync_playback = True
-    if getattr(args, "no_sync", False):
-        sync_playback = False
-    elif getattr(args, "sync_fps", False) or is_edge_mode:
-        sync_playback = True
-    elif "sync_playback" in cfg_perf:
-        sync_playback = bool(cfg_perf["sync_playback"])
-
-    if is_stream:
-        sync_playback = False
-
-    target_fps = args.target_fps if getattr(args, "target_fps", None) is not None else float(cfg_perf.get("target_fps", 24.0))
-    engine_name = "ONNX Runtime (CPU AVX2)" if str(model_path).endswith(".onnx") else "PyTorch"
-    sync_str = f"Realtime {target_fps:.0f} FPS (1.0x)" if sync_playback else "Unlocked (Max Compute)"
-
-    # Đồng bộ tham số giữa CLI và settings.yaml
-    conf_thres = args.conf if args.conf is not None else float(cfg_detector.get("conf_threshold", 0.25))
-    overlap_thres = args.overlap if args.overlap is not None else float(cfg_spatial.get("overlap_threshold", 0.30))
-    confirm_frames = args.confirm_frames if args.confirm_frames is not None else int(cfg_temporal.get("confirm_frames", 20))
-    confirm_seconds = float(cfg_temporal.get("confirm_seconds", 3.0))
-    cooldown_sec = args.cooldown if args.cooldown is not None else float(cfg_temporal.get("cooldown_seconds", 60.0))
-    spatial_cooldown_rad = float(cfg_temporal.get("spatial_cooldown_radius", 50.0))
-
-    # Kỹ thuật 1 & 3: Hysteresis Thresholding & Spatial Adaptive Thresholding
-    activation_conf = float(cfg_hyst.get("activation_conf", conf_thres))
-    retention_conf = float(cfg_hyst.get("retention_conf", cfg_tracking.get("track_low_thresh", 0.12)))
-    spatial_adaptive_enabled = bool(cfg_spatial_adapt.get("enabled", True))
-    conf_inside = float(cfg_spatial_adapt.get("conf_inside_roi", 0.20))
-    conf_outside = float(cfg_spatial_adapt.get("conf_outside_roi", 0.45))
-
+    sync_str = f"Realtime {target_fps:g} FPS" if sync_playback else "Unlocked"
     print(f"[*] Nguồn cấp dữ liệu : {mask_source_url(source)}")
     print(f"[*] Cấu hình Vỉa hè   : {config_path} ({len(roi_manager.polygons)} vùng vỉa hè, {total_pts} đỉnh)")
-    print(f"[*] Model AI Detector : {model_path} (Imgsz: {imgsz})")
-    print(f"[*] Cấu hình Edge AI  : Engine: {engine_name} | Frame Skip: {frame_skip} | Playback: {sync_str}")
-    print(f"[*] Ngưỡng tin cậy AI : {conf_thres * 100:.0f}% (Kích hoạt: {activation_conf*100:.0f}%, Duy trì: {retention_conf*100:.0f}%)")
-    if spatial_adaptive_enabled:
-        print(f"[*] Thích ứng không gian: Trong ROI: {conf_inside*100:.0f}% | Ngoài ROI: {conf_outside*100:.0f}%")
-    print(f"[*] Ngưỡng đè vỉa hè  : {overlap_thres * 100:.0f}%")
-    print(f"[*] Bộ lọc thời gian  : Xác nhận sau {confirm_seconds}s ({confirm_frames} frames) | Cooldown {cooldown_sec}s")
+    print(f"[*] Model AI Detector : {tracker.model_path} (Imgsz: {tracker.imgsz})")
+    print(f"[*] Cấu hình Edge AI  : {model_runtime(tracker.model_path)} | {tracker.device} | Frame Skip: {frame_skip} | Playback: {sync_str}")
+    print(f"[*] Ngưỡng tin cậy AI : {tracker.conf_threshold:.1%} (Kích hoạt: {tracker.activation_conf:.1%}, Duy trì: {tracker.retention_conf:.1%})")
+    if tracker.spatial_adaptive:
+        print(f"[*] Thích ứng không gian: Trong ROI: {tracker.conf_inside_roi:.1%} | Ngoài ROI: {tracker.conf_outside_roi:.1%}")
+    print(f"[*] Ngưỡng đè vỉa hè  : {checker.threshold:.1%}")
+    print(f"[*] Bộ lọc thời gian  : {verifier.confirm_seconds:g}s (dự phòng {verifier.confirm_frames} frames) | Cooldown: {verifier.cooldown_seconds:g}s")
     print("-" * 78)
-
-    tracker = build_tracker_from_settings(
-        cfg,
-        model_path=model_path,
-        conf_threshold=args.conf,
-        imgsz=imgsz,
-        roi_polygons=roi_manager.polygons,
-    )
-    checker = build_checker_from_settings(cfg, overlap_threshold=overlap_thres)
-    allow_moving = getattr(args, "allow_moving", False)
-    require_stationary = False if allow_moving else cfg_motion.get("enabled", cfg_temporal.get("require_stationary", True))
-    max_disp = args.max_displacement if getattr(args, "max_displacement", None) is not None else float(cfg_motion.get("max_displacement_pixels", cfg_temporal.get("max_displacement_pixels", 40.0)))
-    min_avg_conf = args.min_avg_conf if getattr(args, "min_avg_conf", None) is not None else float(cfg_temporal.get("min_avg_confidence", 0.40))
-
-    verifier = build_verifier_from_settings(
-        cfg,
-        confirm_frames=confirm_frames,
-        confirm_seconds=confirm_seconds,
-        cooldown_seconds=cooldown_sec,
-        min_avg_confidence=min_avg_conf,
-        require_stationary=require_stationary,
-        max_displacement_pixels=max_disp,
-    )
-    cfg_evidence = cfg.get("evidence", {})
-    ev_dir = args.evidence_dir or cfg_evidence.get("base_dir", "artifacts/evidence")
-    evidence_saver = EvidenceSaver(
-        base_dir=ev_dir,
-        save_crop=cfg_evidence.get("save_crop", True),
-        save_full=cfg_evidence.get("save_full", True),
-    )
-    db = ViolationDatabase(db_path=args.db)
 
     # 4. XỬ LÝ ẢNH TĨNH
     if is_image:
@@ -327,9 +264,8 @@ def run_monitor_mode(args):
     total_confirmed_events = 0
     fps_tracker = FPSTracker(alpha=0.15)
     stream_failed = False
-    cfg_camera = cfg.get("camera", {})
-    rec_delay = float(cfg_camera.get("reconnect_delay", 2.0))
-    max_ret = int(cfg_camera.get("max_retries", 10))
+    rec_delay = cfg["camera"]["reconnect_delay"]
+    max_ret = cfg["camera"]["max_retries"]
     try:
         reader = StreamReader(source=source, reconnect_delay=rec_delay, max_retries=max_ret, loop=loop_video)
         if is_live_stream and (reader.cap is None or not reader.cap.isOpened()):
@@ -543,7 +479,7 @@ def run_dashboard_mode(args):
     print(BANNER)
     print(">> ĐANG KHỞI ĐỘNG WEB DASHBOARD TRỰC QUAN...")
     from dashboard.web_app import run_dashboard
-    run_dashboard(port=args.port, db_path=getattr(args, "db", "data/surveillance.db"))
+    run_dashboard(port=args.port, cfg=settings_for_cli(args))
 
 
 def run_roi_mode(args):
@@ -570,21 +506,17 @@ def run_roi_mode(args):
         except Exception:
             pass
         from dashboard.web_app import run_dashboard
-        run_dashboard(port=port, initial_tab="roi", db_path=getattr(args, "db", "data/surveillance.db"))
+        run_dashboard(port=port, initial_tab="roi", cfg=settings_for_cli(args))
 
 
 def run_benchmark_mode(args):
     """Chế độ 4: Thực nghiệm & Đo đạc chỉ số (Benchmark & Latency Breakdown)."""
     print(BANNER)
     from evaluation import SystemBenchmark
-    from utils import load_settings, resolve_model_path
-    cfg = load_settings()
-    prefer_onnx = True if (getattr(args, "onnx", False) or getattr(args, "edge", False)) else None
-    bench_model = resolve_model_path(cfg, requested_model=args.model, prefer_onnx=prefer_onnx)
     bench = SystemBenchmark(
         source=args.source,
         config_path=args.config,
-        model_path=bench_model,
+        cfg=settings_for_cli(args),
         num_frames=args.max_frames if args.max_frames else 100
     )
     res = bench.run_benchmark(verbose=True)
@@ -592,7 +524,7 @@ def run_benchmark_mode(args):
     bench.export_markdown_report(res, output_file=report_file)
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(
         description="CCTV Sidewalk Signboard Surveillance System (Version 2.0)",
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -616,34 +548,32 @@ Ví dụ sử dụng:
                         help="Nguồn camera: Đường dẫn video, URL RTSP, số webcam (0, 1) hoặc ảnh tĩnh")
     parser.add_argument("--config", type=str, default=None,
                         help="Đường dẫn tệp cấu hình tọa độ vỉa hè JSON (Mặc định tự động chọn)")
-    parser.add_argument("--model", type=str, default="models/best.pt",
-                        help="Đường dẫn trọng số mô hình YOLO (mặc định: models/best.pt)")
+    parser.add_argument("--model", type=str, default=None,
+                        help="Đường dẫn trọng số cụ thể, được ưu tiên hơn --onnx và --edge")
     parser.add_argument("--conf", type=float, default=None,
-                        help="Ngưỡng tin cậy phát hiện biển hiệu (mặc định đọc từ settings.yaml: 0.25)")
+                        help="Ghi đè detector.conf_threshold")
     parser.add_argument("--overlap", type=float, default=None,
-                        help="Ngưỡng diện tích đè vỉa hè để kết luận vi phạm (mặc định đọc từ settings.yaml: 0.30)")
+                        help="Ghi đè spatial.overlap_threshold")
     parser.add_argument("--confirm-frames", type=int, default=None,
-                        help="Số frames liên tiếp vi phạm để xác nhận (mặc định đọc từ settings.yaml: 20)")
+                        help="Số khung dự phòng nếu không có thời gian quan sát")
     parser.add_argument("--cooldown", type=float, default=None,
-                        help="Thời gian cooldown cảnh báo lại cùng 1 vật thể (mặc định đọc từ settings.yaml: 60.0)")
+                        help="Ghi đè temporal.cooldown_seconds")
     parser.add_argument("--max-frames", type=int, default=None,
                         help="Giới hạn số frames chạy (dùng cho đo đạc hiệu năng benchmark hoặc test)")
     parser.add_argument("--report", type=str, default="artifacts/evaluation/benchmark_report.md",
                         help="Đường dẫn file xuất báo cáo Markdown khi chạy benchmark")
-    parser.add_argument("--evidence-dir", type=str, default="artifacts/evidence",
-                        help="Thư mục lưu trữ hình ảnh bằng chứng (mặc định: artifacts/evidence)")
-    parser.add_argument("--db", type=str, default="data/surveillance.db",
-                        help="Đường dẫn tệp cơ sở dữ liệu SQLite (mặc định: data/surveillance.db)")
+    parser.add_argument("--evidence-dir", help="Ghi đè evidence.base_dir")
+    parser.add_argument("--db", help="Ghi đè database.db_path")
     parser.add_argument("--port", type=int, default=8501,
                         help="Cổng mở Web Dashboard (mặc định: 8501)")
     parser.add_argument("--edge", action="store_true",
-                        help="Kích hoạt hồ sơ tối ưu toàn diện cho Thiết bị biên (Edge Profile: ONNX + 640px + Skip 2 + Sync 24FPS)")
+                        help="Ưu tiên ONNX và đồng bộ nhịp video, giữ imgsz và frame_skip theo cấu hình")
     parser.add_argument("--onnx", action="store_true",
-                        help="Kích hoạt ONNX Runtime Engine CPU (tự động dùng models/best.onnx)")
+                        help="Ưu tiên detector.onnx_path khi có tệp ONNX")
     parser.add_argument("--imgsz", type=int, default=None,
-                        help="Kích thước cạnh ảnh chuẩn khi suy luận (mặc định: 640)")
+                        help="Ghi đè detector.imgsz")
     parser.add_argument("--skip-frames", type=int, default=None,
-                        help="Số frames bỏ qua giữa các lần infer (mặc định: 2, gợi ý: 1 hoặc 2)")
+                        help="Ghi đè performance.frame_skip. Benchmark luôn đo từng khung (0)")
     parser.add_argument("--sync-fps", action="store_true",
                         help="Khóa nhịp FPS thời gian thực chuẩn 1.0x (tiết kiệm CPU, mặc định bật cho video)")
     parser.add_argument("--loop", action="store_true",
@@ -651,29 +581,34 @@ Ví dụ sử dụng:
     parser.add_argument("--no-sync", action="store_true",
                         help="Tắt khóa nhịp FPS để chạy hết công suất phần cứng (Benchmark mode)")
     parser.add_argument("--target-fps", type=float, default=None,
-                        help="Tốc độ FPS mục tiêu cho thiết bị biên (mặc định: 24.0)")
+                        help="Ghi đè performance.target_fps")
     parser.add_argument("--allow-moving", action="store_true",
                         help="Tắt bộ lọc đứng yên (cho phép bắt vi phạm ngay cả khi camera rung lắc/quay di động)")
     parser.add_argument("--max-displacement", type=float, default=None,
-                        help="Độ dời tâm tối đa (pixels) để coi là đứng yên (mặc định: 50.0, video quay tay có thể đặt 120-150)")
+                        help="Độ dời tâm tối đa theo pixel, lấy từ enhancements.motion_filter")
     parser.add_argument("--min-avg-conf", type=float, default=None,
-                        help="Ngưỡng tin cậy trung bình tối thiểu để CONFIRMED (mặc định: 0.40)")
+                        help="Ghi đè temporal.min_avg_confidence")
     parser.add_argument("--headless", action="store_true",
                         help="Chạy ở chế độ không mở cửa sổ giao diện OpenCV (cho server)")
     parser.add_argument("--opencv", action="store_true",
                         help="Dùng công cụ vẽ ROI bằng cửa sổ OpenCV cũ thay vì Web ROI Studio")
 
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
+    if args.mode == "benchmark" and args.skip_frames not in (None, 0):
+        parser.error("Benchmark đo từng khung, chỉ hỗ trợ --skip-frames 0")
     success = True
-    if args.mode == "monitor":
-        success = run_monitor_mode(args)
-    elif args.mode == "dashboard":
-        run_dashboard_mode(args)
-    elif args.mode == "roi":
-        run_roi_mode(args)
-    elif args.mode == "benchmark":
-        run_benchmark_mode(args)
+    try:
+        if args.mode == "monitor":
+            success = run_monitor_mode(args)
+        elif args.mode == "dashboard":
+            run_dashboard_mode(args)
+        elif args.mode == "roi":
+            run_roi_mode(args)
+        elif args.mode == "benchmark":
+            run_benchmark_mode(args)
+    except ConfigError as exc:
+        parser.error(f"Lỗi cấu hình - {exc}")
 
     if success is False:
         sys.exit(1)

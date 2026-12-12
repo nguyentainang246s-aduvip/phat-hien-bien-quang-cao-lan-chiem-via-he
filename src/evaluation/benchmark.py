@@ -10,10 +10,8 @@ import os
 import sys
 import time
 import platform
-import json
 import statistics
 import cv2
-import numpy as np
 
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
@@ -24,8 +22,8 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from camera import StreamReader
 from roi import ROIManager
+from utils.config_loader import pipeline_metadata
 from utils import (
-    FPSTracker,
     mask_source_url,
     load_settings,
     resolve_model_path,
@@ -48,8 +46,9 @@ class SystemBenchmark:
         self,
         source: str = None,
         config_path: str = None,
-        model_path: str = "models/best.pt",
-        num_frames: int = 100
+        model_path: str = None,
+        num_frames: int = 100,
+        cfg: dict = None,
     ):
         # 1. Xác định nguồn video (ưu tiên video có sẵn file ROI chuẩn hóa configs/roi_<slug>.json)
         if source is None:
@@ -94,14 +93,8 @@ class SystemBenchmark:
         else:
             self.config_path = config_path
 
-        if model_path and os.path.exists(model_path):
-            self.model_path = model_path
-        elif os.path.exists("models/best.onnx"):
-            self.model_path = "models/best.onnx"
-        elif os.path.exists("models/best.pt"):
-            self.model_path = "models/best.pt"
-        else:
-            self.model_path = "yolo26n.pt"
+        self.cfg = cfg if cfg is not None else load_settings()
+        self.model_path = resolve_model_path(self.cfg, model_path)
         self.num_frames = num_frames
 
     def get_hardware_info(self) -> dict:
@@ -172,9 +165,9 @@ class SystemBenchmark:
 
         try:
             import torch
-            if torch.cuda.is_available():
-                info["cuda_available"] = True
-                info["device_name"] = f"GPU: {torch.cuda.get_device_name(0)}"
+            info["cuda_available"] = torch.cuda.is_available()
+            if info["cuda_available"] and self.cfg["detector"]["device"].startswith("cuda"):
+                info["device_name"] = f"GPU: {torch.cuda.get_device_name(self.cfg['detector']['device'])}"
             else:
                 info["device_name"] = f"CPU: {cpu_name}"
         except Exception:
@@ -196,8 +189,9 @@ class SystemBenchmark:
             print("=" * 78)
 
         # Khởi tạo các module đồng bộ 100% chuẩn settings.yaml
-        cfg = load_settings()
-        reader = StreamReader(self.source)
+        cfg = self.cfg
+        reader = StreamReader(self.source, reconnect_delay=cfg["camera"]["reconnect_delay"],
+                              max_retries=cfg["camera"]["max_retries"])
         roi_mgr = ROIManager(self.config_path)
         roi_mgr.validate_resolution(reader.width, reader.height)
         tracker = build_tracker_from_settings(
@@ -293,6 +287,7 @@ class SystemBenchmark:
 
         results = {
             "hardware": hw,
+            "configuration": pipeline_metadata(tracker, checker, verifier, frame_skip=0),
             "source_info": {
                 "source": mask_source_url(self.source),
                 "resolution": f"{reader.width}x{reader.height}",
@@ -369,10 +364,11 @@ class SystemBenchmark:
         Tự động xuất báo cáo thực nghiệm định dạng Markdown chuẩn học thuật
         để nạp trực tiếp vào Chương 7 Báo cáo Đồ án tốt nghiệp.
         """
-        os.makedirs(os.path.dirname(output_file), exist_ok=True)
+        os.makedirs(os.path.dirname(output_file) or ".", exist_ok=True)
 
         hw = results["hardware"]
         src = results["source_info"]
+        run = results["configuration"]
         lat = results["latency_breakdown_ms"]
         fps = results["throughput_fps"]
         abl = results["ablation_study"]
@@ -394,6 +390,9 @@ Hệ thống được kiểm thử và đánh giá hiệu năng thực tế trê
 | **Bộ xử lý (CPU)** | {hw.get('cpu_name', hw['device_name'])} |
 | **Bộ nhớ RAM** | {hw.get('ram', 'N/A')} |
 | **Thiết bị xử lý (Device)** | {hw['device_name']} |
+| **Mô hình và runtime** | `{run['model']}` · {run['runtime']} · {run['device']} |
+| **Tham số đo** | imgsz={run['imgsz']}, frame_skip={run['frame_skip']}, conf={run['conf_threshold']}, overlap={run['overlap_threshold']} |
+| **ByteTrack** | `{run['tracker_config']}` |
 | **Nguồn dữ liệu thực nghiệm** | {mask_source_url(src['source'])} ({src['resolution']}, FPS gốc: {src['stream_fps']:.1f}) |
 | **Số lượng khung hình đánh giá** | {src['frames_evaluated']} frames |
 
@@ -466,7 +465,7 @@ def main():
     parser = argparse.ArgumentParser(description="System Evaluation & Benchmark Tool (Thesis Chapter 7)")
     parser.add_argument("--source", type=str, default=None, help="Nguồn video để benchmark")
     parser.add_argument("--config", type=str, default=None, help="File cấu hình ROI")
-    parser.add_argument("--model", type=str, default="models/best.pt", help="Trọng số model")
+    parser.add_argument("--model", default=None, help="Trọng số cụ thể, mặc định chọn theo settings.yaml")
     parser.add_argument("--frames", type=int, default=100, help="Số khung hình đo đạc (mặc định: 100)")
     parser.add_argument("--report", type=str, default="artifacts/evaluation/benchmark_report.md", help="File xuất báo cáo Markdown")
     args = parser.parse_args()

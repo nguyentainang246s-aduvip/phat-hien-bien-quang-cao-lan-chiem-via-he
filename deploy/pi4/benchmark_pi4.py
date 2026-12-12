@@ -7,7 +7,7 @@ Công cụ đo kiểm phần cứng thực tế trên Raspberry Pi 4 (ARM64):
   - Thông lượng hiệu dụng (FPS) và độ trễ AI+Tracker (mean / p50 / p95 ms)
   - Mức tải CPU (%) và bộ nhớ RAM tiến trình (RSS MB)
   - Nhiệt độ SoC (°C qua vcgencmd / thermal_zone0) và cờ điều tiết xung nhịp (get_throttled)
-  - Đánh giá 3 hồ sơ Edge (640/skip=2, 640/skip=11, 960/skip=11) đồng bộ settings.yaml
+- Ba hồ sơ theo cấu hình chuẩn, mức bỏ khung Pi 4 và độ phân giải xác nhận.
 
 Cách chạy trên Raspberry Pi 4:
     .venv/bin/python deploy/pi4/benchmark_pi4.py
@@ -38,10 +38,9 @@ if SRC_DIR not in sys.path:
     sys.path.insert(0, SRC_DIR)
 
 from roi.roi_manager import ROIManager
-from evidence.saver import EvidenceSaver
 from tracking.verifier import TrackState
 from utils.config_loader import (
-    load_settings,
+    load_settings, build_evidence_from_settings, pipeline_metadata, model_runtime,
     resolve_model_path,
     build_tracker_from_settings,
     build_checker_from_settings,
@@ -144,7 +143,7 @@ def benchmark_profile(
     confirmed_alerts = 0
 
     with tempfile.TemporaryDirectory(prefix="pi4_bench_ev_") as tmp_ev_dir:
-        saver = EvidenceSaver(base_dir=tmp_ev_dir, save_crop=True, save_full=True, save_raw=True)
+        saver = build_evidence_from_settings(cfg, base_dir=tmp_ev_dir)
         t0 = time.perf_counter()
         f_idx = 0
 
@@ -202,6 +201,7 @@ def benchmark_profile(
 
     return {
         "profile_name": name,
+        "configuration": pipeline_metadata(tracker, checker, verifier, frame_skip),
         "imgsz": imgsz,
         "frame_skip": frame_skip,
         "target_infer_hz": round(eff_fps, 2),
@@ -235,7 +235,7 @@ def export_markdown(report: dict, md_path: str):
         f.write(f"> **Thời điểm đo:** {report['timestamp']}  \n")
         f.write(f"> **Thiết bị đo thực tế:** `{host['board_model']}` (`{host['machine']}`, {host['cpu_cores']} nhân, RAM {host['ram_total_gb']} GB)  \n")
         f.write(f"> **Hệ điều hành / Python:** `{host['os_platform']}` / Python `{host['python_version']}`  \n")
-        f.write(f"> **Mô hình AI:** `{report['model_path']}` (ONNX Runtime CPU + Evidence 3 lớp + SHA-256)\n\n")
+        f.write(f"> **Mô hình AI:** `{report['model_path']}` ({report['runtime']}, {report['device']})\n\n")
 
         if not host["is_raspberry_pi"]:
             f.write("> [!WARNING]\n")
@@ -257,6 +257,17 @@ def export_markdown(report: dict, md_path: str):
         f.write("\n")
 
 
+def profile_specs(cfg):
+    size = cfg["detector"]["imgsz"]
+    high = cfg["enhancements"]["zero_retraining"]["confirm_imgsz"]
+    perf = cfg["performance"]
+    return [
+        ("Standard Edge", size, perf["frame_skip"]),
+        ("Pi 4", size, perf["pi4_frame_skip"]),
+        ("Pi 4 HighRes", high, perf["pi4_frame_skip"]),
+    ]
+
+
 def main():
     parser = argparse.ArgumentParser(description="Benchmark phần cứng thực tế cho Raspberry Pi 4 (ARM64)")
     parser.add_argument("--video", default="data/videos/videotesst2.mp4", help="Video đầu vào")
@@ -266,8 +277,8 @@ def main():
     args = parser.parse_args()
 
     os.chdir(ROOT_DIR)
-    cfg = load_settings("configs/settings.yaml")
-    model_path = resolve_model_path(cfg, prefer_onnx=True)
+    cfg = load_settings()
+    model_path = resolve_model_path(cfg)
     board_model = read_board_model()
     is_pi = is_raspberry_pi_host(board_model)
 
@@ -288,11 +299,7 @@ def main():
     print(f"Model: {model_path} | Video: {args.video} ({args.max_frames} frames)")
     print("=" * 72)
 
-    profiles_spec = [
-        ("Standard Edge (8 Hz)", 640, 2),
-        ("Pi 4 24/7 Recommended (2 Hz)", 640, 11),
-        ("Pi 4 Far-Sign HighRes (2 Hz)", 960, 11),
-    ]
+    profiles_spec = profile_specs(cfg)
     results = []
     for pname, imgsz, skip in profiles_spec:
         res = benchmark_profile(
@@ -315,6 +322,8 @@ def main():
     report = {
         "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
         "model_path": model_path,
+        "runtime": model_runtime(model_path),
+        "device": cfg["detector"]["device"],
         "video_path": args.video,
         "roi_path": args.roi,
         "host": host_info,

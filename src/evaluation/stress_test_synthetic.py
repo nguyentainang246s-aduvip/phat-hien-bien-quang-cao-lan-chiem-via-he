@@ -36,7 +36,7 @@ if SRC_DIR not in sys.path:
 from roi.roi_manager import ROIManager
 from tracking.verifier import TrackState
 from utils.config_loader import (
-    load_settings,
+    load_settings, pipeline_metadata,
     resolve_model_path,
     build_tracker_from_settings,
     build_checker_from_settings,
@@ -77,10 +77,10 @@ def _sha256_file(path: str) -> str:
 
 
 def run_synthetic_stress_test() -> dict:
-    cfg = load_settings("configs/settings.yaml")
-    model_path = resolve_model_path(cfg, prefer_onnx=True)
-    frame_skip = int((cfg.get("performance") or {}).get("frame_skip", 2))
-    imgsz = int((cfg.get("detector") or {}).get("imgsz", 640))
+    cfg = load_settings()
+    model_path = resolve_model_path(cfg)
+    frame_skip = cfg["performance"]["frame_skip"]
+    imgsz = cfg["detector"]["imgsz"]
 
     videos_out = []
     all_tracker_ms = []
@@ -262,11 +262,8 @@ def run_synthetic_stress_test() -> dict:
             "hardware_cpu": platform.processor(),
             "platform": platform.platform(),
             "model_path": model_path,
-            "imgsz": imgsz,
-            "frame_skip": frame_skip,
-            "spatial_adaptive_enabled": bool(((cfg.get("enhancements") or {}).get("spatial_adaptive") or {}).get("enabled", True)),
-            "confirm_seconds": float((cfg.get("temporal") or {}).get("confirm_seconds", 3.0)),
-            "spatial_cooldown_radius_px": float((cfg.get("temporal") or {}).get("spatial_cooldown_radius", 50.0)),
+            **pipeline_metadata(tracker, checker, verifier, frame_skip),
+            "spatial_cooldown_radius_px": verifier.spatial_cooldown_radius,
         },
         "aggregate": {
             "num_videos": len(videos_out),
@@ -314,7 +311,7 @@ def _export_markdown_report(data: dict, out_path: str):
         f.write("| Chỉ số Stress-Test | Giá trị đo được | Ghi chú kỹ thuật |\n")
         f.write("| :--- | :---: | :--- |\n")
         f.write(f"| **Quy mô tập mô phỏng** | **{agg['num_videos']} videos ({agg['total_frames']} frames / {agg['total_duration_sec']}s)** | 1280x720 @ 24 FPS, gồm 2 video Multi-ROI 2 bên vỉa hè |\n")
-        f.write(f"| **Thông lượng Pipeline CPU** | **{agg['throughput_fps_min']} – {agg['throughput_fps_max']} FPS** | CPU `{meta['hardware_cpu']}` (`ONNX Runtime`, `frame_skip={meta['frame_skip']}`) |\n")
+        f.write(f"| **Thông lượng Pipeline** | **{agg['throughput_fps_min']} – {agg['throughput_fps_max']} FPS** | {meta['runtime']} · {meta['device']} · frame_skip={meta['frame_skip']} |\n")
         f.write(f"| **Độ trễ AI + ByteTrack (Mean / p50)** | **{agg['tracker_mean_ms']} ms / {agg['tracker_p50_ms']} ms** | Loại trừ frame khởi động đầu tiên |\n")
         f.write(f"| **Tổng số Track đạt `CONFIRMED`** | **{agg['total_confirmed_tracks']} tracks** | Bao gồm các track có ID-switch khi xe máy đi ngang che khuất |\n")
         f.write(f"| **Tổng số Hồ sơ Cảnh báo Duy nhất (`is_new_alert`)** | **{agg['total_unique_alerts_after_spatial_cooldown']} sự kiện** | Sau bộ lọc `Spatial Cooldown (R <= {meta['spatial_cooldown_radius_px']:.0f}px)` |\n")
@@ -348,11 +345,9 @@ def _export_markdown_report(data: dict, out_path: str):
 
         f.write("---\n\n")
         f.write("## 3. Kết Luận Kỹ Thuật Từ Stress-Test\n\n")
-        f.write(f"1. **Khả năng mở rộng Multi-ROI 2 bên vỉa hè:** Khi đồng thời giám sát cả 2 hành lang vỉa hè trái/phải với 5–12 biển hiệu trên cùng khung hình, pipeline ONNX vẫn duy trì tốc độ **{agg['throughput_fps_min']} – {agg['throughput_fps_max']} FPS** (vượt xa tốc độ luồng 24 FPS).\n")
-        f.write("2. **Kháng báo động giả từ mật độ giao thông cao & biển treo tầng 2:** Trong cả 3 kịch bản có xe tải thùng, ô tô, nhiều xe máy di chuyển sát mép hè và các biển mặt tiền cỡ lớn tầng 2 nằm ngoài đa giác ROI, hệ thống không sinh báo động giả từ phương tiện hay biển treo cao.\n")
-        f.write("3. **Hiệu quả thực tế của `Adaptive Spatial Cooldown` & Multi-Scale `640->960` (Zero-Retraining):**\n")
-        f.write("   - *Chặn trùng ID-switch (`videotest4`):* Khi xe máy đi ngang che khuất biển tĩnh dẫn đến ID-switch (Track `#9 -> #22`), bán kính thích ứng vẫn chặn sạch cảnh báo lặp (`10 tracks -> 9 cảnh báo duy nhất`), đồng thời Multi-Scale `960px` định kỳ giúp bắt thêm +1 biển nhỏ ở hậu cảnh xa so với bản `640px` đơn thuần (`8 -> 9` cảnh báo).\n")
-        f.write("   - *Bảo toàn 2 biển cạnh nhau ở hậu cảnh xa (`videotest5`):* Nhờ co giãn bán kính theo kích thước box (`clamp(0.45 * box_width, 18, 60)`), 2 biển sát cạnh nhau (`Track #2` và `#3`, tâm cách ~`40.5px`) không còn bị gộp nhầm như bán kính cố định `50px` cũ -> đạt trọn vẹn **5/5 cảnh báo duy nhất**.\n")
+        f.write(f"1. Với {meta['runtime']} và frame_skip={meta['frame_skip']}, thông lượng đạt {agg['throughput_fps_min']} – {agg['throughput_fps_max']} FPS.\n")
+        f.write(f"2. Đa phân giải={meta['enable_multiscale_confirm']}, kích thước cơ sở {meta['imgsz']} px, kích thước xác nhận {meta['confirm_imgsz']} px.\n")
+        f.write("3. Tập thử tải chưa có nhãn đối chiếu để kết luận tỷ lệ báo sai hoặc mức cải thiện của từng kỹ thuật.\n")
 
 
 if __name__ == "__main__":

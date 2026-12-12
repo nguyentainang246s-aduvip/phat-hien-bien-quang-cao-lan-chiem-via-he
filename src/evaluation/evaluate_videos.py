@@ -15,7 +15,6 @@ import platform
 import hashlib
 import cv2
 import numpy as np
-import yaml
 from math import sqrt
 
 if hasattr(sys.stdout, 'reconfigure'):
@@ -42,7 +41,7 @@ if sys_root not in sys.path:
 from tracking.verifier import TrackState
 from roi.roi_manager import ROIManager
 from utils.config_loader import (
-    load_settings,
+    load_settings, with_overrides, resolve_model_path, pipeline_metadata,
     build_tracker_from_settings,
     build_checker_from_settings,
     build_verifier_from_settings,
@@ -341,7 +340,7 @@ def compute_metrics_from_ground_truth(results_by_video: dict, gt_file: str):
 def evaluate_single_video(
     video_path: str,
     roi_config_path: str,
-    model_path: str = "models/best.onnx",
+    model_path: str = None,
     conf_threshold: float = None,
     overlap_threshold: float = None,
     confirm_frames: int = None,
@@ -349,25 +348,23 @@ def evaluate_single_video(
     frame_skip: int = None,
     crop_dir: str = "artifacts/evaluation/video_eval_crops",
     log_file_handle = None,
-    progress_callback = None
+    progress_callback = None,
+    cfg: dict = None,
 ):
     """Đánh giá 1 video cụ thể với timer đo đạc chính xác từng khâu."""
-    cfg = load_settings("configs/settings.yaml")
-
-    # Đọc chính xác khóa cấu hình từ settings.yaml (đồng bộ 100% với main.py & web_app.py)
-    det_cfg = cfg.get("detector") or cfg.get("detection", {})
-    spat_cfg = cfg.get("spatial") or cfg.get("spatial_checker", {})
-    temp_cfg = cfg.get("temporal") or cfg.get("temporal_verifier", {})
-    perf_cfg = cfg.get("performance", {})
-    mot_cfg = (cfg.get("enhancements") or {}).get("motion_filter") or {}
-
-    conf_threshold = conf_threshold if conf_threshold is not None else det_cfg.get("conf_threshold", 0.25)
-    overlap_threshold = overlap_threshold if overlap_threshold is not None else spat_cfg.get("overlap_threshold", 0.30)
-    confirm_frames = confirm_frames if confirm_frames is not None else temp_cfg.get("confirm_frames", 20)
-    confirm_seconds = confirm_seconds if confirm_seconds is not None else temp_cfg.get("confirm_seconds", 3.0)
-    frame_skip = frame_skip if frame_skip is not None else perf_cfg.get("frame_skip", 2)
-    min_avg_conf = temp_cfg.get("min_avg_confidence", 0.40)
-    max_disp = float(mot_cfg.get("max_displacement_pixels", temp_cfg.get("max_displacement_pixels", 40.0)))
+    cfg = with_overrides(
+        cfg if cfg is not None else load_settings(), conf=conf_threshold, overlap=overlap_threshold,
+        confirm_frames=confirm_frames, confirm_seconds=confirm_seconds, skip_frames=frame_skip,
+    )
+    model_path = resolve_model_path(cfg, model_path)
+    frame_skip = cfg["performance"]["frame_skip"]
+    det_cfg = cfg["detector"]
+    conf_threshold = det_cfg["conf_threshold"]
+    overlap_threshold = cfg["spatial"]["overlap_threshold"]
+    confirm_frames = cfg["temporal"]["confirm_frames"]
+    confirm_seconds = cfg["temporal"]["confirm_seconds"]
+    min_avg_conf = cfg["temporal"]["min_avg_confidence"]
+    max_disp = cfg["enhancements"]["motion_filter"]["max_displacement_pixels"]
 
     if not os.path.exists(video_path):
         err = f"[LOI] Khong tim thay video: {video_path}"
@@ -412,20 +409,12 @@ def evaluate_single_video(
     tracker = build_tracker_from_settings(
         cfg,
         model_path=model_path,
-        conf_threshold=conf_threshold,
-        imgsz=det_cfg.get("imgsz", 640),
         roi_polygons=roi_manager.polygons,
         effective_fps=effective_fps,
     )
-    checker = build_checker_from_settings(cfg, overlap_threshold=overlap_threshold)
-    verifier = build_verifier_from_settings(
-        cfg,
-        confirm_frames=confirm_frames,
-        confirm_seconds=confirm_seconds,
-        min_avg_confidence=min_avg_conf,
-        max_displacement_pixels=max_disp,
-        source_fps=effective_fps,
-    )
+    checker = build_checker_from_settings(cfg)
+    verifier = build_verifier_from_settings(cfg, source_fps=effective_fps)
+    run = pipeline_metadata(tracker, checker, verifier, frame_skip)
 
     video_basename = os.path.splitext(os.path.basename(video_path))[0].replace(" ", "_")
     video_crop_dir = os.path.join(crop_dir, video_basename)
@@ -588,7 +577,7 @@ def evaluate_single_video(
         f"\n[DONE] DA XU LY XONG {frame_idx}/{total_frames} FRAMES ({frame_idx/fps:.1f}s)\n"
         f"[THONG LUONG] Pipeline Throughput: {avg_fps:.1f} FPS (Tong thoi gian: {total_time:.3f}s)\n"
         f"[DO TRE - LATENCY] (Khong tinh frame khoi dong dau tien: {latency_stats['warmup_frame_ms']} ms):\n"
-        f"   - AI Detection + ByteTrack (640x640 ONNX CPU): "
+        f"   - AI Detection + ByteTrack (imgsz={det_cfg['imgsz']}, {run['runtime']}, {run['device']}): "
         f"Mean = {latency_stats['tracker_mean_ms']} ms | p50 = {latency_stats['tracker_p50_ms']} ms | p95 = {latency_stats['tracker_p95_ms']} ms\n"
         f"   - Spatial Check + Verifier (Python):           "
         f"Mean = {latency_stats['verifier_mean_ms']} ms | p50 = {latency_stats['verifier_p50_ms']} ms | p95 = {latency_stats['verifier_p95_ms']} ms\n"
@@ -639,6 +628,7 @@ def evaluate_single_video(
         log_file_handle.write(summary_str + "\n")
 
     return {
+        "configuration": run,
         "video_path": video_path,
         "video_basename": video_basename,
         "roi_config_path": roi_config_path,
@@ -655,8 +645,10 @@ def evaluate_single_video(
     }
 
 
-def run_full_evaluation(progress_callback=None, custom_logger=None):
-    print(f"[*] Bat dau thuc thi kiem dinh toan dien he thong tu dong tu Ground Truth...")
+def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
+    cfg = cfg if cfg is not None else load_settings()
+    model = resolve_model_path(cfg)
+    print("[*] Bat dau thuc thi kiem dinh toan dien he thong tu dong tu Ground Truth...")
     with open(LOG_FILE, "w", encoding="utf-8") as log_f:
         class _CombinedLogger:
             def __init__(self, f_h, c_h):
@@ -693,13 +685,15 @@ def run_full_evaluation(progress_callback=None, custom_logger=None):
                 if progress_callback:
                     pct = int(((v_idx + (f_idx / max(1, f_total))) / len(videos_to_eval_b)) * 95)
                     progress_callback(pct, vid_key, f_idx, f_total, fps_val)
-            res = evaluate_single_video(vid_path, roi_path, log_file_handle=logger, progress_callback=_sub_cb)
+            res = evaluate_single_video(vid_path, roi_path, model_path=model, cfg=cfg,
+                                        log_file_handle=logger, progress_callback=_sub_cb)
             if res:
                 results_dict_b[vid_key] = res
 
         # 2. Chay danh gia Version A (Baseline - ROI hep ban dau cho Video 1) de tai lap 100%
         logger.write(f"\n[VERSION A REPRODUCIBILITY] Chay lai Video 1 voi ROI cu (configs/roi_video_test_version_a.json)...\n")
-        res_v1_a = evaluate_single_video("data/videos/video test.mp4", "configs/roi_video_test_version_a.json", log_file_handle=logger)
+        res_v1_a = evaluate_single_video("data/videos/video test.mp4", "configs/roi_video_test_version_a.json",
+                                         model_path=model, cfg=cfg, log_file_handle=logger)
         results_dict_a = {
             "video_test": res_v1_a,
             "videotesst2": results_dict_b.get("videotesst2"),
@@ -749,7 +743,7 @@ def run_full_evaluation(progress_callback=None, custom_logger=None):
             logger.write(f"\n[STABILITY TRIAL {t_idx}/3] Chay lap toan bo 3 video thuc dia...\n")
             t_res = {}
             for vid_key, vid_path, roi_path in videos_to_eval_b:
-                r = evaluate_single_video(vid_path, roi_path, log_file_handle=logger)
+                r = evaluate_single_video(vid_path, roi_path, model_path=model, cfg=cfg, log_file_handle=logger)
                 if r:
                     t_res[vid_key] = r
             t_metrics = compute_metrics_from_ground_truth(t_res, GROUND_TRUTH_FILE)
@@ -822,11 +816,10 @@ def run_full_evaluation(progress_callback=None, custom_logger=None):
             "configs/roi_video_test_version_c.json": compute_file_sha256("configs/roi_video_test_version_c.json"),
         }
 
-        _cfg_live = load_settings("configs/settings.yaml")
-        _mot_live = (_cfg_live.get("enhancements") or {}).get("motion_filter") or {}
-        _temp_live = _cfg_live.get("temporal") or {}
-        _actual_max_disp = float(_mot_live.get("max_displacement_pixels", _temp_live.get("max_displacement_pixels", 40.0)))
-        _actual_trk_cfg = (_cfg_live.get("tracking") or {}).get("tracker_config", "configs/bytetrack_custom.yaml")
+        run = next(iter(results_dict_b.values()))["configuration"]
+        stride = run["frame_skip"] + 1
+        for path in ("configs/settings.yaml", run["tracker_config"], run["model"]):
+            tracked_hashes[path] = compute_file_sha256(path)
 
         eval_json_data = {
             "metadata": {
@@ -846,22 +839,7 @@ def run_full_evaluation(progress_callback=None, custom_logger=None):
                 "fines_vnd": "2-3 triệu đồng (cá nhân), 4-6 triệu đồng (tổ chức)",
                 "system_classification": "Hệ thống Hỗ trợ Ra Quyết định (Decision Support System - Human-in-the-Loop)"
             },
-            "configuration": {
-                "model": "models/best.onnx",
-                "architecture": "YOLO26n (End-to-End NMS-Free, Dynamic Shape)",
-                "runtime": (lambda: f"ONNX Runtime {getattr(__import__('onnxruntime'), '__version__', '1.30')} (CPU AVX2)")(),
-                "tracker_config": _actual_trk_cfg,
-                "imgsz": 640,
-                "conf_threshold": 0.25,
-                "overlap_threshold": 0.30,
-                "confirm_seconds": 3.0,
-                "frame_skip": 2,
-                "require_stationary": True,
-                "max_displacement_pixels": _actual_max_disp,
-                "min_avg_confidence": 0.40,
-                "spatial_adaptive_enabled": bool(((_cfg_live.get("enhancements") or {}).get("spatial_adaptive") or {}).get("enabled", True)),
-                "hysteresis_coasting_enabled": bool(((_cfg_live.get("enhancements") or {}).get("hysteresis_tracking") or {}).get("enable_coasting", True)),
-            },
+            "configuration": run,
             "metrics_version_b_official": {
                 "description": "Phiên bản B (Chính thức - Vùng ROI 8 đỉnh chuẩn hóa bao phủ đúng mặt cắt vỉa hè thực tế)",
                 "total_tracks": metrics_b["total_tracks"],
@@ -881,7 +859,7 @@ def run_full_evaluation(progress_callback=None, custom_logger=None):
                 "pipeline_throughput_fps_max": round(max(all_fps), 1),
                 "pipeline_steady_state_fps_min": round(min(all_steady_fps), 1),
                 "pipeline_steady_state_fps_max": round(max(all_steady_fps), 1),
-                "estimated_inference_rate_hz": f"~{min(all_fps)/3:.1f} - {max(all_fps)/3:.1f} Hz",
+                "estimated_inference_rate_hz": f"~{min(all_fps)/stride:.1f} - {max(all_fps)/stride:.1f} Hz",
                 "measured_tracker_mean_ms": round(float(np.mean(all_tracker_lat)), 2),
                 "measured_inferred_frame_mean_ms": round(float(np.mean(all_infer_lat)), 2),
                 "item_evaluations": metrics_b.get("item_evaluations", [])
@@ -973,15 +951,10 @@ def run_full_evaluation(progress_callback=None, custom_logger=None):
             mf.write(f"| Thông số | Giá trị thực nghiệm | Ghi chú kỹ thuật |\n")
             mf.write(f"| :--- | :--- | :--- |\n")
             mf.write(f"| **Hệ thống thử nghiệm** | CPU {platform.processor()} ({platform.platform()}) | Tối ưu hóa suy luận trên CPU phổ thông |\n")
-            try:
-                import onnxruntime as _ort
-                _ort_v = _ort.__version__
-            except Exception:
-                _ort_v = '1.30'
-            mf.write(f"| **Engine suy luận AI** | ONNX Runtime {_ort_v} (CPU AVX2 ExecutionProvider) | `models/best.onnx` (YOLO26n E2E FP32, Imgsz: 640px) |\n")
-            mf.write(f"| **Thuật toán bám vết** | ByteTrack (`{_actual_trk_cfg}`) + Hysteresis & Spatial Adaptive | Đồng bộ 100% cấu hình `configs/settings.yaml` |\n")
-            mf.write(f"| **Quy tắc hình học không gian** | Overlap $\\ge 30\\%$ + Tiếp đất chân đế 3 điểm | Loại trừ biển treo trên cao |\n")
-            mf.write(f"| **Bộ lọc chuỗi thời gian** | `confirm_seconds = 3.0s` (cửa sổ trượt 1.0s $\\le {_actual_max_disp:.0f}\\text{{px}}$) | Chặn hộp ảo Coasting & loại trừ người bê biển |\n")
+            mf.write(f"| **Engine suy luận AI** | {run['runtime']} ({run['device']}) | `{run['model']}`, imgsz={run['imgsz']}, frame_skip={run['frame_skip']} |\n")
+            mf.write(f"| **Bám vết** | ByteTrack (`{run['tracker_config']}`) | conf={run['conf_threshold']}, kích hoạt={run['activation_conf']}, duy trì={run['retention_conf']} |\n")
+            mf.write(f"| **Quy tắc không gian** | Overlap ≥ {run['overlap_threshold']:.1%} | Kiểm tra tiếp đất={run['ground_contact_rule']} |\n")
+            mf.write(f"| **Bộ lọc thời gian** | confirm_seconds={run['confirm_seconds']}s, min_avg_confidence={run['min_avg_confidence']} | Đứng yên={run['require_stationary']}, cửa sổ={run['stationary_window_seconds']}s, độ dời={run['max_displacement_pixels']}px |\n")
             mf.write(f"| **Số video thực nghiệm** | **3 video clip CCTV đường phố Hà Nội (720 frames, 30.0s)** | Dữ liệu video thực tế ngoài đời |\n\n")
             mf.write("---\n\n")
 
@@ -1078,8 +1051,8 @@ def run_full_evaluation(progress_callback=None, custom_logger=None):
             mf.write(f"| **System F1-Score** | $2 \\cdot \\frac{{P \\cdot R}}{{P + R}}$ | {metrics_a['f1_score']*100:.2f}% | **{metrics_b['f1_score']*100:.2f}%** | Cân bằng điều hòa tối ưu |\n")
             mf.write(f"| **Cảnh báo sai trong mẫu** | FP / 30s | {metrics_a['false_positives']} cảnh báo sai | **{metrics_b['false_positives']} cảnh báo sai / 30s** | Không ngoại suy ra giờ trên mẫu 30s |\n")
             mf.write(f"| **Thông lượng Pipeline** | Throughput | {min(all_fps):.1f} – {max(all_fps):.1f} FPS | **{min(all_fps):.1f} – {max(all_fps):.1f} FPS** | Ổn định: {min(all_steady_fps):.1f} – {max(all_steady_fps):.1f} FPS |\n")
-            mf.write(f"| **Tần suất suy luận ước tính** | Thông lượng / 3 | ~{min(all_fps)/3:.1f} – {max(all_fps)/3:.1f} Hz | **~{min(all_fps)/3:.1f} – {max(all_fps)/3:.1f} Hz** | Tần suất chạy mô hình AI trên CPU AVX2 |\n")
-            mf.write(f"| **Độ trễ suy luận AI (Latency)** | Timer đo trực tiếp (p50) | {float(np.median(all_tracker_lat)):.1f} ms | **{float(np.median(all_tracker_lat)):.1f} ms** | Trung vị thời gian infer YOLO26n ONNX (Mean: {float(np.mean(all_tracker_lat)):.1f} ms; loại trừ frame khởi động) |\n\n")
+            mf.write(f"| **Tần suất suy luận ước tính** | Thông lượng / {stride} | ~{min(all_fps)/stride:.1f} – {max(all_fps)/stride:.1f} Hz | **~{min(all_fps)/stride:.1f} – {max(all_fps)/stride:.1f} Hz** | {run['runtime']} |\n")
+            mf.write(f"| **Độ trễ suy luận AI (Latency)** | Timer đo trực tiếp (p50) | {float(np.median(all_tracker_lat)):.1f} ms | **{float(np.median(all_tracker_lat)):.1f} ms** | Trung vị các giá trị trung bình của từng video, loại trừ khung khởi động |\n\n")
 
             mf.write("---\n\n")
 
@@ -1139,7 +1112,7 @@ def run_full_evaluation(progress_callback=None, custom_logger=None):
         return eval_json_data
 
 
-def run_single_video_eval_named(video_filename: str, progress_callback=None, custom_logger=None):
+def run_single_video_eval_named(video_filename: str, progress_callback=None, custom_logger=None, cfg=None):
     """Đánh giá 1 video cụ thể theo tên file và trả về kết quả chi tiết kèm đối chiếu Ground Truth."""
     video_dir = "data/videos"
     config_dir = "configs"
@@ -1168,7 +1141,7 @@ def run_single_video_eval_named(video_filename: str, progress_callback=None, cus
         video_path=video_path,
         roi_config_path=roi_path,
         log_file_handle=custom_logger,
-        progress_callback=progress_callback
+        progress_callback=progress_callback, cfg=cfg
     )
     if not res:
         return {"error": "Lỗi trong quá trình chạy đánh giá video."}

@@ -1,0 +1,471 @@
+NHẬT KÝ MỤC 01 | Mô phỏng trên CPU | Bản trích nguyên văn, thay đường dẫn tuyệt đối của máy. Các diễn giải tự sinh được thẩm định riêng trong báo cáo.
+===== steps.txt =====
+pytest exit=0 seconds=30.93
+eval exit=0 seconds=49.64
+stress exit=0 seconds=16.8
+bench_pt exit=0 seconds=12.36
+bench_onnx exit=0 seconds=9.08
+monitor_video_test exit=0 seconds=10.49
+monitor_videotesst2 exit=0 seconds=7.82
+monitor_video_test3 exit=0 seconds=8.32
+snapshot exit=0 seconds=3.95
+
+===== pytest.log =====
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.1.1, pluggy-1.6.0 -- <PROJECT>\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: <TEMP>
+configfile: pytest.ini
+plugins: anyio-4.15.1
+collecting ... collected 34 items
+
+tests/test_audit_regressions.py::test_coasted_boxes_never_trigger_false_confirmed[8.0] PASSED [  2%]
+tests/test_audit_regressions.py::test_coasted_boxes_never_trigger_false_confirmed[2.0] PASSED [  5%]
+tests/test_audit_regressions.py::test_tracker_24_7_garbage_collection_and_coast_decay PASSED [  8%]
+tests/test_audit_regressions.py::test_effective_fps_scaling_for_low_rate_edge_inference PASSED [ 11%]
+tests/test_audit_regressions.py::test_unified_config_loader_consistency PASSED [ 14%]
+tests/test_audit_regressions.py::test_roi_resolution_scaling_updates_shared_polygon_reference PASSED [ 17%]
+tests/test_audit_regressions.py::test_evidence_raw_frame_and_sha256_integrity_verification PASSED [ 20%]
+tests/test_audit_regressions.py::test_database_dedup_across_midnight_and_stream_exponential_backoff PASSED [ 23%]
+tests/test_audit_regressions.py::test_webapp_json_body_guard_blocks_oversized_and_invalid_payloads PASSED [ 26%]
+tests/test_audit_regressions.py::test_webapp_officer_pin_guard PASSED    [ 29%]
+tests/test_audit_regressions.py::test_temporal_box_smoothing_and_lowlight_clahe_and_multiscale PASSED [ 32%]
+tests/test_audit_regressions.py::test_adaptive_spatial_cooldown_preserves_adjacent_distant_signs PASSED [ 35%]
+tests/test_audit_regressions.py::test_rbac_users_scrypt_auth_and_audit_logs PASSED [ 38%]
+tests/test_benchmark.py::TestSystemBenchmark::test_export_report PASSED  [ 41%]
+tests/test_benchmark.py::TestSystemBenchmark::test_hardware_info PASSED  [ 44%]
+tests/test_benchmark.py::TestSystemBenchmark::test_run_benchmark PASSED  [ 47%]
+tests/test_database.py::test_violation_database PASSED                   [ 50%]
+tests/test_enhancements_pipeline.py::test_motion_filter_stationary PASSED [ 52%]
+tests/test_enhancements_pipeline.py::test_motion_filter_moving_vehicle PASSED [ 55%]
+tests/test_enhancements_pipeline.py::test_spatial_adaptive_logic PASSED  [ 58%]
+tests/test_enhancements_pipeline.py::test_combined_temporal_moving_rejection PASSED [ 61%]
+tests/test_enhancements_pipeline.py::test_combined_stationary_confirmation PASSED [ 64%]
+tests/test_evidence_saver.py::test_evidence_saver PASSED                 [ 67%]
+tests/test_main_cli.py::TestMainCLI::test_main_help PASSED               [ 70%]
+tests/test_main_cli.py::TestMainCLI::test_main_invalid_source PASSED     [ 73%]
+tests/test_main_cli.py::TestMainCLI::test_main_live_stream_masked_password PASSED [ 76%]
+tests/test_main_cli.py::TestMainCLI::test_main_live_stream_missing_roi PASSED [ 79%]
+tests/test_main_cli.py::TestMainCLI::test_main_monitor_image_headless SKIPPED [ 82%]
+tests/test_main_cli.py::TestMainCLI::test_main_monitor_video_max_frames PASSED [ 85%]
+tests/test_modules.py::test_all_modules PASSED                           [ 88%]
+tests/test_stream_reader.py::test_stream_reader PASSED                   [ 91%]
+tests/test_temporal_verifier.py::test_temporal_verifier PASSED           [ 94%]
+tests/test_tracker.py::test_object_tracker PASSED                        [ 97%]
+tests/test_violation_checker.py::test_scenarios PASSED                   [100%]
+
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_main_cli.py:26: Image not found: data/images/Duck-ai-image-2026-09-14-09-20 (1).jpeg
+======================= 33 passed, 1 skipped in 29.25s ========================
+
+===== bench_pt.log =====
+==============================================================================
+ BẮT ĐẦU ĐO ĐẠC HIỆU NĂNG THỰC NGHIỆM (SYSTEM BENCHMARK)
+   • Nguồn kiểm thử     : data/videos\video test.mp4
+   • Cấu hình ROI       : configs\roi_video_test.json
+   • Mô hình AI         : models/best.pt
+   • Số khung hình đo   : 100 frames
+==============================================================================
+[CAMERA STREAM] Đang kết nối nguồn: data/videos\video test.mp4...
+[+] Kết nối camera thành công (1280x720, 24.0 FPS)
+[ROI OK] Resolution frame (1280x720) khop chinh xac voi config. Khong can co gian.
+[OBJECT TRACKER] Nạp mô hình: models/best.pt | Thuật toán: configs/bytetrack_custom.yaml
+  • Hysteresis: Activation=0.22 | Retention=0.08
+  • Anti-Flicker: Coasting=True (16f) | Stitching=True (180f)
+  • Spatial Adaptive: Inside=0.20 | Outside=0.45
+[OK] Đã giải phóng tài nguyên camera.
+
+==============================================================================
+ BẢNG TỔNG HỢP HIỆU NĂNG THỰC NGHIỆM (BENCHMARK SUMMARY)
+==============================================================================
+1. Thiết bị kiểm thử    : CPU: Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz | Python 3.12.10
+2. Độ phân giải video   : 1280x720 | FPS camera gốc: 24.0
+3. Tốc độ hệ thống (FPS): 18.0 FPS (Min: 8.6, Max: 22.0)
+   -> Đánh giá thời gian thực: [ĐẠT CHUẨN REALTIME]
+------------------------------------------------------------------------------
+4. Phân rã độ trễ (Latency Breakdown):
+   • Đọc khung hình (Camera/Video Read) :   2.14 ms
+   • AI YOLO26n + ByteTrack Tracker     :  49.17 ms  <-- Thành phần chiếm tải chính
+   • Phán quyết hình học (Spatial Check):   1.38 ms
+   • Bộ lọc thời gian (Temporal Verifier):   0.77 ms
+   • Vẽ trực quan (Render Overlay)      :   2.10 ms
+   => TỔNG ĐỘ TRỄ KHUNG HÌNH (Latency)  :  55.56 ms (±12.73 ms)
+------------------------------------------------------------------------------
+5. Nghiên cứu bóc tách thành phần (Ablation Study - Temporal Verification):
+   • Cảnh báo thô từng frame (No Temporal) : 439 lần (dễ bị spam/báo giả)
+   • Cảnh báo chốt sau 20 frames (3.0s) (Proposed): 4 sự kiện xác thực
+   => Tỷ lệ giảm thiểu và loại trừ báo động giả/spam   : 99.1%
+==============================================================================
+
+[+] ĐÃ XUẤT BÁO CÁO THỰC NGHIỆM RA FILE: artifacts/evaluation/bench_pt.md
+
+===== bench_onnx.log =====
+
+==============================================================================
+   ____ ____ _______     __  ____  _     _                 _ _                 
+  / ___/ ___|_   _\ \   / / / ___|(_) __| | _____      ____| | | __ ___  _ __   
+ | |  | |     | |  \ \ / /  \___ \| |/ _` |/ _ \ \ /\ / / _` | |/ // _ \| '_ \  
+ | |__| |___  | |   \ V /    ___) | | (_| |  __/\ V  V / (_| |   <| (_) | | | | 
+  \____\____| |_|    \_/    |____/|_|\__,_|\___| \_/\_/ \__,_|_|\_\\___/|_| |_| 
+                                                                               
+   HỆ THỐNG GIÁM SÁT & XỬ LÝ BIỂN QUẢNG CÁO LẤN CHIẾM VỈA HÈ QUA CAMERA CCTV
+   Phiên bản: 2.0 (Hệ thống điều hành thống nhất - Unified Architecture)
+==============================================================================
+
+==============================================================================
+ BẮT ĐẦU ĐO ĐẠC HIỆU NĂNG THỰC NGHIỆM (SYSTEM BENCHMARK)
+   • Nguồn kiểm thử     : data/videos\video test.mp4
+   • Cấu hình ROI       : configs\roi_video_test.json
+   • Mô hình AI         : models/best.onnx
+   • Số khung hình đo   : 100 frames
+==============================================================================
+[CAMERA STREAM] Đang kết nối nguồn: data/videos\video test.mp4...
+[+] Kết nối camera thành công (1280x720, 24.0 FPS)
+[ROI OK] Resolution frame (1280x720) khop chinh xac voi config. Khong can co gian.
+[OBJECT TRACKER] Nạp mô hình: models/best.onnx | Thuật toán: configs/bytetrack_custom.yaml
+  • Hysteresis: Activation=0.22 | Retention=0.08
+  • Anti-Flicker: Coasting=True (16f) | Stitching=True (180f)
+  • Spatial Adaptive: Inside=0.20 | Outside=0.45
+Loading models/best.onnx for ONNX Runtime inference...
+Using ONNX Runtime 1.30.0 with CPUExecutionProvider
+Loading models/best.onnx for ONNX Runtime inference...
+Using ONNX Runtime 1.30.0 with CPUExecutionProvider
+[OK] Đã giải phóng tài nguyên camera.
+
+==============================================================================
+ BẢNG TỔNG HỢP HIỆU NĂNG THỰC NGHIỆM (BENCHMARK SUMMARY)
+==============================================================================
+1. Thiết bị kiểm thử    : CPU: Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz | Python 3.12.10
+2. Độ phân giải video   : 1280x720 | FPS camera gốc: 24.0
+3. Tốc độ hệ thống (FPS): 25.3 FPS (Min: 11.7, Max: 30.3)
+   -> Đánh giá thời gian thực: [ĐẠT CHUẨN REALTIME]
+------------------------------------------------------------------------------
+4. Phân rã độ trễ (Latency Breakdown):
+   • Đọc khung hình (Camera/Video Read) :   2.43 ms
+   • AI YOLO26n + ByteTrack Tracker     :  32.75 ms  <-- Thành phần chiếm tải chính
+   • Phán quyết hình học (Spatial Check):   1.36 ms
+   • Bộ lọc thời gian (Temporal Verifier):   0.78 ms
+   • Vẽ trực quan (Render Overlay)      :   2.21 ms
+   => TỔNG ĐỘ TRỄ KHUNG HÌNH (Latency)  :  39.53 ms (±9.72 ms)
+------------------------------------------------------------------------------
+5. Nghiên cứu bóc tách thành phần (Ablation Study - Temporal Verification):
+   • Cảnh báo thô từng frame (No Temporal) : 439 lần (dễ bị spam/báo giả)
+   • Cảnh báo chốt sau 20 frames (3.0s) (Proposed): 4 sự kiện xác thực
+   => Tỷ lệ giảm thiểu và loại trừ báo động giả/spam   : 99.1%
+==============================================================================
+
+[+] ĐÃ XUẤT BÁO CÁO THỰC NGHIỆM RA FILE: artifacts/evaluation/bench_onnx.md
+
+===== stress.log =====
+[ROI OK] Resolution frame (1280x720) khop chinh xac voi config. Khong can co gian.
+[OBJECT TRACKER] Nạp mô hình: models/best.onnx | Thuật toán: configs/bytetrack_custom.yaml
+  • Hysteresis: Activation=0.22 | Retention=0.08
+  • Anti-Flicker: Coasting=True (16f) | Stitching=True (180f)
+  • Spatial Adaptive: Inside=0.20 | Outside=0.45
+Loading models/best.onnx for ONNX Runtime inference...
+Using ONNX Runtime 1.30.0 with CPUExecutionProvider
+Loading models/best.onnx for ONNX Runtime inference...
+Using ONNX Runtime 1.30.0 with CPUExecutionProvider
+[STRESS-TEST] videotest4: 55.8 FPS | AI+Track mean=39.78ms | ROI=2 vùng | Confirmed tracks=10 -> Unique Alerts (sau Spatial Cooldown)=9 | Coasted blocked=6
+[ROI OK] Resolution frame (1280x720) khop chinh xac voi config. Khong can co gian.
+[OBJECT TRACKER] Nạp mô hình: models/best.onnx | Thuật toán: configs/bytetrack_custom.yaml
+  • Hysteresis: Activation=0.22 | Retention=0.08
+  • Anti-Flicker: Coasting=True (16f) | Stitching=True (180f)
+  • Spatial Adaptive: Inside=0.20 | Outside=0.45
+Loading models/best.onnx for ONNX Runtime inference...
+Using ONNX Runtime 1.30.0 with CPUExecutionProvider
+Loading models/best.onnx for ONNX Runtime inference...
+Using ONNX Runtime 1.30.0 with CPUExecutionProvider
+[STRESS-TEST] videotest5: 62.2 FPS | AI+Track mean=36.7ms | ROI=1 vùng | Confirmed tracks=5 -> Unique Alerts (sau Spatial Cooldown)=5 | Coasted blocked=5
+[ROI OK] Resolution frame (1280x720) khop chinh xac voi config. Khong can co gian.
+[OBJECT TRACKER] Nạp mô hình: models/best.onnx | Thuật toán: configs/bytetrack_custom.yaml
+  • Hysteresis: Activation=0.22 | Retention=0.08
+  • Anti-Flicker: Coasting=True (16f) | Stitching=True (180f)
+  • Spatial Adaptive: Inside=0.20 | Outside=0.45
+Loading models/best.onnx for ONNX Runtime inference...
+Using ONNX Runtime 1.30.0 with CPUExecutionProvider
+Loading models/best.onnx for ONNX Runtime inference...
+Using ONNX Runtime 1.30.0 with CPUExecutionProvider
+[STRESS-TEST] videotest6: 51.5 FPS | AI+Track mean=41.45ms | ROI=2 vùng | Confirmed tracks=12 -> Unique Alerts (sau Spatial Cooldown)=12 | Coasted blocked=52
+[EXPORT] JSON: artifacts\evaluation\synthetic_stress_test_results.json
+[EXPORT] Report: docs\reports\BAO_CAO_STRESS_TEST_MULTI_ROI_SYNTHETIC.md
+
+===== monitor_video_test.log =====
+
+==============================================================================
+   ____ ____ _______     __  ____  _     _                 _ _                 
+  / ___/ ___|_   _\ \   / / / ___|(_) __| | _____      ____| | | __ ___  _ __   
+ | |  | |     | |  \ \ / /  \___ \| |/ _` |/ _ \ \ /\ / / _` | |/ // _ \| '_ \  
+ | |__| |___  | |   \ V /    ___) | | (_| |  __/\ V  V / (_| |   <| (_) | | | | 
+  \____\____| |_|    \_/    |____/|_|\__,_|\___| \_/\_/ \__,_|_|\_\\___/|_| |_| 
+                                                                               
+   HỆ THỐNG GIÁM SÁT & XỬ LÝ BIỂN QUẢNG CÁO LẤN CHIẾM VỈA HÈ QUA CAMERA CCTV
+   Phiên bản: 2.0 (Hệ thống điều hành thống nhất - Unified Architecture)
+==============================================================================
+
+>> ĐANG KHỞI ĐỘNG CHẾ ĐỘ GIÁM SÁT THỜI GIAN THỰC (MONITOR MODE)...
+------------------------------------------------------------------------------
+[*] Nguồn cấp dữ liệu : data/videos/video test.mp4
+[*] Cấu hình Vỉa hè   : configs/roi_video_test_version_b.json (1 vùng vỉa hè, 8 đỉnh)
+[*] Model AI Detector : models/best.onnx (Imgsz: 640)
+[*] Cấu hình Edge AI  : Engine: ONNX Runtime (CPU AVX2) | Frame Skip: 2 | Playback: Unlocked (Max Compute)
+[*] Ngưỡng tin cậy AI : 25% (Kích hoạt: 22%, Duy trì: 8%)
+[*] Thích ứng không gian: Trong ROI: 20% | Ngoài ROI: 45%
+[*] Ngưỡng đè vỉa hè  : 30%
+[*] Bộ lọc thời gian  : Xác nhận sau 3.0s (20 frames) | Cooldown 60.0s
+------------------------------------------------------------------------------
+[OBJECT TRACKER] Nạp mô hình: models/best.onnx | Thuật toán: configs/bytetrack_custom.yaml
+  • Hysteresis: Activation=0.22 | Retention=0.08
+  • Anti-Flicker: Coasting=True (16f) | Stitching=True (180f)
+  • Spatial Adaptive: Inside=0.20 | Outside=0.45
+Loading models/best.onnx for ONNX Runtime inference...
+Using ONNX Runtime 1.30.0 with CPUExecutionProvider
+[CAMERA STREAM] Đang kết nối nguồn: data/videos/video test.mp4...
+[+] Kết nối camera thành công (1280x720, 24.0 FPS)
+>> ĐANG GIÁM SÁT TRỰC TUYẾN 24/7. Nhấn 'q' hoặc 'ESC' để dừng.
+[ROI OK] Resolution frame (1280x720) khop chinh xac voi config. Khong can co gian.
+Loading models/best.onnx for ONNX Runtime inference...
+Using ONNX Runtime 1.30.0 with CPUExecutionProvider
+ [CẢNH BÁO VI PHẠM MỚI] ID #1 lấn chiếm vỉa hè #1 (100.0%)
+    Ảnh bằng chứng: artifacts/baseline_evidence/records/video_test/2026-12-12/violation_id1_23-09-40-903493.jpg | DB Record #1
+ [CẢNH BÁO VI PHẠM MỚI] ID #3 lấn chiếm vỉa hè #1 (100.0%)
+    Ảnh bằng chứng: artifacts/baseline_evidence/records/video_test/2026-12-12/violation_id3_23-09-40-985651.jpg | DB Record #2
+ [CẢNH BÁO VI PHẠM MỚI] ID #2 lấn chiếm vỉa hè #1 (78.5%)
+    Ảnh bằng chứng: artifacts/baseline_evidence/records/video_test/2026-12-12/violation_id2_23-09-41-033166.jpg | DB Record #3
+ [CẢNH BÁO VI PHẠM MỚI] ID #4 lấn chiếm vỉa hè #1 (100.0%)
+    Ảnh bằng chứng: artifacts/baseline_evidence/records/video_test/2026-12-12/violation_id4_23-09-41-073167.jpg | DB Record #4
+>> Đã đọc hết tệp video, kết thúc giám sát.
+[OK] Đã giải phóng tài nguyên camera.
+------------------------------------------------------------------------------
+TỔNG KẾT PHIÊN GIÁM SÁT:
+  • Tổng số khung hình đã xử lý            : 240
+  • Tốc độ xử lý trung bình                : 82.2 FPS
+  • Tổng số sự kiện vi phạm được ghi nhận  : 4
+[OK] Đã giải phóng tài nguyên an toàn.
+==============================================================================
+
+===== monitor_videotesst2.log =====
+
+==============================================================================
+   ____ ____ _______     __  ____  _     _                 _ _                 
+  / ___/ ___|_   _\ \   / / / ___|(_) __| | _____      ____| | | __ ___  _ __   
+ | |  | |     | |  \ \ / /  \___ \| |/ _` |/ _ \ \ /\ / / _` | |/ // _ \| '_ \  
+ | |__| |___  | |   \ V /    ___) | | (_| |  __/\ V  V / (_| |   <| (_) | | | | 
+  \____\____| |_|    \_/    |____/|_|\__,_|\___| \_/\_/ \__,_|_|\_\\___/|_| |_| 
+                                                                               
+   HỆ THỐNG GIÁM SÁT & XỬ LÝ BIỂN QUẢNG CÁO LẤN CHIẾM VỈA HÈ QUA CAMERA CCTV
+   Phiên bản: 2.0 (Hệ thống điều hành thống nhất - Unified Architecture)
+==============================================================================
+
+>> ĐANG KHỞI ĐỘNG CHẾ ĐỘ GIÁM SÁT THỜI GIAN THỰC (MONITOR MODE)...
+------------------------------------------------------------------------------
+[*] Nguồn cấp dữ liệu : data/videos/videotesst2.mp4
+[*] Cấu hình Vỉa hè   : configs/roi_videotesst2.json (1 vùng vỉa hè, 5 đỉnh)
+[*] Model AI Detector : models/best.onnx (Imgsz: 640)
+[*] Cấu hình Edge AI  : Engine: ONNX Runtime (CPU AVX2) | Frame Skip: 2 | Playback: Unlocked (Max Compute)
+[*] Ngưỡng tin cậy AI : 25% (Kích hoạt: 22%, Duy trì: 8%)
+[*] Thích ứng không gian: Trong ROI: 20% | Ngoài ROI: 45%
+[*] Ngưỡng đè vỉa hè  : 30%
+[*] Bộ lọc thời gian  : Xác nhận sau 3.0s (20 frames) | Cooldown 60.0s
+------------------------------------------------------------------------------
+[OBJECT TRACKER] Nạp mô hình: models/best.onnx | Thuật toán: configs/bytetrack_custom.yaml
+  • Hysteresis: Activation=0.22 | Retention=0.08
+  • Anti-Flicker: Coasting=True (16f) | Stitching=True (180f)
+  • Spatial Adaptive: Inside=0.20 | Outside=0.45
+Loading models/best.onnx for ONNX Runtime inference...
+Using ONNX Runtime 1.30.0 with CPUExecutionProvider
+[CAMERA STREAM] Đang kết nối nguồn: data/videos/videotesst2.mp4...
+[+] Kết nối camera thành công (1280x720, 24.0 FPS)
+>> ĐANG GIÁM SÁT TRỰC TUYẾN 24/7. Nhấn 'q' hoặc 'ESC' để dừng.
+[ROI OK] Resolution frame (1280x720) khop chinh xac voi config. Khong can co gian.
+Loading models/best.onnx for ONNX Runtime inference...
+Using ONNX Runtime 1.30.0 with CPUExecutionProvider
+ [CẢNH BÁO VI PHẠM MỚI] ID #1 lấn chiếm vỉa hè #1 (74.0%)
+    Ảnh bằng chứng: artifacts/baseline_evidence/records/videotesst2/2026-12-12/violation_id1_23-09-51-044186.jpg | DB Record #5
+ [CẢNH BÁO VI PHẠM MỚI] ID #2 lấn chiếm vỉa hè #1 (95.2%)
+    Ảnh bằng chứng: artifacts/baseline_evidence/records/videotesst2/2026-12-12/violation_id2_23-09-51-088184.jpg | DB Record #6
+ [CẢNH BÁO VI PHẠM MỚI] ID #4 lấn chiếm vỉa hè #1 (100.0%)
+    Ảnh bằng chứng: artifacts/baseline_evidence/records/videotesst2/2026-12-12/violation_id4_23-09-51-127699.jpg | DB Record #7
+ [CẢNH BÁO VI PHẠM MỚI] ID #3 lấn chiếm vỉa hè #1 (100.0%)
+    Ảnh bằng chứng: artifacts/baseline_evidence/records/videotesst2/2026-12-12/violation_id3_23-09-51-166697.jpg | DB Record #8
+ [CẢNH BÁO VI PHẠM MỚI] ID #5 lấn chiếm vỉa hè #1 (100.0%)
+    Ảnh bằng chứng: artifacts/baseline_evidence/records/videotesst2/2026-12-12/violation_id5_23-09-51-205701.jpg | DB Record #9
+>> Đã đọc hết tệp video, kết thúc giám sát.
+[OK] Đã giải phóng tài nguyên camera.
+------------------------------------------------------------------------------
+TỔNG KẾT PHIÊN GIÁM SÁT:
+  • Tổng số khung hình đã xử lý            : 240
+  • Tốc độ xử lý trung bình                : 146.1 FPS
+  • Tổng số sự kiện vi phạm được ghi nhận  : 5
+[OK] Đã giải phóng tài nguyên an toàn.
+==============================================================================
+
+===== monitor_video_test3.log =====
+
+==============================================================================
+   ____ ____ _______     __  ____  _     _                 _ _                 
+  / ___/ ___|_   _\ \   / / / ___|(_) __| | _____      ____| | | __ ___  _ __   
+ | |  | |     | |  \ \ / /  \___ \| |/ _` |/ _ \ \ /\ / / _` | |/ // _ \| '_ \  
+ | |__| |___  | |   \ V /    ___) | | (_| |  __/\ V  V / (_| |   <| (_) | | | | 
+  \____\____| |_|    \_/    |____/|_|\__,_|\___| \_/\_/ \__,_|_|\_\\___/|_| |_| 
+                                                                               
+   HỆ THỐNG GIÁM SÁT & XỬ LÝ BIỂN QUẢNG CÁO LẤN CHIẾM VỈA HÈ QUA CAMERA CCTV
+   Phiên bản: 2.0 (Hệ thống điều hành thống nhất - Unified Architecture)
+==============================================================================
+
+>> ĐANG KHỞI ĐỘNG CHẾ ĐỘ GIÁM SÁT THỜI GIAN THỰC (MONITOR MODE)...
+------------------------------------------------------------------------------
+[*] Nguồn cấp dữ liệu : data/videos/video test3.mp4
+[*] Cấu hình Vỉa hè   : configs/roi_video_test3.json (1 vùng vỉa hè, 7 đỉnh)
+[*] Model AI Detector : models/best.onnx (Imgsz: 640)
+[*] Cấu hình Edge AI  : Engine: ONNX Runtime (CPU AVX2) | Frame Skip: 2 | Playback: Unlocked (Max Compute)
+[*] Ngưỡng tin cậy AI : 25% (Kích hoạt: 22%, Duy trì: 8%)
+[*] Thích ứng không gian: Trong ROI: 20% | Ngoài ROI: 45%
+[*] Ngưỡng đè vỉa hè  : 30%
+[*] Bộ lọc thời gian  : Xác nhận sau 3.0s (20 frames) | Cooldown 60.0s
+------------------------------------------------------------------------------
+[OBJECT TRACKER] Nạp mô hình: models/best.onnx | Thuật toán: configs/bytetrack_custom.yaml
+  • Hysteresis: Activation=0.22 | Retention=0.08
+  • Anti-Flicker: Coasting=True (16f) | Stitching=True (180f)
+  • Spatial Adaptive: Inside=0.20 | Outside=0.45
+Loading models/best.onnx for ONNX Runtime inference...
+Using ONNX Runtime 1.30.0 with CPUExecutionProvider
+[CAMERA STREAM] Đang kết nối nguồn: data/videos/video test3.mp4...
+[+] Kết nối camera thành công (1280x720, 24.0 FPS)
+>> ĐANG GIÁM SÁT TRỰC TUYẾN 24/7. Nhấn 'q' hoặc 'ESC' để dừng.
+[ROI OK] Resolution frame (1280x720) khop chinh xac voi config. Khong can co gian.
+Loading models/best.onnx for ONNX Runtime inference...
+Using ONNX Runtime 1.30.0 with CPUExecutionProvider
+ [CẢNH BÁO VI PHẠM MỚI] ID #2 lấn chiếm vỉa hè #1 (100.0%)
+    Ảnh bằng chứng: artifacts/baseline_evidence/records/video_test3/2026-12-12/violation_id2_23-09-58-887311.jpg | DB Record #10
+ [CẢNH BÁO VI PHẠM MỚI] ID #1 lấn chiếm vỉa hè #1 (98.4%)
+    Ảnh bằng chứng: artifacts/baseline_evidence/records/video_test3/2026-12-12/violation_id1_23-09-58-931910.jpg | DB Record #11
+ [CẢNH BÁO VI PHẠM MỚI] ID #6 lấn chiếm vỉa hè #1 (100.0%)
+    Ảnh bằng chứng: artifacts/baseline_evidence/records/video_test3/2026-12-12/violation_id6_23-09-58-971778.jpg | DB Record #12
+ [CẢNH BÁO VI PHẠM MỚI] ID #4 lấn chiếm vỉa hè #1 (66.4%)
+    Ảnh bằng chứng: artifacts/baseline_evidence/records/video_test3/2026-12-12/violation_id4_23-09-59-011787.jpg | DB Record #13
+ [CẢNH BÁO VI PHẠM MỚI] ID #3 lấn chiếm vỉa hè #1 (100.0%)
+    Ảnh bằng chứng: artifacts/baseline_evidence/records/video_test3/2026-12-12/violation_id3_23-09-59-050246.jpg | DB Record #14
+ [CẢNH BÁO VI PHẠM MỚI] ID #5 lấn chiếm vỉa hè #1 (100.0%)
+    Ảnh bằng chứng: artifacts/baseline_evidence/records/video_test3/2026-12-12/violation_id5_23-09-59-082634.jpg | DB Record #15
+>> Đã đọc hết tệp video, kết thúc giám sát.
+[OK] Đã giải phóng tài nguyên camera.
+------------------------------------------------------------------------------
+TỔNG KẾT PHIÊN GIÁM SÁT:
+  • Tổng số khung hình đã xử lý            : 240
+  • Tốc độ xử lý trung bình                : 135.9 FPS
+  • Tổng số sự kiện vi phạm được ghi nhận  : 6
+[OK] Đã giải phóng tài nguyên an toàn.
+==============================================================================
+
+===== snapshot.log =====
+
+==============================================================================
+   ____ ____ _______     __  ____  _     _                 _ _                 
+  / ___/ ___|_   _\ \   / / / ___|(_) __| | _____      ____| | | __ ___  _ __   
+ | |  | |     | |  \ \ / /  \___ \| |/ _` |/ _ \ \ /\ / / _` | |/ // _ \| '_ \  
+ | |__| |___  | |   \ V /    ___) | | (_| |  __/\ V  V / (_| |   <| (_) | | | | 
+  \____\____| |_|    \_/    |____/|_|\__,_|\___| \_/\_/ \__,_|_|\_\\___/|_| |_| 
+                                                                               
+   HỆ THỐNG GIÁM SÁT & XỬ LÝ BIỂN QUẢNG CÁO LẤN CHIẾM VỈA HÈ QUA CAMERA CCTV
+   Phiên bản: 2.0 (Hệ thống điều hành thống nhất - Unified Architecture)
+==============================================================================
+
+>> ĐANG KHỞI ĐỘNG CHẾ ĐỘ GIÁM SÁT THỜI GIAN THỰC (MONITOR MODE)...
+------------------------------------------------------------------------------
+[*] Nguồn cấp dữ liệu : data/images/Gemini_Generated_Image_137eek137eek137e.png
+[*] Cấu hình Vỉa hè   : configs/roi_moi.json (2 vùng vỉa hè, 13 đỉnh)
+[*] Model AI Detector : models/best.onnx (Imgsz: 640)
+[*] Cấu hình Edge AI  : Engine: ONNX Runtime (CPU AVX2) | Frame Skip: 2 | Playback: Realtime 24 FPS (1.0x)
+[*] Ngưỡng tin cậy AI : 25% (Kích hoạt: 22%, Duy trì: 8%)
+[*] Thích ứng không gian: Trong ROI: 20% | Ngoài ROI: 45%
+[*] Ngưỡng đè vỉa hè  : 30%
+[*] Bộ lọc thời gian  : Xác nhận sau 3.0s (20 frames) | Cooldown 60.0s
+------------------------------------------------------------------------------
+[OBJECT TRACKER] Nạp mô hình: models/best.onnx | Thuật toán: configs/bytetrack_custom.yaml
+  • Hysteresis: Activation=0.22 | Retention=0.08
+  • Anti-Flicker: Coasting=True (16f) | Stitching=True (180f)
+  • Spatial Adaptive: Inside=0.20 | Outside=0.45
+Loading models/best.onnx for ONNX Runtime inference...
+Using ONNX Runtime 1.30.0 with CPUExecutionProvider
+>> Đang xử lý ảnh tĩnh...
+[ROI RESOLUTION MISMATCH] Frame thuc te: 2752x1536 != Config goc: 1672x941. Dang tu dong co gian...
+[ROI AUTO-SCALE] Da co gian ROI tu 1672x941 sang 2752x1536 (Scale: 1.646x, 1.632y)
+Loading models/best.onnx for ONNX Runtime inference...
+Using ONNX Runtime 1.30.0 with CPUExecutionProvider
+   [BẰNG CHỨNG #1] Đã ghi nhận vi phạm ID #1 -> DB record #1
+   [BẰNG CHỨNG #2] Đã ghi nhận vi phạm ID #2 -> DB record #2
+   [BẰNG CHỨNG #3] Đã ghi nhận vi phạm ID #3 -> DB record #3
+
+===== evaluation_run.log | trích thay đổi trạng thái =====
+[START] BAT DAU DANH GIA VIDEO: data/videos/video test.mp4
+   - ROI Config: configs/roi_video_test_version_b.json (Points: 8, SHA-256: 8c5840b81cd34eaa231a1ed9b7dfc2ad16b4668d8a4acb2c87b4d180bfb99c2c)
+  >>> [STATUS CHANGE] Track #01: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.895 (gate=0.40)
+  >>> [STATUS CHANGE] Track #03: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.880 (gate=0.40)
+  >>> [STATUS CHANGE] Track #02: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.886 (gate=0.40)
+  >>> [STATUS CHANGE] Track #04: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.691 (gate=0.40)
+[START] BAT DAU DANH GIA VIDEO: data/videos/videotesst2.mp4
+   - ROI Config: configs/roi_videotesst2.json (Points: 5, SHA-256: 79933d29cf75b569e929dbc1b04ecfd9694b8ff06cab3122b5da89599bbd8263)
+  >>> [STATUS CHANGE] Track #01: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.919 (gate=0.40)
+  >>> [STATUS CHANGE] Track #02: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.831 (gate=0.40)
+  >>> [STATUS CHANGE] Track #04: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.722 (gate=0.40)
+  >>> [STATUS CHANGE] Track #03: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.731 (gate=0.40)
+  >>> [STATUS CHANGE] Track #05: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.627 (gate=0.40)
+[START] BAT DAU DANH GIA VIDEO: data/videos/video test3.mp4
+   - ROI Config: configs/roi_video_test3.json (Points: 7, SHA-256: 529ee774742c5d8b5f6a7730dec484f85f0a72755f323e3f9e626b5ae00b9fd9)
+  >>> [STATUS CHANGE] Track #02: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.902 (gate=0.40)
+  >>> [STATUS CHANGE] Track #01: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.910 (gate=0.40)
+  >>> [STATUS CHANGE] Track #06: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=24 frames, running_avg_conf=0.829 (gate=0.40)
+  >>> [STATUS CHANGE] Track #04: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.869 (gate=0.40)
+  >>> [STATUS CHANGE] Track #03: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.855 (gate=0.40)
+  >>> [STATUS CHANGE] Track #05: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.803 (gate=0.40)
+[VERSION A REPRODUCIBILITY] Chay lai Video 1 voi ROI cu (configs/roi_video_test_version_a.json)...
+[START] BAT DAU DANH GIA VIDEO: data/videos/video test.mp4
+   - ROI Config: configs/roi_video_test_version_a.json (Points: 7, SHA-256: a47cd6aefe3a88a71af2bf8ffea4b0d61a1b98fd5064e2f60d9e6e96d678500f)
+  >>> [STATUS CHANGE] Track #01: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.895 (gate=0.40)
+  >>> [STATUS CHANGE] Track #03: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.880 (gate=0.40)
+  >>> [STATUS CHANGE] Track #04: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.691 (gate=0.40)
+[STABILITY TRIAL 2/3] Chay lap toan bo 3 video thuc dia...
+[START] BAT DAU DANH GIA VIDEO: data/videos/video test.mp4
+   - ROI Config: configs/roi_video_test_version_b.json (Points: 8, SHA-256: 8c5840b81cd34eaa231a1ed9b7dfc2ad16b4668d8a4acb2c87b4d180bfb99c2c)
+  >>> [STATUS CHANGE] Track #01: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.895 (gate=0.40)
+  >>> [STATUS CHANGE] Track #03: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.880 (gate=0.40)
+  >>> [STATUS CHANGE] Track #02: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.886 (gate=0.40)
+  >>> [STATUS CHANGE] Track #04: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.691 (gate=0.40)
+[START] BAT DAU DANH GIA VIDEO: data/videos/videotesst2.mp4
+   - ROI Config: configs/roi_videotesst2.json (Points: 5, SHA-256: 79933d29cf75b569e929dbc1b04ecfd9694b8ff06cab3122b5da89599bbd8263)
+  >>> [STATUS CHANGE] Track #01: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.919 (gate=0.40)
+  >>> [STATUS CHANGE] Track #02: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.831 (gate=0.40)
+  >>> [STATUS CHANGE] Track #04: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.722 (gate=0.40)
+  >>> [STATUS CHANGE] Track #03: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.731 (gate=0.40)
+  >>> [STATUS CHANGE] Track #05: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.627 (gate=0.40)
+[START] BAT DAU DANH GIA VIDEO: data/videos/video test3.mp4
+   - ROI Config: configs/roi_video_test3.json (Points: 7, SHA-256: 529ee774742c5d8b5f6a7730dec484f85f0a72755f323e3f9e626b5ae00b9fd9)
+  >>> [STATUS CHANGE] Track #02: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.902 (gate=0.40)
+  >>> [STATUS CHANGE] Track #01: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.910 (gate=0.40)
+  >>> [STATUS CHANGE] Track #06: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=24 frames, running_avg_conf=0.829 (gate=0.40)
+  >>> [STATUS CHANGE] Track #04: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.869 (gate=0.40)
+  >>> [STATUS CHANGE] Track #03: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.855 (gate=0.40)
+  >>> [STATUS CHANGE] Track #05: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.803 (gate=0.40)
+[STABILITY TRIAL 3/3] Chay lap toan bo 3 video thuc dia...
+[START] BAT DAU DANH GIA VIDEO: data/videos/video test.mp4
+   - ROI Config: configs/roi_video_test_version_b.json (Points: 8, SHA-256: 8c5840b81cd34eaa231a1ed9b7dfc2ad16b4668d8a4acb2c87b4d180bfb99c2c)
+  >>> [STATUS CHANGE] Track #01: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.895 (gate=0.40)
+  >>> [STATUS CHANGE] Track #03: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.880 (gate=0.40)
+  >>> [STATUS CHANGE] Track #02: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.886 (gate=0.40)
+  >>> [STATUS CHANGE] Track #04: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.691 (gate=0.40)
+[START] BAT DAU DANH GIA VIDEO: data/videos/videotesst2.mp4
+   - ROI Config: configs/roi_videotesst2.json (Points: 5, SHA-256: 79933d29cf75b569e929dbc1b04ecfd9694b8ff06cab3122b5da89599bbd8263)
+  >>> [STATUS CHANGE] Track #01: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.919 (gate=0.40)
+  >>> [STATUS CHANGE] Track #02: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.831 (gate=0.40)
+  >>> [STATUS CHANGE] Track #04: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.722 (gate=0.40)
+  >>> [STATUS CHANGE] Track #03: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.731 (gate=0.40)
+  >>> [STATUS CHANGE] Track #05: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.627 (gate=0.40)
+[START] BAT DAU DANH GIA VIDEO: data/videos/video test3.mp4
+   - ROI Config: configs/roi_video_test3.json (Points: 7, SHA-256: 529ee774742c5d8b5f6a7730dec484f85f0a72755f323e3f9e626b5ae00b9fd9)
+  >>> [STATUS CHANGE] Track #02: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.902 (gate=0.40)
+  >>> [STATUS CHANGE] Track #01: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.910 (gate=0.40)
+  >>> [STATUS CHANGE] Track #06: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=24 frames, running_avg_conf=0.829 (gate=0.40)
+  >>> [STATUS CHANGE] Track #04: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.869 (gate=0.40)
+  >>> [STATUS CHANGE] Track #03: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.855 (gate=0.40)
+  >>> [STATUS CHANGE] Track #05: SUSPECTED -> CONFIRMED tai F073 (3.04s) | streak=25 frames, running_avg_conf=0.803 (gate=0.40)

@@ -42,10 +42,62 @@ if os.path.exists(_venv_py) and os.path.normcase(sys.executable) != os.path.norm
 
 from database import ViolationDatabase
 from roi import ROIManager
+from utils.config_loader import (
+    ConfigError, build_evidence_from_settings, load_settings, resolve_model_path, with_overrides,
+)
 
 PORT = 8501
-DB_PATH = "data/surveillance.db"
-db = ViolationDatabase(DB_PATH)
+# Không mở DB mặc định khi import, đặc biệt khi chạy với --db.
+db = None
+DB_PATH = None
+_dashboard_cfg = None
+
+
+def dashboard_settings():
+    return _dashboard_cfg if _dashboard_cfg is not None else load_settings()
+
+
+def player_html(cfg):
+    """Dùng chung các giá trị đã kiểm tra cho giao diện và API MJPEG."""
+    det = cfg["detector"]
+    defaults = {
+        "CONF": (det["conf_threshold"], (0.10, 0.15, 0.20, 0.25, 0.30), "Độ nhạy", "%"),
+        "IMGSZ": (det["imgsz"], (640, 960, 1280), "Độ nét", "px"),
+        "SKIP": (cfg["performance"]["frame_skip"], (0, 1, 2), "Bỏ qua", " khung"),
+    }
+    html = HTML_TEMPLATE
+    for key, (default, choices, label, unit) in defaults.items():
+        options = []
+        for value in dict.fromkeys((default, *choices)):
+            selected = " selected" if value == default else ""
+            display = value * 100 if unit == "%" else value
+            suffix = " (mặc định)" if selected else ""
+            options.append(f'<option value="{value}"{selected}>{label} {display:g}{unit}{suffix}</option>')
+        html = html.replace(f"__{key}_OPTIONS__", "".join(options))
+    return html
+
+
+def player_settings(cfg, query):
+    def number(name, cast):
+        return cast(query[name][0]) if name in query else None
+
+    return with_overrides(cfg, skip_frames=number("skip", int),
+                          conf=number("conf", float), imgsz=number("imgsz", int))
+
+
+def evidence_url(path, base_dir):
+    """Ánh xạ đường dẫn trong DB sang URL nội bộ cho cả thư mục tùy chọn."""
+    if not path:
+        return path
+    if base_dir == "artifacts/evidence" and str(path).replace("\\", "/").startswith("artifacts/evidence/"):
+        return path
+    try:
+        relative = os.path.relpath(path, base_dir).replace("\\", "/")
+    except ValueError:
+        return path
+    if relative.split("/")[0] not in ("records", "crops", "raw"):
+        return path
+    return "/configured-evidence/" + urllib.parse.quote(relative)
 
 # Quản lý phiên đăng nhập RBAC trên server (HttpOnly Cookie Session, hạn 8 giờ)
 _SESSIONS = {}
@@ -2502,25 +2554,17 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
                             <!-- Độ nhạy (Confidence) -->
                             <select id="player-conf-select" class="eval-select" style="width: auto; padding: 6px 10px; font-size: 0.8rem;" onchange="onPlayerSettingChange()" title="Độ nhạy AI (Confidence Threshold)">
-                                <option value="0.25" selected>Độ nhạy: Chuẩn (25% - settings.yaml)</option>
-                                <option value="0.10">Độ nhạy: Rất cao (10% - Bắt tối đa)</option>
-                                <option value="0.15">Độ nhạy: Cao (15% - Bắt biển nhỏ)</option>
-                                <option value="0.20">Độ nhạy: Trung bình (20%)</option>
-                                <option value="0.30">Độ nhạy: Khắt khe (30%)</option>
+                                __CONF_OPTIONS__
                             </select>
 
                             <!-- Độ phân giải AI (Imgsz) -->
                             <select id="player-imgsz-select" class="eval-select" style="width: auto; padding: 6px 10px; font-size: 0.8rem;" onchange="onPlayerSettingChange()" title="Độ phân giải nạp vào AI">
-                                <option value="640" selected>Độ nét: 640px (Chuẩn - settings.yaml)</option>
-                                <option value="960">Độ nét: 960px (Cân bằng Tốc độ/Nét)</option>
-                                <option value="1280">Độ nét: 1280px (Cực nét - Bắt xa)</option>
+                                __IMGSZ_OPTIONS__
                             </select>
 
                             <!-- Lựa chọn Frame Skip -->
                             <select id="player-skip-select" class="eval-select" style="width: auto; padding: 6px 10px; font-size: 0.8rem;" onchange="onPlayerSkipChange()" title="Bỏ qua khung hình">
-                                <option value="2" selected>Siêu tốc độ (Skip 2 - settings.yaml)</option>
-                                <option value="1">Tần suất: Chuẩn (Skip 1 - Mượt)</option>
-                                <option value="0">Tất cả khung hình (Skip 0)</option>
+                                __SKIP_OPTIONS__
                             </select>
 
                             <!-- Tùy chọn ghi nhận lại khi kiểm thử video trùng -->
@@ -4050,9 +4094,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         let currentStreamVideo = null;
         let currentStreamToken = null;
         let streamTelemetryInterval = null;
-        let currentFrameSkip = 2;
-        let currentConfidence = 0.25;
-        let currentImgsz = 640;
+        let currentFrameSkip = Number(document.getElementById('player-skip-select').value);
+        let currentConfidence = Number(document.getElementById('player-conf-select').value);
+        let currentImgsz = Number(document.getElementById('player-imgsz-select').value);
         let currentPlayerMode = 'ai'; // 'ai' or 'raw'
         let allPlayerVideos = [];
 
@@ -4260,7 +4304,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             const select = document.getElementById('player-skip-select');
             if (select) {
                 const val = parseInt(select.value, 10);
-                currentFrameSkip = isNaN(val) ? 1 : val;
+                if (Number.isInteger(val)) currentFrameSkip = val;
                 if (currentStreamVideo && currentPlayerMode === 'ai') {
                     currentStreamToken = Date.now();
                     updatePlayerSource();
@@ -4271,8 +4315,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         function onPlayerSettingChange() {
             const confSelect = document.getElementById('player-conf-select');
             const imgszSelect = document.getElementById('player-imgsz-select');
-            if (confSelect) currentConfidence = parseFloat(confSelect.value) || 0.25;
-            if (imgszSelect) currentImgsz = parseInt(imgszSelect.value) || 640;
+            if (confSelect) currentConfidence = Number(confSelect.value);
+            if (imgszSelect) currentImgsz = Number(imgszSelect.value);
             if (currentStreamVideo && currentPlayerMode === 'ai') {
                 currentStreamToken = Date.now();
                 updatePlayerSource();
@@ -5037,7 +5081,7 @@ def _eval_worker_func(mode: str, video_name: str):
         if mode == "batch":
             with _EVAL_LOCK:
                 _EVAL_STATE["message"] = "Đang chạy đánh giá toàn diện 3 video nghiên cứu..."
-            res = ev.run_full_evaluation(progress_callback=_batch_cb, custom_logger=logger)
+            res = ev.run_full_evaluation(progress_callback=_batch_cb, custom_logger=logger, cfg=dashboard_settings())
             with _EVAL_LOCK:
                 _EVAL_STATE["results"] = res
                 _EVAL_STATE["status"] = "completed"
@@ -5048,7 +5092,8 @@ def _eval_worker_func(mode: str, video_name: str):
         else:
             with _EVAL_LOCK:
                 _EVAL_STATE["message"] = f"Đang chạy kiểm thử video {video_name}..."
-            res = ev.run_single_video_eval_named(video_name, progress_callback=_single_cb, custom_logger=logger)
+            res = ev.run_single_video_eval_named(video_name, progress_callback=_single_cb, custom_logger=logger,
+                                                 cfg=dashboard_settings())
             with _EVAL_LOCK:
                 if "error" in res:
                     _EVAL_STATE["status"] = "error"
@@ -5076,21 +5121,8 @@ def _eval_worker_func(mode: str, video_name: str):
 # HỆ THỐNG TRUYỀN PHÁT LUỒNG VIDEO AI TRỰC TIẾP (LIVE AI STREAMING SERVER)
 # ==============================================================================
 _STREAM_LOCK = threading.Lock()
-_TRACKER_INFER_LOCK = threading.Lock()
 _ACTIVE_STREAM_TOKENS = {}
 _STREAM_TELEMETRY = {}
-_CACHED_TRACKER = None
-
-
-def get_shared_tracker(conf_threshold: float = 0.25, imgsz: int = 640):
-    global _CACHED_TRACKER
-    with _TRACKER_INFER_LOCK:
-        if _CACHED_TRACKER is None:
-            from tracking import ObjectTracker
-            model_file = "models/best.onnx" if os.path.exists("models/best.onnx") else "models/best.pt"
-            _CACHED_TRACKER = ObjectTracker(model_path=model_file, conf_threshold=conf_threshold, imgsz=imgsz)
-    return _CACHED_TRACKER
-
 
 class DashboardHandler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
@@ -5150,7 +5182,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError, OSError):
             pass
 
-    def stream_ai_video(self, video_name, token, frame_skip=2, overlay=True, conf=0.25, imgsz=640, session_id=None, force_save=False):
+    def stream_ai_video(self, video_name, token, overlay=True, session_id=None, force_save=False, cfg=None):
         """Truyền phát trực tiếp luồng video AI (MJPEG Stream) kèm nhận diện YOLO & bám vết ByteTrack."""
         video_name = os.path.basename(video_name)
         video_path = os.path.abspath(os.path.join("data", "videos", video_name))
@@ -5161,6 +5193,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.end_headers()
             return
 
+        cfg = cfg if cfg is not None else dashboard_settings()
+        frame_skip = cfg["performance"]["frame_skip"]
+        try:
+            stream_model = resolve_model_path(cfg)
+        except ConfigError:
+            self.send_error(503, "Configured model unavailable")
+            return
         clean_sid = re.sub(r"[^a-zA-Z0-9_-]", "", str(session_id or ""))[:32]
         stream_key = f"sid:{clean_sid}" if clean_sid else f"vid:{video_name}:{token}"
         stream_stamp = (video_name, token)
@@ -5201,16 +5240,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
             FPSTracker,
             draw_fps_badge,
             draw_detection,
-            load_settings,
-            resolve_model_path,
             build_tracker_from_settings,
             build_checker_from_settings,
             build_verifier_from_settings,
         )
-        from evidence import EvidenceSaver
-
-        cfg = load_settings()
-        cfg_ev = cfg.get("evidence") or {}
 
         roi_info = get_roi_config(video_name)
         config_path = os.path.join("configs", roi_info.get("config_path", ""))
@@ -5222,20 +5255,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
         verifier = build_verifier_from_settings(cfg, source_fps=effective_fps)
         fps_tracker = FPSTracker(alpha=0.15)
         # Khởi tạo ObjectTracker riêng cho mỗi luồng stream (tuân thủ Ultralytics thread-safety, tránh trộn trạng thái Kalman)
-        stream_model = resolve_model_path(cfg, prefer_onnx=True)
         tracker = build_tracker_from_settings(
             cfg,
             model_path=stream_model,
-            conf_threshold=conf,
-            imgsz=imgsz,
             roi_polygons=roi_manager.polygons,
             effective_fps=effective_fps,
         )
-        evidence_saver = EvidenceSaver(
-            base_dir=cfg_ev.get("base_dir", "artifacts/evidence"),
-            save_crop=cfg_ev.get("save_crop", True),
-            save_full=cfg_ev.get("save_full", True),
-        )
+        evidence_saver = build_evidence_from_settings(cfg)
 
         frame_idx = 0
         roi_validated = False
@@ -5275,7 +5301,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
                 if is_infer:
                     # Kỹ thuật 1 & 3: Hysteresis Thresholding & Spatial Adaptive Thresholding theo ROI
-                    tracked_objs = tracker.track(frame, conf=conf, imgsz=imgsz, roi_polygons=roi_manager.polygons)
+                    tracked_objs = tracker.track(frame, roi_polygons=roi_manager.polygons)
                     sim_ts = frame_idx / fps_source
                     last_results = verifier.process_frame(
                         tracked_objs, checker, roi_manager.polygons, current_timestamp=sim_ts
@@ -5424,7 +5450,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.end_headers()
-            self.wfile.write(HTML_TEMPLATE.encode("utf-8"))
+            self.wfile.write(player_html(dashboard_settings()).encode("utf-8"))
 
         elif path == "/api/stats":
             self.send_response(200)
@@ -5454,6 +5480,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
             if date_param in ("all", "", None):
                 date_param = None
             records = db.get_violations(limit=300, status=status_param, date_str=date_param)
+            base_dir = dashboard_settings()["evidence"]["base_dir"]
+            for record in records:
+                for key in ("full_image_path", "crop_image_path", "raw_image_path"):
+                    record[key] = evidence_url(record.get(key), base_dir)
             self.wfile.write(json.dumps(records).encode("utf-8"))
 
         elif path == "/api/roi/videos":
@@ -5504,19 +5534,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 token = int(query_params.get("token", [0])[0])
             except Exception:
                 token = 0
-            try:
-                frame_skip = int(query_params.get("skip", [2])[0])
-            except Exception:
-                frame_skip = 2
             overlay = query_params.get("overlay", ["1"])[0] == "1"
             try:
-                conf = float(query_params.get("conf", [0.25])[0])
-            except Exception:
-                conf = 0.25
-            try:
-                imgsz = int(query_params.get("imgsz", [640])[0])
-            except Exception:
-                imgsz = 640
+                selected = player_settings(dashboard_settings(), query_params)
+            except (ValueError, OverflowError):
+                self.send_error(400, "Invalid player parameters")
+                return
             session_id = query_params.get("sid", [None])[0]
             force_save = query_params.get("force_save", ["0"])[0] in ("1", "true", "True")
             if not video_name:
@@ -5524,7 +5547,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(b"Missing name parameter")
                 return
-            self.stream_ai_video(video_name, token, frame_skip=frame_skip, overlay=overlay, conf=conf, imgsz=imgsz, session_id=session_id, force_save=force_save)
+            self.stream_ai_video(video_name, token, overlay=overlay, session_id=session_id,
+                                 force_save=force_save, cfg=selected)
 
         elif path == "/api/stream/telemetry":
             query_params = urllib.parse.parse_qs(parsed.query)
@@ -5556,7 +5580,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_response(404)
                 self.end_headers()
 
-        elif path.startswith(("/evidence/", "/artifacts/evidence/", "/artifacts/evaluation/video_eval_crops/", "/reports/video_eval_crops/")):
+        elif path.startswith(("/configured-evidence/", "/evidence/", "/artifacts/evidence/", "/artifacts/evaluation/video_eval_crops/", "/reports/video_eval_crops/")):
             # Kiểm tra an toàn path traversal và chỉ cho phép phục vụ ảnh bằng chứng hợp lệ
             base_dir = os.path.abspath(".")
             allowed_dirs = [
@@ -5566,8 +5590,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 os.path.abspath(os.path.join("data", "evidence")),
                 os.path.abspath(os.path.join("reports", "video_eval_crops")),
             ]
-            raw_path = urllib.parse.unquote(path).lstrip("/")
-            file_path = os.path.abspath(os.path.normpath(os.path.join(base_dir, raw_path)))
+            if path.startswith("/configured-evidence/"):
+                base_dir = os.path.realpath(dashboard_settings()["evidence"]["base_dir"])
+                raw_path = urllib.parse.unquote(path[len("/configured-evidence/"):])
+                allowed_dirs = [os.path.join(base_dir, d) for d in ("records", "crops", "raw")]
+            else:
+                raw_path = urllib.parse.unquote(path).lstrip("/")
+            file_path = os.path.realpath(os.path.join(base_dir, raw_path))
 
             # 1. Kiểm tra phần mở rộng: CHỈ cho phép file ảnh (.jpg, .jpeg, .png, .webp)
             ext = os.path.splitext(file_path)[1].lower()
@@ -5581,7 +5610,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             is_inside_allowed = any(
                 os.path.commonpath([d, file_path]) == d
                 for d in allowed_dirs
-                if os.path.exists(d)
+                if os.path.exists(d) and os.path.splitdrive(d)[0].lower() == os.path.splitdrive(file_path)[0].lower()
             )
 
             if not is_inside_allowed:
@@ -6066,11 +6095,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.end_headers()
 
 
-def run_dashboard(port: int = PORT, host: str = "127.0.0.1", initial_tab: str = None, db_path: str = None):
-    global DB_PATH, db
-    if db_path is not None and db_path != DB_PATH:
-        DB_PATH = db_path
-        db = ViolationDatabase(DB_PATH)
+def run_dashboard(port: int = PORT, host: str = "127.0.0.1", initial_tab: str = None,
+                  db_path: str = None, cfg: dict = None):
+    global DB_PATH, db, _dashboard_cfg
+    _dashboard_cfg = with_overrides(cfg if cfg is not None else load_settings(), db=db_path)
+    DB_PATH = _dashboard_cfg["database"]["db_path"]
+    db = ViolationDatabase(DB_PATH)
     server = ThreadingHTTPServer((host, port), DashboardHandler)
     print("=" * 75)
     print(" DASHBOARD GIÁM SÁT CCTV, STUDIO VẼ ROI & PHÁT VIDEO AI ĐÃ KHỞI ĐỘNG THÀNH CÔNG!")

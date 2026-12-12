@@ -1,0 +1,2234 @@
+{
+  "project": "DATN20224083",
+  "stage": "01",
+  "git": "16e2e2d0b98523432d134e00875a11a185d94239",
+  "local_date": "2026-12-12",
+  "scope": "6 video mô phỏng AI. Windows CPU. Số liệu gốc theo bộ chấm đang có. Chưa đo camera thực địa, RTSP thật, Pi 4 hoặc độ bền dài hạn.",
+  "inspection": {
+    "checked_files": 82,
+    "privacy_references": {
+      "docs/overview/known_limitations.md": [
+        [
+          30,
+          "làm mờ khuôn mặt"
+        ]
+      ],
+      "README.md": [
+        [
+          63,
+          "làm mờ mặt"
+        ]
+      ],
+      "scripts/seed_today_violations.py": [
+        [
+          18,
+          "blur_faces"
+        ]
+      ]
+    },
+    "doc_text": {
+      "Bao_Cao_3_Bang_Chung_Phap_Ly_Bao_Mat_va_Web_RBAC.docx": {
+        "body_chars": 17095,
+        "hits": [
+          [
+            160,
+            "làm mờ khuôn mặt"
+          ]
+        ]
+      },
+      "Bao_Cao_3_Bang_Chung_Phap_Ly_Bao_Mat_va_Web_RBAC.pdf": {
+        "pdf_pages": 6,
+        "page_chars": [
+          2894,
+          3270,
+          2026,
+          3748,
+          2512,
+          3540
+        ],
+        "hits": [
+          [
+            304,
+            "làm mờ khuôn mặt"
+          ]
+        ]
+      }
+    },
+    "syntax_ok": 56,
+    "unused_import_candidates": {
+      "main.py": [
+        [
+          25,
+          "ultralytics"
+        ]
+      ],
+      "scripts/audit_model_references.py": [
+        [
+          1,
+          "os"
+        ]
+      ],
+      "scripts/reorganize_dataset.py": [
+        [
+          13,
+          "os"
+        ]
+      ],
+      "scripts/seed_today_violations.py": [
+        [
+          3,
+          "Path"
+        ]
+      ],
+      "scripts/verify_audit_numbers.py": [
+        [
+          3,
+          "yaml"
+        ]
+      ],
+      "src/camera/stream_reader.py": [
+        [
+          11,
+          "math"
+        ]
+      ],
+      "src/dashboard/web_app.py": [
+        [
+          19,
+          "HTTPServer"
+        ],
+        [
+          23,
+          "np"
+        ],
+        [
+          37,
+          "ultralytics"
+        ]
+      ],
+      "src/evaluation/benchmark.py": [
+        [
+          13,
+          "json"
+        ],
+        [
+          16,
+          "np"
+        ],
+        [
+          27,
+          "FPSTracker"
+        ],
+        [
+          27,
+          "resolve_model_path"
+        ]
+      ],
+      "src/evaluation/evaluate_videos.py": [
+        [
+          18,
+          "yaml"
+        ]
+      ],
+      "src/utils/visualizer.py": [
+        [
+          5,
+          "np"
+        ]
+      ],
+      "tests/test_enhancements_pipeline.py": [
+        [
+          12,
+          "np"
+        ]
+      ],
+      "tests/test_tracker.py": [
+        [
+          9,
+          "np"
+        ]
+      ]
+    },
+    "path_literals_missing": {
+      "data/videos/sample_cctv.mp4": [
+        "main.py:558",
+        "scripts/dataset/extract_frames.py:90",
+        "src/evaluation/benchmark.py:73",
+        "src/roi_drawer.py:146"
+      ],
+      "data/images/Duck-ai-image-2026-09-14-09-20 (1).jpeg": [
+        "tests/test_main_cli.py:27",
+        "tests/test_tracker.py:30"
+      ],
+      "data/videos/YTSave_Shorts_Fire-Engulfs-Newly-Built-House-Intense-F_Media_U6wCTL34uMI_002_720p.mp4": [
+        "tests/test_stream_reader.py:21"
+      ]
+    },
+    "duplicate_functions": {},
+    "config_key_candidates": [
+      "system.project_name",
+      "system.version",
+      "camera.default_id",
+      "camera.buffer_flush",
+      "tracking.track_high_thresh",
+      "tracking.new_track_thresh",
+      "tracking.track_buffer",
+      "tracking.match_thresh",
+      "tracking.fuse_score",
+      "spatial.denominator",
+      "evidence.format",
+      "database.db_path"
+    ],
+    "pins": {
+      "opencv-python": {
+        "pinned": "5.0.0.93",
+        "found": "5.0.0.93",
+        "match": true
+      },
+      "numpy": {
+        "pinned": "2.5.3",
+        "found": "2.5.3",
+        "match": true
+      },
+      "Pillow": {
+        "pinned": "12.3.0",
+        "found": "12.3.0",
+        "match": true
+      },
+      "torch": {
+        "pinned": "2.14.0",
+        "found": "2.14.0",
+        "match": true
+      },
+      "torchvision": {
+        "pinned": "0.29.0",
+        "found": "0.29.0",
+        "match": true
+      },
+      "ultralytics": {
+        "pinned": "8.4.152",
+        "found": "8.4.152",
+        "match": true
+      },
+      "onnxruntime": {
+        "pinned": "1.30.0",
+        "found": "1.30.0",
+        "match": true
+      },
+      "shapely": {
+        "pinned": "2.1.2",
+        "found": "2.1.2",
+        "match": true
+      },
+      "scipy": {
+        "pinned": "1.18.1",
+        "found": "1.18.1",
+        "match": true
+      },
+      "roboflow": {
+        "pinned": "1.4.2",
+        "found": "1.4.2",
+        "match": true
+      },
+      "PyYAML": {
+        "pinned": "6.0.3",
+        "found": "6.0.3",
+        "match": true
+      },
+      "psutil": {
+        "pinned": "7.2.2",
+        "found": "7.2.2",
+        "match": true
+      },
+      "python-docx": {
+        "pinned": "1.2.0",
+        "found": "1.2.0",
+        "match": true
+      }
+    },
+    "byte_track_delta": {},
+    "syntax_exceptions": {
+      "scripts/train_colab.py": [
+        12,
+        "invalid syntax"
+      ]
+    },
+    "extras": {
+      "pytest": "9.1.1",
+      "onnx": "1.23.1",
+      "lap": "0.5.13",
+      "pypdf": "6.19.0",
+      "anyio": "4.15.1"
+    },
+    "runtime": {
+      "python": "3.12.10",
+      "os": "Windows-11-10.0.26300-SP0",
+      "machine": "AMD64",
+      "processor": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+      "use_venv_packages": true,
+      "venv_base_exists_outside_sandbox": true
+    },
+    "scope_file_list": [
+      "configs/bytetrack_custom.yaml",
+      "configs/roi_camera1.json",
+      "configs/roi_moi.json",
+      "configs/roi_pho_bang.json",
+      "configs/roi_video_test.json",
+      "configs/roi_video_test3.json",
+      "configs/roi_video_test_version_a.json",
+      "configs/roi_video_test_version_b.json",
+      "configs/roi_video_test_version_c.json",
+      "configs/roi_videotesst2.json",
+      "configs/roi_videotest4.json",
+      "configs/roi_videotest5.json",
+      "configs/roi_videotest6.json",
+      "configs/settings.yaml",
+      "configs/video_ground_truth.json",
+      "deploy/pi4/benchmark_pi4.py",
+      "deploy/pi4/install_services.sh",
+      "deploy/pi4/README_PI4.md",
+      "deploy/pi4/requirements-pi4.txt",
+      "deploy/pi4/setup_pi4.sh",
+      "deploy/pi4/surveillance-dashboard.service",
+      "deploy/pi4/surveillance-monitor.service",
+      "docs/overview/known_limitations.md",
+      "main.py",
+      "pytest.ini",
+      "README.md",
+      "requirements.txt",
+      "scripts/analyze_training_results.py",
+      "scripts/audit_model_references.py",
+      "scripts/check_env.py",
+      "scripts/check_violations_db.py",
+      "scripts/dataset/clean_dataset.py",
+      "scripts/dataset/download_dataset.py",
+      "scripts/dataset/extract_frames.py",
+      "scripts/dataset/validate_dataset.py",
+      "scripts/dataset/verify_annotations.py",
+      "scripts/eval_test_set.py",
+      "scripts/evaluate_subsets.py",
+      "scripts/generate_ground_truth_csv.py",
+      "scripts/reorganize_dataset.py",
+      "scripts/seed_today_violations.py",
+      "scripts/train_colab.py",
+      "scripts/verify_and_render_rois.py",
+      "scripts/verify_audit_numbers.py",
+      "scripts/verify_perceptual_hash.py",
+      "src/camera/__init__.py",
+      "src/camera/stream_reader.py",
+      "src/dashboard/__init__.py",
+      "src/dashboard/web_app.py",
+      "src/database/__init__.py",
+      "src/database/db.py",
+      "src/evaluation/__init__.py",
+      "src/evaluation/benchmark.py",
+      "src/evaluation/evaluate_videos.py",
+      "src/evaluation/stress_test_synthetic.py",
+      "src/evidence/__init__.py",
+      "src/evidence/saver.py",
+      "src/roi/__init__.py",
+      "src/roi/roi_manager.py",
+      "src/roi_drawer.py",
+      "src/tracking/__init__.py",
+      "src/tracking/motion_filter.py",
+      "src/tracking/tracker.py",
+      "src/tracking/verifier.py",
+      "src/utils/__init__.py",
+      "src/utils/config_loader.py",
+      "src/utils/fps_tracker.py",
+      "src/utils/security.py",
+      "src/utils/visualizer.py",
+      "src/violation/__init__.py",
+      "src/violation/checker.py",
+      "tests/test_audit_regressions.py",
+      "tests/test_benchmark.py",
+      "tests/test_database.py",
+      "tests/test_enhancements_pipeline.py",
+      "tests/test_evidence_saver.py",
+      "tests/test_main_cli.py",
+      "tests/test_modules.py",
+      "tests/test_stream_reader.py",
+      "tests/test_temporal_verifier.py",
+      "tests/test_tracker.py",
+      "tests/test_violation_checker.py"
+    ],
+    "note": "Cú pháp và tên dùng trong AST. Danh sách ứng viên import, đường dẫn và khóa không đủ để tự động xóa. Tài liệu Word chỉ kiểm tra phần văn bản chính, PDF chỉ trích chữ."
+  },
+  "inputs": {
+    "videos": {
+      "video_test": {
+        "path": "data/videos/video test.mp4",
+        "sha256": "d37cb2f5605cebde85bb7b03213628753ed9305ba2626a5447e584608593e94e",
+        "fps": 24.0,
+        "declared_frames": 240,
+        "decoded": 240,
+        "duration_sec": 10.0,
+        "wh": [
+          [
+            1280,
+            720
+          ]
+        ],
+        "google_ai_marker_offset": 6023,
+        "gt_items": 5,
+        "metadata_match": true,
+        "luma_min": 84.32,
+        "luma_mean": 86.9,
+        "luma_max": 88.57,
+        "frames_under65": 0
+      },
+      "video_test3": {
+        "path": "data/videos/video test3.mp4",
+        "sha256": "0375333d414cc16354f8eb66aa4742b852f72b790d8e720b764a71404900a755",
+        "fps": 24.0,
+        "declared_frames": 240,
+        "decoded": 240,
+        "duration_sec": 10.0,
+        "wh": [
+          [
+            1280,
+            720
+          ]
+        ],
+        "google_ai_marker_offset": 6015,
+        "gt_items": 6,
+        "metadata_match": true,
+        "luma_min": 94.61,
+        "luma_mean": 96.01,
+        "luma_max": 96.67,
+        "frames_under65": 0
+      },
+      "videotesst2": {
+        "path": "data/videos/videotesst2.mp4",
+        "sha256": "497e1d9cb747747af8c4d09e2667a26e579192a244c33606628c4b300eddaccd",
+        "fps": 24.0,
+        "declared_frames": 240,
+        "decoded": 240,
+        "duration_sec": 10.0,
+        "wh": [
+          [
+            1280,
+            720
+          ]
+        ],
+        "google_ai_marker_offset": 6023,
+        "gt_items": 5,
+        "metadata_match": true,
+        "luma_min": 124.97,
+        "luma_mean": 125.61,
+        "luma_max": 126.25,
+        "frames_under65": 0
+      },
+      "videotest4": {
+        "path": "data/videos/videotest4.mp4",
+        "sha256": "156fa7d47972ab0e2c0bb01a35d99fabceb4bbeb3653bda1b569c4be555b2b4f",
+        "fps": 24.0,
+        "declared_frames": 240,
+        "decoded": 240,
+        "duration_sec": 10.0,
+        "wh": [
+          [
+            1280,
+            720
+          ]
+        ],
+        "google_ai_marker_offset": 6126,
+        "gt_items": 0,
+        "metadata_match": null,
+        "luma_min": 96.65,
+        "luma_mean": 97.85,
+        "luma_max": 98.78,
+        "frames_under65": 0
+      },
+      "videotest5": {
+        "path": "data/videos/videotest5.mp4",
+        "sha256": "901a3af1c6a73e008b6e5e48cf592ade7f34510ef509953618bdaf5883b6dd99",
+        "fps": 24.0,
+        "declared_frames": 240,
+        "decoded": 240,
+        "duration_sec": 10.0,
+        "wh": [
+          [
+            1280,
+            720
+          ]
+        ],
+        "google_ai_marker_offset": 6032,
+        "gt_items": 0,
+        "metadata_match": null,
+        "luma_min": 108.17,
+        "luma_mean": 109.67,
+        "luma_max": 111.49,
+        "frames_under65": 0
+      },
+      "videotest6": {
+        "path": "data/videos/videotest6.mp4",
+        "sha256": "3188aa577f963cbc9bc023ce00edab93082dcc36713e8f01c29fc516063cd6b2",
+        "fps": 24.0,
+        "declared_frames": 240,
+        "decoded": 240,
+        "duration_sec": 10.0,
+        "wh": [
+          [
+            1280,
+            720
+          ]
+        ],
+        "google_ai_marker_offset": 5938,
+        "gt_items": 0,
+        "metadata_match": null,
+        "luma_min": 107.29,
+        "luma_mean": 107.9,
+        "luma_max": 108.39,
+        "frames_under65": 0
+      }
+    },
+    "gt": {
+      "total": 16,
+      "labels": {
+        "VIOLATION": 14,
+        "NORMAL": 2
+      },
+      "distinct_ids": 16,
+      "malformed": [],
+      "positive_shorter_than_3s": [
+        [
+          "V2_OBJ_8",
+          7.29,
+          9.92,
+          2.63
+        ]
+      ]
+    },
+    "roi": {
+      "roi_camera1.json": {
+        "sha256": "695eb5637913ee425e5b84c8f5161b156e60665b659fa4aa5301f3e7f877ef2c",
+        "resolution": [
+          720,
+          1280
+        ],
+        "num_polys": 1,
+        "points": 4,
+        "geometry": [
+          "Valid Geometry"
+        ],
+        "outside_pixels": []
+      },
+      "roi_moi.json": {
+        "sha256": "8657ed9e6574384574682dfe740ca71fccd74e33d7360e804165ed422bc1db0c",
+        "resolution": [
+          1672,
+          941
+        ],
+        "num_polys": 2,
+        "points": 13,
+        "geometry": [
+          "Valid Geometry",
+          "Valid Geometry"
+        ],
+        "outside_pixels": []
+      },
+      "roi_pho_bang.json": {
+        "sha256": "8c2c71f3e50edc890dac67b3c124c2834b33491b007e668ae9905e1a7b8f5d43",
+        "resolution": [
+          1280,
+          720
+        ],
+        "num_polys": 1,
+        "points": 6,
+        "geometry": [
+          "Valid Geometry"
+        ],
+        "outside_pixels": []
+      },
+      "roi_video_test.json": {
+        "sha256": "8c5840b81cd34eaa231a1ed9b7dfc2ad16b4668d8a4acb2c87b4d180bfb99c2c",
+        "resolution": [
+          1280,
+          720
+        ],
+        "num_polys": 1,
+        "points": 8,
+        "geometry": [
+          "Valid Geometry"
+        ],
+        "outside_pixels": []
+      },
+      "roi_video_test3.json": {
+        "sha256": "529ee774742c5d8b5f6a7730dec484f85f0a72755f323e3f9e626b5ae00b9fd9",
+        "resolution": [
+          1280,
+          720
+        ],
+        "num_polys": 1,
+        "points": 7,
+        "geometry": [
+          "Valid Geometry"
+        ],
+        "outside_pixels": []
+      },
+      "roi_video_test_version_a.json": {
+        "sha256": "a47cd6aefe3a88a71af2bf8ffea4b0d61a1b98fd5064e2f60d9e6e96d678500f",
+        "resolution": [
+          1280,
+          720
+        ],
+        "num_polys": 1,
+        "points": 7,
+        "geometry": [
+          "Valid Geometry"
+        ],
+        "outside_pixels": []
+      },
+      "roi_video_test_version_b.json": {
+        "sha256": "8c5840b81cd34eaa231a1ed9b7dfc2ad16b4668d8a4acb2c87b4d180bfb99c2c",
+        "resolution": [
+          1280,
+          720
+        ],
+        "num_polys": 1,
+        "points": 8,
+        "geometry": [
+          "Valid Geometry"
+        ],
+        "outside_pixels": []
+      },
+      "roi_video_test_version_c.json": {
+        "sha256": "eed72b3341b56109434e0b70e10c378542dddf0a7ed6436c72abd67af309766f",
+        "resolution": [
+          1280,
+          720
+        ],
+        "num_polys": 1,
+        "points": 6,
+        "geometry": [
+          "Valid Geometry"
+        ],
+        "outside_pixels": []
+      },
+      "roi_videotesst2.json": {
+        "sha256": "79933d29cf75b569e929dbc1b04ecfd9694b8ff06cab3122b5da89599bbd8263",
+        "resolution": [
+          1280,
+          720
+        ],
+        "num_polys": 1,
+        "points": 5,
+        "geometry": [
+          "Valid Geometry"
+        ],
+        "outside_pixels": []
+      },
+      "roi_videotest4.json": {
+        "sha256": "ae839efc5378a96f6059d53701776395f74d4b93cdb7c9575e4ae24e7af74481",
+        "resolution": [
+          1280,
+          720
+        ],
+        "num_polys": 2,
+        "points": 11,
+        "geometry": [
+          "Valid Geometry",
+          "Valid Geometry"
+        ],
+        "outside_pixels": []
+      },
+      "roi_videotest5.json": {
+        "sha256": "84fdfd88c1bbc32d728430f33f6fbb897e88c87979967611722c671e1aa18c17",
+        "resolution": [
+          1280,
+          720
+        ],
+        "num_polys": 1,
+        "points": 4,
+        "geometry": [
+          "Valid Geometry"
+        ],
+        "outside_pixels": []
+      },
+      "roi_videotest6.json": {
+        "sha256": "1a6c71f3ec1f1e81fd12c9c1ce3b174b0d37f3498c23446ea340345c6cdc2bd2",
+        "resolution": [
+          1280,
+          720
+        ],
+        "num_polys": 2,
+        "points": 9,
+        "geometry": [
+          "Valid Geometry",
+          "Valid Geometry"
+        ],
+        "outside_pixels": []
+      }
+    },
+    "onnx": {
+      "checker": "ok",
+      "opset": [
+        18
+      ],
+      "input": [
+        "batch",
+        "3",
+        "height",
+        "width"
+      ],
+      "output": [
+        "batch",
+        "300",
+        "6"
+      ],
+      "metadata": {
+        "names": "{0: 'bien-quang-cao'}",
+        "description": "Ultralytics YOLO26n model trained on /content/experiments/model_comparison/data_resolved.yaml",
+        "imgsz": "[640, 640]",
+        "task": "detect",
+        "args": "{'data': None, 'batch': 1, 'fraction': 1.0, 'quantize': None, 'nms': False, 'dynamic': True, 'simplify': True, 'opset': None}"
+      },
+      "available_ort_providers": [
+        "AzureExecutionProvider",
+        "CPUExecutionProvider"
+      ]
+    }
+  },
+  "measurements": {
+    "primary": {
+      "generated": "2026-12-12 23:08:57",
+      "B": {
+        "total_tracks": 18,
+        "true_positives": 13,
+        "false_positives": 2,
+        "false_negatives": 1,
+        "true_negatives": 2,
+        "precision": 0.8667,
+        "precision_wilson_95_ci": [
+          0.6212,
+          0.9626
+        ],
+        "recall": 0.9286,
+        "recall_wilson_95_ci": [
+          0.6853,
+          0.9873
+        ],
+        "f1_score": 0.8966,
+        "false_alarms_in_sample": 2,
+        "standee_3_v1_avg_overlap": 100.0,
+        "standee_3_v1_status": "CONFIRMED",
+        "pipeline_throughput_fps_min": 63.7,
+        "pipeline_throughput_fps_max": 65.7,
+        "pipeline_steady_state_fps_min": 68.0,
+        "pipeline_steady_state_fps_max": 69.7,
+        "estimated_inference_rate_hz": "~21.2 - 21.9 Hz",
+        "measured_tracker_mean_ms": 33.78,
+        "measured_inferred_frame_mean_ms": 38.75
+      },
+      "A": {
+        "total_tracks": 18,
+        "true_positives": 12,
+        "false_positives": 2,
+        "false_negatives": 2,
+        "true_negatives": 2,
+        "precision": 0.8571,
+        "precision_wilson_95_ci": [
+          0.6006,
+          0.9599
+        ],
+        "recall": 0.8571,
+        "recall_wilson_95_ci": [
+          0.6006,
+          0.9599
+        ],
+        "f1_score": 0.8571,
+        "standee_3_v1_avg_overlap": 100.0,
+        "standee_3_v1_status": "CONFIRMED"
+      },
+      "repeat": {
+        "num_trials": 3,
+        "total_ground_truth_objects": 18,
+        "stable_status_count": 18,
+        "classification_consistency_rate_pct": 100.0,
+        "metric_consistency": {
+          "tp_across_trials": [
+            13,
+            13,
+            13
+          ],
+          "fp_across_trials": [
+            2,
+            2,
+            2
+          ],
+          "fn_across_trials": [
+            1,
+            1,
+            1
+          ],
+          "tn_across_trials": [
+            2,
+            2,
+            2
+          ],
+          "recall_across_trials": [
+            92.86,
+            92.86,
+            92.86
+          ],
+          "precision_across_trials": [
+            86.67,
+            86.67,
+            86.67
+          ]
+        },
+        "throughput_across_trials": [
+          {
+            "trial": 1,
+            "fps_min": 63.7,
+            "fps_max": 65.7,
+            "fps_mean": 64.5,
+            "steady_fps_min": 68.0,
+            "steady_fps_max": 69.7
+          },
+          {
+            "trial": 2,
+            "fps_min": 62.7,
+            "fps_max": 67.0,
+            "fps_mean": 64.7,
+            "steady_fps_min": 68.4,
+            "steady_fps_max": 71.0
+          },
+          {
+            "trial": 3,
+            "fps_min": 46.0,
+            "fps_max": 60.3,
+            "fps_mean": 53.9,
+            "steady_fps_min": 48.5,
+            "steady_fps_max": 63.9
+          }
+        ]
+      },
+      "stress": {
+        "num_videos": 3,
+        "total_frames": 720,
+        "total_duration_sec": 30.0,
+        "throughput_fps_min": 51.5,
+        "throughput_fps_max": 62.2,
+        "tracker_mean_ms": 39.31,
+        "tracker_p50_ms": 34.66,
+        "total_confirmed_tracks": 27,
+        "total_unique_alerts_after_spatial_cooldown": 26,
+        "duplicate_alerts_suppressed_by_spatial_cooldown": 1
+      }
+    },
+    "control": {
+      "generated": "2026-12-12 23:05:57",
+      "B": {
+        "total_tracks": 18,
+        "true_positives": 13,
+        "false_positives": 2,
+        "false_negatives": 1,
+        "true_negatives": 2,
+        "precision": 0.8667,
+        "precision_wilson_95_ci": [
+          0.6212,
+          0.9626
+        ],
+        "recall": 0.9286,
+        "recall_wilson_95_ci": [
+          0.6853,
+          0.9873
+        ],
+        "f1_score": 0.8966,
+        "false_alarms_in_sample": 2,
+        "standee_3_v1_avg_overlap": 100.0,
+        "standee_3_v1_status": "CONFIRMED",
+        "pipeline_throughput_fps_min": 59.4,
+        "pipeline_throughput_fps_max": 68.3,
+        "pipeline_steady_state_fps_min": 63.1,
+        "pipeline_steady_state_fps_max": 73.0,
+        "estimated_inference_rate_hz": "~19.8 - 22.8 Hz",
+        "measured_tracker_mean_ms": 34.68,
+        "measured_inferred_frame_mean_ms": 39.57
+      },
+      "A": {
+        "total_tracks": 18,
+        "true_positives": 12,
+        "false_positives": 2,
+        "false_negatives": 2,
+        "true_negatives": 2,
+        "precision": 0.8571,
+        "precision_wilson_95_ci": [
+          0.6006,
+          0.9599
+        ],
+        "recall": 0.8571,
+        "recall_wilson_95_ci": [
+          0.6006,
+          0.9599
+        ],
+        "f1_score": 0.8571,
+        "standee_3_v1_avg_overlap": 100.0,
+        "standee_3_v1_status": "CONFIRMED"
+      },
+      "repeat": {
+        "num_trials": 3,
+        "total_ground_truth_objects": 18,
+        "stable_status_count": 18,
+        "classification_consistency_rate_pct": 100.0,
+        "metric_consistency": {
+          "tp_across_trials": [
+            13,
+            13,
+            13
+          ],
+          "fp_across_trials": [
+            2,
+            2,
+            2
+          ],
+          "fn_across_trials": [
+            1,
+            1,
+            1
+          ],
+          "tn_across_trials": [
+            2,
+            2,
+            2
+          ],
+          "recall_across_trials": [
+            92.86,
+            92.86,
+            92.86
+          ],
+          "precision_across_trials": [
+            86.67,
+            86.67,
+            86.67
+          ]
+        },
+        "throughput_across_trials": [
+          {
+            "trial": 1,
+            "fps_min": 59.4,
+            "fps_max": 68.3,
+            "fps_mean": 63.7,
+            "steady_fps_min": 63.1,
+            "steady_fps_max": 73.0
+          },
+          {
+            "trial": 2,
+            "fps_min": 62.3,
+            "fps_max": 71.5,
+            "fps_mean": 66.6,
+            "steady_fps_min": 65.7,
+            "steady_fps_max": 76.5
+          },
+          {
+            "trial": 3,
+            "fps_min": 62.6,
+            "fps_max": 65.6,
+            "fps_mean": 64.4,
+            "steady_fps_min": 66.2,
+            "steady_fps_max": 69.5
+          }
+        ]
+      },
+      "stress": {
+        "num_videos": 3,
+        "total_frames": 720,
+        "total_duration_sec": 30.0,
+        "throughput_fps_min": 58.1,
+        "throughput_fps_max": 70.5,
+        "tracker_mean_ms": 34.1,
+        "tracker_p50_ms": 31.93,
+        "total_confirmed_tracks": 27,
+        "total_unique_alerts_after_spatial_cooldown": 26,
+        "duplicate_alerts_suppressed_by_spatial_cooldown": 1
+      },
+      "monitor": {
+        "db": "baseline.db",
+        "integrity_check": "ok",
+        "rows": 15,
+        "cameras": {
+          "video test": 4,
+          "videotesst2": 5,
+          "video test3": 6
+        },
+        "status": {
+          "pending": 15
+        },
+        "jpgs": 45,
+        "jpg_bytes": 12345767,
+        "full_hash_verified": 15,
+        "layers": {
+          "records": {
+            "images": 15,
+            "with_link": 15,
+            "readable": 15,
+            "unlinked": 0
+          },
+          "raw": {
+            "images": 15,
+            "with_link": 15,
+            "readable": 15,
+            "unlinked": 0
+          },
+          "crops": {
+            "images": 15,
+            "with_link": 15,
+            "readable": 15,
+            "unlinked": 0
+          }
+        }
+      },
+      "test_summary": "======================= 33 passed, 1 skipped in 29.92s ========================",
+      "environment": "Python 3.12.16 dùng gói trong .venv, kiểm tra đối chiếu riêng, không dùng làm mốc hiệu năng"
+    },
+    "archived": {
+      "generated": "2026-12-11 21:06:05",
+      "B": {
+        "total_tracks": 18,
+        "true_positives": 13,
+        "false_positives": 2,
+        "false_negatives": 1,
+        "true_negatives": 2,
+        "precision": 0.8667,
+        "precision_wilson_95_ci": [
+          0.6212,
+          0.9626
+        ],
+        "recall": 0.9286,
+        "recall_wilson_95_ci": [
+          0.6853,
+          0.9873
+        ],
+        "f1_score": 0.8966,
+        "false_alarms_in_sample": 2,
+        "standee_3_v1_avg_overlap": 100.0,
+        "standee_3_v1_status": "CONFIRMED",
+        "pipeline_throughput_fps_min": 45.4,
+        "pipeline_throughput_fps_max": 48.8,
+        "pipeline_steady_state_fps_min": 48.8,
+        "pipeline_steady_state_fps_max": 52.0,
+        "estimated_inference_rate_hz": "~15.1 - 16.3 Hz",
+        "measured_tracker_mean_ms": 46.47,
+        "measured_inferred_frame_mean_ms": 52.62
+      },
+      "A": {
+        "total_tracks": 18,
+        "true_positives": 12,
+        "false_positives": 2,
+        "false_negatives": 2,
+        "true_negatives": 2,
+        "precision": 0.8571,
+        "precision_wilson_95_ci": [
+          0.6006,
+          0.9599
+        ],
+        "recall": 0.8571,
+        "recall_wilson_95_ci": [
+          0.6006,
+          0.9599
+        ],
+        "f1_score": 0.8571,
+        "standee_3_v1_avg_overlap": 100.0,
+        "standee_3_v1_status": "CONFIRMED"
+      },
+      "repeat": {
+        "num_trials": 3,
+        "total_ground_truth_objects": 18,
+        "stable_status_count": 18,
+        "classification_consistency_rate_pct": 100.0,
+        "metric_consistency": {
+          "tp_across_trials": [
+            13,
+            13,
+            13
+          ],
+          "fp_across_trials": [
+            2,
+            2,
+            2
+          ],
+          "fn_across_trials": [
+            1,
+            1,
+            1
+          ],
+          "tn_across_trials": [
+            2,
+            2,
+            2
+          ],
+          "recall_across_trials": [
+            92.86,
+            92.86,
+            92.86
+          ],
+          "precision_across_trials": [
+            86.67,
+            86.67,
+            86.67
+          ]
+        },
+        "throughput_across_trials": [
+          {
+            "trial": 1,
+            "fps_min": 45.4,
+            "fps_max": 48.8,
+            "fps_mean": 47.6,
+            "steady_fps_min": 48.8,
+            "steady_fps_max": 52.0
+          },
+          {
+            "trial": 2,
+            "fps_min": 43.1,
+            "fps_max": 49.7,
+            "fps_mean": 46.4,
+            "steady_fps_min": 45.2,
+            "steady_fps_max": 54.2
+          },
+          {
+            "trial": 3,
+            "fps_min": 45.1,
+            "fps_max": 52.9,
+            "fps_mean": 49.3,
+            "steady_fps_min": 48.1,
+            "steady_fps_max": 57.1
+          }
+        ]
+      },
+      "stress": {
+        "num_videos": 3,
+        "total_frames": 720,
+        "total_duration_sec": 30.0,
+        "throughput_fps_min": 42.1,
+        "throughput_fps_max": 52.7,
+        "tracker_mean_ms": 47.4,
+        "tracker_p50_ms": 41.59,
+        "total_confirmed_tracks": 27,
+        "total_unique_alerts_after_spatial_cooldown": 26,
+        "duplicate_alerts_suppressed_by_spatial_cooldown": 1
+      }
+    },
+    "environment": {
+      "python": "3.12.10",
+      "os": "Windows-11-10.0.26300-SP0",
+      "arch": "AMD64",
+      "processor": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+      "packages": {
+        "opencv-python": "5.0.0.93",
+        "numpy": "2.5.3",
+        "Pillow": "12.3.0",
+        "torch": "2.14.0",
+        "torchvision": "0.29.0",
+        "ultralytics": "8.4.152",
+        "onnxruntime": "1.30.0",
+        "shapely": "2.1.2",
+        "scipy": "1.18.1",
+        "roboflow": "1.4.2",
+        "PyYAML": "6.0.3",
+        "psutil": "7.2.2",
+        "python-docx": "1.2.0",
+        "onnx": "1.23.1",
+        "pytest": "9.1.1",
+        "lap": "0.5.13"
+      }
+    },
+    "steps": [
+      "pytest exit=0 seconds=30.93",
+      "eval exit=0 seconds=49.64",
+      "stress exit=0 seconds=16.8",
+      "bench_pt exit=0 seconds=12.36",
+      "bench_onnx exit=0 seconds=9.08",
+      "monitor_video_test exit=0 seconds=10.49",
+      "monitor_videotesst2 exit=0 seconds=7.82",
+      "monitor_video_test3 exit=0 seconds=8.32",
+      "snapshot exit=0 seconds=3.95"
+    ],
+    "config_reported": {
+      "model": "models/best.onnx",
+      "architecture": "YOLO26n (End-to-End NMS-Free, Dynamic Shape)",
+      "runtime": "ONNX Runtime 1.30.0 (CPU AVX2)",
+      "tracker_config": "configs/bytetrack_custom.yaml",
+      "imgsz": 640,
+      "conf_threshold": 0.25,
+      "overlap_threshold": 0.3,
+      "confirm_seconds": 3.0,
+      "frame_skip": 2,
+      "require_stationary": true,
+      "max_displacement_pixels": 40.0,
+      "min_avg_confidence": 0.4,
+      "spatial_adaptive_enabled": true,
+      "hysteresis_coasting_enabled": true
+    },
+    "benchmarks": {
+      "pt": {
+        "model": "models/best.pt",
+        "frames": 100,
+        "fps": [
+          18.0,
+          8.6,
+          22.0
+        ],
+        "ms": {
+          "read": 2.14,
+          "tracker": 49.17,
+          "spatial": 1.38,
+          "temporal": 0.77,
+          "render": 2.1,
+          "total": 55.56
+        },
+        "std_ms": 12.73,
+        "spatial_hits": 439,
+        "new_alerts": 4
+      },
+      "onnx": {
+        "model": "models/best.onnx",
+        "frames": 100,
+        "fps": [
+          25.3,
+          11.7,
+          30.3
+        ],
+        "ms": {
+          "read": 2.43,
+          "tracker": 32.75,
+          "spatial": 1.36,
+          "temporal": 0.78,
+          "render": 2.21,
+          "total": 39.53
+        },
+        "std_ms": 9.72,
+        "spatial_hits": 439,
+        "new_alerts": 4
+      }
+    },
+    "integrity": {
+      "report_config_hashes_ok": 7,
+      "stress_roi_hashes_ok": 3
+    },
+    "monitor": {
+      "db": "baseline.db",
+      "integrity_check": "ok",
+      "rows": 15,
+      "cameras": {
+        "video test": 4,
+        "videotesst2": 5,
+        "video test3": 6
+      },
+      "status": {
+        "pending": 15
+      },
+      "jpgs": 45,
+      "jpg_bytes": 12345909,
+      "full_hash_verified": 15,
+      "layers": {
+        "records": {
+          "images": 15,
+          "with_link": 15,
+          "readable": 15,
+          "unlinked": 0
+        },
+        "raw": {
+          "images": 15,
+          "with_link": 15,
+          "readable": 15,
+          "unlinked": 0
+        },
+        "crops": {
+          "images": 15,
+          "with_link": 15,
+          "readable": 15,
+          "unlinked": 0
+        }
+      },
+      "records": [
+        {
+          "camera": "video test",
+          "track_id": 1,
+          "bbox": [
+            350,
+            429,
+            451,
+            603
+          ],
+          "sha256_full": "c9bc117b3947c84425ce1f5743fbfe3de28e12a70ddf5e7ffdd799a1748e0064"
+        },
+        {
+          "camera": "video test",
+          "track_id": 3,
+          "bbox": [
+            485,
+            313,
+            561,
+            457
+          ],
+          "sha256_full": "0ca08d07c5f3b49fbbe24b7ffb2913b8668c84224610b08d3434e609f87709d2"
+        },
+        {
+          "camera": "video test",
+          "track_id": 2,
+          "bbox": [
+            797,
+            473,
+            941,
+            708
+          ],
+          "sha256_full": "d93aac58df24fb4b51bc472a82779a3d47a6bd41b2a6db0bc3d6ef99b3e24c37"
+        },
+        {
+          "camera": "video test",
+          "track_id": 4,
+          "bbox": [
+            606,
+            334,
+            661,
+            415
+          ],
+          "sha256_full": "8f3159507d32ebf4d71ecbb2f3f2eff4d116914336bbc1ea97d5627214cb38c5"
+        },
+        {
+          "camera": "videotesst2",
+          "track_id": 1,
+          "bbox": [
+            755,
+            255,
+            890,
+            539
+          ],
+          "sha256_full": "5ae610817482e9cbc7ce3fbf03a635db76deffd71068ef7e1f1a8e03799e5e0a"
+        },
+        {
+          "camera": "videotesst2",
+          "track_id": 2,
+          "bbox": [
+            601,
+            214,
+            697,
+            377
+          ],
+          "sha256_full": "f25e563fc303a6d9c07bf79f811104ddcda5195f929861a6820b4fb0dc9b4842"
+        },
+        {
+          "camera": "videotesst2",
+          "track_id": 4,
+          "bbox": [
+            344,
+            62,
+            381,
+            122
+          ],
+          "sha256_full": "0e71753bad0b1c368388c32ddec70de6765101b053607786f824f218fb3a35c5"
+        },
+        {
+          "camera": "videotesst2",
+          "track_id": 3,
+          "bbox": [
+            569,
+            295,
+            659,
+            449
+          ],
+          "sha256_full": "78f92c2e00397c08fc88e92905afa853f7ebab6856b9ee296ba6e98770dc2ea4"
+        },
+        {
+          "camera": "videotesst2",
+          "track_id": 5,
+          "bbox": [
+            545,
+            290,
+            585,
+            347
+          ],
+          "sha256_full": "fa242b161d0502b8d26104df9585f081d5157f3a590a30368997b3b3b7c39a65"
+        },
+        {
+          "camera": "video test3",
+          "track_id": 2,
+          "bbox": [
+            572,
+            453,
+            707,
+            645
+          ],
+          "sha256_full": "bef549fa88fb58dd147a4bb8cf051d8fee0742c05d71ba179fbba1f7b47a5008"
+        },
+        {
+          "camera": "video test3",
+          "track_id": 1,
+          "bbox": [
+            477,
+            506,
+            572,
+            609
+          ],
+          "sha256_full": "22b3443962971d78a145c0fd4f1c3ae495c640f8ca7a06cc22ebf215112e9fb3"
+        },
+        {
+          "camera": "video test3",
+          "track_id": 6,
+          "bbox": [
+            720,
+            407,
+            782,
+            499
+          ],
+          "sha256_full": "264a396472e6fbc4508ad43ac9a3b4888380e384033708653ee4075fba9783a2"
+        },
+        {
+          "camera": "video test3",
+          "track_id": 4,
+          "bbox": [
+            906,
+            483,
+            1046,
+            696
+          ],
+          "sha256_full": "86532ab111965786944445745641a67b31a48d95ff63225311667ddc73fd5628"
+        },
+        {
+          "camera": "video test3",
+          "track_id": 3,
+          "bbox": [
+            779,
+            459,
+            859,
+            620
+          ],
+          "sha256_full": "32c38aef7ad6ec75f98bc68a7475c35aea9262ff66779dd2b4bf6bcdc92a7065"
+        },
+        {
+          "camera": "video test3",
+          "track_id": 5,
+          "bbox": [
+            321,
+            108,
+            343,
+            157
+          ],
+          "sha256_full": "19dadf98365512296c514e1b544423dac71418ef00b97879983e5808063e1a42"
+        }
+      ]
+    },
+    "image_probe": {
+      "db": "snapshot.db",
+      "integrity_check": "ok",
+      "rows": 3,
+      "cameras": {
+        "Duck-ai-image-2026-09-14-09-20 (1)": 3
+      },
+      "status": {
+        "pending": 3
+      },
+      "jpgs": 9,
+      "jpg_bytes": 10736735,
+      "full_hash_verified": 3,
+      "layers": {
+        "records": {
+          "images": 3,
+          "with_link": 3,
+          "readable": 3,
+          "unlinked": 0
+        },
+        "raw": {
+          "images": 3,
+          "with_link": 0,
+          "readable": 3,
+          "unlinked": 3
+        },
+        "crops": {
+          "images": 3,
+          "with_link": 3,
+          "readable": 3,
+          "unlinked": 0
+        }
+      },
+      "records": [
+        {
+          "camera": "Duck-ai-image-2026-09-14-09-20 (1)",
+          "track_id": 1,
+          "bbox": [
+            1961,
+            1159,
+            2229,
+            1504
+          ],
+          "sha256_full": "64cba95da4e6fd338233ee09d235d5eca473f0895ea09b35276f2117d9e6f509"
+        },
+        {
+          "camera": "Duck-ai-image-2026-09-14-09-20 (1)",
+          "track_id": 2,
+          "bbox": [
+            1804,
+            903,
+            1996,
+            1191
+          ],
+          "sha256_full": "9e9a64a9a94bb906e15c9051e0559c933c99def559dd758906615e9ea78bada8"
+        },
+        {
+          "camera": "Duck-ai-image-2026-09-14-09-20 (1)",
+          "track_id": 3,
+          "bbox": [
+            1691,
+            580,
+            1801,
+            790
+          ],
+          "sha256_full": "2e31a76e44ae54075e6b0ece09aecaf16b2df47943c5f925fe345beb00dc61a4"
+        }
+      ],
+      "source": "data/images/Gemini_Generated_Image_137eek137eek137e.png",
+      "roi": "configs/roi_moi.json",
+      "scope": "CLI và ghi tệp với ROI tự co giãn khác cảnh, chỉ thử luồng dữ liệu"
+    },
+    "tracks": [
+      {
+        "video_path": "data/videos/video test.mp4",
+        "basename": "video_test",
+        "roi_config_path": "configs/roi_video_test_version_b.json",
+        "roi_points": 8,
+        "roi_sha256": "8c5840b81cd34eaa231a1ed9b7dfc2ad16b4668d8a4acb2c87b4d180bfb99c2c",
+        "total_frames": 240,
+        "duration_sec": 10.0,
+        "fps_throughput": 64.0,
+        "latency_stats": {
+          "warmup_frame_ms": 206.0,
+          "steady_state_fps": 68.0,
+          "overall_fps": 64.0,
+          "tracker_mean_ms": 34.42,
+          "tracker_p50_ms": 31.96,
+          "tracker_p95_ms": 49.58,
+          "verifier_mean_ms": 1.78,
+          "verifier_p50_ms": 1.78,
+          "verifier_p95_ms": 2.11,
+          "inferred_frame_mean_ms": 39.13,
+          "inferred_frame_p50_ms": 36.38,
+          "inferred_frame_p95_ms": 54.89,
+          "skipped_frame_mean_ms": 2.2
+        },
+        "tracks_count": 7,
+        "confirmed_count": 4,
+        "suspected_count": 2,
+        "normal_count": 1,
+        "confirmed_transitions": [
+          [
+            "01",
+            "073",
+            "3.04"
+          ],
+          [
+            "03",
+            "073",
+            "3.04"
+          ],
+          [
+            "02",
+            "073",
+            "3.04"
+          ],
+          [
+            "04",
+            "073",
+            "3.04"
+          ]
+        ]
+      },
+      {
+        "video_path": "data/videos/videotesst2.mp4",
+        "basename": "videotesst2",
+        "roi_config_path": "configs/roi_videotesst2.json",
+        "roi_points": 5,
+        "roi_sha256": "79933d29cf75b569e929dbc1b04ecfd9694b8ff06cab3122b5da89599bbd8263",
+        "total_frames": 240,
+        "duration_sec": 10.0,
+        "fps_throughput": 63.7,
+        "latency_stats": {
+          "warmup_frame_ms": 233.51,
+          "steady_state_fps": 68.3,
+          "overall_fps": 63.7,
+          "tracker_mean_ms": 34.17,
+          "tracker_p50_ms": 30.46,
+          "tracker_p95_ms": 63.13,
+          "verifier_mean_ms": 1.63,
+          "verifier_p50_ms": 1.55,
+          "verifier_p95_ms": 2.16,
+          "inferred_frame_mean_ms": 38.94,
+          "inferred_frame_p50_ms": 34.57,
+          "inferred_frame_p95_ms": 68.52,
+          "skipped_frame_mean_ms": 2.2
+        },
+        "tracks_count": 5,
+        "confirmed_count": 5,
+        "suspected_count": 0,
+        "normal_count": 0,
+        "confirmed_transitions": [
+          [
+            "01",
+            "073",
+            "3.04"
+          ],
+          [
+            "02",
+            "073",
+            "3.04"
+          ],
+          [
+            "04",
+            "073",
+            "3.04"
+          ],
+          [
+            "03",
+            "073",
+            "3.04"
+          ],
+          [
+            "05",
+            "073",
+            "3.04"
+          ]
+        ]
+      },
+      {
+        "video_path": "data/videos/video test3.mp4",
+        "basename": "video_test3",
+        "roi_config_path": "configs/roi_video_test3.json",
+        "roi_points": 7,
+        "roi_sha256": "529ee774742c5d8b5f6a7730dec484f85f0a72755f323e3f9e626b5ae00b9fd9",
+        "total_frames": 240,
+        "duration_sec": 10.0,
+        "fps_throughput": 65.7,
+        "latency_stats": {
+          "warmup_frame_ms": 192.65,
+          "steady_state_fps": 69.7,
+          "overall_fps": 65.7,
+          "tracker_mean_ms": 32.74,
+          "tracker_p50_ms": 29.95,
+          "tracker_p95_ms": 58.03,
+          "verifier_mean_ms": 2.54,
+          "verifier_p50_ms": 2.6,
+          "verifier_p95_ms": 2.98,
+          "inferred_frame_mean_ms": 38.19,
+          "inferred_frame_p50_ms": 35.63,
+          "inferred_frame_p95_ms": 63.22,
+          "skipped_frame_mean_ms": 2.06
+        },
+        "tracks_count": 11,
+        "confirmed_count": 6,
+        "suspected_count": 4,
+        "normal_count": 1,
+        "confirmed_transitions": [
+          [
+            "02",
+            "073",
+            "3.04"
+          ],
+          [
+            "01",
+            "073",
+            "3.04"
+          ],
+          [
+            "06",
+            "073",
+            "3.04"
+          ],
+          [
+            "04",
+            "073",
+            "3.04"
+          ],
+          [
+            "03",
+            "073",
+            "3.04"
+          ],
+          [
+            "05",
+            "073",
+            "3.04"
+          ]
+        ]
+      }
+    ],
+    "stress_videos": [
+      {
+        "video_id": "videotest4",
+        "video_path": "data/videos/videotest4.mp4",
+        "roi_path": "configs/roi_videotest4.json",
+        "roi_regions": 2,
+        "roi_sha256": "ae839efc5378a96f6059d53701776395f74d4b93cdb7c9575e4ae24e7af74481",
+        "resolution": "1280x720",
+        "fps": 24.0,
+        "total_frames": 240,
+        "duration_sec": 10.0,
+        "throughput_fps": 55.8,
+        "tracker_mean_ms": 39.78,
+        "tracker_p50_ms": 34.37,
+        "tracker_p95_ms": 71.21,
+        "verifier_mean_ms": 4.46,
+        "total_tracks": 13,
+        "confirmed_tracks": 10,
+        "suspected_tracks": 3,
+        "normal_tracks": 0,
+        "unique_new_alerts_after_spatial_cooldown": 9,
+        "coasted_boxes_blocked": 6
+      },
+      {
+        "video_id": "videotest5",
+        "video_path": "data/videos/videotest5.mp4",
+        "roi_path": "configs/roi_videotest5.json",
+        "roi_regions": 1,
+        "roi_sha256": "84fdfd88c1bbc32d728430f33f6fbb897e88c87979967611722c671e1aa18c17",
+        "resolution": "1280x720",
+        "fps": 24.0,
+        "total_frames": 240,
+        "duration_sec": 10.0,
+        "throughput_fps": 62.2,
+        "tracker_mean_ms": 36.7,
+        "tracker_p50_ms": 34.69,
+        "tracker_p95_ms": 45.38,
+        "verifier_mean_ms": 1.79,
+        "total_tracks": 5,
+        "confirmed_tracks": 5,
+        "suspected_tracks": 0,
+        "normal_tracks": 0,
+        "unique_new_alerts_after_spatial_cooldown": 5,
+        "coasted_boxes_blocked": 5
+      },
+      {
+        "video_id": "videotest6",
+        "video_path": "data/videos/videotest6.mp4",
+        "roi_path": "configs/roi_videotest6.json",
+        "roi_regions": 2,
+        "roi_sha256": "1a6c71f3ec1f1e81fd12c9c1ce3b174b0d37f3498c23446ea340345c6cdc2bd2",
+        "resolution": "1280x720",
+        "fps": 24.0,
+        "total_frames": 240,
+        "duration_sec": 10.0,
+        "throughput_fps": 51.5,
+        "tracker_mean_ms": 41.45,
+        "tracker_p50_ms": 35.11,
+        "tracker_p95_ms": 70.04,
+        "verifier_mean_ms": 7.03,
+        "total_tracks": 16,
+        "confirmed_tracks": 12,
+        "suspected_tracks": 4,
+        "normal_tracks": 0,
+        "unique_new_alerts_after_spatial_cooldown": 12,
+        "coasted_boxes_blocked": 52
+      }
+    ],
+    "rows": [
+      {
+        "object_id": "V1_OBJ_1",
+        "video_id": "video_test",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 2,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.981,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.288,
+        "gt_start_s": 0.0,
+        "gt_end_s": 10.0,
+        "first_confirmed_frame": 73,
+        "first_confirmed_s": 3.042
+      },
+      {
+        "object_id": "V1_OBJ_2",
+        "video_id": "video_test",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 1,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.936,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.27,
+        "gt_start_s": 0.0,
+        "gt_end_s": 10.0,
+        "first_confirmed_frame": 73,
+        "first_confirmed_s": 3.042
+      },
+      {
+        "object_id": "V1_OBJ_3",
+        "video_id": "video_test",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 3,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.961,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.28,
+        "gt_start_s": 0.0,
+        "gt_end_s": 10.0,
+        "first_confirmed_frame": 73,
+        "first_confirmed_s": 3.042
+      },
+      {
+        "object_id": "V1_OBJ_4",
+        "video_id": "video_test",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 4,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.768,
+        "temporal_iou": 0.975,
+        "match_confidence": 1.198,
+        "gt_start_s": 0.0,
+        "gt_end_s": 10.0,
+        "first_confirmed_frame": 73,
+        "first_confirmed_s": 3.042
+      },
+      {
+        "object_id": "V1_OBJ_5",
+        "video_id": "video_test",
+        "gt_label": "NORMAL",
+        "matched_track_id": 5,
+        "system_status": "NORMAL",
+        "eval_result": "TN",
+        "spatial_iou": 0.745,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.19,
+        "gt_start_s": 0.0,
+        "gt_end_s": 10.0,
+        "first_confirmed_frame": null,
+        "first_confirmed_s": null
+      },
+      {
+        "object_id": "V2_OBJ_1",
+        "video_id": "videotesst2",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 1,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.905,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.256,
+        "gt_start_s": 0.0,
+        "gt_end_s": 10.0,
+        "first_confirmed_frame": 73,
+        "first_confirmed_s": 3.042
+      },
+      {
+        "object_id": "V2_OBJ_2",
+        "video_id": "videotesst2",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 3,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.732,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.185,
+        "gt_start_s": 0.0,
+        "gt_end_s": 10.0,
+        "first_confirmed_frame": 73,
+        "first_confirmed_s": 3.042
+      },
+      {
+        "object_id": "V2_OBJ_3",
+        "video_id": "videotesst2",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 5,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.825,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.225,
+        "gt_start_s": 0.0,
+        "gt_end_s": 10.0,
+        "first_confirmed_frame": 73,
+        "first_confirmed_s": 3.042
+      },
+      {
+        "object_id": "V2_OBJ_7",
+        "video_id": "videotesst2",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 2,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.5,
+        "temporal_iou": 0.903,
+        "match_confidence": 1.06,
+        "gt_start_s": 0.92,
+        "gt_end_s": 10.0,
+        "first_confirmed_frame": 73,
+        "first_confirmed_s": 3.042
+      },
+      {
+        "object_id": "V2_OBJ_8",
+        "video_id": "videotesst2",
+        "gt_label": "VIOLATION",
+        "matched_track_id": null,
+        "system_status": "UNKNOWN",
+        "eval_result": "FN",
+        "spatial_iou": 0.0,
+        "temporal_iou": 0.0,
+        "match_confidence": 0.0,
+        "gt_start_s": 7.29,
+        "gt_end_s": 9.92,
+        "first_confirmed_frame": null,
+        "first_confirmed_s": null
+      },
+      {
+        "object_id": "V3_OBJ_1",
+        "video_id": "video_test3",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 2,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.961,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.28,
+        "gt_start_s": 0.0,
+        "gt_end_s": 10.0,
+        "first_confirmed_frame": 73,
+        "first_confirmed_s": 3.042
+      },
+      {
+        "object_id": "V3_OBJ_2",
+        "video_id": "video_test3",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 4,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.931,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.268,
+        "gt_start_s": 0.0,
+        "gt_end_s": 10.0,
+        "first_confirmed_frame": 73,
+        "first_confirmed_s": 3.042
+      },
+      {
+        "object_id": "V3_OBJ_3",
+        "video_id": "video_test3",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 3,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.935,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.269,
+        "gt_start_s": 0.0,
+        "gt_end_s": 10.0,
+        "first_confirmed_frame": 73,
+        "first_confirmed_s": 3.042
+      },
+      {
+        "object_id": "V3_OBJ_4",
+        "video_id": "video_test3",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 1,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.96,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.28,
+        "gt_start_s": 0.0,
+        "gt_end_s": 10.0,
+        "first_confirmed_frame": 73,
+        "first_confirmed_s": 3.042
+      },
+      {
+        "object_id": "V3_OBJ_11",
+        "video_id": "video_test3",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 6,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.654,
+        "temporal_iou": 0.481,
+        "match_confidence": 1.001,
+        "gt_start_s": 3.92,
+        "gt_end_s": 8.67,
+        "first_confirmed_frame": 73,
+        "first_confirmed_s": 3.042
+      },
+      {
+        "object_id": "V3_OBJ_14",
+        "video_id": "video_test3",
+        "gt_label": "NORMAL",
+        "matched_track_id": null,
+        "system_status": "UNKNOWN",
+        "eval_result": "TN",
+        "spatial_iou": 0.0,
+        "temporal_iou": 0.0,
+        "match_confidence": 0.0,
+        "gt_start_s": 0.0,
+        "gt_end_s": 10.0,
+        "first_confirmed_frame": null,
+        "first_confirmed_s": null
+      },
+      {
+        "object_id": "UNMATCHED_videotesst2_T4",
+        "video_id": "videotesst2",
+        "gt_label": "BACKGROUND",
+        "matched_track_id": 4,
+        "system_status": "CONFIRMED",
+        "eval_result": "FP",
+        "spatial_iou": 0.0,
+        "temporal_iou": 0.0,
+        "match_confidence": 0.0,
+        "gt_start_s": null,
+        "gt_end_s": null,
+        "first_confirmed_frame": 73,
+        "first_confirmed_s": 3.042
+      },
+      {
+        "object_id": "UNMATCHED_video_test3_T5",
+        "video_id": "video_test3",
+        "gt_label": "BACKGROUND",
+        "matched_track_id": 5,
+        "system_status": "CONFIRMED",
+        "eval_result": "FP",
+        "spatial_iou": 0.0,
+        "temporal_iou": 0.0,
+        "match_confidence": 0.0,
+        "gt_start_s": null,
+        "gt_end_s": null,
+        "first_confirmed_frame": 73,
+        "first_confirmed_s": 3.042
+      }
+    ],
+    "test_summary": [
+      "SKIPPED [1] tests\\test_main_cli.py:26: Image not found: data/images/Duck-ai-image-2026-09-14-09-20 (1).jpeg",
+      "======================= 33 passed, 1 skipped in 29.25s ========================"
+    ],
+    "cpu": "Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz",
+    "bench_fps_order": [
+      "average",
+      "minimum",
+      "maximum"
+    ],
+    "same_archived_items": true,
+    "same_archived_hashes": true,
+    "test_outcomes": {
+      "collected": 34,
+      "passed": 33,
+      "failed": 0,
+      "skipped": 1,
+      "warnings_reported": 0,
+      "pytest_seconds": 29.25
+    }
+  },
+  "evidence_frame73": {
+    "video test": {
+      "frame_73_reencoded_matches": 4,
+      "crop_73_reencoded_matches": 4,
+      "track_ids": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "videotesst2": {
+      "frame_73_reencoded_matches": 5,
+      "crop_73_reencoded_matches": 5,
+      "track_ids": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "video test3": {
+      "frame_73_reencoded_matches": 6,
+      "crop_73_reencoded_matches": 6,
+      "track_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    }
+  },
+  "probes": {
+    "seed_signature_bind": "got an unexpected keyword argument 'blur_faces'",
+    "gap_3s_2hz": {
+      "violation_frames": 2,
+      "violation_seconds": 3,
+      "temporal_status": "CONFIRMED",
+      "is_new_alert": true
+    },
+    "continuous_confirm_frames_999_2hz": {
+      "violation_frames": 7,
+      "violation_seconds": 3.0,
+      "temporal_status": "CONFIRMED",
+      "is_new_alert": true
+    },
+    "coast_between_0_and_3_2hz": [
+      {
+        "violation_frames": 1,
+        "violation_seconds": 2.5,
+        "temporal_status": "SUSPECTED",
+        "is_new_alert": false
+      },
+      {
+        "violation_frames": 2,
+        "violation_seconds": 3.0,
+        "temporal_status": "CONFIRMED",
+        "is_new_alert": true
+      }
+    ],
+    "gap_3s_8hz": {
+      "violation_frames": 1,
+      "violation_seconds": 0.0,
+      "temporal_status": "SUSPECTED",
+      "is_new_alert": false
+    },
+    "continuous_confirm_frames_999_8hz": {
+      "violation_frames": 25,
+      "violation_seconds": 3.0,
+      "temporal_status": "CONFIRMED",
+      "is_new_alert": true
+    },
+    "coast_between_0_and_3_8hz": [
+      {
+        "violation_frames": 0,
+        "violation_seconds": 0.0,
+        "temporal_status": "NORMAL",
+        "is_new_alert": false
+      },
+      {
+        "violation_frames": 1,
+        "violation_seconds": 0.0,
+        "temporal_status": "SUSPECTED",
+        "is_new_alert": false
+      }
+    ],
+    "longtrack_65s_alerts_at": [
+      3.0
+    ],
+    "disjoint_intervals": {
+      "matched_track_id": 1,
+      "expected_track_id": null,
+      "match_method": "spatio_temporal_bipartite",
+      "match_confidence": 1.0,
+      "spatial_iou": 1.0,
+      "temporal_iou": 0.0,
+      "center_dist_px": 0.0,
+      "is_center_inside": true
+    },
+    "dedup_disjoint": true,
+    "frozen_buffer_sim": {
+      "reads": 22,
+      "distinct_seq": 1,
+      "synthetic_observations": 8,
+      "violation_frames": 8,
+      "violation_seconds": 3.28,
+      "temporal_status": "CONFIRMED",
+      "is_new_alert": true
+    }
+  },
+  "probe_protocol": {
+    "frozen_buffer_sim": "StreamReader.read với _connect thay bằng stub offline, camera số 0, 24 FPS, duy nhất seq=1. Cứ 3 lần đọc đưa 1 quan sát hộp cố định vào verifier 8 Hz, dùng thời gian thực. Không chạy YOLO trong ca này.",
+    "gap": "Hộp [100,100,200,250], ID 1, conf 0.9, ROI [0..500]². Hai quan sát tại 0 và 3 s, không có lần gọi xen giữa. Biến thể coast chèn hộp dự đoán theo tần số.",
+    "disjoint_intervals": "cùng hộp, track F1..96 ở 24 FPS, GT 6..10 s",
+    "dedup_disjoint": "SQLite bộ nhớ, cùng camera, một bản ghi confirmed [10,10,30,50], truy vấn [36,10,56,50]",
+    "seed_signature_bind": "inspect.signature(EvidenceSaver).bind, không thực thi seed_today_violations.py"
+  },
+  "control_probes_py31216": {
+    "seed_signature_bind": "got an unexpected keyword argument 'blur_faces'",
+    "gap_3s_2hz": {
+      "violation_frames": 2,
+      "violation_seconds": 3,
+      "temporal_status": "CONFIRMED",
+      "is_new_alert": true
+    },
+    "continuous_confirm_frames_999_2hz": {
+      "violation_frames": 7,
+      "violation_seconds": 3,
+      "temporal_status": "CONFIRMED",
+      "is_new_alert": true
+    },
+    "coast_between_0_and_3_2hz": [
+      {
+        "violation_frames": 1,
+        "violation_seconds": 2.5,
+        "temporal_status": "SUSPECTED",
+        "is_new_alert": false
+      },
+      {
+        "violation_frames": 2,
+        "violation_seconds": 3,
+        "temporal_status": "CONFIRMED",
+        "is_new_alert": true
+      }
+    ],
+    "gap_3s_8hz": {
+      "violation_frames": 1,
+      "violation_seconds": 0,
+      "temporal_status": "SUSPECTED",
+      "is_new_alert": false
+    },
+    "continuous_confirm_frames_999_8hz": {
+      "violation_frames": 25,
+      "violation_seconds": 3,
+      "temporal_status": "CONFIRMED",
+      "is_new_alert": true
+    },
+    "coast_between_0_and_3_8hz": [
+      {
+        "violation_frames": 0,
+        "violation_seconds": 0,
+        "temporal_status": "NORMAL",
+        "is_new_alert": false
+      },
+      {
+        "violation_frames": 1,
+        "violation_seconds": 0,
+        "temporal_status": "SUSPECTED",
+        "is_new_alert": false
+      }
+    ],
+    "longtrack_65s_alerts_at": [
+      3
+    ],
+    "disjoint_intervals": {
+      "matched_track_id": 1,
+      "expected_track_id": null,
+      "match_method": "spatio_temporal_bipartite",
+      "match_confidence": 1,
+      "spatial_iou": 1,
+      "temporal_iou": 0,
+      "center_dist_px": 0,
+      "is_center_inside": true
+    },
+    "dedup_disjoint": true,
+    "frozen_buffer_sim": {
+      "reads": 22,
+      "distinct_seq": 1,
+      "synthetic_observations": 8,
+      "violation_frames": 8,
+      "violation_seconds": 3.28,
+      "temporal_status": "CONFIRMED",
+      "is_new_alert": true
+    }
+  },
+  "guard": {
+    "existing_sha256_matched": 1503,
+    "manifest_inputs": 119,
+    "evidence_files": 824,
+    "evaluation_files": 553,
+    "source_db_unchanged": true,
+    "includes_existing_reports": true
+  },
+  "models": [
+    {
+      "file": "models/best.onnx",
+      "bytes": 10102761,
+      "sha256": "8c3b397d354b47a26cbb63239180bfaec616013ac0dd1e4ac58daf5f9f7ec958"
+    },
+    {
+      "file": "models/best.pt",
+      "bytes": 5441861,
+      "sha256": "76f8787dd4c76690b45a8fa66d88b1d213d0ef03e437cfab3ddf6ee926487a12"
+    }
+  ]
+}
