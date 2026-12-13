@@ -1,263 +1,38 @@
-"""
-==============================================================================
-ĐỒ ÁN TỐT NGHIỆP: PHÁT HIỆN BIỂN HIỆU/BIỂN QUẢNG CÁO LẤN CHIẾM VỈA HÈ QUA CCTV
-Script: deploy/pi4/benchmark_pi4.py
-
-Công cụ đo kiểm phần cứng thực tế trên Raspberry Pi 4 (ARM64):
-  - Thông lượng hiệu dụng (FPS) và độ trễ AI+Tracker (mean / p50 / p95 ms)
-  - Mức tải CPU (%) và bộ nhớ RAM tiến trình (RSS MB)
-  - Nhiệt độ SoC (°C qua vcgencmd / thermal_zone0) và cờ điều tiết xung nhịp (get_throttled)
-- Ba hồ sơ theo cấu hình chuẩn, mức bỏ khung Pi 4 và độ phân giải xác nhận.
-
-Cách chạy trên Raspberry Pi 4:
-    .venv/bin/python deploy/pi4/benchmark_pi4.py
-
-Cách chạy kiểm thử nhanh (dry-run, không ghi đè báo cáo chính thức):
-    python deploy/pi4/benchmark_pi4.py --max-frames 60 --out-dir /tmp/pi4_dryrun
-==============================================================================
-"""
-
+"""Đo đường xử lý video cục bộ của Pi 4 theo số khung hoặc thời gian thực."""
 import argparse
+from collections import Counter
+from contextlib import ExitStack
+from datetime import datetime
+import hashlib
 import json
+import math
 import os
+from pathlib import Path
 import platform
-import subprocess
 import sys
 import tempfile
 import time
+
 import cv2
 import numpy as np
 import psutil
 
-if hasattr(sys.stdout, "reconfigure"):
-    sys.stdout.reconfigure(encoding="utf-8")
+ROOT = Path(__file__).resolve().parents[2]
+for directory in (ROOT, ROOT / "src"):
+    if str(directory) not in sys.path:
+        sys.path.insert(0, str(directory))
 
-ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-SRC_DIR = os.path.join(ROOT_DIR, "src")
-if SRC_DIR not in sys.path:
-    sys.path.insert(0, SRC_DIR)
-
+from database.db import ViolationDatabase
+from deploy.pi4.pi_runtime import (
+    ResourceLog, cpu_model, cpu_providers, is_raspberry_pi_host, read_board_model, verify_records,
+)
+from evidence.recorder import EvidenceRecorder
 from roi.roi_manager import ROIManager
 from tracking.verifier import TrackState
 from utils.config_loader import (
-    load_settings, build_evidence_from_settings, pipeline_metadata, model_runtime,
-    resolve_model_path,
-    build_tracker_from_settings,
-    build_checker_from_settings,
-    build_verifier_from_settings,
+    build_checker_from_settings, build_evidence_from_settings, build_tracker_from_settings,
+    build_verifier_from_settings, load_settings, model_runtime, pipeline_metadata,
 )
-
-
-def read_board_model() -> str:
-    """Đọc tên bo mạch trên Linux/Raspberry Pi hoặc CPU trên máy phát triển."""
-    dt_model = "/proc/device-tree/model"
-    if os.path.isfile(dt_model):
-        try:
-            with open(dt_model, "rb") as f:
-                raw = f.read().replace(b"\x00", b"").decode("utf-8", errors="ignore").strip()
-                if raw:
-                    return raw
-        except OSError:
-            pass
-    return platform.processor() or platform.machine() or "Unknown"
-
-
-def read_soc_temp_c():
-    """Đọc nhiệt độ SoC (°C) qua vcgencmd hoặc /sys/class/thermal/thermal_zone0/temp."""
-    try:
-        proc = subprocess.run(["vcgencmd", "measure_temp"], capture_output=True, text=True, timeout=2)
-        if proc.returncode == 0 and "=" in proc.stdout:
-            val_str = proc.stdout.strip().split("=")[1].replace("'C", "").replace("C", "").strip()
-            return round(float(val_str), 1)
-    except Exception:
-        pass
-
-    thermal_file = "/sys/class/thermal/thermal_zone0/temp"
-    if os.path.isfile(thermal_file):
-        try:
-            with open(thermal_file, "r", encoding="utf-8") as f:
-                milli_c = float(f.read().strip())
-                return round(milli_c / 1000.0, 1)
-        except Exception:
-            pass
-    return None
-
-
-def read_throttled_hex():
-    """Đọc cờ throttling/sụt áp trên Raspberry Pi (0x0 = bình thường)."""
-    try:
-        proc = subprocess.run(["vcgencmd", "get_throttled"], capture_output=True, text=True, timeout=2)
-        if proc.returncode == 0 and "=" in proc.stdout:
-            return proc.stdout.strip().split("=")[1].strip()
-    except Exception:
-        pass
-    return "N/A"
-
-
-def is_raspberry_pi_host(board_model: str) -> bool:
-    return "raspberry pi" in (board_model or "").lower()
-
-
-def benchmark_profile(
-    video_path: str,
-    roi_path: str,
-    model_path: str,
-    cfg: dict,
-    name: str,
-    imgsz: int,
-    frame_skip: int,
-    max_frames: int = 240,
-) -> dict:
-    cap = cv2.VideoCapture(video_path)
-    if not cap.isOpened():
-        raise RuntimeError(f"Không mở được video kiểm thử: {video_path}")
-
-    fps_src = cap.get(cv2.CAP_PROP_FPS) or 24.0
-    total_video_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) or max_frames
-    target_frames = min(total_video_frames, max_frames) if max_frames > 0 else total_video_frames
-    w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
-    h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-
-    roi_mgr = ROIManager(roi_path)
-    roi_mgr.validate_resolution(w, h)
-    eff_fps = fps_src / (frame_skip + 1) if frame_skip > 0 else fps_src
-
-    tracker = build_tracker_from_settings(
-        cfg,
-        model_path=model_path,
-        imgsz=imgsz,
-        roi_polygons=roi_mgr.polygons,
-        effective_fps=eff_fps,
-    )
-    checker = build_checker_from_settings(cfg)
-    verifier = build_verifier_from_settings(cfg, source_fps=eff_fps)
-
-    proc = psutil.Process(os.getpid())
-    psutil.cpu_percent(interval=None)
-    temp_start = read_soc_temp_c()
-
-    infer_lat_ms = []
-    cpu_samples = []
-    ram_samples_mb = []
-    temp_samples = [temp_start] if temp_start is not None else []
-    confirmed_alerts = 0
-
-    with tempfile.TemporaryDirectory(prefix="pi4_bench_ev_") as tmp_ev_dir:
-        saver = build_evidence_from_settings(cfg, base_dir=tmp_ev_dir)
-        t0 = time.perf_counter()
-        f_idx = 0
-
-        while f_idx < target_frames:
-            ret, frame = cap.read()
-            if not ret or frame is None:
-                break
-            f_idx += 1
-
-            if frame_skip > 0 and (f_idx % (frame_skip + 1) != 1):
-                continue
-
-            sim_ts = f_idx / fps_src
-            ti0 = time.perf_counter()
-            tracked = tracker.track(frame, imgsz=imgsz, roi_polygons=roi_mgr.polygons)
-            verified = verifier.process_frame(tracked, checker, roi_mgr.polygons,
-                                              current_timestamp=sim_ts, defer_alerts=True)
-            for obj in verified:
-                if obj["temporal_status"] == TrackState.CONFIRMED and obj.get("is_new_alert", False):
-                    saved = saver.save_evidence(
-                        frame,
-                        obj["box"],
-                        track_id=obj["track_id"],
-                        camera_id="pi4_bench",
-                        overlap_pct=obj["spatial_res"]["overlap_pct"],
-                    )
-                    verifier.finish_alert(obj["track_id"], bool(saved))
-                    if saved:
-                        confirmed_alerts += 1
-            ti1 = time.perf_counter()
-
-            # Loại bỏ frame khởi động đầu tiên khỏi thống kê độ trễ ổn định
-            if f_idx > (frame_skip + 1):
-                infer_lat_ms.append((ti1 - ti0) * 1000.0)
-
-            cpu_samples.append(psutil.cpu_percent(interval=None))
-            ram_samples_mb.append(proc.memory_info().rss / (1024.0 * 1024.0))
-            t_now = read_soc_temp_c()
-            if t_now is not None:
-                temp_samples.append(t_now)
-
-        elapsed = time.perf_counter() - t0
-    cap.release()
-
-    temp_end = read_soc_temp_c()
-    if temp_end is not None:
-        temp_samples.append(temp_end)
-
-    effective_throughput = round(f_idx / max(elapsed, 1e-6), 2)
-    infer_count = len(infer_lat_ms)
-    mean_ms = round(float(np.mean(infer_lat_ms)), 2) if infer_lat_ms else 0.0
-    p50_ms = round(float(np.median(infer_lat_ms)), 2) if infer_lat_ms else 0.0
-    p95_ms = round(float(np.percentile(infer_lat_ms, 95)), 2) if infer_lat_ms else 0.0
-
-    # Đánh giá đạt chuẩn thời gian thực cho luồng 24 FPS ở mức frame_skip tương ứng
-    budget_ms = (1000.0 / eff_fps) if eff_fps > 0 else 41.7
-    realtime_capable = (mean_ms <= budget_ms) if mean_ms > 0 else False
-
-    return {
-        "profile_name": name,
-        "configuration": pipeline_metadata(tracker, checker, verifier, frame_skip),
-        "imgsz": imgsz,
-        "frame_skip": frame_skip,
-        "target_infer_hz": round(eff_fps, 2),
-        "budget_ms_per_infer": round(budget_ms, 1),
-        "frames_processed": f_idx,
-        "inferred_frames_measured": infer_count,
-        "elapsed_sec": round(elapsed, 2),
-        "effective_throughput_fps": effective_throughput,
-        "infer_latency_mean_ms": mean_ms,
-        "infer_latency_p50_ms": p50_ms,
-        "infer_latency_p95_ms": p95_ms,
-        "realtime_capable_at_24fps": realtime_capable,
-        "cpu_percent_mean": round(float(np.mean(cpu_samples)), 1) if cpu_samples else 0.0,
-        "cpu_percent_peak": round(float(np.max(cpu_samples)), 1) if cpu_samples else 0.0,
-        "ram_rss_mean_mb": round(float(np.mean(ram_samples_mb)), 1) if ram_samples_mb else 0.0,
-        "ram_rss_peak_mb": round(float(np.max(ram_samples_mb)), 1) if ram_samples_mb else 0.0,
-        "soc_temp_start_c": temp_start,
-        "soc_temp_peak_c": round(max(temp_samples), 1) if temp_samples else None,
-        "soc_temp_end_c": temp_end,
-        "throttled_after": read_throttled_hex(),
-        "confirmed_alerts_saved": confirmed_alerts,
-    }
-
-
-def export_markdown(report: dict, md_path: str):
-    host = report["host"]
-    tag = "MEASURED_ON_PI4" if host["is_raspberry_pi"] else "DRY_RUN_NON_PI4_HOST"
-    os.makedirs(os.path.dirname(md_path), exist_ok=True)
-    with open(md_path, "w", encoding="utf-8") as f:
-        f.write(f"# BÁO CÁO ĐO KIỂM HIỆU NĂNG PHẦN CỨNG BIÊN [{tag}]\n\n")
-        f.write(f"> **Thời điểm đo:** {report['timestamp']}  \n")
-        f.write(f"> **Thiết bị đo thực tế:** `{host['board_model']}` (`{host['machine']}`, {host['cpu_cores']} nhân, RAM {host['ram_total_gb']} GB)  \n")
-        f.write(f"> **Hệ điều hành / Python:** `{host['os_platform']}` / Python `{host['python_version']}`  \n")
-        f.write(f"> **Mô hình AI:** `{report['model_path']}` ({report['runtime']}, {report['device']})\n\n")
-
-        if not host["is_raspberry_pi"]:
-            f.write("> [!WARNING]\n")
-            f.write("> Báo cáo này được chạy thử nghiệm (dry-run) trên máy không phải Raspberry Pi 4. ")
-            f.write("Hãy chạy lại `.venv/bin/python deploy/pi4/benchmark_pi4.py` trực tiếp trên Raspberry Pi 4 thật để ghi nhận số liệu phần cứng chính thức.\n\n")
-
-        f.write("## Kết Quả Đo 3 Hồ Sơ Vận Hành Thiết Bị Biên\n\n")
-        f.write("| Hồ sơ cấu hình | Imgsz | Skip (Hz @24fps) | Throughput (FPS) | Độ trễ AI Mean / p50 / p95 (ms) | Ngân sách (ms/infer) | Đạt Realtime 24fps? | CPU TB / Đỉnh (%) | RAM RSS Đỉnh (MB) | Nhiệt độ SoC Đỉnh (°C) | Throttled |\n")
-        f.write("| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n")
-        for p in report["profiles"]:
-            temp_str = f"{p['soc_temp_peak_c']}°C" if p["soc_temp_peak_c"] is not None else "N/A"
-            rt_str = "**ĐẠT**" if p["realtime_capable_at_24fps"] else "Chưa đạt"
-            f.write(
-                f"| **{p['profile_name']}** | `{p['imgsz']}px` | `{p['frame_skip']}` ({p['target_infer_hz']} Hz) | "
-                f"**{p['effective_throughput_fps']} FPS** | {p['infer_latency_mean_ms']} / {p['infer_latency_p50_ms']} / {p['infer_latency_p95_ms']} | "
-                f"{p['budget_ms_per_infer']} ms | {rt_str} | {p['cpu_percent_mean']}% / {p['cpu_percent_peak']}% | "
-                f"{p['ram_rss_peak_mb']} MB | {temp_str} | `{p['throttled_after']}` |\n"
-            )
-        f.write("\n")
 
 
 def profile_specs(cfg):
@@ -271,82 +46,228 @@ def profile_specs(cfg):
     ]
 
 
-def main():
-    parser = argparse.ArgumentParser(description="Benchmark phần cứng thực tế cho Raspberry Pi 4 (ARM64)")
-    parser.add_argument("--video", default="data/videos/videotesst2.mp4", help="Video đầu vào")
-    parser.add_argument("--roi", default="configs/roi_videotesst2.json", help="File cấu hình ROI")
-    parser.add_argument("--max-frames", type=int, default=240, help="Số frame đánh giá cho mỗi hồ sơ (mặc định 240 = 10s)")
-    parser.add_argument("--out-dir", default=None, help="Thư mục xuất tùy chỉnh (dùng cho dry-run, không ghi đè báo cáo chính thức)")
-    args = parser.parse_args()
+def rate_metrics(frames, calls, elapsed, fps, skip, latencies, paced):
+    """Tính trên toàn lượt, kể cả khởi động. Độ trễ ổn định bỏ lần AI đầu."""
+    target = fps / (skip + 1)
+    hz = calls / elapsed
+    throughput = frames / elapsed
+    budget = 1000 / target
+    steady = latencies[1:]
+    p50, p95 = np.percentile(steady, [50, 95]).tolist() if steady else (None, None)
+    # Dung sai 1% cho lịch phát file có sleep. Các lượt quá ngắn không kết luận.
+    ratio = 0.99 if paced else 1.0
+    enough = len(steady) >= 10 and frames >= fps
+    meets = hz >= target * ratio and throughput >= fps * ratio and p95 <= budget if enough else None
+    return {
+        "frames_processed": frames, "inference_count": calls, "inferred_frames_measured": len(steady),
+        "elapsed_sec": round(elapsed, 4), "source_fps": fps, "target_infer_hz": round(target, 4),
+        "actual_infer_hz": round(hz, 4), "effective_throughput_fps": round(throughput, 4),
+        "budget_ms_per_infer": round(budget, 3), "first_infer_ms": round(latencies[0], 3),
+        "infer_latency_mean_ms": round(float(np.mean(steady)), 3) if steady else None,
+        "infer_latency_p50_ms": round(p50, 3) if steady else None,
+        "infer_latency_p95_ms": round(p95, 3) if steady else None,
+        "meets_file_rate": meets,
+    }
 
-    os.chdir(ROOT_DIR)
+
+def benchmark_profile(video_path, roi_path, model_path, cfg, name, imgsz, frame_skip,
+                      max_frames=240, *, duration=None, pi4=False):
+    if not Path(video_path).is_file():
+        raise ValueError("Benchmark chỉ hỗ trợ tệp video cục bộ")
+    if not cfg["evidence"]["save_full"] or not cfg["evidence"]["save_crop"]:
+        raise ValueError("Phép đo này cần bật đủ ba lớp ảnh")
+    with ExitStack() as scope:
+        cap = cv2.VideoCapture(str(video_path))
+        scope.callback(cap.release)
+        fps = cap.get(cv2.CAP_PROP_FPS)
+        if not cap.isOpened() or not math.isfinite(fps) or fps <= 0:
+            raise ValueError(f"Không mở được video hoặc thiếu FPS: {video_path}")
+        count = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+        if count <= 0:
+            raise ValueError("Không có số khung nguồn hợp lệ")
+        roi = ROIManager(str(roi_path))
+        width, height = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+        if not roi.validate_resolution(width, height) or not roi.polygons:
+            raise ValueError(f"ROI không hợp lệ: {roi_path}")
+        target = fps / (frame_skip + 1)
+        tracker = build_tracker_from_settings(cfg, model_path=model_path, imgsz=imgsz,
+                                              roi_polygons=roi.polygons, effective_fps=target)
+        checker = build_checker_from_settings(cfg)
+        verifier = build_verifier_from_settings(cfg, source_fps=target)
+        tmp = Path(scope.enter_context(tempfile.TemporaryDirectory(prefix="datn_pi4_")))
+        database = ViolationDatabase(str(tmp / "benchmark.db"))
+        saver = build_evidence_from_settings(cfg, base_dir=str(tmp / "evidence"))
+        recorder = EvidenceRecorder(database, saver, roi.camera_id)
+        frames = calls = loops = 0
+        sizes = Counter()
+        latencies = []
+        providers = []
+        resources = ResourceLog(pi4)
+        start = time.perf_counter()
+        # Theo thời lượng: giữ nhịp file, lặp lại cùng cảnh, không đặt lại thời gian quan sát.
+        limit = min(max_frames or count, count) if duration is None else None
+        while True:
+            elapsed = time.perf_counter() - start
+            if duration is None:
+                if frames >= limit:
+                    break
+            elif elapsed >= duration:
+                break
+            if frames and frames % count == 0:
+                if not cap.set(cv2.CAP_PROP_POS_FRAMES, 0):
+                    raise RuntimeError("Không thể quay về đầu video")
+                loops += 1
+            ok, frame = cap.read()
+            if not ok or frame is None:
+                raise RuntimeError(f"Giải mã dừng sớm ở khung {frames}, không xuất kết quả thiếu")
+            infer = frames % (frame_skip + 1) == 0
+            frames += 1
+            if infer:
+                before = time.perf_counter()
+                tracked = tracker.track(frame)
+                if not calls:
+                    providers = cpu_providers(tracker)
+                sizes[tracker.last_infer_imgsz] += 1
+                overlay = frame.copy()
+                roi.draw_overlay(overlay, alpha=0.25)
+                items = verifier.process_frame(tracked, checker, roi.polygons,
+                                               current_timestamp=frames / fps, defer_alerts=True)
+                for item in items:
+                    if item["temporal_status"] == TrackState.CONFIRMED and item["is_new_alert"]:
+                        delivered = recorder.record(item, frame, overlay)
+                        verifier.finish_alert(item["track_id"], delivered)
+                latencies.append((time.perf_counter() - before) * 1000)
+                calls += 1
+            resources.take(time.perf_counter() - start, frames, calls)
+            if duration is not None:
+                delay = min(frames / fps, duration) - (time.perf_counter() - start)
+                if delay > 0:
+                    time.sleep(delay)
+        elapsed = time.perf_counter() - start
+        resources.take(elapsed, frames, calls, final=True)
+        if not frames or not calls:
+            raise RuntimeError("Không đủ dữ liệu để đo")
+        integrity = verify_records(database, recorder.saved_count)
+        return {
+            "profile_name": name, "configuration": pipeline_metadata(tracker, checker, verifier, frame_skip),
+            "providers": providers, "imgsz": imgsz, "sizes_used": dict(sizes), "frame_skip": frame_skip,
+            "mode": "paced" if duration is not None else "throughput", "duration_requested_sec": duration,
+            "source_frames": count, "rewinds": loops,
+            **rate_metrics(frames, calls, elapsed, fps, frame_skip, latencies, duration is not None),
+            **resources.summary(), **integrity, "confirmed_alerts_saved": recorder.saved_count,
+            "duplicate_alerts": recorder.duplicate_count, "save_failures": recorder.failed_count,
+        }
+
+
+def export_markdown(report, md_path):
+    host = report["host"]
+    lines = [
+        f"# Đo xử lý video trên CPU · {report['label']}", "",
+        f"{report['timestamp']} · {host['board_model']} · {host['machine']} · Python {host['python_version']}",
+        f"\nTệp `{report['video_path']}` · `{report['model_path']}` · {report['runtime']}",
+        "",
+    ]
+    if not host["is_raspberry_pi"]:
+        lines += ["**Chạy thử trên máy phát triển. Chưa có số đo Raspberry Pi 4 từ lượt này.**", ""]
+    lines += [
+        "| Cấu hình | Khung / lần AI | Giây | FPS đọc | Hz thật / mục tiêu | p50 / p95 (ms) | Theo kịp tệp |",
+        "|---|---:|---:|---:|---:|---:|---|",
+    ]
+    def val(x):
+        return "N/A" if x is None else x
+
+    for p in report["profiles"]:
+        status = {True: "Có", False: "Không", None: "Thiếu mẫu"}[p["meets_file_rate"]]
+        lines.append(
+            f"| {p['profile_name']} · {p['imgsz']} px · skip {p['frame_skip']} | "
+            f"{p['frames_processed']} / {p['inference_count']} | {p['elapsed_sec']} | "
+            f"{p['effective_throughput_fps']} | {p['actual_infer_hz']} / {p['target_infer_hz']} | "
+            f"{val(p['infer_latency_p50_ms'])} / {val(p['infer_latency_p95_ms'])} | {status} |"
+        )
+    lines += [
+        "", "| Cấu hình | CPU máy TB / đỉnh (%) | RSS đầu / đỉnh / cuối (MiB) | Nhiệt đỉnh (°C) | Cờ đầu / cuối | Mới / trùng / lỗi | Ảnh đọc lại |",
+        "|---|---:|---:|---:|---|---:|---:|",
+    ]
+    for p in report["profiles"]:
+        lines.append(
+            f"| {p['profile_name']} | {val(p['cpu_percent_mean'])} / {val(p['cpu_percent_peak'])} | "
+            f"{p['rss_start_mib']} / {p['rss_peak_mib']} / {p['rss_end_mib']} | {val(p['soc_temp_peak_c'])} | "
+            f"{val(p['throttled_before'])} / {val(p['throttled_after'])} | {p['confirmed_alerts_saved']} / "
+            f"{p['duplicate_alerts']} / {p['save_failures']} | {p['decoded_images']} |"
+        )
+    lines += [
+        "", "Đo từ khi bắt đầu đọc tệp. FPS và Hz gồm lần suy luận đầu, sau khi dựng mô hình. "
+        "p50 và p95 bỏ lần đầu, gồm AI, bám vết, kiểm tra, vẽ ROI và ghi hồ sơ nếu có.",
+        "", "Nhịp tệp đạt khi FPS, Hz đạt mục tiêu và p95 trong ngân sách. "
+        "Chế độ theo thời lượng cho phép sai lệch 1%. Cần ít nhất 10 mẫu sau khởi động và một giây video.",
+        "", "N/A là thiếu số đo. Xem mảng samples trong JSON để kiểm tra cờ giữa lượt. "
+        "Bài đo dùng tệp cục bộ và SQLite tạm, không đánh giá độ trễ mạng hay độ chính xác nhận diện.",
+    ]
+    Path(md_path).write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def file_hash(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--video", default="data/videos/videotesst2.mp4")
+    parser.add_argument("--roi", default="configs/roi_videotesst2.json")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--max-frames", type=int, default=240, help="Đọc tối đa N khung, 0 là hết tệp")
+    mode.add_argument("--duration-seconds", "--duration", type=int, help="Số giây thực cho mỗi cấu hình")
+    parser.add_argument("--profile", choices=["standard", "pi4", "highres", "all"])
+    parser.add_argument("--out-dir", type=Path)
+    args = parser.parse_args(argv)
+    if args.max_frames < 0 or (args.duration_seconds is not None and args.duration_seconds <= 0):
+        parser.error("Số khung không âm và thời lượng phải dương")
+    os.chdir(ROOT)
     cfg = load_settings()
-    model_path = resolve_model_path(cfg)
-    board_model = read_board_model()
-    is_pi = is_raspberry_pi_host(board_model)
-
-    host_info = {
-        "board_model": board_model,
-        "is_raspberry_pi": is_pi,
-        "machine": platform.machine(),
-        "os_platform": platform.platform(),
-        "python_version": platform.python_version(),
-        "cpu_cores": os.cpu_count() or 1,
-        "ram_total_gb": round(psutil.virtual_memory().total / (1024.0 ** 3), 2),
-        "initial_soc_temp_c": read_soc_temp_c(),
-        "initial_throttled": read_throttled_hex(),
-    }
-
-    print("=" * 72)
-    print(f"BENCHMARK PHẦN CỨNG BIÊN | Thiết bị: {board_model} ({host_info['machine']})")
-    print(f"Model: {model_path} | Video: {args.video} ({args.max_frames} frames)")
-    print("=" * 72)
-
-    profiles_spec = profile_specs(cfg)
-    results = []
-    for pname, imgsz, skip in profiles_spec:
-        res = benchmark_profile(
-            video_path=args.video,
-            roi_path=args.roi,
-            model_path=model_path,
-            cfg=cfg,
-            name=pname,
-            imgsz=imgsz,
-            frame_skip=skip,
-            max_frames=args.max_frames,
-        )
-        results.append(res)
-        print(
-            f"  • {pname:30s}: {res['effective_throughput_fps']:6.2f} FPS | "
-            f"Mean={res['infer_latency_mean_ms']:6.2f}ms (budget {res['budget_ms_per_infer']}ms) | "
-            f"CPU={res['cpu_percent_mean']}% | RAM={res['ram_rss_peak_mb']}MB | Temp={res['soc_temp_peak_c']}"
-        )
-
+    path = cpu_model(cfg)
+    board = read_board_model()
+    pi4 = is_raspberry_pi_host(board)
+    label = "MEASURED_ON_PI4" if pi4 else "DRY_RUN_NON_PI4_HOST"
+    now = datetime.now().astimezone()
+    directory = args.out_dir or Path("artifacts/pi4") / label / now.strftime("%Y%m%d_%H%M%S_%f")
+    directory.mkdir(parents=True, exist_ok=True)
+    result_file = directory / "pi4_hardware_benchmark.json"
+    md = directory / "BAO_CAO_DO_PHAN_CUNG_PI4.md"
+    if result_file.exists() or md.exists():
+        parser.error("Đã có báo cáo, hãy chọn --out-dir khác")
     report = {
-        "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
-        "model_path": model_path,
-        "runtime": model_runtime(model_path),
-        "device": cfg["detector"]["device"],
-        "video_path": args.video,
-        "roi_path": args.roi,
-        "host": host_info,
-        "profiles": results,
+        "timestamp": now.isoformat(timespec="seconds"), "label": label,
+        "host": {"board_model": board or platform.processor() or platform.machine(),
+                 "is_raspberry_pi": pi4, "machine": platform.machine(), "os_platform": platform.platform(),
+                 "python_version": platform.python_version(), "cpu_cores": os.cpu_count(),
+                 "ram_total_gib": round(psutil.virtual_memory().total / 2**30, 2)},
+        "model_path": path, "runtime": model_runtime(path), "device": "cpu",
+        "video_path": args.video, "roi_path": args.roi,
+        "sha256": {f: file_hash(f) for f in (path, args.video, args.roi, "configs/settings.yaml",
+                                             cfg["tracking"]["tracker_config"])},
+        "profiles": [],
     }
-
-    if args.out_dir:
-        json_out = os.path.join(args.out_dir, "pi4_hardware_benchmark.json")
-        md_out = os.path.join(args.out_dir, "BAO_CAO_DO_PHAN_CUNG_PI4.md")
-    else:
-        json_out = os.path.join("artifacts", "evaluation", "pi4_hardware_benchmark.json")
-        md_out = os.path.join("docs", "reports", "BAO_CAO_DO_PHAN_CUNG_PI4.md")
-
-    os.makedirs(os.path.dirname(json_out), exist_ok=True)
-    with open(json_out, "w", encoding="utf-8") as jf:
-        json.dump(report, jf, ensure_ascii=False, indent=2)
-    export_markdown(report, md_out)
-    print(f"[EXPORT] JSON  : {json_out}")
-    print(f"[EXPORT] Report: {md_out}")
+    selection = args.profile or ("pi4" if args.duration_seconds else "all")
+    print(label, selection, flush=True)
+    for key, (name, size, skip) in zip(("standard", "pi4", "highres"), profile_specs(cfg)):
+        if selection not in (key, "all"):
+            continue
+        result = benchmark_profile(args.video, args.roi, path, cfg, name, size, skip,
+                                   max_frames=args.max_frames, duration=args.duration_seconds, pi4=pi4)
+        report["profiles"].append(result)
+        print(f"{name} | {result['frames_processed']} frames | {result['actual_infer_hz']} Hz | "
+              f"p95 {result['infer_latency_p95_ms']} ms | {result['confirmed_alerts_saved']} hồ sơ", flush=True)
+    with result_file.open("x", encoding="utf-8") as target:
+        json.dump(report, target, ensure_ascii=False, indent=2, allow_nan=False)
+        target.write("\n")
+    export_markdown(report, md)
+    print(result_file, md, sep="\n")
+    return int(any(p["save_failures"] for p in report["profiles"]))
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

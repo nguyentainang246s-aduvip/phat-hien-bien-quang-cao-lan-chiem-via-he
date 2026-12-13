@@ -1,0 +1,500 @@
+{
+  "date": "2026-12-13",
+  "head": "6f5cbfe",
+  "working_tree_includes_uncommitted_changes": true,
+  "run_location": "Isolated copy on Windows 11 AMD64, CPU i5-10300H, Python 3.12.10",
+  "tests": {
+    "full_passed": 247,
+    "skipped": 0,
+    "failed": 0,
+    "seconds": 45.84,
+    "focus_passed_subset": 33
+  },
+  "commands": {
+    "eval": {
+      "command": "python src/evaluation/evaluate_videos.py",
+      "exit_code": 0
+    },
+    "stress": {
+      "command": "python src/evaluation/stress_test_synthetic.py",
+      "exit_code": 0
+    },
+    "monitor_video_test": {
+      "command": "python main.py --mode monitor --source \"data/videos/video test.mp4\" --config configs/roi_video_test.json --onnx --no-sync --headless --db data/cli12.db --evidence-dir artifacts/cli12",
+      "exit_code": 0
+    },
+    "monitor_videotesst2": {
+      "command": "python main.py --mode monitor --source \"data/videos/videotesst2.mp4\" --config configs/roi_videotesst2.json --onnx --no-sync --headless --db data/cli12.db --evidence-dir artifacts/cli12",
+      "exit_code": 0
+    },
+    "monitor_video_test3": {
+      "command": "python main.py --mode monitor --source \"data/videos/video test3.mp4\" --config configs/roi_video_test3.json --onnx --no-sync --headless --db data/cli12.db --evidence-dir artifacts/cli12",
+      "exit_code": 0
+    },
+    "bench_final_pt": {
+      "command": "python src/evaluation/benchmark.py --source \"data/videos/video test.mp4\" --config configs/roi_video_test.json --frames 100 --model models/best.pt --report artifacts/evaluation/final_pt.md",
+      "exit_code": 0
+    },
+    "bench_final_onnx": {
+      "command": "python main.py --mode benchmark --onnx --source \"data/videos/video test.mp4\" --config configs/roi_video_test.json --max-frames 100 --report artifacts/evaluation/final_onnx.md",
+      "exit_code": 0
+    },
+    "focus12": {
+      "command": "python -m pytest tests/test_benchmark.py tests/test_configuration.py tests/test_dashboard_review.py -v --tb=short -p no:cacheprovider -rs -W error::pytest.PytestReturnNotNoneWarning",
+      "exit_code": 0
+    },
+    "suite12": {
+      "command": "python -m pytest tests/ -v --tb=short -p no:cacheprovider -rs -W error::pytest.PytestReturnNotNoneWarning",
+      "exit_code": 0
+    }
+  },
+  "benchmarks": {
+    "pt": {
+      "avg_min_max_fps": [
+        20.5,
+        10.3,
+        25.7
+      ],
+      "frames": 100,
+      "spatial_hits": 439,
+      "new_alerts": 4
+    },
+    "onnx": {
+      "avg_min_max_fps": [
+        26.8,
+        11.6,
+        31.9
+      ],
+      "frames": 100,
+      "spatial_hits": 439,
+      "new_alerts": 4
+    }
+  },
+  "cli_dashboard_report": "cli_dashboard.json",
+  "baseline_01": {
+    "snapshot": "docs/reports/baseline_01_16e2e2d0/baseline.json",
+    "compared_fields": [
+      "video_id",
+      "object_id",
+      "gt_label",
+      "matched_track_id",
+      "system_status",
+      "eval_result"
+    ],
+    "equivalent_rows": 18,
+    "per_clip_tracks": [
+      7,
+      5,
+      11
+    ],
+    "inputs": {
+      "configs/bytetrack_custom.yaml": {
+        "baseline_sha256": "1c25c9903e64d62b5c77f49de3d62c2eca6c86b3ab4d6d07ebc9334524cc299a",
+        "current_sha256": "1c25c9903e64d62b5c77f49de3d62c2eca6c86b3ab4d6d07ebc9334524cc299a",
+        "same": true
+      },
+      "configs/roi_camera1.json": {
+        "baseline_sha256": "695eb5637913ee425e5b84c8f5161b156e60665b659fa4aa5301f3e7f877ef2c",
+        "current_sha256": "695eb5637913ee425e5b84c8f5161b156e60665b659fa4aa5301f3e7f877ef2c",
+        "same": true
+      },
+      "configs/roi_moi.json": {
+        "baseline_sha256": "8657ed9e6574384574682dfe740ca71fccd74e33d7360e804165ed422bc1db0c",
+        "current_sha256": "8657ed9e6574384574682dfe740ca71fccd74e33d7360e804165ed422bc1db0c",
+        "same": true
+      },
+      "configs/roi_pho_bang.json": {
+        "baseline_sha256": "8c2c71f3e50edc890dac67b3c124c2834b33491b007e668ae9905e1a7b8f5d43",
+        "current_sha256": "8c2c71f3e50edc890dac67b3c124c2834b33491b007e668ae9905e1a7b8f5d43",
+        "same": true
+      },
+      "configs/roi_video_test.json": {
+        "baseline_sha256": "8c5840b81cd34eaa231a1ed9b7dfc2ad16b4668d8a4acb2c87b4d180bfb99c2c",
+        "current_sha256": "8c5840b81cd34eaa231a1ed9b7dfc2ad16b4668d8a4acb2c87b4d180bfb99c2c",
+        "same": true
+      },
+      "configs/roi_video_test3.json": {
+        "baseline_sha256": "529ee774742c5d8b5f6a7730dec484f85f0a72755f323e3f9e626b5ae00b9fd9",
+        "current_sha256": "529ee774742c5d8b5f6a7730dec484f85f0a72755f323e3f9e626b5ae00b9fd9",
+        "same": true
+      },
+      "configs/roi_video_test_version_a.json": {
+        "baseline_sha256": "a47cd6aefe3a88a71af2bf8ffea4b0d61a1b98fd5064e2f60d9e6e96d678500f",
+        "current_sha256": "a47cd6aefe3a88a71af2bf8ffea4b0d61a1b98fd5064e2f60d9e6e96d678500f",
+        "same": true
+      },
+      "configs/roi_video_test_version_b.json": {
+        "baseline_sha256": "8c5840b81cd34eaa231a1ed9b7dfc2ad16b4668d8a4acb2c87b4d180bfb99c2c",
+        "current_sha256": "8c5840b81cd34eaa231a1ed9b7dfc2ad16b4668d8a4acb2c87b4d180bfb99c2c",
+        "same": true
+      },
+      "configs/roi_video_test_version_c.json": {
+        "baseline_sha256": "eed72b3341b56109434e0b70e10c378542dddf0a7ed6436c72abd67af309766f",
+        "current_sha256": "eed72b3341b56109434e0b70e10c378542dddf0a7ed6436c72abd67af309766f",
+        "same": true
+      },
+      "configs/roi_videotesst2.json": {
+        "baseline_sha256": "79933d29cf75b569e929dbc1b04ecfd9694b8ff06cab3122b5da89599bbd8263",
+        "current_sha256": "79933d29cf75b569e929dbc1b04ecfd9694b8ff06cab3122b5da89599bbd8263",
+        "same": true
+      },
+      "configs/roi_videotest4.json": {
+        "baseline_sha256": "ae839efc5378a96f6059d53701776395f74d4b93cdb7c9575e4ae24e7af74481",
+        "current_sha256": "ae839efc5378a96f6059d53701776395f74d4b93cdb7c9575e4ae24e7af74481",
+        "same": true
+      },
+      "configs/roi_videotest5.json": {
+        "baseline_sha256": "84fdfd88c1bbc32d728430f33f6fbb897e88c87979967611722c671e1aa18c17",
+        "current_sha256": "84fdfd88c1bbc32d728430f33f6fbb897e88c87979967611722c671e1aa18c17",
+        "same": true
+      },
+      "configs/roi_videotest6.json": {
+        "baseline_sha256": "1a6c71f3ec1f1e81fd12c9c1ce3b174b0d37f3498c23446ea340345c6cdc2bd2",
+        "current_sha256": "1a6c71f3ec1f1e81fd12c9c1ce3b174b0d37f3498c23446ea340345c6cdc2bd2",
+        "same": true
+      },
+      "configs/settings.yaml": {
+        "baseline_sha256": "ab615eba09b810e600b16fc2e31f9b192daa3f9217b2bf3d19c204164f50aaea",
+        "current_sha256": "7344cf0e65245453553ebc3b16892c08a8161da00a02820fc146723776b6e8a2",
+        "same": false
+      },
+      "configs/video_ground_truth.json": {
+        "baseline_sha256": "a0c788cb7c638b47177c1f995f268c901b29c816ac13446701b852e54229f292",
+        "current_sha256": "0fe2bc9d4c3f49f96210faac97c1f83e2622dbdef8b5ff77065907e5347bd380",
+        "same": false
+      },
+      "data/videos/video test.mp4": {
+        "baseline_sha256": "d37cb2f5605cebde85bb7b03213628753ed9305ba2626a5447e584608593e94e",
+        "current_sha256": "d37cb2f5605cebde85bb7b03213628753ed9305ba2626a5447e584608593e94e",
+        "same": true
+      },
+      "data/videos/video test3.mp4": {
+        "baseline_sha256": "0375333d414cc16354f8eb66aa4742b852f72b790d8e720b764a71404900a755",
+        "current_sha256": "0375333d414cc16354f8eb66aa4742b852f72b790d8e720b764a71404900a755",
+        "same": true
+      },
+      "data/videos/videotesst2.mp4": {
+        "baseline_sha256": "497e1d9cb747747af8c4d09e2667a26e579192a244c33606628c4b300eddaccd",
+        "current_sha256": "497e1d9cb747747af8c4d09e2667a26e579192a244c33606628c4b300eddaccd",
+        "same": true
+      },
+      "data/videos/videotest4.mp4": {
+        "baseline_sha256": "156fa7d47972ab0e2c0bb01a35d99fabceb4bbeb3653bda1b569c4be555b2b4f",
+        "current_sha256": "156fa7d47972ab0e2c0bb01a35d99fabceb4bbeb3653bda1b569c4be555b2b4f",
+        "same": true
+      },
+      "data/videos/videotest5.mp4": {
+        "baseline_sha256": "901a3af1c6a73e008b6e5e48cf592ade7f34510ef509953618bdaf5883b6dd99",
+        "current_sha256": "901a3af1c6a73e008b6e5e48cf592ade7f34510ef509953618bdaf5883b6dd99",
+        "same": true
+      },
+      "data/videos/videotest6.mp4": {
+        "baseline_sha256": "3188aa577f963cbc9bc023ce00edab93082dcc36713e8f01c29fc516063cd6b2",
+        "current_sha256": "3188aa577f963cbc9bc023ce00edab93082dcc36713e8f01c29fc516063cd6b2",
+        "same": true
+      },
+      "models/best.onnx": {
+        "baseline_sha256": "8c3b397d354b47a26cbb63239180bfaec616013ac0dd1e4ac58daf5f9f7ec958",
+        "current_sha256": "8c3b397d354b47a26cbb63239180bfaec616013ac0dd1e4ac58daf5f9f7ec958",
+        "same": true
+      },
+      "models/best.pt": {
+        "baseline_sha256": "76f8787dd4c76690b45a8fa66d88b1d213d0ef03e437cfab3ddf6ee926487a12",
+        "current_sha256": "76f8787dd4c76690b45a8fa66d88b1d213d0ef03e437cfab3ddf6ee926487a12",
+        "same": true
+      }
+    }
+  },
+  "outputs_before_extraction_sha256": {
+    "system_eval_results.json": "a27d580549683237dff16bb54dac847da9efebb46b1cf5f4b7388acf552001ae",
+    "synthetic_stress_test_results.json": "32308cd95ba8a9c23b9e9c8d741ff78956e606d0cb064157917ae4b8e0f94339"
+  },
+  "duplicate_groups_scanned_in": [
+    "src",
+    "models",
+    "configs",
+    "docs",
+    "artifacts/evaluation"
+  ],
+  "duplicate_groups": [
+    [
+      "configs/roi_video_test.json",
+      "configs/roi_video_test_version_b.json"
+    ],
+    [
+      "artifacts/evaluation/figures/roboflow_sample_annotated.jpg",
+      "artifacts/evaluation/figures/annotated_samples/sample_01_cctv_thanh_xuan.jpg"
+    ],
+    [
+      "artifacts/evaluation/figures/v13_clean/BoxF1_curve.png",
+      "artifacts/evaluation/train_v13_clean/content/runs/detect/runs/detect/train_v13_clean/BoxF1_curve.png"
+    ],
+    [
+      "artifacts/evaluation/figures/v13_clean/BoxPR_curve.png",
+      "artifacts/evaluation/train_v13_clean/content/runs/detect/runs/detect/train_v13_clean/BoxPR_curve.png"
+    ],
+    [
+      "artifacts/evaluation/figures/v13_clean/confusion_matrix_normalized.png",
+      "artifacts/evaluation/train_v13_clean/content/runs/detect/runs/detect/train_v13_clean/confusion_matrix_normalized.png"
+    ],
+    [
+      "artifacts/evaluation/figures/v13_clean/results.png",
+      "artifacts/evaluation/train_v13_clean/content/runs/detect/runs/detect/train_v13_clean/results.png"
+    ],
+    [
+      "artifacts/evaluation/figures/v13_clean/test_batch0_pred.jpg",
+      "artifacts/evaluation/train_v13_clean/content/runs/detect/runs/detect/test_v13_clean/val_batch0_pred.jpg"
+    ],
+    [
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_1_conf80.jpg",
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_1_conf81.jpg"
+    ],
+    [
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_20_conf31.jpg",
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_23_conf31.jpg"
+    ],
+    [
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_20_conf37.jpg",
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_23_conf37.jpg"
+    ],
+    [
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_2_conf66.jpg",
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_2_conf67.jpg"
+    ],
+    [
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_2_conf91.jpg",
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_2_conf92.jpg"
+    ],
+    [
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_3_conf41.jpg",
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_3_conf42.jpg"
+    ],
+    [
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_3_conf44.jpg",
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_3_conf45.jpg"
+    ],
+    [
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_3_conf49.jpg",
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_3_conf50.jpg"
+    ],
+    [
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_4_conf36.jpg",
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_7_conf37.jpg"
+    ],
+    [
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_4_conf41.jpg",
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_7_conf42.jpg"
+    ],
+    [
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_4_conf43.jpg",
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_7_conf44.jpg"
+    ],
+    [
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_4_conf44.jpg",
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_4_conf45.jpg",
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_7_conf47.jpg"
+    ],
+    [
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_4_conf50.jpg",
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_4_conf51.jpg",
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_7_conf50.jpg"
+    ],
+    [
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_5_conf62.jpg",
+      "artifacts/evaluation/video_eval_crops/yolo26n_960/videotesst2/track_5_conf53.jpg"
+    ],
+    [
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_5_conf75.jpg",
+      "artifacts/evaluation/video_eval_crops/yolo26n_960/videotesst2/track_5_conf67.jpg"
+    ],
+    [
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_5_conf76.jpg",
+      "artifacts/evaluation/video_eval_crops/yolo26n_960/videotesst2/track_5_conf68.jpg"
+    ],
+    [
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_8_conf52.jpg",
+      "artifacts/evaluation/video_eval_crops/videotesst2/track_8_conf53.jpg"
+    ],
+    [
+      "artifacts/evaluation/video_eval_crops/video_test/track_6_conf61.jpg",
+      "artifacts/evaluation/video_eval_crops/video_test/track_7_conf61.jpg"
+    ],
+    [
+      "artifacts/evaluation/video_eval_crops/video_test3/track_10_conf33.jpg",
+      "artifacts/evaluation/video_eval_crops/video_test3/track_18_conf33.jpg"
+    ],
+    [
+      "artifacts/evaluation/video_eval_crops/video_test3/track_10_conf80.jpg",
+      "artifacts/evaluation/video_eval_crops/video_test3/track_8_conf80.jpg"
+    ],
+    [
+      "artifacts/evaluation/video_eval_crops/video_test3/track_11_conf34.jpg",
+      "artifacts/evaluation/video_eval_crops/video_test3/track_13_conf44.jpg"
+    ],
+    [
+      "artifacts/evaluation/video_eval_crops/video_test3/track_13_conf33.jpg",
+      "artifacts/evaluation/video_eval_crops/video_test3/track_13_conf34.jpg"
+    ],
+    [
+      "artifacts/evaluation/video_eval_crops/video_test3/track_13_conf37.jpg",
+      "artifacts/evaluation/video_eval_crops/video_test3/track_13_conf38.jpg"
+    ],
+    [
+      "artifacts/evaluation/video_eval_crops/video_test3/track_16_conf32.jpg",
+      "artifacts/evaluation/video_eval_crops/video_test3/track_17_conf32.jpg"
+    ],
+    [
+      "artifacts/evaluation/video_eval_crops/video_test3/track_8_conf53.jpg",
+      "artifacts/evaluation/video_eval_crops/video_test3/track_8_conf69.jpg"
+    ]
+  ],
+  "rehearsal": {
+    "monitor": {
+      "command": "python main.py --mode monitor --source data/videos/videotesst2.mp4 --config configs/roi_videotesst2.json --onnx --skip-frames 2 --sync-fps --headless --db data/demo_cli.db --evidence-dir artifacts/demo_cli",
+      "exit_code": 0
+    },
+    "dashboard": "python main.py --mode dashboard --port <ephemeral_port> --db data/demo_cli.db --evidence-dir artifacts/demo_cli",
+    "pending": 5,
+    "images_via_http": 15,
+    "verified": 5
+  },
+  "offline_demo": {
+    "browser": "Microsoft Edge, Playwright offline",
+    "viewports": [
+      [
+        1280,
+        800
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "cases": 3,
+    "images_decoded": 9,
+    "matching_sha256_per_viewport": 3,
+    "horizontal_overflow": false,
+    "page_errors": 0,
+    "http_requests": 0
+  },
+  "model_identity": {
+    "pt_sha256": "76f8787dd4c76690b45a8fa66d88b1d213d0ef03e437cfab3ddf6ee926487a12",
+    "onnx_sha256": "8c3b397d354b47a26cbb63239180bfaec616013ac0dd1e4ac58daf5f9f7ec958",
+    "pt_scale": "n",
+    "pt_yaml": "yolo26n.yaml",
+    "pt_fused_parameter_count": 2375031,
+    "onnx_description": "Ultralytics YOLO26n model trained on /content/experiments/model_comparison/data_resolved.yaml",
+    "onnx_input": [
+      "batch",
+      3,
+      "height",
+      "width"
+    ],
+    "onnx_output": [
+      "batch",
+      300,
+      6
+    ],
+    "comparison_checkpoint": "artifacts/experiments/model_comparison/results/yolo26n_960/weights/best.pt",
+    "comparison_sha256": "76f8787dd4c76690b45a8fa66d88b1d213d0ef03e437cfab3ddf6ee926487a12",
+    "artifact_sha256": {
+      "artifacts/experiments/model_comparison/results/all_models_test_direct.json": "72643c40eb6939bb5584f741effa825b2d644ebade3144ac33ad40ca2abf9036",
+      "artifacts/experiments/model_comparison/results/all_models_val_direct.json": "26b831636a99d36a06982678b0d9ae9189030a86448b78610f254669d1761bf0",
+      "artifacts/evaluation/test_eval_v13_clean.log": "4c7f6cfbad9538f85165feadb22e40017f0f37e6a8d99b7ea33f81acd4de356f"
+    },
+    "pt_test_per_imgsz_archived": {
+      "imgsz_960": {
+        "model_name": "YOLO26n",
+        "imgsz": 960,
+        "split": "test",
+        "images": 267,
+        "unique_base_stems": 146,
+        "instances": 718,
+        "precision": 0.8539,
+        "recall": 0.8386,
+        "f1": 0.8462,
+        "map50": 0.8865,
+        "map50_95": 0.6356,
+        "eval_time_sec": 33.08
+      },
+      "imgsz_640": {
+        "model_name": "YOLO26n",
+        "imgsz": 640,
+        "split": "test",
+        "images": 267,
+        "unique_base_stems": 146,
+        "instances": 718,
+        "precision": 0.8885,
+        "recall": 0.8099,
+        "f1": 0.8474,
+        "map50": 0.8633,
+        "map50_95": 0.5769,
+        "eval_time_sec": 14.19
+      }
+    },
+    "pt_val_archived": {
+      "val640": {
+        "P": 0.8675,
+        "R": 0.7928,
+        "mAP50": 0.8538,
+        "mAP50_95": 0.5705,
+        "inference_ms": 44.32,
+        "preprocess_ms": 1.4,
+        "postprocess_ms": 0.65
+      },
+      "val960": {
+        "P": 0.8667,
+        "R": 0.8265,
+        "mAP50": 0.8805,
+        "mAP50_95": 0.6258,
+        "inference_ms": 101.58,
+        "preprocess_ms": 2.99,
+        "postprocess_ms": 0.72
+      },
+      "val640_e2e": {
+        "P": 0.8537,
+        "R": 0.7749,
+        "mAP50": 0.8333,
+        "mAP50_95": 0.5536
+      },
+      "val960_e2e": {
+        "P": 0.8431,
+        "R": 0.8016,
+        "mAP50": 0.8584,
+        "mAP50_95": 0.6063
+      }
+    }
+  },
+  "image_counts_from_workspace": {
+    "train": {
+      "images": 2140,
+      "label_files": 2140,
+      "labels": 6655,
+      "classes": [
+        "0"
+      ],
+      "without_label_file": 0,
+      "unpaired_labels": 0
+    },
+    "valid": {
+      "images": 267,
+      "label_files": 267,
+      "labels": 724,
+      "classes": [
+        "0"
+      ],
+      "without_label_file": 0,
+      "unpaired_labels": 0
+    },
+    "test": {
+      "images": 267,
+      "label_files": 267,
+      "labels": 718,
+      "classes": [
+        "0"
+      ],
+      "without_label_file": 0,
+      "unpaired_labels": 0
+    }
+  }
+}

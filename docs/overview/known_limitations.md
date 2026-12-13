@@ -1,52 +1,39 @@
-# GIỚI HẠN KỸ THUẬT HIỆN TẠI & HƯỚNG PHÁT TRIỂN (KNOWN LIMITATIONS — VERSION 2.0 YOLO26n)
+# Giới hạn của v2.0 và cách trình bày khi bảo vệ
 
-> Tài liệu này công khai minh bạch các giới hạn kỹ thuật của hệ thống ở trạng thái hiện tại (**YOLO26n End-to-End Dynamic ONNX + ByteTrack + Spatial 3-Point/Overlap + Temporal Verifier**), phân biệt rõ các vấn đề **đã khắc phục** trong mã nguồn và các giới hạn **còn tồn tại / chưa đo** kèm hướng phát triển.
+**Phạm vi chấp nhận** · Nguyên mẫu hỗ trợ duyệt trên CPU cục bộ với dữ liệu mô phỏng. Khi trình diễn, giữ tên nguồn và trạng thái chờ duyệt trên màn hình.
 
----
+## Các giới hạn đã thấy trong dữ liệu
 
-## 1. Phân biệt "biển đặt cố định" vs "phương tiện/vật thể dừng tạm thời > 3 giây"
+[SỐ LIỆU THỰC NGHIỆM: [kết quả từng đối tượng](../reports/muc_12_6f5cbfe/ket_qua_video.json), [nguồn clip](nguon_video.md), [kiểm toán nhãn](../reports/muc_08_ec61cf0/bao_cao.md)]
 
-- **Hiện trạng:** Hệ thống dùng `MotionFilter` (`max_velocity_pixels_per_sec = 35.0 px/s`, `max_displacement_pixels = 40.0 px`, `min_stationary_seconds = 2.0s`) kết hợp `TemporalVerifier` (`confirm_seconds = 3.0s`) và chặn hoàn toàn hộp ảo Visual Coasting (`is_coasted = True`) không cho bơm thời gian đứng yên giả.
-- **Giới hạn còn lại:** Ngưỡng `confirm_seconds = 3.0s` được thiết lập phù hợp để kiểm chứng trên các đoạn video thực nghiệm ngắn (10 giây/video). Trong vận hành thực địa 24/7, xe tải/xe ba gác dán quảng cáo dừng đèn đỏ hoặc giao hàng trên mép vỉa hè lâu hơn 3 giây vẫn có thể vượt qua bộ lọc đứng yên.
-- **Biện pháp vận hành & Hướng phát triển:**
-  1. Khi triển khai thực tế 24/7 trên camera cố định, nâng `temporal.confirm_seconds` trong `configs/settings.yaml` lên `30.0 – 60.0s` (biển quảng cáo lấn chiếm thật đứng yên hàng chục phút đến nhiều giờ).
-  2. Quy trình **Human-in-the-Loop** trên Web Dashboard giữ mọi hồ sơ mới ở trạng thái `pending` để cán bộ Đội Trật tự Đô thị đối chiếu ảnh toàn cảnh và ảnh nguyên bản trước khi duyệt.
+| Quan sát | Điều không thể kết luận |
+|---|---|
+| 16 nhãn trong 30 giây AI, 3 clip thử tải khác không nhãn. Ba lượt trên cùng dữ liệu cùng ma trận đếm | Không có 9 clip độc lập. Không ước lượng FP/camera/ngày hoặc hiệu năng ngoài đường |
+| Precision 13/15, khoảng Wilson 95% từ 62,12% đến 96,26%. Recall 13/14 từ 68,53% đến 98,73% | Mẫu nhỏ và có tương quan trong cùng cảnh. Khoảng này mang tính mô tả, không bao trùm sai khác giữa các địa điểm |
+| Hai cảnh báo chưa ghép ở `videotesst2` ID 4 và `video_test3` ID 5 được tính FP. `V2_OBJ_8` có cửa sổ 2,63 giây, không ghép, vẫn tính FN | Cần xem lại nhãn và track. Chưa đủ cơ sở khẳng định mọi FP là phát hiện nhầm biển hoặc FN chỉ do ngưỡng thời gian |
+| Hai TN gồm một nhãn âm không ghép được track (`V3_OBJ_14`) | Không diễn giải là phát hiện đủ cả hai biển hợp lệ. Không có mẫu số tất cả vùng nền |
+| 439 lượt theo khung và 4 sự kiện trong benchmark 100 khung | Không đo giảm FP, thời gian cán bộ hoặc số bản ghi thành công. Xem [báo cáo benchmark](../reports/muc_12_6f5cbfe/final_onnx.md) |
 
----
+[SỐ LIỆU THỰC NGHIỆM: [kiểm đếm ảnh](../reports/muc_12_6f5cbfe/kiem_chung.json)] Tập test ảnh có 267 tệp và 146 tên gốc theo báo cáo thí nghiệm. Các biến thể ảnh có thể liên quan với nhau. Không xem 267 ảnh là 267 cảnh độc lập hoặc dùng mAP ảnh thay cho F1 theo chuỗi.
 
-## 2. Suy luận hình học 2D thay vì mặt phẳng mặt đất 3D (2D Bounding Box vs Ground Plane)
+## Các giới hạn vận hành
 
-- **Hiện trạng:** `ViolationChecker` kết hợp 2 điều kiện: (1) ít nhất 1 trong 3 điểm đáy (`bottom_left`, `bottom_center`, `bottom_right`) tiếp xúc đa giác ROI vỉa hè với dung sai `base_margin = 15.0px`, và (2) tỷ lệ diện tích đè `Area(Box ∩ ROI) / Area(Box) >= 30%`.
-- **Giới hạn biết trước:**
-  - Với góc quay camera nghiêng (oblique view), biển gắn tường tầm thấp hoặc biển sát thềm nhà có cạnh đáy nằm trong biên `15px` của ROI và thân biển chiếu đè lên vỉa hè $\ge 30\%$ vẫn có nguy cơ bị phân loại nhầm là vi phạm (False Positive).
-  - Khi người đi bộ hoặc xe máy dừng chắn ngang phần chân tấm biển trong thời gian dài vượt quá dung sai `tolerance_frames`, cạnh đáy `y2` của hộp giới hạn có thể co lên khỏi vùng ROI gây bỏ sót tạm thời.
-- **Hướng phát triển:** Áp dụng biến đổi phối cảnh mặt đất (Homography / Inverse Perspective Mapping) dựa trên 4 mốc thực địa của từng góc camera hoặc huấn luyện bài toán phân đoạn thực thể (Instance Segmentation) tách riêng phần chân đế tiếp đất.
+[RỦI RO VẬN HÀNH / CHƯA ĐO THỰC TẾ] Bảng sau nêu tình huống có thể xảy ra và cách kiểm chứng tiếp theo. Chưa quan sát các tình huống này trên camera ngoài đường.
 
----
+| Cơ chế và vị trí code | Khi nào dễ sai | Cách xử lý trong phạm vi đồ án |
+|---|---|---|
+| Giao 2D và điểm đáy, `src/violation/checker.py:67–84` | Biển treo, che chân, camera lệch, mép ROI sát biển. Tỷ lệ hộp trong vùng không cho biết diện tích mặt đất | Mở cả khung gốc và ảnh đánh dấu. Kiểm tra ROI mỗi khi đổi góc, giữ riêng đa giác A/B |
+| Lọc tĩnh, `src/tracking/motion_filter.py:114–134` và `src/tracking/verifier.py:343–398` | Xe quảng cáo hoặc người tạm đặt biển quá 3 giây có thể đạt điều kiện. Giấy phép không nằm trong ảnh | Chuyển cán bộ duyệt. Chỉ thử ngưỡng dài trên clip đủ dài, không đổi ngưỡng sau khi nhìn kết quả chấm |
+| Mất dấu, `src/camera/stream_reader.py:146–185` và `src/tracking/verifier.py:245–289` | Che dài hoặc xử lý quá chậm có thể ngắt chuỗi. Mưa, lóa và đêm có thể làm giảm số quan sát thật | Kiểm riêng độ trễ thu hình và khoảng quan sát của ID. Không hứa CLAHE hoặc nối ID luôn cải thiện |
+| Khử trùng, `src/incident.py:4–19` và `src/database/db.py:315–330` | Hồ sơ còn mở có thể che một biển mới đặt cùng vị trí. Camera bị xoay có thể sinh vụ lặp | Lọc hồ sơ theo camera, kiểm tra trạng thái và tọa độ. Chỉ dùng chức năng ghi lại trên dữ liệu tách riêng |
+| Ảnh, `src/evidence/saver.py:135–194` và `src/database/db.py:253–298,575` | Ảnh chưa che thông tin. Sửa cả ảnh và giá trị băm trong SQLite vượt ngoài phép kiểm. Nhật ký cùng máy có thể bị thay đổi | Dùng clip mô phỏng. Phân biệt kiểm tra tệp với xác thực nguồn, chữ ký số và dấu thời gian |
+| Dashboard, `src/dashboard/web_app.py:110–114,4303,4482–4528,4623,4866` | Người xem cục bộ có thể đọc dữ liệu. Phiên trong RAM mất sau khởi động lại. Tài khoản mẫu không dành cho mạng công cộng | Chỉ mở trên loopback. Không chiếu mật khẩu. Trước triển khai cần kiểm soát truy cập, vòng đời phiên và giới hạn đăng nhập |
+| Lưu trữ và tải, `src/evidence/recorder.py:21–75` và `main.py:328–365` | JPEG hoặc SQLite chậm có thể tăng trễ. Hết đĩa có thể làm mất hồ sơ mới. Chưa xác minh vận hành nhiều camera dài ngày | Kiểm dung lượng, lỗi ghi và khôi phục. Đo riêng độ trễ, số hồ sơ lưu được và tình trạng thiết bị |
 
-## 3. Phạm vi ẩn danh dữ liệu cá nhân & Bảo mật truy cập
+[ĐÃ XÁC MINH TRONG CODE: src/tracking/tracker.py:172–249, src/tracking/verifier.py:155–173, src/evidence/recorder.py:21–75, src/dashboard/web_app.py:4866]
 
-- **Hiện trạng:** Hệ thống lưu đồng thời 3 lớp ảnh bằng chứng (`artifacts/evidence/raw/`, `crops/`, `records/`) kèm mã băm toàn vẹn **`SHA-256`** trong SQLite WAL và tích hợp **phân quyền RBAC 3 vai trò (`admin`, `officer`, `supervisor`) + Audit Trail bất biến** trên Web Dashboard cục bộ (`127.0.0.1:8501`).
-- **Giới hạn & hướng phát triển:** Phiên bản đồ án tập trung vào độ chính xác phát hiện biển hiệu và toàn vẹn chứng cứ nên **chưa tích hợp tự động làm mờ khuôn mặt người đi đường hay biển số xe** trên ảnh toàn cảnh; khi triển khai thực địa cần bổ sung mô-đun ẩn danh dữ liệu cá nhân và cấu hình truyền tải HTTPS/TLS.
+## Giới hạn phần cứng
 
----
+[SỐ LIỆU THỰC NGHIỆM: [thử 300 giây mục 11](../reports/muc_11_6f5cbfe/ben_300s/pi4_hardware_benchmark.json), [benchmark CPU mục 12](../reports/muc_12_6f5cbfe/final_onnx.md)] Lượt 300 giây trên Windows dùng hồ sơ cấu hình Pi 4. Benchmark mục 12 xử lý 100 khung không bỏ khung. Tốc độ xử lý tệp, nhịp suy luận và FPS hiển thị là ba đại lượng riêng.
 
-## 4. Phần cứng thiết bị biên đích (Raspberry Pi 4) — `[CHƯA ĐO TRỰC TIẾP]`
-
-- **Hiện trạng:** Các số liệu tốc độ lịch sử nêu ở đây (ONNX Runtime CPU `51.8 – 54.1 FPS`, steady-state `55.8 – 58.4 FPS` với `frame_skip = 2` trên 3 clip mô phỏng có nhãn, và `22.7 FPS` / E2E Latency `44.04 ms` khi chạy `frame_skip = 0` trong `benchmark.py`) được **đo trực tiếp trên CPU laptop phát triển (`Intel Core i5-10300H`)**.
-- **Giới hạn:** Thiết bị biên mục tiêu là **Raspberry Pi 4** hiện **chưa có phần cứng thật để đo trực tiếp** FPS, mức chiếm dụng RAM và nhiệt độ dưới tải ghi ảnh + SQLite WAL liên tục 24/7. Mọi cấu hình chạy biên (như `--skip-frames 11`, `--onnx`) là cấu hình thiết kế sơ bộ dựa trên độ phức tạp mô hình thấp của YOLO26n (`2.38M` tham số sau fuse, `5.3 GFLOPs`).
-
----
-
-## 5. Các mối đe dọa đến tính hợp lệ thực nghiệm (Threats to Validity)
-
-1. **Quy mô tập video kiểm thử hệ thống còn nhỏ:**
-   - Đánh giá đầu-cuối (`src/evaluation/evaluate_videos.py`) hiện chạy trên **3 video mô phỏng góc nhìn CCTV tạo bằng AI từ ảnh** (`720 frames`, tổng thời lượng `30.0 giây`, `16` đối tượng trong `configs/video_ground_truth.json` gồm `14 VIOLATION` và `2 NORMAL`). Ba clip AI khác chỉ dùng thử tải. Chưa có dữ liệu quay thực địa để đo tỷ lệ báo sai theo camera/ngày. Xem [nguồn video](nguon_video.md).
-   - Wilson 95% tham khảo cho Precision là 62,12%–96,26% và Recall là 68,53%–98,73%. Các đối tượng trong cùng clip có thể phụ thuộc nhau. Với hai nhãn NORMAL, không thể ước lượng đáng tin cậy tỷ lệ báo sai ngoài đường.
-   - `V2_OBJ_8` có khoảng nhãn 7,29–9,92 giây, ngắn hơn ngưỡng 3 giây. Hộp nằm hoàn toàn trong hộp `V2_OBJ_2`. Chưa đủ bằng chứng quy nguyên nhân cho cắt cụt cuối clip. Giữ FN trong kết quả chính.
-   - `V3_OBJ_14` không có track ghép được. TN ở đây có nghĩa không có cảnh báo ghép với nhãn NORMAL. Chưa chứng minh mô hình đã nhận diện và phân biệt được biển hợp lệ.
-   - Hai cảnh báo ngoài cặp ghép là FP theo quy tắc chấm. Độ đầy đủ của nhãn cần được xem lại. Xem [mục 08](../reports/muc_08_ec61cf0/bao_cao.md).
-2. **Khoảng cách miền dữ liệu huấn luyện (Dataset Domain Shift):**
-   - Bộ dữ liệu `v13_clean` gồm **2.674 ảnh** (`2.140 train`, `267 valid`, `267 test`, `8.097` nhãn `bien-quang-cao`) đã được kiểm tra không rò rỉ theo gốc tên ảnh (base stem), nhưng vẫn có tỷ lệ đáng kể ảnh tăng cường/tổng hợp bên cạnh ảnh đường phố thực. Khi triển khai sang các địa bàn có kiểu biển hiệu hoặc cảm biến camera đêm khác biệt, cần thu thập bổ sung dữ liệu thực địa để tinh chỉnh (fine-tune).
-3. **Độ nhạy với hiệu chuẩn vùng ROI & xê dịch góc máy:**
-   - Kết quả đối sánh Version A vs Version B trên Video 1 chứng minh hệ thống phụ thuộc trực tiếp vào độ chính xác của đa giác ROI lúc lắp đặt. Nếu camera ngoài trời bị gió bão hoặc tác động vật lý làm xoay góc mà chưa vẽ lại ROI, độ chính xác phán quyết không gian sẽ suy giảm; cần bổ sung cảnh báo lệch góc camera tự động trong phiên bản tiếp theo.
+[RỦI RO VẬN HÀNH / CHƯA ĐO THỰC TẾ] Chưa đo trên Raspberry Pi 4 ARM64. Chưa có số về nhiệt độ, hạ xung, hao mòn thẻ, tốc độ ghi bền vững hay độ ổn định 24/7. Không điền các ô này bằng kết quả Windows.

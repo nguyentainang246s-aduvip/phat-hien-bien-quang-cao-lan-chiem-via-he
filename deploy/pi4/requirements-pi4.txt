@@ -1,22 +1,13 @@
-# ==============================================================================
-# DEPENDENCIES TỐI ƯU CHO RASPBERRY PI 4 (Raspberry Pi OS 64-bit / ARM64 aarch64)
-# Cài đặt: bash deploy/pi4/setup_pi4.sh
-# ==============================================================================
-
-# 1. Xử lý ảnh không cần GUI/X11 (nhẹ, không lỗi libGL/GTK khi chạy --headless)
-opencv-python-headless>=4.10.0
-numpy>=1.26.0,<3.0
-Pillow>=10.0.0
-
-# 2. Suy luận Edge AI (ONNX Runtime ARM64 NEON + Ultralytics YOLO26n + ByteTrack)
-ultralytics>=8.4.0
-onnxruntime>=1.19.0
-
-# 3. Hình học không gian ROI, đối sánh Hungarian & giám sát tài nguyên phần cứng
-shapely>=2.0.0
-scipy>=1.13.0
-PyYAML>=6.0.1
-psutil>=5.9.0
-
-# Tùy chọn nâng cao (mở comment nếu muốn xuất & đo thêm backend NCNN trên ARM64):
-# ncnn>=1.0.20240820
+# Cấu hình đích Linux aarch64, CPython 3.11. Một biến thể duy nhất cung cấp cv2.
+ultralytics-opencv-headless==8.4.152
+opencv-python-headless==4.12.0.88
+torch==2.8.0
+torchvision==0.23.0
+onnxruntime==1.23.2
+lap==0.5.13
+numpy==2.2.6
+scipy==1.15.3
+shapely==2.1.2
+psutil==7.1.3
+PyYAML==6.0.3
+pillow==11.3.0

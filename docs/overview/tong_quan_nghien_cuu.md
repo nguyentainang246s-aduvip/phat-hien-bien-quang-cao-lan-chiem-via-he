@@ -1,9 +1,9 @@
 # TỔNG QUAN NGHIÊN CỨU LIÊN QUAN (LITERATURE REVIEW)
 ## Phát hiện biển quảng cáo lấn chiếm vỉa hè qua camera an ninh CCTV cố định kết hợp YOLO, Phân tích không gian ROI và Theo dõi theo thời gian
 
-> **Tài liệu kiểm toán học thuật:** Tổng hợp tài liệu theo chuẩn kỹ thuật `deep-research`.  
-> **Ngày lập:** 03/11/2026.  
-> **Ngôn ngữ:** Tiếng Việt.  
+> **Tài liệu kiểm toán học thuật:** Tổng hợp tài liệu theo chuẩn kỹ thuật `deep-research`.
+> **Ngày lập:** 03/11/2026.
+> **Ngôn ngữ:** Tiếng Việt.
 > **Phạm vi tổng hợp:** Các nghiên cứu khoa học đã bình duyệt (Peer-reviewed) và công bố chính thức về: (1) Nhận diện biển quảng cáo/biển hiệu đô thị bằng Deep Learning; (2) Phát hiện chướng ngại vật & lấn chiếm vỉa hè; (3) Theo dõi đối tượng đa mục tiêu (MOT/ByteTrack) và máy trạng thái chuỗi thời gian (Temporal Verification) trên camera an ninh cố định.
 
 ---
@@ -42,7 +42,7 @@ Khảo sát này tập trung vào các công trình nghiên cứu quốc tế v�
   - SSD cho tỷ lệ False Positives (FP) thấp hơn đáng kể trên các bối cảnh đô thị có nhiều hình khối dễ gây nhầm lẫn (như cửa kính cửa hàng, ban công tòa nhà).
 - **Nhận xét tổng hợp & Hạn chế so với ĐATN (Critical Appraisal):**
   - *Hạn chế:* Công trình chỉ khảo sát trên ảnh tĩnh chụp ngang mặt đất (Street View). Toàn bộ các biển được coi là đối tượng quảng cáo chung, không phân định tính chất pháp lý (được phép treo trên tường nhà hay lấn chiếm lối đi bộ).
-  - *Đối chiếu với ĐATN:* ĐATN chọn dòng họ YOLO biến thể Nano siêu nhẹ (khởi đầu với YOLOv8n ở giai đoạn khảo sát cơ sở và nâng cấp lên **YOLO26n End-to-End NMS-Free** ở kiến trúc chính thức) là hoàn toàn phù hợp với kết luận của Morera et al. về khả năng định vị hộp tốt. Hạn chế về False Positive của YOLO được ĐATN giảm thiểu hiệu quả nhờ bổ sung **bộ lọc kiểm tra điểm tiếp xúc vỉa hè (`src/violation/checker.py`)** và **bộ lọc thời gian (`src/tracking/verifier.py`)**, loại bỏ phần lớn các biển gắn hợp lệ trên tường cao.
+  - *Đối chiếu với ĐATN.* Phiên bản v2.0 sử dụng YOLO26n, có trọng số PyTorch và ONNX. Xem [benchmark của hai phiên bản](../reports/muc_12_6f5cbfe/bao_cao.md).
 
 ---
 
@@ -55,7 +55,7 @@ Khảo sát này tập trung vào các công trình nghiên cứu quốc tế v�
   - Các quầy bán hàng tạm thời và người bán rong di động có tỷ lệ nhận diện biến động mạnh do góc chụp thay đổi liên tục theo chuyển động của xe máy.
 - **Nhận xét tổng hợp & Hạn chế so với ĐATN (Critical Appraisal):**
   - *Hạn chế:* Dữ liệu của Garcia-Jaimes et al. dựa trên camera di động (Moving camera), dẫn đến việc mỗi frame hình là một bối cảnh mới. Tác giả không thể áp dụng đa giác tĩnh ROI để xác định ranh giới vỉa hè cố định.
-  - *Đối chiếu với ĐATN:* ĐATN khai thác triệt để ưu thế của **camera an ninh CCTV cố định (Static CCTV)**. Nhờ góc nhìn không thay đổi, hệ thống không cần mô hình phân đoạn vỉa hè động tốn kém tài nguyên, mà sử dụng cấu hình đa giác ROI tĩnh kết hợp thuật toán điểm tiếp đất `bottom_center` để phán quyết vi phạm với chi phí tính toán cực thấp.
+  - *Đối chiếu với ĐATN.* Camera cố định cho phép vẽ ROI theo từng nguồn. Nếu camera lệch, cần xác nhận lại đa giác trước khi chấm.
 
 ---
 
@@ -70,9 +70,9 @@ Khảo sát này tập trung vào các công trình nghiên cứu quốc tế v�
   - Việc liên kết hộp độ tin cậy thấp giúp giảm thiểu mạnh mẽ hiện tượng đứt gãy ID (ID Switches).
 - **Nhận xét tổng hợp & Hạn chế so với ĐATN (Critical Appraisal):**
   - *Hạn chế:* ByteTrack được thiết kế và kiểm thử trên các tập dữ liệu mà vật thể luôn di chuyển (người đi bộ, xe cộ). Khi đối tượng đứng yên trong thời gian dài (như biển quảng cáo đặt cố định), nếu mất detection trong vài giây (ví dụ bị xe bus dừng che khuất), ma trận hiệp phương sai trong bộ lọc Kalman dễ bị phình to (covariance blow-up), dẫn đến việc gán ID mới khi đối tượng xuất hiện lại.
-  - *Đối chiếu với ĐATN:* ĐATN đã khắc phục hạn chế này bằng cách:
-    1. Bổ sung cơ chế **Occlusion Tolerance & Visual Coasting** trong [`verifier.py`](file:///c:/Users/Admin/Downloads/DATN20224083/src/tracking/verifier.py) và [`tracker.py`](file:///c:/Users/Admin/Downloads/DATN20224083/src/tracking/tracker.py): duy trì mạch theo dõi khi bị che khuất ngắn nhưng chặn hộp ảo `is_coasted=True` không cộng khống giờ vi phạm.
-    2. Bổ sung tầng **Khử trùng lặp không gian (Spatial Deduplication)**: so sánh tọa độ tâm $(\Delta d \le 50\text{ px})$ với các vi phạm đã ghi nhận, đảm bảo dù ByteTrack có cấp ID mới thì hệ thống vẫn không sinh hồ sơ vi phạm trùng lặp.
+  - *Đối chiếu với ĐATN.* Khi bị che, chỉ giữ hộp tạm để hiển thị. Cảnh báo lặp được kiểm tra theo IoU và độ lệch tâm tương đối. Xem [lưu đồ](AI_PROJECT_OVERVIEW.md).
+
+
 
 ---
 
@@ -85,7 +85,7 @@ Khảo sát này tập trung vào các công trình nghiên cứu quốc tế v�
   - Cơ chế ngưỡng thời gian cư trú (Dwell time $\ge 30$ giây) loại bỏ được hơn $95\%$ các trường hợp phương tiện dừng tạm do ùn tắc hoặc trả khách chớp nhoáng.
 - **Nhận xét tổng hợp & Hạn chế so với ĐATN (Critical Appraisal):**
   - *Hạn chế:* Công trình chỉ tập trung vào phương tiện cơ giới (ô tô, xe máy) vốn có hình dạng chuẩn hóa, kích thước lớn và nằm trên lòng đường phẳng. Bài toán không xử lý các vật thể đặt trên vỉa hè với góc nghiêng phức tạp, và không có bước phân tích điểm chân tiếp đất để phân biệt vật treo trên cao với vật đặt chạm mặt sàn vỉa hè.
-  - *Đối chiếu với ĐATN:* ĐATN kế thừa mô hình tư duy **"Phát hiện $\rightarrow$ Theo dõi $\rightarrow$ Vùng ROI $\rightarrow$ Xác nhận theo thời gian"**, nhưng giải quyết bài toán phức tạp hơn ở cấp độ vỉa hè: bổ sung điều kiện **chân biển chạm mặt đất** và xử lý **vật thể tĩnh phi quy chuẩn**.
+  - *Đối chiếu với ĐATN.* Sau khi phát hiện và bám vết, hệ thống kiểm tra vùng, thời gian quan sát, chuyển động và độ tin cậy trước khi đề xuất hồ sơ.
 
 ---
 
@@ -97,51 +97,40 @@ Khảo sát này tập trung vào các công trình nghiên cứu quốc tế v�
   - **YOLOv8n** và **YOLOv8s** đạt điểm cân bằng (trade-off) xuất sắc nhất giữa độ chính xác và tài nguyên tính toán: đạt $mAP@50 > 78\%$, độ trễ suy luận dưới $15\text{ ms}$ trên phần cứng nhúng GPU, vượt trội hơn YOLOv5 về khả năng bắt các vật thể nhỏ và méo góc.
 - **Nhận xét tổng hợp & Hạn chế so với ĐATN (Critical Appraisal):**
   - *Hạn chế:* Mục tiêu của công trình là hỗ trợ người khiếm thị di chuyển, nên hệ thống chỉ cần đưa ra cảnh báo tức thời dạng "có vật cản phía trước", hoàn toàn không quản lý tính chất pháp lý của vị trí đặt vật cản, không có khái niệm phân định hành vi vi phạm hành chính.
-  - *Đối chiếu với ĐATN:* Kết quả thực nghiệm của He & Saha là cơ sở khoa học củng cố cho quyết định lựa chọn kiến trúc YOLO Nano siêu nhẹ trong đồ án (nâng cấp từ YOLOv8n lên **YOLO26n End-to-End Dynamic ONNX** ở độ phân giải `640px/960px`): vừa đảm bảo tốc độ thời gian thực trên CPU phổ thông, vừa giữ vững độ nhạy với các biển hiệu nhỏ ở xa.
+  - *Đối chiếu với ĐATN.* Đo riêng thông lượng YOLO26n ở CPU và độ chính xác theo đối tượng. Giới hạn về biển nhỏ cần kiểm tra trên tập độc lập.
 
 ---
 
 ## 4. KHOẢNG TRỐNG NGHIÊN CỨU & ĐÓNG GÓP CỦA HỆ THỐNG ĐATN
 
-### 4.1. Khoảng trống trong các nghiên cứu hiện nay (Research Gaps)
-1. **Thiếu giải pháp chuyên biệt cho biển quảng cáo trên vỉa hè:** Các nghiên cứu trước đây phân chia thành 2 nhánh rời rạc: hoặc chỉ nhận diện biển quảng cáo tấm lớn (Billboards/Panels) trên ảnh đường phố mà không xét vị trí vỉa hè ([P1]); hoặc chỉ nhận diện phương tiện đỗ lấn chiếm lòng đường ([P4]). Chưa có hệ thống nào giải quyết trọn vẹn bài toán biển hiệu đặt tự phát trên vỉa hè.
-2. **Nguy cơ phạt nhầm biển treo tường (Elevated Signboards FP):** Nếu chỉ dùng Bounding Box cắt với vùng ROI 2D, các biển quảng cáo gắn cố định trên tường nhà hoặc biển vẫy gắn ở tầng 1 (nằm trên không trung, không chiếm lối đi bộ) sẽ bị hệ thống chiếu 2D coi là "nằm trong vỉa hè" và phạt nhầm.
-3. **Hiện tượng gián đoạn khi người bê biển đi qua:** Bộ phát hiện tĩnh không thể phân biệt được giữa một chiếc biển được người dân khiêng đi dọn dẹp với một chiếc biển đang thực sự dựng vi phạm.
+### 4.1. Câu hỏi đặt ra cho nguyên mẫu
 
-### 4.2. Đóng góp & Tính mới của kiến trúc hệ thống ĐATN
-Hệ thống đồ án tốt nghiệp giải quyết trọn vẹn các khoảng trống trên bằng kiến trúc phối hợp **3 tầng độc lập**:
+Trong phạm vi các công trình đã tổng hợp, đề tài chọn ba câu hỏi để kiểm tra trên video mô phỏng góc nhìn CCTV.
 
-```
-                       ┌────────────────────────────────────────────────────────┐
-                       │                   KIẾN TRÚC 3 TẦNG ĐATN                │
-                       └────────────────────────────────────────────────────────┘
-                                                    │
-                 ┌──────────────────────────────────┼──────────────────────────────────┐
-                 ▼                                  ▼                                  ▼
-      [TẦNG 1: PERCEPTION]              [TẦNG 2: SPATIAL CHECK]             [TẦNG 3: TEMPORAL LOGIC]
-    Mô hình YOLO26n E2E (640/960px)     Hình học OpenCV + Shapely           ByteTrack + Finite State Machine
-  - Phát hiện hộp biển quảng cáo       - Kiểm tra 3 điểm tiếp đất đáy biển  - Duy trì Track ID qua chuỗi frame
-  - Nhãn chuẩn BBox 5 cột sạch         - Đáy biển nằm trong ROI vỉa hè      - Lọc đứng yên (Disp <= 40px, v <= 35px/s)
-  - Kiểm soát chống data leakage       - Tỷ lệ đè lấn diện tích >= 30%      - Xác nhận vi phạm sau >= 3.0s thực
-                                       - Loại bỏ phần lớn biển treo cao     - Khử trùng lặp không gian (Spatial Dedup)
-```
+1. Từ kết quả phát hiện biển, làm thế nào để đưa thông tin vị trí vỉa hè vào cảnh báo?
+2. Khi hình chiếu của biển treo hoặc biển bị che chân giao với ROI, quy tắc hình học còn giới hạn gì?
+3. Có thể dùng chuỗi quan sát để giảm cảnh báo cho biển đang được di chuyển như thế nào?
 
-1. **Điều kiện kép về không gian (Dual Spatial Constraint):** Kết hợp chặt chẽ giữa: (a) Quy tắc tiếp đất 3 điểm đáy biển thuộc đa giác vỉa hè (dung sai `15.0px`); và (b) Tỷ lệ diện tích đè lấn $\text{Overlap Ratio} \ge 30\%$. Cơ chế này loại bỏ phần lớn các biển treo trên tường cao (giới hạn góc xiên 2D còn lại được ghi rõ trong `docs/overview/known_limitations.md`).
-2. **Bộ lọc chuyển động và dịch chuyển tâm (Motion & Stationary Displacement Check):** Yêu cầu vận tốc $\le 35.0\text{ px/s}$ và độ dịch chuyển tâm của đối tượng qua cửa sổ quan sát 1.0 giây đạt $\Delta d \le 40.0\text{ pixels}$. Nếu đối tượng dịch chuyển liên tục, hệ thống coi đó là hành vi vận chuyển và không kích hoạt cảnh báo lấn chiếm.
-3. **Cơ chế suy giảm bộ đếm và khử trùng không gian (Occlusion Decay & Spatial Deduplication):** Giúp hệ thống duy trì tính ổn định vượt trội khi biển bị người hoặc xe che khuất tạm thời, không bị phân mảnh hay nhân bản hồ sơ vi phạm.
+### 4.2. Đóng góp có thể kiểm tra trong bản v2.0
 
----
+Đồ án kết hợp phát hiện một lớp biển với thông tin theo thời gian của camera cố định. Xem [kiến trúc](../../README.md) và [lưu đồ theo một bước xử lý](AI_PROJECT_OVERVIEW.md). Các đóng góp được kiểm tra ở ba bước.
 
-## 5. CÁC LUẬN ĐIỂM CẦN KIỂM CHỨNG THỰC NGHIỆM THÊM (HYPOTHESES FOR EMPIRICAL AUDIT)
+1. Kiểm tra phần giao hộp với đa giác và điểm đáy. Quy tắc này chỉ ước lượng bằng hình học 2D.
+2. Kiểm tra chuyển động và thời gian quan sát. Hộp tạm trong lúc mất dấu không đóng góp thêm giây. Cặp quan sát không liên tiếp không được cộng bù.
+3. Chống trùng theo vị trí, lưu ảnh và chuyển hồ sơ sang người duyệt. Cần đánh giá độc lập chất lượng quyết định của người duyệt nếu muốn đo hiệu quả nghiệp vụ.
 
-Để đảm bảo tính khoa học cao nhất khi bảo vệ đồ án trước Hội đồng, các luận điểm kỹ thuật sau đây cần được tiếp tục kiểm chứng thực nghiệm độc lập:
+[ĐÃ XÁC MINH TRONG CODE: src/violation/checker.py:67–84, src/tracking/verifier.py:155–173,269–289, src/evidence/recorder.py:21–75]
 
-- [ ] **Luận điểm 1 (Ảnh hưởng của góc xiên phối cảnh đối với điểm tiếp đất):** Khi camera đặt ở góc rất xiên (chụp từ xa dọc theo vỉa hè), liệu đáy của bounding box 2D ($y_{\max}$) có bị lệch khỏi vị trí tiếp xúc thực tế của chân biển do hiệu ứng phối cảnh 3D hay không? Cần đo đạc sai số khoảng cách pixel giữa $y_{\max}$ và chân biển thực tế trên các góc camera khác nhau.
-- [ ] **Luận điểm 2 (Ngưỡng thời gian xác nhận vi phạm - `3.0s` trên clip mẫu vs `30–60s` vận hành 24/7):** Ngưỡng thời gian kiểm thử hiện tại (`confirm_seconds = 3.0s`) phù hợp cho bộ video thực nghiệm dài 10s/clip và đủ lọc người đi bộ đi lướt qua, nhưng ngoài thực tế 24/7 vẫn có thể bắt nhầm trường hợp xe tải chở hàng đỗ tạm thời hoặc người bán hàng đặt tạm biển xuống vỉa hè vài giây rồi nhấc lên ngay. Cần thử nghiệm cơ chế xác nhận 2 tầng: cảnh báo tạm thời (`PENDING`) và nâng ngưỡng `confirm_seconds` lên 30–60 giây khi giám sát liên tục.
-- [ ] **Luận điểm 3 (Khoảng cách miền - Domain Shift giữa tập Train và Camera đêm):** Tập dữ liệu `v13_clean` hiện có $58\%$ là ảnh tổng hợp AI. Cần đo lường định lượng mức độ sụt giảm $mAP$ và $Recall$ của mô hình trên tập video camera thực tế vào ban đêm (Night-time CCTV) và điều kiện thời tiết mưa gió so với điều kiện ban ngày.
-- [ ] **Luận điểm 4 (Tính hợp lệ của việc dùng diện tích Bbox làm mẫu số trong Overlap Ratio):** Đo lường sự sai lệch giữa tỷ lệ đè lấn tính theo Bounding Box so với diện tích thực tế của đa giác biển (đặc biệt đối với biển chữ A đặt nghiêng hoặc biển tròn).
+## 5. Các giả thuyết còn cần kiểm tra
 
----
+[SỐ LIỆU THỰC NGHIỆM: [đánh giá video mô phỏng](../reports/muc_12_6f5cbfe/ket_qua_video.json)] Trên ba clip có nhãn, ROI A cho F1 85,71% và ROI B cho 89,66%. Cả hai dùng cùng nhãn. Không suy rộng chênh lệch này thành hiệu quả của toàn bộ hậu xử lý.
+
+[RỦI RO VẬN HÀNH / CHƯA ĐO THỰC TẾ]
+
+- Tách riêng CLAHE, EMA và thay đổi kích thước suy luận trên cùng đầu vào. Đo số lần mất dấu, sai lệch tọa độ, FP, FN và chi phí thời gian.
+- Thử cảnh người khiêng biển, dừng tạm và che khuất đủ dài. Đăng ký trước ngưỡng so sánh và giữ nguyên nhãn giữa các lần chạy.
+- Với góc máy khác, so sánh quy tắc đáy hộp với vị trí chân biển đã đánh dấu thủ công. Muốn đo mét vuông cần thêm dữ liệu hiệu chuẩn.
+- Ghi riêng dữ liệu mô phỏng mới và kết quả trên thiết bị thật nếu có. Giữ giới hạn nghiên cứu hiện tại khi chưa có phép đo độc lập.
 
 ## 6. DANH MỤC TÀI LIỆU THAM KHẢO CHÍNH THỨC (REFERENCES)
 
@@ -152,4 +141,3 @@ Hệ thống đồ án tốt nghiệp giải quyết trọn vẹn các khoảng 
 5. **[P5]** C. He and P. Saha, *"Investigating YOLO Models Towards Outdoor Obstacle Detection For Visually Impaired People,"* **arXiv preprint arXiv:2312.05734**, Dec. 2023. DOI: [10.48550/arXiv.2312.05734](https://doi.org/10.48550/arXiv.2312.05734).
 6. **[P6]** J. Redmon, S. Divvala, R. Girshick, and A. Farhadi, *"You Only Look Once: Unified, Real-Time Object Detection,"* in **IEEE Conference on Computer Vision and Pattern Recognition (CVPR)**, 2016, pp. 779–788. DOI: [10.1109/CVPR.2016.91](https://doi.org/10.1109/CVPR.2016.91).
 7. **[P7]** G. Jocher, A. Chaurasia, and J. Qiu, *"Ultralytics YOLOv8,"* 2023. [Phần mềm mã nguồn mở]. Sẵn có tại: [github.com/ultralytics/ultralytics](https://github.com/ultralytics/ultralytics).
-

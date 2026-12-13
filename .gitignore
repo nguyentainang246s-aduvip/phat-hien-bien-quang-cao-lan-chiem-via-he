@@ -57,3 +57,6 @@ artifacts/runs/
 *.zip
 trash_review/*
 !trash_review/README.md
+
+# Video dài tạo lại được, DB demo và kết quả Pi cục bộ
+artifacts/pi4/

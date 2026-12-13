@@ -1,0 +1,241 @@
+{
+  "base_commit": "6f5cbfecf1b87113a04a4e744072ff7d94aeebf1",
+  "date_local": "2026-12-13",
+  "label": "DRY_RUN_NON_PI4_HOST",
+  "host": {
+    "board_model": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+    "is_raspberry_pi": false,
+    "machine": "AMD64",
+    "os_platform": "Windows-11-10.0.26300-SP0",
+    "python_version": "3.12.10",
+    "cpu_cores": 8,
+    "ram_total_gib": 15.84
+  },
+  "hardware_pi4_measured": false,
+  "source_kind": "AI_GENERATED",
+  "checks": {
+    "short": {
+      "command": "python deploy/pi4/benchmark_pi4.py --max-frames 240 --out-dir docs/reports/muc_11_6f5cbfe/ngan_240",
+      "exit_code": 0
+    },
+    "demo": {
+      "command": "python deploy/pi4/run_pi4.py demo",
+      "exit_code": 0
+    },
+    "sanity2": {
+      "command": "python deploy/pi4/run_pi4.py check",
+      "exit_code": 0,
+      "check": {
+        "providers": [
+          "CPUExecutionProvider"
+        ],
+        "tracks_on_frame": 5,
+        "roi_count": 1,
+        "test_event": "synthetic",
+        "journal_mode": "wal",
+        "verified_records": 1,
+        "decoded_images": 3
+      }
+    },
+    "duration": {
+      "command": "python deploy/pi4/benchmark_pi4.py --duration-seconds 12 --out-dir artifacts/pi4/test_rewind",
+      "exit_code": 0
+    },
+    "pytest_focus3": {
+      "command": "python -m pytest tests/test_pi4_deployment.py -v --tb=short -p no:cacheprovider -rs -W error::pytest.PytestReturnNotNoneWarning",
+      "exit_code": 0,
+      "summary": "22 passed in 3.33s"
+    },
+    "pytest_full3": {
+      "command": "python -m pytest tests/ -v --tb=short -p no:cacheprovider -rs -W error::pytest.PytestReturnNotNoneWarning",
+      "exit_code": 0,
+      "summary": "246 passed in 46.90s"
+    }
+  },
+  "duration_smoke": {
+    "source_frames": 240,
+    "frames_processed": 288,
+    "elapsed_sec": 12.0003,
+    "actual_infer_hz": 2.0,
+    "rewinds": 1,
+    "verified_records": 5,
+    "save_failures": 0
+  },
+  "loop": {
+    "source": "data/videos/videotesst2.mp4",
+    "source_sha256": "497e1d9cb747747af8c4d09e2667a26e579192a244c33606628c4b300eddaccd",
+    "video": "artifacts/pi4/08_mo_phong_5min.mp4",
+    "sha256": "eb91aedab12348851330de3e56de5aa4725dfc9ef60d1cedc03441a875f26fb1",
+    "size_bytes": 198019899,
+    "ffmpeg": "7.1",
+    "copies": 30,
+    "decoded_frames": 7200,
+    "fps": 24,
+    "seconds": 300,
+    "command": "python deploy/pi4/prepare_loop.py --minutes 5"
+  },
+  "benchmarks": {
+    "max_frames_240": "ngan_240/pi4_hardware_benchmark.json",
+    "duration_300s": "ben_300s/pi4_hardware_benchmark.json",
+    "duration_command": "python deploy/pi4/benchmark_pi4.py --video artifacts/pi4/08_mo_phong_5min.mp4 --duration-seconds 300 --profile pi4 --out-dir docs/reports/muc_11_6f5cbfe/ben_300s"
+  },
+  "onnxruntime_target_version_windows_test": {
+    "platform": "Windows AMD64",
+    "onnxruntime": "1.23.2",
+    "ir_version": 8,
+    "opset": 18,
+    "providers": [
+      "CPUExecutionProvider"
+    ],
+    "tests": [
+      {
+        "size": 640,
+        "shapes": [
+          [
+            1,
+            300,
+            6
+          ]
+        ],
+        "finite": true
+      },
+      {
+        "size": 960,
+        "shapes": [
+          [
+            1,
+            300,
+            6
+          ]
+        ],
+        "finite": true
+      }
+    ]
+  },
+  "compatibility": {
+    "resolver": "uv 0.13.15",
+    "command": "uv pip compile deploy/pi4/requirements-pi4.txt --no-python-downloads --python-version 3.11 --python-platform aarch64-unknown-linux-gnu --only-binary :all: --no-header --no-annotate --output-file arm64-resolved.txt",
+    "resolution_count": 49,
+    "direct_wheel_checks": [
+      {
+        "project": "ultralytics-opencv-headless==8.4.152",
+        "url": "https://pypi.org/pypi/ultralytics-opencv-headless/8.4.152/json",
+        "wheels": [
+          "ultralytics_opencv_headless-8.4.152-py3-none-any.whl"
+        ],
+        "requires_python": ">=3.8"
+      },
+      {
+        "project": "opencv-python-headless==4.12.0.88",
+        "url": "https://pypi.org/pypi/opencv-python-headless/4.12.0.88/json",
+        "wheels": [
+          "opencv_python_headless-4.12.0.88-cp37-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl"
+        ],
+        "requires_python": ">=3.6"
+      },
+      {
+        "project": "torch==2.8.0",
+        "url": "https://pypi.org/pypi/torch/2.8.0/json",
+        "wheels": [
+          "torch-2.8.0-cp311-cp311-manylinux_2_28_aarch64.whl"
+        ],
+        "requires_python": ">=3.9.0"
+      },
+      {
+        "project": "torchvision==0.23.0",
+        "url": "https://pypi.org/pypi/torchvision/0.23.0/json",
+        "wheels": [
+          "torchvision-0.23.0-cp311-cp311-manylinux_2_28_aarch64.whl"
+        ],
+        "requires_python": ">=3.9"
+      },
+      {
+        "project": "onnxruntime==1.23.2",
+        "url": "https://pypi.org/pypi/onnxruntime/1.23.2/json",
+        "wheels": [
+          "onnxruntime-1.23.2-cp311-cp311-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
+        ],
+        "requires_python": ">=3.10"
+      },
+      {
+        "project": "lap==0.5.13",
+        "url": "https://pypi.org/pypi/lap/0.5.13/json",
+        "wheels": [
+          "lap-0.5.13-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl"
+        ],
+        "requires_python": ">=3.7"
+      },
+      {
+        "project": "numpy==2.2.6",
+        "url": "https://pypi.org/pypi/numpy/2.2.6/json",
+        "wheels": [
+          "numpy-2.2.6-cp311-cp311-manylinux_2_17_aarch64.manylinux2014_aarch64.whl"
+        ],
+        "requires_python": ">=3.10"
+      },
+      {
+        "project": "scipy==1.15.3",
+        "url": "https://pypi.org/pypi/scipy/1.15.3/json",
+        "wheels": [
+          "scipy-1.15.3-cp311-cp311-manylinux_2_17_aarch64.manylinux2014_aarch64.whl"
+        ],
+        "requires_python": ">=3.10"
+      },
+      {
+        "project": "shapely==2.1.2",
+        "url": "https://pypi.org/pypi/shapely/2.1.2/json",
+        "wheels": [
+          "shapely-2.1.2-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.whl"
+        ],
+        "requires_python": ">=3.10"
+      },
+      {
+        "project": "psutil==7.1.3",
+        "url": "https://pypi.org/pypi/psutil/7.1.3/json",
+        "wheels": [
+          "psutil-7.1.3-cp36-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl"
+        ],
+        "requires_python": ">=3.6"
+      },
+      {
+        "project": "PyYAML==6.0.3",
+        "url": "https://pypi.org/pypi/PyYAML/6.0.3/json",
+        "wheels": [
+          "pyyaml-6.0.3-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl"
+        ],
+        "requires_python": ">=3.8"
+      },
+      {
+        "project": "pillow==11.3.0",
+        "url": "https://pypi.org/pypi/pillow/11.3.0/json",
+        "wheels": [
+          "pillow-11.3.0-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+          "pillow-11.3.0-cp311-cp311-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl"
+        ],
+        "requires_python": ">=3.9"
+      }
+    ],
+    "installed_on_arm64": false
+  },
+  "systemd": {
+    "templates_rendered": true,
+    "bash_syntax_check": true,
+    "systemd_analyze_verify": null,
+    "units_started": false
+  },
+  "files_sha256": {
+    ".gitignore": "2526e5746b24a9f0374ec78928b92fa1620f5b7ad3345aa66de30c4039800e28",
+    "README.md": "694437a1da809037f7ae8e96f970eeff6343e93b00f34407305a63b5174129c6",
+    "deploy/pi4/README_PI4.md": "9fa29beeaf5bc5f90fe8a21def2250096d5673109520c626d533350cae3bf0ee",
+    "deploy/pi4/benchmark_pi4.py": "0c0a08016644ffcf922776ab71a1e807ef4719727b3fe1a5f08c591afdf73f17",
+    "deploy/pi4/install_services.sh": "6c047a7e1767108785d0a3d77559523da47f2c0fc4c50902c9346617aad7e50e",
+    "deploy/pi4/pi_runtime.py": "5ecb1ccce25fc5f4406eb5efba15bee7692985246e249de01b5ccee2141ecaf3",
+    "deploy/pi4/prepare_loop.py": "b23a10c5f110ea9f3bd1cb29ba6ac3195749ac7e0e018729657b793b763d8cfa",
+    "deploy/pi4/requirements-pi4.txt": "d9edba2fabe4cccf00dcfc4791404ad8074f58152702123f509135e1334645d8",
+    "deploy/pi4/run_pi4.py": "92dbc2c1fdc7f9835068b9e91896ac85c70a291dc1957b7fb7b3d03bee8b89f3",
+    "deploy/pi4/setup_pi4.sh": "8507e04a94e7930e683f3946bdbbc94109415fe5d84316980dada8f77b0809e3",
+    "deploy/pi4/surveillance-dashboard.service": "6619fab24fb0c717f3dc78ce3f79e7d84735f10a2aa011b299cc1705dd142238",
+    "deploy/pi4/surveillance-monitor.service": "4cd846472124678df32a76a517fbec67bca14af789c9694f24f45a029309f6e8",
+    "tests/test_pi4_deployment.py": "11fb2a6846b06bda80d2ee46e88d0fc3476364b2a105518b5b33b24e1e18bcbf"
+  }
+}

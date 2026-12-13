@@ -1,0 +1,404 @@
+python deploy/pi4/benchmark_pi4.py --max-frames 240 --out-dir docs/reports/muc_11_6f5cbfe/ngan_240
+DRY_RUN_NON_PI4_HOST all
+[OBJECT TRACKER] Nạp mô hình: models/best.onnx | Thuật toán: configs/bytetrack_custom.yaml
+  • Hysteresis: Activation=0.22 | Retention=0.08
+  • Anti-Flicker: Coasting=True (16f) | Stitching=True (180f)
+  • Spatial Adaptive: Inside=0.20 | Outside=0.45
+Loading models/best.onnx for ONNX Runtime inference...
+Using ONNX Runtime 1.30.0 with CPUExecutionProvider
+Loading models/best.onnx for ONNX Runtime inference...
+Using ONNX Runtime 1.30.0 with CPUExecutionProvider
+[BẰNG CHỨNG #1] ID #1 -> DB record #1
+[BẰNG CHỨNG #2] ID #2 -> DB record #2
+[BẰNG CHỨNG #3] ID #4 -> DB record #3
+[BẰNG CHỨNG #4] ID #3 -> DB record #4
+[BẰNG CHỨNG #5] ID #5 -> DB record #5
+Standard Edge | 240 frames | 22.6718 Hz | p95 45.092 ms | 5 hồ sơ
+[OBJECT TRACKER] Nạp mô hình: models/best.onnx | Thuật toán: configs/bytetrack_custom.yaml
+  • Hysteresis: Activation=0.22 | Retention=0.08
+  • Anti-Flicker: Coasting=True (16f) | Stitching=True (180f)
+  • Spatial Adaptive: Inside=0.20 | Outside=0.45
+Loading models/best.onnx for ONNX Runtime inference...
+Using ONNX Runtime 1.30.0 with CPUExecutionProvider
+Loading models/best.onnx for ONNX Runtime inference...
+Using ONNX Runtime 1.30.0 with CPUExecutionProvider
+[BẰNG CHỨNG #1] ID #1 -> DB record #1
+[BẰNG CHỨNG #2] ID #2 -> DB record #2
+[BẰNG CHỨNG #3] ID #4 -> DB record #3
+[BẰNG CHỨNG #4] ID #3 -> DB record #4
+[BẰNG CHỨNG #5] ID #5 -> DB record #5
+Pi 4 | 240 frames | 12.8666 Hz | p95 56.705 ms | 5 hồ sơ
+[OBJECT TRACKER] Nạp mô hình: models/best.onnx | Thuật toán: configs/bytetrack_custom.yaml
+  • Hysteresis: Activation=0.22 | Retention=0.08
+  • Anti-Flicker: Coasting=True (16f) | Stitching=True (180f)
+  • Spatial Adaptive: Inside=0.20 | Outside=0.45
+Loading models/best.onnx for ONNX Runtime inference...
+Using ONNX Runtime 1.30.0 with CPUExecutionProvider
+Loading models/best.onnx for ONNX Runtime inference...
+Using ONNX Runtime 1.30.0 with CPUExecutionProvider
+[BẰNG CHỨNG #1] ID #1 -> DB record #1
+[BẰNG CHỨNG #2] ID #3 -> DB record #2
+[BẰNG CHỨNG #3] ID #2 -> DB record #3
+[BẰNG CHỨNG #4] ID #5 -> DB record #4
+[BẰNG CHỨNG #5] ID #4 -> DB record #5
+Pi 4 HighRes | 240 frames | 9.6349 Hz | p95 81.034 ms | 5 hồ sơ
+docs\reports\muc_11_6f5cbfe\ngan_240\pi4_hardware_benchmark.json
+docs\reports\muc_11_6f5cbfe\ngan_240\BAO_CAO_DO_PHAN_CUNG_PI4.md
+
+python deploy/pi4/run_pi4.py demo
+==============================================================================
+   ____ ____ _______     __  ____  _     _                 _ _
+  / ___/ ___|_   _\ \   / / / ___|(_) __| | _____      ____| | | __ ___  _ __
+ | |  | |     | |  \ \ / /  \___ \| |/ _` |/ _ \ \ /\ / / _` | |/ // _ \| '_ \
+ | |__| |___  | |   \ V /    ___) | | (_| |  __/\ V  V / (_| |   <| (_) | | | |
+  \____\____| |_|    \_/    |____/|_|\__,_|\___| \_/\_/ \__,_|_|\_\\___/|_| |_|
+   HỆ THỐNG GIÁM SÁT & XỬ LÝ BIỂN QUẢNG CÁO LẤN CHIẾM VỈA HÈ QUA CAMERA CCTV
+   Phiên bản: 2.0 (Hệ thống điều hành thống nhất - Unified Architecture)
+==============================================================================
+>> ĐANG KHỞI ĐỘNG CHẾ ĐỘ GIÁM SÁT THỜI GIAN THỰC (MONITOR MODE)...
+------------------------------------------------------------------------------
+[OBJECT TRACKER] Nạp mô hình: models/best.onnx | Thuật toán: configs/bytetrack_custom.yaml
+  • Hysteresis: Activation=0.22 | Retention=0.08
+  • Anti-Flicker: Coasting=True (16f) | Stitching=True (180f)
+  • Spatial Adaptive: Inside=0.20 | Outside=0.45
+Loading models/best.onnx for ONNX Runtime inference...
+Using ONNX Runtime 1.30.0 with CPUExecutionProvider
+[*] Nguồn cấp dữ liệu : data/videos/videotesst2.mp4
+[*] Cấu hình Vỉa hè   : configs/roi_videotesst2.json (1 vùng vỉa hè, 5 đỉnh)
+[*] Model AI Detector : models/best.onnx (Imgsz: 640)
+[*] Cấu hình Edge AI  : ONNX Runtime 1.30.0 | cpu | Frame Skip: 11 | Playback: Realtime 24 FPS
+[*] Ngưỡng tin cậy AI : 25.0% (Kích hoạt: 22.0%, Duy trì: 8.0%)
+[*] Kích hoạt ID mới  : Trong ROI: 22.0% | Ngoài ROI: 45.0%
+[*] Ngưỡng đè vỉa hè  : 30.0%
+[*] Bộ lọc thời gian  : 3s quan sát | Cooldown: 60s
+------------------------------------------------------------------------------
+[CAMERA STREAM] Đang kết nối nguồn: data/videos/videotesst2.mp4...
+>> ĐANG GIÁM SÁT TRỰC TUYẾN 24/7. Nhấn 'q' hoặc 'ESC' để dừng.
+Loading models/best.onnx for ONNX Runtime inference...
+Using ONNX Runtime 1.30.0 with CPUExecutionProvider
+[BẰNG CHỨNG #1] ID #1 -> DB record #1
+[BẰNG CHỨNG #2] ID #2 -> DB record #2
+[BẰNG CHỨNG #3] ID #4 -> DB record #3
+[BẰNG CHỨNG #4] ID #3 -> DB record #4
+[BẰNG CHỨNG #5] ID #5 -> DB record #5
+>> Đã đọc hết tệp video, kết thúc giám sát.
+------------------------------------------------------------------------------
+TỔNG KẾT PHIÊN GIÁM SÁT:
+  • Tổng số khung hình đã xử lý            : 240
+  • Tốc độ xử lý trung bình                : 23.8 FPS
+  • Tổng số sự kiện vi phạm được ghi nhận  : 5
+  • Lượt bỏ qua do trùng hồ sơ             : 0
+  • Lượt lưu thất bại sau khi thử lại      : 0
+[OK] Đã giải phóng tài nguyên an toàn.
+==============================================================================
+
+python deploy/pi4/run_pi4.py check
+[OBJECT TRACKER] Nạp mô hình: models/best.onnx | Thuật toán: configs/bytetrack_custom.yaml
+  • Hysteresis: Activation=0.22 | Retention=0.08
+  • Anti-Flicker: Coasting=True (16f) | Stitching=True (180f)
+  • Spatial Adaptive: Inside=0.20 | Outside=0.45
+Loading models/best.onnx for ONNX Runtime inference...
+Using ONNX Runtime 1.30.0 with CPUExecutionProvider
+Loading models/best.onnx for ONNX Runtime inference...
+Using ONNX Runtime 1.30.0 with CPUExecutionProvider
+[BẰNG CHỨNG #1] ID #1 -> DB record #1
+{"providers": ["CPUExecutionProvider"], "tracks_on_frame": 5, "roi_count": 1, "test_event": "synthetic", "journal_mode": "wal", "verified_records": 1, "decoded_images": 3}
+
+python deploy/pi4/benchmark_pi4.py --duration-seconds 12 --out-dir artifacts/pi4/test_rewind
+DRY_RUN_NON_PI4_HOST pi4
+[OBJECT TRACKER] Nạp mô hình: models/best.onnx | Thuật toán: configs/bytetrack_custom.yaml
+  • Hysteresis: Activation=0.22 | Retention=0.08
+  • Anti-Flicker: Coasting=True (16f) | Stitching=True (180f)
+  • Spatial Adaptive: Inside=0.20 | Outside=0.45
+Loading models/best.onnx for ONNX Runtime inference...
+Using ONNX Runtime 1.30.0 with CPUExecutionProvider
+Loading models/best.onnx for ONNX Runtime inference...
+Using ONNX Runtime 1.30.0 with CPUExecutionProvider
+[BẰNG CHỨNG #1] ID #1 -> DB record #1
+[BẰNG CHỨNG #2] ID #2 -> DB record #2
+[BẰNG CHỨNG #3] ID #4 -> DB record #3
+[BẰNG CHỨNG #4] ID #3 -> DB record #4
+[BẰNG CHỨNG #5] ID #5 -> DB record #5
+Pi 4 | 288 frames | 2.0 Hz | p95 37.951 ms | 5 hồ sơ
+artifacts\pi4\test_rewind\pi4_hardware_benchmark.json
+artifacts\pi4\test_rewind\BAO_CAO_DO_PHAN_CUNG_PI4.md
+
+python -m pytest tests/test_pi4_deployment.py -v --tb=short -p no:cacheprovider -rs -W error::pytest.PytestReturnNotNoneWarning
+tests/test_pi4_deployment.py::test_host[Raspberry Pi 4 Model B Rev 1.5-aarch64-8-True] PASSED [  4%]
+tests/test_pi4_deployment.py::test_host[Raspberry Pi 4 Model B-arm64-8-True] PASSED [  9%]
+tests/test_pi4_deployment.py::test_host[Raspberry Pi 5 Model B Rev 1.0-aarch64-8-False] PASSED [ 13%]
+tests/test_pi4_deployment.py::test_host[Raspberry Pi 400 Rev 1.0-arm64-8-False] PASSED [ 18%]
+tests/test_pi4_deployment.py::test_host[Raspberry Pi 4 Model B Rev 1.1-aarch64-4-False] PASSED [ 22%]
+tests/test_pi4_deployment.py::test_host[Raspberry Pi 4 Model B-x86_64-8-False] PASSED [ 27%]
+tests/test_pi4_deployment.py::test_host[-aarch64-8-False] PASSED         [ 31%]
+tests/test_pi4_deployment.py::test_non_pi_has_no_fake_temperature_or_flags PASSED [ 36%]
+tests/test_pi4_deployment.py::test_midrun_throttling_and_temperature_are_not_lost PASSED [ 40%]
+tests/test_pi4_deployment.py::test_missing_command_is_unknown PASSED     [ 45%]
+tests/test_pi4_deployment.py::test_rate_uses_observed_hz_source_fps_p95_and_warmup PASSED [ 50%]
+tests/test_pi4_deployment.py::test_no_fallback_to_pt_and_no_other_provider PASSED [ 54%]
+tests/test_pi4_deployment.py::test_units_use_yaml_without_fixed_pin_or_camera PASSED [ 59%]
+tests/test_pi4_deployment.py::test_live_camera_file_preserves_reserved_characters_and_rejects_demo PASSED [ 63%]
+tests/test_pi4_deployment.py::test_validation_detects_missing_evidence PASSED [ 68%]
+tests/test_pi4_deployment.py::test_invalid_limits_rejected[args0] PASSED [ 72%]
+tests/test_pi4_deployment.py::test_invalid_limits_rejected[args1] PASSED [ 77%]
+tests/test_pi4_deployment.py::test_invalid_limits_rejected[args2] PASSED [ 81%]
+tests/test_pi4_deployment.py::test_does_not_replace_existing_output PASSED [ 86%]
+tests/test_pi4_deployment.py::test_duration_rewinds_without_using_real_clock PASSED [ 90%]
+tests/test_pi4_deployment.py::test_camera_needs_roi_resolution PASSED    [ 95%]
+tests/test_pi4_deployment.py::test_service_templates_render_without_credentials PASSED [100%]
+============================= 22 passed in 3.33s ==============================
+
+python -m pytest tests/ -v --tb=short -p no:cacheprovider -rs -W error::pytest.PytestReturnNotNoneWarning
+tests/test_audit_regressions.py::test_coasted_boxes_never_trigger_false_confirmed[8.0] PASSED [  0%]
+tests/test_audit_regressions.py::test_coasted_boxes_never_trigger_false_confirmed[2.0] PASSED [  0%]
+tests/test_audit_regressions.py::test_tracker_24_7_garbage_collection_and_coast_decay PASSED [  1%]
+tests/test_audit_regressions.py::test_effective_fps_scaling_for_low_rate_edge_inference PASSED [  1%]
+tests/test_audit_regressions.py::test_unified_config_loader_consistency PASSED [  2%]
+tests/test_audit_regressions.py::test_roi_resolution_scaling_updates_shared_polygon_reference PASSED [  2%]
+tests/test_audit_regressions.py::test_evidence_raw_frame_and_sha256_integrity_verification PASSED [  2%]
+tests/test_audit_regressions.py::test_database_dedup_across_midnight_and_stream_exponential_backoff PASSED [  3%]
+tests/test_audit_regressions.py::test_webapp_json_body_guard_blocks_oversized_and_invalid_payloads PASSED [  3%]
+tests/test_audit_regressions.py::test_webapp_officer_pin_guard PASSED    [  4%]
+tests/test_audit_regressions.py::test_temporal_box_smoothing_and_lowlight_clahe_and_multiscale PASSED [  4%]
+tests/test_audit_regressions.py::test_adaptive_spatial_cooldown_preserves_adjacent_distant_signs PASSED [  4%]
+tests/test_audit_regressions.py::test_rbac_users_scrypt_auth_and_audit_logs PASSED [  5%]
+tests/test_benchmark.py::TestSystemBenchmark::test_export_report PASSED  [  5%]
+tests/test_benchmark.py::TestSystemBenchmark::test_hardware_info PASSED  [  6%]
+tests/test_benchmark.py::TestSystemBenchmark::test_run_benchmark PASSED  [  6%]
+tests/test_compare_settings.py::test_profiles_never_mutate_base_or_relax_observation_rule[default] PASSED [  6%]
+tests/test_compare_settings.py::test_profiles_never_mutate_base_or_relax_observation_rule[skip_5] PASSED [  7%]
+tests/test_compare_settings.py::test_profiles_never_mutate_base_or_relax_observation_rule[overlap_40] PASSED [  7%]
+tests/test_compare_settings.py::test_profiles_never_mutate_base_or_relax_observation_rule[single_scale] PASSED [  8%]
+tests/test_compare_settings.py::test_profiles_never_mutate_base_or_relax_observation_rule[avg_50] PASSED [  8%]
+tests/test_compare_settings.py::test_profiles_never_mutate_base_or_relax_observation_rule[skip_11] PASSED [  8%]
+tests/test_compare_settings.py::test_profiles_never_mutate_base_or_relax_observation_rule[activation_30] PASSED [  9%]
+tests/test_compare_settings.py::test_profiles_never_mutate_base_or_relax_observation_rule[skip_3] PASSED [  9%]
+tests/test_compare_settings.py::test_one_to_one_location_matching_ignores_track_numbers_and_order PASSED [ 10%]
+tests/test_compare_settings.py::test_same_count_can_hide_lost_and_added_locations PASSED [ 10%]
+tests/test_compare_settings.py::test_empty_alert_sets[before0-after0] PASSED [ 10%]
+tests/test_compare_settings.py::test_empty_alert_sets[before1-after1] PASSED [ 11%]
+tests/test_compare_settings.py::test_empty_alert_sets[before2-after2] PASSED [ 11%]
+tests/test_compare_settings.py::test_costs_are_weighted_by_total_video_duration_and_wall_time PASSED [ 12%]
+tests/test_compare_settings.py::test_only_labeled_clips_are_scored_and_stress_alerts_are_retained PASSED [ 12%]
+tests/test_compare_settings.py::test_incomplete_or_silent_fallback_is_rejected PASSED [ 13%]
+tests/test_compare_settings.py::test_output_must_be_new_json PASSED      [ 13%]
+tests/test_compare_settings.py::test_no_crop_mode_measures_exact_frame_and_inference_counts PASSED [ 13%]
+tests/test_configuration.py::test_cli_only_overrides_provided_values PASSED [ 14%]
+tests/test_configuration.py::test_model_selection_and_local_fallback PASSED [ 14%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[[]] PASSED [ 15%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[detector: [640]] PASSED [ 15%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[performance: {frame_skip: -1}] PASSED [ 15%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[performance: {frame_skip: 1.5}] PASSED [ 16%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[performance: {use_onnx: 'false'}] PASSED [ 16%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[performance: {target_fps: 0}] PASSED [ 17%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[temporal: {confirm_seconds: .nan}] PASSED [ 17%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[detector: {imgsz: 0}] PASSED [ 17%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[spatial: {overlap_threshold: 1.1}] PASSED [ 18%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[detector: {conf_threshold: true}] PASSED [ 18%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[database: {db_path: ''}] PASSED [ 19%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[enhancements: {zero_retraining: {multiscale_interval: 0}}] PASSED [ 19%]
+tests/test_configuration.py::test_authoritative_tracker_yaml_and_legacy_motion PASSED [ 19%]
+tests/test_configuration.py::test_metadata_uses_real_objects PASSED      [ 20%]
+tests/test_configuration.py::test_dashboard_uses_config_for_player_and_paths PASSED [ 20%]
+tests/test_configuration.py::test_pi_profiles_and_seed_wrapper PASSED    [ 21%]
+tests/test_configuration.py::test_web_request_forwards_validated_config PASSED [ 21%]
+tests/test_configuration.py::test_nondefault_yaml_single_video_and_benchmark PASSED [ 21%]
+tests/test_dashboard_review.py::test_local_dashboard_assets PASSED       [ 22%]
+tests/test_dashboard_review.py::test_player_accepts_demo_skip_without_changing_default[3] PASSED [ 22%]
+tests/test_dashboard_review.py::test_player_accepts_demo_skip_without_changing_default[5] PASSED [ 23%]
+tests/test_dashboard_review.py::test_player_accepts_demo_skip_without_changing_default[11] PASSED [ 23%]
+tests/test_dashboard_review.py::test_old_browser_tab_does_not_replace_decision_or_add_audit PASSED [ 23%]
+tests/test_dashboard_review.py::test_simultaneous_decision_between_read_and_write PASSED [ 24%]
+tests/test_dashboard_review.py::test_existing_client_and_role_boundaries PASSED [ 24%]
+tests/test_dashboard_review.py::test_view_only_stream_cannot_request_evidence[None] PASSED [ 25%]
+tests/test_dashboard_review.py::test_view_only_stream_cannot_request_evidence[officer] PASSED [ 25%]
+tests/test_database.py::test_violation_database PASSED                   [ 26%]
+tests/test_enhancements_pipeline.py::test_motion_filter_stationary PASSED [ 26%]
+tests/test_enhancements_pipeline.py::test_motion_filter_moving_vehicle PASSED [ 26%]
+tests/test_enhancements_pipeline.py::test_spatial_adaptive_logic PASSED  [ 27%]
+tests/test_enhancements_pipeline.py::test_combined_temporal_moving_rejection PASSED [ 27%]
+tests/test_enhancements_pipeline.py::test_combined_stationary_confirmation PASSED [ 28%]
+tests/test_evaluation_scoring.py::test_one_clip_does_not_create_false_negatives_or_tns_from_other_clips PASSED [ 28%]
+tests/test_evaluation_scoring.py::test_non_overlapping_times_cannot_match[7-9-1-24] PASSED [ 28%]
+tests/test_evaluation_scoring.py::test_non_overlapping_times_cannot_match[1-2-120-150] PASSED [ 29%]
+tests/test_evaluation_scoring.py::test_non_overlapping_times_cannot_match[1-2-1-24] PASSED [ 29%]
+tests/test_evaluation_scoring.py::test_non_overlapping_times_cannot_match[2-4-1-1] PASSED [ 30%]
+tests/test_evaluation_scoring.py::test_single_sample_inside_window_and_score_is_not_probability PASSED [ 30%]
+tests/test_evaluation_scoring.py::test_short_window_stays_fn_and_uses_runtime_seconds[3-True] PASSED [ 30%]
+tests/test_evaluation_scoring.py::test_short_window_stays_fn_and_uses_runtime_seconds[2.63-False] PASSED [ 31%]
+tests/test_evaluation_scoring.py::test_short_window_stays_fn_and_uses_runtime_seconds[0-False] PASSED [ 31%]
+tests/test_evaluation_scoring.py::test_short_window_stays_fn_and_uses_runtime_seconds[4-True] PASSED [ 32%]
+tests/test_evaluation_scoring.py::test_unmatched_normal_counts_as_no_alert_but_never_as_recognized PASSED [ 32%]
+tests/test_evaluation_scoring.py::test_mixed_counts_and_distinct_units PASSED [ 32%]
+tests/test_evaluation_scoring.py::test_one_to_one_competing_labels_do_not_reuse_track PASSED [ 33%]
+tests/test_evaluation_scoring.py::test_two_confirmations_for_one_gt_count_one_extra_fp PASSED [ 33%]
+tests/test_evaluation_scoring.py::test_missing_or_inconsistent_inputs_are_not_scored[labels0-data0] PASSED [ 34%]
+tests/test_evaluation_scoring.py::test_missing_or_inconsistent_inputs_are_not_scored[labels1-data1] PASSED [ 34%]
+tests/test_evaluation_scoring.py::test_missing_or_inconsistent_inputs_are_not_scored[labels2-data2] PASSED [ 34%]
+tests/test_evaluation_scoring.py::test_missing_or_inconsistent_inputs_are_not_scored[labels3-data3] PASSED [ 35%]
+tests/test_evaluation_scoring.py::test_missing_or_inconsistent_inputs_are_not_scored[labels4-data4] PASSED [ 35%]
+tests/test_evaluation_scoring.py::test_missing_or_inconsistent_inputs_are_not_scored[labels5-data5] PASSED [ 36%]
+tests/test_evaluation_scoring.py::test_wilson_interval_and_zero_denominator PASSED [ 36%]
+tests/test_evaluation_scoring.py::test_frozen_gt_defaults_all_labels_and_no_invented_tracks PASSED [ 36%]
+tests/test_evidence_delivery.py::test_partial_write_is_not_published[raw] PASSED [ 37%]
+tests/test_evidence_delivery.py::test_partial_write_is_not_published[crops] PASSED [ 37%]
+tests/test_evidence_delivery.py::test_partial_write_is_not_published[records] PASSED [ 38%]
+tests/test_evidence_delivery.py::test_failed_rename_removes_only_current_files PASSED [ 38%]
+tests/test_evidence_delivery.py::test_required_hash_missing[raw] PASSED  [ 39%]
+tests/test_evidence_delivery.py::test_required_hash_missing[records] PASSED [ 39%]
+tests/test_evidence_delivery.py::test_transient_error_never_links_half_a_bundle PASSED [ 39%]
+tests/test_evidence_delivery.py::test_disabled_layers_and_empty_crop PASSED [ 40%]
+tests/test_evidence_delivery.py::test_incident_geometry_and_lifecycle[pending] PASSED [ 40%]
+tests/test_evidence_delivery.py::test_incident_geometry_and_lifecycle[confirmed] PASSED [ 41%]
+tests/test_evidence_delivery.py::test_incident_geometry_and_lifecycle[dismissed] PASSED [ 41%]
+tests/test_evidence_delivery.py::test_duplicate_skip_and_force_mode PASSED [ 41%]
+tests/test_evidence_delivery.py::test_two_competing_writers_recheck_under_sqlite_lock[second0-1] PASSED [ 42%]
+tests/test_evidence_delivery.py::test_two_competing_writers_recheck_under_sqlite_lock[second1-2] PASSED [ 42%]
+tests/test_evidence_delivery.py::test_database_error_at_commit_boundary[False] PASSED [ 43%]
+tests/test_evidence_delivery.py::test_database_error_at_commit_boundary[True] PASSED [ 43%]
+tests/test_evidence_delivery.py::test_sqlite_trigger_cannot_fake_a_success PASSED [ 43%]
+tests/test_evidence_delivery.py::test_real_lock_then_retry_same_id_without_false_cooldown PASSED [ 44%]
+tests/test_evidence_delivery.py::test_two_narrow_signs_survive_both_filters PASSED [ 44%]
+tests/test_evidence_delivery.py::test_retry_delays_are_bounded_and_reset_is_clean PASSED [ 45%]
+tests/test_evidence_delivery.py::test_web_stream_survives_storage_error_and_counts_once PASSED [ 45%]
+tests/test_evidence_delivery.py::test_unknown_commit_never_deletes_potentially_linked_images PASSED [ 45%]
+tests/test_evidence_saver.py::test_evidence_saver PASSED                 [ 46%]
+tests/test_live_stream.py::test_one_sequence_never_replayed[0_0] PASSED  [ 46%]
+tests/test_live_stream.py::test_one_sequence_never_replayed[0_1] PASSED  [ 47%]
+tests/test_live_stream.py::test_one_sequence_never_replayed[rtsp://local.invalid/live] PASSED [ 47%]
+tests/test_live_stream.py::test_identical_pixels_are_valid_new_observations PASSED [ 47%]
+tests/test_live_stream.py::test_drop_old_unconsumed_frame_then_deliver_latest PASSED [ 48%]
+tests/test_live_stream.py::test_gap_or_resolution_change_breaks_continuity_without_reconnect[3.1-size0] PASSED [ 48%]
+tests/test_live_stream.py::test_gap_or_resolution_change_breaks_continuity_without_reconnect[0.1-size1] PASSED [ 49%]
+tests/test_live_stream.py::test_stuck_worker_cannot_publish_after_new_session PASSED [ 49%]
+tests/test_live_stream.py::test_short_reconnect_resets_even_when_frame_interval_is_small[None] PASSED [ 50%]
+tests/test_live_stream.py::test_short_reconnect_resets_even_when_frame_interval_is_small[failure1] PASSED [ 50%]
+tests/test_live_stream.py::test_two_stuck_backends_bound_workers_and_fail_closed PASSED [ 50%]
+tests/test_live_stream.py::test_release_during_read_is_idempotent PASSED [ 51%]
+tests/test_live_stream.py::test_retries_end_after_configured_count PASSED [ 51%]
+tests/test_live_stream.py::test_release_cancels_infinite_backoff PASSED  [ 52%]
+tests/test_live_stream.py::test_monitor_wait_and_reset_before_next_inference PASSED [ 52%]
+tests/test_live_stream.py::test_static_scene_can_confirm_from_distinct_captures PASSED [ 52%]
+tests/test_live_stream.py::test_local_video_loop_is_still_sequential PASSED [ 53%]
+tests/test_live_stream.py::test_benchmark_uses_capture_time_and_ignores_waits PASSED [ 53%]
+tests/test_live_stream.py::test_busy_consumer_does_not_break_healthy_capture[16] PASSED [ 54%]
+tests/test_live_stream.py::test_busy_consumer_does_not_break_healthy_capture[18] PASSED [ 54%]
+tests/test_live_stream.py::test_busy_consumer_does_not_break_healthy_capture[21] PASSED [ 54%]
+tests/test_live_stream.py::test_capture_gap_survives_overwritten_frames_and_is_consumed_once PASSED [ 55%]
+tests/test_live_stream.py::test_edge_stride_survives_slow_inference_and_evidence_writes[16] PASSED [ 55%]
+tests/test_live_stream.py::test_edge_stride_survives_slow_inference_and_evidence_writes[21] PASSED [ 56%]
+tests/test_main_cli.py::TestMainCLI::test_main_help PASSED               [ 56%]
+tests/test_main_cli.py::TestMainCLI::test_main_invalid_source PASSED     [ 56%]
+tests/test_main_cli.py::TestMainCLI::test_main_live_stream_masked_password PASSED [ 57%]
+tests/test_main_cli.py::TestMainCLI::test_main_live_stream_missing_roi PASSED [ 57%]
+tests/test_main_cli.py::TestMainCLI::test_main_monitor_image_headless PASSED [ 58%]
+tests/test_main_cli.py::TestMainCLI::test_main_monitor_video_max_frames PASSED [ 58%]
+tests/test_modules.py::test_all_modules PASSED                           [ 58%]
+tests/test_observation_time.py::test_real_samples_confirm_at_three_seconds_and_only_once[2] PASSED [ 59%]
+tests/test_observation_time.py::test_real_samples_confirm_at_three_seconds_and_only_once[8] PASSED [ 59%]
+tests/test_observation_time.py::test_long_gap_needs_fresh_evidence_and_motion_history[coast-2] PASSED [ 60%]
+tests/test_observation_time.py::test_long_gap_needs_fresh_evidence_and_motion_history[coast-8] PASSED [ 60%]
+tests/test_observation_time.py::test_long_gap_needs_fresh_evidence_and_motion_history[missing-2] PASSED [ 60%]
+tests/test_observation_time.py::test_long_gap_needs_fresh_evidence_and_motion_history[missing-8] PASSED [ 61%]
+tests/test_observation_time.py::test_long_gap_needs_fresh_evidence_and_motion_history[no_call-2] PASSED [ 61%]
+tests/test_observation_time.py::test_long_gap_needs_fresh_evidence_and_motion_history[no_call-8] PASSED [ 62%]
+tests/test_observation_time.py::test_brief_occlusion_pauses_both_clocks[coast-2] PASSED [ 62%]
+tests/test_observation_time.py::test_brief_occlusion_pauses_both_clocks[coast-8] PASSED [ 63%]
+tests/test_observation_time.py::test_brief_occlusion_pauses_both_clocks[missing-2] PASSED [ 63%]
+tests/test_observation_time.py::test_brief_occlusion_pauses_both_clocks[missing-8] PASSED [ 63%]
+tests/test_observation_time.py::test_density_rejects_scattered_samples_then_recovers[2] PASSED [ 64%]
+tests/test_observation_time.py::test_density_rejects_scattered_samples_then_recovers[8] PASSED [ 64%]
+tests/test_observation_time.py::test_slow_consumer_gets_at_most_one_nominal_interval_per_pair[2] PASSED [ 65%]
+tests/test_observation_time.py::test_slow_consumer_gets_at_most_one_nominal_interval_per_pair[8] PASSED [ 65%]
+tests/test_observation_time.py::test_moving_sign_then_stops[2] PASSED    [ 65%]
+tests/test_observation_time.py::test_moving_sign_then_stops[8] PASSED    [ 66%]
+tests/test_observation_time.py::test_duplicate_timestamp_and_backwards_clock PASSED [ 66%]
+tests/test_observation_time.py::test_motion_query_cannot_advance_standing_time_or_reuse_old_pair PASSED [ 67%]
+tests/test_observation_time.py::test_explicit_frame_mode_counts_only_real_samples PASSED [ 67%]
+tests/test_observation_time.py::test_settings_applied_to_verifier_and_motion PASSED [ 67%]
+tests/test_observation_time.py::test_invalid_time_config[min_observation_ratio: 0] PASSED [ 68%]
+tests/test_observation_time.py::test_invalid_time_config[min_observation_ratio: 1.01] PASSED [ 68%]
+tests/test_observation_time.py::test_invalid_time_config[max_observation_gap_seconds: -1] PASSED [ 69%]
+tests/test_observation_time.py::test_invalid_time_config[max_observation_gap_seconds: 0] PASSED [ 69%]
+tests/test_observation_time.py::test_legal_detection_and_coast_cannot_raise_average_confidence PASSED [ 69%]
+tests/test_observation_time.py::test_long_stream_bounds_history_and_garbage_collects PASSED [ 70%]
+tests/test_pi4_deployment.py::test_host[Raspberry Pi 4 Model B Rev 1.5-aarch64-8-True] PASSED [ 70%]
+tests/test_pi4_deployment.py::test_host[Raspberry Pi 4 Model B-arm64-8-True] PASSED [ 71%]
+tests/test_pi4_deployment.py::test_host[Raspberry Pi 5 Model B Rev 1.0-aarch64-8-False] PASSED [ 71%]
+tests/test_pi4_deployment.py::test_host[Raspberry Pi 400 Rev 1.0-arm64-8-False] PASSED [ 71%]
+tests/test_pi4_deployment.py::test_host[Raspberry Pi 4 Model B Rev 1.1-aarch64-4-False] PASSED [ 72%]
+tests/test_pi4_deployment.py::test_host[Raspberry Pi 4 Model B-x86_64-8-False] PASSED [ 72%]
+tests/test_pi4_deployment.py::test_host[-aarch64-8-False] PASSED         [ 73%]
+tests/test_pi4_deployment.py::test_non_pi_has_no_fake_temperature_or_flags PASSED [ 73%]
+tests/test_pi4_deployment.py::test_midrun_throttling_and_temperature_are_not_lost PASSED [ 73%]
+tests/test_pi4_deployment.py::test_missing_command_is_unknown PASSED     [ 74%]
+tests/test_pi4_deployment.py::test_rate_uses_observed_hz_source_fps_p95_and_warmup PASSED [ 74%]
+tests/test_pi4_deployment.py::test_no_fallback_to_pt_and_no_other_provider PASSED [ 75%]
+tests/test_pi4_deployment.py::test_units_use_yaml_without_fixed_pin_or_camera PASSED [ 75%]
+tests/test_pi4_deployment.py::test_live_camera_file_preserves_reserved_characters_and_rejects_demo PASSED [ 76%]
+tests/test_pi4_deployment.py::test_validation_detects_missing_evidence PASSED [ 76%]
+tests/test_pi4_deployment.py::test_invalid_limits_rejected[args0] PASSED [ 76%]
+tests/test_pi4_deployment.py::test_invalid_limits_rejected[args1] PASSED [ 77%]
+tests/test_pi4_deployment.py::test_invalid_limits_rejected[args2] PASSED [ 77%]
+tests/test_pi4_deployment.py::test_does_not_replace_existing_output PASSED [ 78%]
+tests/test_pi4_deployment.py::test_duration_rewinds_without_using_real_clock PASSED [ 78%]
+tests/test_pi4_deployment.py::test_camera_needs_roi_resolution PASSED    [ 78%]
+tests/test_pi4_deployment.py::test_service_templates_render_without_credentials PASSED [ 79%]
+tests/test_stream_reader.py::test_stream_reader PASSED                   [ 79%]
+tests/test_temporal_verifier.py::test_temporal_verifier PASSED           [ 80%]
+tests/test_tracker.py::test_object_tracker PASSED                        [ 80%]
+tests/test_tracking_identity.py::test_new_id_requires_activation_and_existing_id_can_retain PASSED [ 80%]
+tests/test_tracking_identity.py::test_conf_override_even_when_equal_to_detector_default[0.25] PASSED [ 81%]
+tests/test_tracking_identity.py::test_conf_override_even_when_equal_to_detector_default[0.65] PASSED [ 81%]
+tests/test_tracking_identity.py::test_web_default_and_explicit_override PASSED [ 82%]
+tests/test_tracking_identity.py::test_outside_roi_floor_and_missing_id PASSED [ 82%]
+tests/test_tracking_identity.py::test_no_roi_and_disabled_hysteresis PASSED [ 82%]
+tests/test_tracking_identity.py::test_exact_match_is_preferred_to_neighbour[0] PASSED [ 83%]
+tests/test_tracking_identity.py::test_exact_match_is_preferred_to_neighbour[1] PASSED [ 83%]
+tests/test_tracking_identity.py::test_exact_match_is_preferred_to_neighbour[10] PASSED [ 84%]
+tests/test_tracking_identity.py::test_equal_candidates_do_not_inherit_either_history PASSED [ 84%]
+tests/test_tracking_identity.py::test_one_old_track_two_equally_likely_returns PASSED [ 84%]
+tests/test_tracking_identity.py::test_mapped_neighbour_reserved_before_higher_score_new_id PASSED [ 85%]
+tests/test_tracking_identity.py::test_narrow_signs_and_classes_are_distinct PASSED [ 85%]
+tests/test_tracking_identity.py::test_two_raw_ids_switch_at_adjacent_signs PASSED [ 86%]
+tests/test_tracking_identity.py::test_recycled_id_and_expiry_are_safe PASSED [ 86%]
+tests/test_tracking_identity.py::test_disable_stitching_and_zero_windows PASSED [ 86%]
+tests/test_tracking_identity.py::test_bounded_aliases_then_reset PASSED  [ 87%]
+tests/test_tracking_identity.py::test_coast_gap_and_new_id_do_not_add_unobserved_time PASSED [ 87%]
+tests/test_tracking_identity.py::test_real_bytetrack_sessions_do_not_reset_each_other PASSED [ 88%]
+tests/test_tracking_identity.py::test_shared_margin_and_reversed_narrow_box[100-True] PASSED [ 88%]
+tests/test_tracking_identity.py::test_shared_margin_and_reversed_narrow_box[103-True] PASSED [ 89%]
+tests/test_tracking_identity.py::test_shared_margin_and_reversed_narrow_box[104-False] PASSED [ 89%]
+tests/test_tracking_identity.py::test_ema_contact_is_computed_on_output_box PASSED [ 89%]
+tests/test_tracking_identity.py::test_only_one_corner_and_exact_overlap_boundary PASSED [ 90%]
+tests/test_tracking_identity.py::test_no_combining_contact_and_area_across_regions PASSED [ 90%]
+tests/test_tracking_identity.py::test_zero_threshold_still_requires_actual_area[box0] PASSED [ 91%]
+tests/test_tracking_identity.py::test_zero_threshold_still_requires_actual_area[box1] PASSED [ 91%]
+tests/test_tracking_identity.py::test_zero_threshold_still_requires_actual_area[box2] PASSED [ 91%]
+tests/test_tracking_identity.py::test_zero_threshold_still_requires_actual_area[box3] PASSED [ 92%]
+tests/test_tracking_identity.py::test_zero_threshold_still_requires_actual_area[box4] PASSED [ 92%]
+tests/test_tracking_identity.py::test_invalid_polygon_does_not_create_violation PASSED [ 93%]
+tests/test_tracking_identity.py::test_resize_restore_and_reload_preserve_references PASSED [ 93%]
+tests/test_tracking_identity.py::test_intersection_error_on_cached_polygon_is_safe PASSED [ 93%]
+tests/test_video_provenance.py::test_disjoint_sets_and_annotated_objects PASSED [ 94%]
+tests/test_video_provenance.py::test_duplicate_in_catalog_rejected[video_id] PASSED [ 94%]
+tests/test_video_provenance.py::test_duplicate_in_catalog_rejected[video_path] PASSED [ 95%]
+tests/test_video_provenance.py::test_duplicate_in_catalog_rejected[sha256] PASSED [ 95%]
+tests/test_video_provenance.py::test_contradictory_label_source_rejected[location] PASSED [ 95%]
+tests/test_video_provenance.py::test_contradictory_label_source_rejected[source_type] PASSED [ 96%]
+tests/test_video_provenance.py::test_contradictory_label_source_rejected[field_recording] PASSED [ 96%]
+tests/test_video_provenance.py::test_contradictory_label_source_rejected[purpose] PASSED [ 97%]
+tests/test_video_provenance.py::test_contradictory_label_source_rejected[cross_group] PASSED [ 97%]
+tests/test_video_provenance.py::test_changed_file_stops_evaluation_before_output PASSED [ 97%]
+tests/test_video_provenance.py::test_plan_is_optional_and_duplicate_never_promoted PASSED [ 98%]
+tests/test_video_provenance.py::test_single_unlabeled_cannot_borrow_labels[video-test.mp4-UNVERIFIED] PASSED [ 98%]
+tests/test_video_provenance.py::test_single_unlabeled_cannot_borrow_labels[videotest4.mp4-AI_GENERATED] PASSED [ 99%]
+tests/test_video_provenance.py::test_csv_excludes_stress_and_uses_measured_rows PASSED [ 99%]
+tests/test_violation_checker.py::test_scenarios PASSED                   [100%]
+============================ 246 passed in 46.90s =============================
+
+python deploy/pi4/benchmark_pi4.py --video artifacts/pi4/08_mo_phong_5min.mp4 --duration-seconds 300 --profile pi4 --out-dir docs/reports/muc_11_6f5cbfe/ben_300s
+elapsed_sec=300.0003 · frames_processed=7200 · inference_count=600 · actual_infer_hz=2.0 · infer_latency_p95_ms=40.782 · verified_records=5 · decoded_images=15 · save_failures=0
+
+bash -n deploy/pi4/setup_pi4.sh  [exit 0]
+bash -n deploy/pi4/install_services.sh  [exit 0]

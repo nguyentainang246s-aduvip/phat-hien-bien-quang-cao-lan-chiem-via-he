@@ -1,0 +1,519 @@
+{
+  "cli": [
+    {
+      "camera_id": "video test",
+      "track_id": 1,
+      "bbox": [
+        350,
+        429,
+        451,
+        603
+      ],
+      "confidence": 0.9,
+      "overlap_pct": 100.0,
+      "sidewalk_index": 1,
+      "status": "pending",
+      "crop": "3a9321b804560bff2c1ae7cdad6019e91d87f3dfbf4b59705efb0a1224c97c58",
+      "raw": "d517ab9b78350eff3ee71b797631b15996d14eca52eebaffa76c08ecae386dfc"
+    },
+    {
+      "camera_id": "video test",
+      "track_id": 2,
+      "bbox": [
+        797,
+        473,
+        941,
+        708
+      ],
+      "confidence": 0.88,
+      "overlap_pct": 78.5,
+      "sidewalk_index": 1,
+      "status": "pending",
+      "crop": "7db9df0db8c1de0c76bb360d32b2f6464672b049de27a77be128a6647b1c1ba2",
+      "raw": "d517ab9b78350eff3ee71b797631b15996d14eca52eebaffa76c08ecae386dfc"
+    },
+    {
+      "camera_id": "video test",
+      "track_id": 3,
+      "bbox": [
+        485,
+        313,
+        561,
+        457
+      ],
+      "confidence": 0.88,
+      "overlap_pct": 100.0,
+      "sidewalk_index": 1,
+      "status": "pending",
+      "crop": "dc85b758aae0586deccff5d783fdc3d7906082788b076c3227e9b0ad31a1eac7",
+      "raw": "d517ab9b78350eff3ee71b797631b15996d14eca52eebaffa76c08ecae386dfc"
+    },
+    {
+      "camera_id": "video test",
+      "track_id": 4,
+      "bbox": [
+        606,
+        334,
+        661,
+        415
+      ],
+      "confidence": 0.69,
+      "overlap_pct": 100.0,
+      "sidewalk_index": 1,
+      "status": "pending",
+      "crop": "8566e8b5589994c8cd745bc547a965a776008828a8a60647e1d222495e9c2d1b",
+      "raw": "d517ab9b78350eff3ee71b797631b15996d14eca52eebaffa76c08ecae386dfc"
+    },
+    {
+      "camera_id": "video test3",
+      "track_id": 1,
+      "bbox": [
+        477,
+        506,
+        572,
+        609
+      ],
+      "confidence": 0.92,
+      "overlap_pct": 98.4,
+      "sidewalk_index": 1,
+      "status": "pending",
+      "crop": "3795cef2027022a0147e15cc8fd88e79403a15d699acbfe07bca6dd6b6c10d00",
+      "raw": "4ad9f386b79ccd39ab61d5814d9272d28de8b284285e550dcc91e582c1b393f9"
+    },
+    {
+      "camera_id": "video test3",
+      "track_id": 2,
+      "bbox": [
+        572,
+        453,
+        707,
+        645
+      ],
+      "confidence": 0.93,
+      "overlap_pct": 100.0,
+      "sidewalk_index": 1,
+      "status": "pending",
+      "crop": "67de4d6a643c91e9766de98c47a4d6e7930c9fa5fc10e4713f7c1d052fa21c28",
+      "raw": "4ad9f386b79ccd39ab61d5814d9272d28de8b284285e550dcc91e582c1b393f9"
+    },
+    {
+      "camera_id": "video test3",
+      "track_id": 3,
+      "bbox": [
+        779,
+        459,
+        859,
+        620
+      ],
+      "confidence": 0.85,
+      "overlap_pct": 100.0,
+      "sidewalk_index": 1,
+      "status": "pending",
+      "crop": "352db6220e2d8a7ff5bf376201a4f9a88600ec1a035627560741d321b18c490d",
+      "raw": "4ad9f386b79ccd39ab61d5814d9272d28de8b284285e550dcc91e582c1b393f9"
+    },
+    {
+      "camera_id": "video test3",
+      "track_id": 4,
+      "bbox": [
+        906,
+        483,
+        1046,
+        696
+      ],
+      "confidence": 0.89,
+      "overlap_pct": 66.4,
+      "sidewalk_index": 1,
+      "status": "pending",
+      "crop": "9c63c57f1909b6c4c9884858f1411b5f22e0ffcedace4f2a2cbfb49fd17e070c",
+      "raw": "4ad9f386b79ccd39ab61d5814d9272d28de8b284285e550dcc91e582c1b393f9"
+    },
+    {
+      "camera_id": "video test3",
+      "track_id": 5,
+      "bbox": [
+        321,
+        108,
+        343,
+        157
+      ],
+      "confidence": 0.73,
+      "overlap_pct": 100.0,
+      "sidewalk_index": 1,
+      "status": "pending",
+      "crop": "2ed3c80fc99a59046e12376210eba59ab2eaee00e1f94c6831dccdbca2b4be38",
+      "raw": "4ad9f386b79ccd39ab61d5814d9272d28de8b284285e550dcc91e582c1b393f9"
+    },
+    {
+      "camera_id": "video test3",
+      "track_id": 6,
+      "bbox": [
+        720,
+        407,
+        782,
+        499
+      ],
+      "confidence": 0.91,
+      "overlap_pct": 100.0,
+      "sidewalk_index": 1,
+      "status": "pending",
+      "crop": "abc0e19c4de84b6c84cfffc8044f03ef56f657aea2848ad116ff1a2ff89beef7",
+      "raw": "4ad9f386b79ccd39ab61d5814d9272d28de8b284285e550dcc91e582c1b393f9"
+    },
+    {
+      "camera_id": "videotesst2",
+      "track_id": 1,
+      "bbox": [
+        755,
+        255,
+        890,
+        539
+      ],
+      "confidence": 0.92,
+      "overlap_pct": 74.0,
+      "sidewalk_index": 1,
+      "status": "pending",
+      "crop": "ba585a117a458c24ebc2c5d0c50bf8dcd42908a95afa6f6627a08b141a3971a6",
+      "raw": "3b6c21edb04fd5df5e2f63513f23397ade7cf89d72c67ee2e52dfdad00c9d83e"
+    },
+    {
+      "camera_id": "videotesst2",
+      "track_id": 2,
+      "bbox": [
+        601,
+        214,
+        697,
+        377
+      ],
+      "confidence": 0.83,
+      "overlap_pct": 95.2,
+      "sidewalk_index": 1,
+      "status": "pending",
+      "crop": "61ea0e09d4b22dad44b8572a2fe27eed1c0bc2326506111cb418589e855b5de2",
+      "raw": "3b6c21edb04fd5df5e2f63513f23397ade7cf89d72c67ee2e52dfdad00c9d83e"
+    },
+    {
+      "camera_id": "videotesst2",
+      "track_id": 3,
+      "bbox": [
+        569,
+        295,
+        659,
+        449
+      ],
+      "confidence": 0.78,
+      "overlap_pct": 100.0,
+      "sidewalk_index": 1,
+      "status": "pending",
+      "crop": "ad4c80839d719f9df7a9bc70e335635bd55bf008d12182b564a9e55d6aa1ae33",
+      "raw": "3b6c21edb04fd5df5e2f63513f23397ade7cf89d72c67ee2e52dfdad00c9d83e"
+    },
+    {
+      "camera_id": "videotesst2",
+      "track_id": 4,
+      "bbox": [
+        344,
+        62,
+        381,
+        122
+      ],
+      "confidence": 0.8,
+      "overlap_pct": 100.0,
+      "sidewalk_index": 1,
+      "status": "pending",
+      "crop": "5ba3bb6a4189acd5b8eee945cd5bc93d3df24b749505cf97e6dd7b401ca27711",
+      "raw": "3b6c21edb04fd5df5e2f63513f23397ade7cf89d72c67ee2e52dfdad00c9d83e"
+    },
+    {
+      "camera_id": "videotesst2",
+      "track_id": 5,
+      "bbox": [
+        545,
+        290,
+        585,
+        347
+      ],
+      "confidence": 0.65,
+      "overlap_pct": 100.0,
+      "sidewalk_index": 1,
+      "status": "pending",
+      "crop": "f086e49d20aeb05c74e7df47b5866e4b51eebcc76e1017f53b7dcddd5e5b703d",
+      "raw": "3b6c21edb04fd5df5e2f63513f23397ade7cf89d72c67ee2e52dfdad00c9d83e"
+    }
+  ],
+  "cli_checked": {
+    "journal_mode": "wal",
+    "verified_records": 15,
+    "decoded_images": 45
+  },
+  "streams": [
+    {
+      "video": "video test.mp4",
+      "mjpeg_frames_read": 240,
+      "after_close": "stopped",
+      "records_cumulative": 4
+    },
+    {
+      "video": "videotesst2.mp4",
+      "mjpeg_frames_read": 240,
+      "after_close": "stopped",
+      "records_cumulative": 9
+    },
+    {
+      "video": "video test3.mp4",
+      "mjpeg_frames_read": 240,
+      "after_close": "stopped",
+      "records_cumulative": 15
+    }
+  ],
+  "api_matches_file": true,
+  "web": [
+    {
+      "camera_id": "video test",
+      "track_id": 1,
+      "bbox": [
+        350,
+        429,
+        451,
+        603
+      ],
+      "confidence": 0.9,
+      "overlap_pct": 100.0,
+      "sidewalk_index": 1,
+      "status": "pending",
+      "crop": "3a9321b804560bff2c1ae7cdad6019e91d87f3dfbf4b59705efb0a1224c97c58",
+      "raw": "d517ab9b78350eff3ee71b797631b15996d14eca52eebaffa76c08ecae386dfc"
+    },
+    {
+      "camera_id": "video test",
+      "track_id": 2,
+      "bbox": [
+        797,
+        473,
+        941,
+        708
+      ],
+      "confidence": 0.88,
+      "overlap_pct": 78.5,
+      "sidewalk_index": 1,
+      "status": "pending",
+      "crop": "7db9df0db8c1de0c76bb360d32b2f6464672b049de27a77be128a6647b1c1ba2",
+      "raw": "d517ab9b78350eff3ee71b797631b15996d14eca52eebaffa76c08ecae386dfc"
+    },
+    {
+      "camera_id": "video test",
+      "track_id": 3,
+      "bbox": [
+        485,
+        313,
+        561,
+        457
+      ],
+      "confidence": 0.88,
+      "overlap_pct": 100.0,
+      "sidewalk_index": 1,
+      "status": "pending",
+      "crop": "dc85b758aae0586deccff5d783fdc3d7906082788b076c3227e9b0ad31a1eac7",
+      "raw": "d517ab9b78350eff3ee71b797631b15996d14eca52eebaffa76c08ecae386dfc"
+    },
+    {
+      "camera_id": "video test",
+      "track_id": 4,
+      "bbox": [
+        606,
+        334,
+        661,
+        415
+      ],
+      "confidence": 0.69,
+      "overlap_pct": 100.0,
+      "sidewalk_index": 1,
+      "status": "pending",
+      "crop": "8566e8b5589994c8cd745bc547a965a776008828a8a60647e1d222495e9c2d1b",
+      "raw": "d517ab9b78350eff3ee71b797631b15996d14eca52eebaffa76c08ecae386dfc"
+    },
+    {
+      "camera_id": "video test3",
+      "track_id": 1,
+      "bbox": [
+        477,
+        506,
+        572,
+        609
+      ],
+      "confidence": 0.92,
+      "overlap_pct": 98.4,
+      "sidewalk_index": 1,
+      "status": "pending",
+      "crop": "3795cef2027022a0147e15cc8fd88e79403a15d699acbfe07bca6dd6b6c10d00",
+      "raw": "4ad9f386b79ccd39ab61d5814d9272d28de8b284285e550dcc91e582c1b393f9"
+    },
+    {
+      "camera_id": "video test3",
+      "track_id": 2,
+      "bbox": [
+        572,
+        453,
+        707,
+        645
+      ],
+      "confidence": 0.93,
+      "overlap_pct": 100.0,
+      "sidewalk_index": 1,
+      "status": "pending",
+      "crop": "67de4d6a643c91e9766de98c47a4d6e7930c9fa5fc10e4713f7c1d052fa21c28",
+      "raw": "4ad9f386b79ccd39ab61d5814d9272d28de8b284285e550dcc91e582c1b393f9"
+    },
+    {
+      "camera_id": "video test3",
+      "track_id": 3,
+      "bbox": [
+        779,
+        459,
+        859,
+        620
+      ],
+      "confidence": 0.85,
+      "overlap_pct": 100.0,
+      "sidewalk_index": 1,
+      "status": "pending",
+      "crop": "352db6220e2d8a7ff5bf376201a4f9a88600ec1a035627560741d321b18c490d",
+      "raw": "4ad9f386b79ccd39ab61d5814d9272d28de8b284285e550dcc91e582c1b393f9"
+    },
+    {
+      "camera_id": "video test3",
+      "track_id": 4,
+      "bbox": [
+        906,
+        483,
+        1046,
+        696
+      ],
+      "confidence": 0.89,
+      "overlap_pct": 66.4,
+      "sidewalk_index": 1,
+      "status": "pending",
+      "crop": "9c63c57f1909b6c4c9884858f1411b5f22e0ffcedace4f2a2cbfb49fd17e070c",
+      "raw": "4ad9f386b79ccd39ab61d5814d9272d28de8b284285e550dcc91e582c1b393f9"
+    },
+    {
+      "camera_id": "video test3",
+      "track_id": 5,
+      "bbox": [
+        321,
+        108,
+        343,
+        157
+      ],
+      "confidence": 0.73,
+      "overlap_pct": 100.0,
+      "sidewalk_index": 1,
+      "status": "pending",
+      "crop": "2ed3c80fc99a59046e12376210eba59ab2eaee00e1f94c6831dccdbca2b4be38",
+      "raw": "4ad9f386b79ccd39ab61d5814d9272d28de8b284285e550dcc91e582c1b393f9"
+    },
+    {
+      "camera_id": "video test3",
+      "track_id": 6,
+      "bbox": [
+        720,
+        407,
+        782,
+        499
+      ],
+      "confidence": 0.91,
+      "overlap_pct": 100.0,
+      "sidewalk_index": 1,
+      "status": "pending",
+      "crop": "abc0e19c4de84b6c84cfffc8044f03ef56f657aea2848ad116ff1a2ff89beef7",
+      "raw": "4ad9f386b79ccd39ab61d5814d9272d28de8b284285e550dcc91e582c1b393f9"
+    },
+    {
+      "camera_id": "videotesst2",
+      "track_id": 1,
+      "bbox": [
+        755,
+        255,
+        890,
+        539
+      ],
+      "confidence": 0.92,
+      "overlap_pct": 74.0,
+      "sidewalk_index": 1,
+      "status": "pending",
+      "crop": "ba585a117a458c24ebc2c5d0c50bf8dcd42908a95afa6f6627a08b141a3971a6",
+      "raw": "3b6c21edb04fd5df5e2f63513f23397ade7cf89d72c67ee2e52dfdad00c9d83e"
+    },
+    {
+      "camera_id": "videotesst2",
+      "track_id": 2,
+      "bbox": [
+        601,
+        214,
+        697,
+        377
+      ],
+      "confidence": 0.83,
+      "overlap_pct": 95.2,
+      "sidewalk_index": 1,
+      "status": "pending",
+      "crop": "61ea0e09d4b22dad44b8572a2fe27eed1c0bc2326506111cb418589e855b5de2",
+      "raw": "3b6c21edb04fd5df5e2f63513f23397ade7cf89d72c67ee2e52dfdad00c9d83e"
+    },
+    {
+      "camera_id": "videotesst2",
+      "track_id": 3,
+      "bbox": [
+        569,
+        295,
+        659,
+        449
+      ],
+      "confidence": 0.78,
+      "overlap_pct": 100.0,
+      "sidewalk_index": 1,
+      "status": "pending",
+      "crop": "ad4c80839d719f9df7a9bc70e335635bd55bf008d12182b564a9e55d6aa1ae33",
+      "raw": "3b6c21edb04fd5df5e2f63513f23397ade7cf89d72c67ee2e52dfdad00c9d83e"
+    },
+    {
+      "camera_id": "videotesst2",
+      "track_id": 4,
+      "bbox": [
+        344,
+        62,
+        381,
+        122
+      ],
+      "confidence": 0.8,
+      "overlap_pct": 100.0,
+      "sidewalk_index": 1,
+      "status": "pending",
+      "crop": "5ba3bb6a4189acd5b8eee945cd5bc93d3df24b749505cf97e6dd7b401ca27711",
+      "raw": "3b6c21edb04fd5df5e2f63513f23397ade7cf89d72c67ee2e52dfdad00c9d83e"
+    },
+    {
+      "camera_id": "videotesst2",
+      "track_id": 5,
+      "bbox": [
+        545,
+        290,
+        585,
+        347
+      ],
+      "confidence": 0.65,
+      "overlap_pct": 100.0,
+      "sidewalk_index": 1,
+      "status": "pending",
+      "crop": "f086e49d20aeb05c74e7df47b5866e4b51eebcc76e1017f53b7dcddd5e5b703d",
+      "raw": "3b6c21edb04fd5df5e2f63513f23397ade7cf89d72c67ee2e52dfdad00c9d83e"
+    }
+  ],
+  "web_checked": {
+    "journal_mode": "wal",
+    "verified_records": 15,
+    "decoded_images": 45
+  },
+  "web_api_hashes": 15,
+  "all_equal": true
+}

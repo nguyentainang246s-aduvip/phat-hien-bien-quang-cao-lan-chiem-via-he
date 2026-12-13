@@ -32,6 +32,12 @@ class TestSystemBenchmark(unittest.TestCase):
         self.assertIn("ablation_study", results)
         self.assertGreater(results["throughput_fps"]["fps_average"], 0)
 
+    def test_count_difference_without_spatial_hits(self):
+        self.assertTrue(SystemBenchmark._count_difference({"raw_single_frame_alerts": 0}).startswith("N/A"))
+        self.assertEqual(SystemBenchmark._count_difference({
+            "raw_single_frame_alerts": 100, "false_alarm_reduction_pct": 95.0
+        }), "95.0%")
+
     def test_export_report(self):
         results = self.bench.run_benchmark(verbose=False)
         report_path = "artifacts/evaluation/test_report.md"
@@ -41,6 +47,11 @@ class TestSystemBenchmark(unittest.TestCase):
             content = f.read()
         self.assertIn("CHƯƠNG 7: THỰC NGHIỆM VÀ ĐÁNH GIÁ KẾT QUẢ HỆ THỐNG", content)
         self.assertIn("Bảng 7.1. Phân rã độ trễ từng thành phần", content)
+
+        self.assertIn("không đối chiếu nhãn", content)
+        self.assertIn("không ghi hồ sơ vào SQLite", content)
+        self.assertNotIn("giảm báo giả/spam", content)
+        self.assertNotIn("Cần nâng cấp GPU", content)
 
         # Cleanup
         if os.path.exists(report_path):

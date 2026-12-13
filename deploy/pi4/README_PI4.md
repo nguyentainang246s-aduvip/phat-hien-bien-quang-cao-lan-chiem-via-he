@@ -1,83 +1,77 @@
-# Hướng Dẫn Triển Khai Thiết Bị Biên — Raspberry Pi 4 (ARM64 24/7)
+# Raspberry Pi 4 Model B · ONNX CPU
 
-Tài liệu này cung cấp quy trình cài đặt, đo kiểm hiệu năng thực tế và vận hành tự động 24/7 cho hệ thống **DATN20224083 (YOLO26n End-to-End ONNX + ByteTrack + SHA-256 + SQLite WAL)** trên **Raspberry Pi 4 Model B (RAM 4GB hoặc 8GB)**.
+Mục tiêu là một camera cố định trên Linux ARM64. Dùng Python 64 bit, ưu tiên CPython 3.11 vì đây là cấu hình đã kiểm tra phụ thuộc. Số liệu trong [báo cáo mục 11](../../docs/reports/muc_11_6f5cbfe/bao_cao.md) được đo trên Windows. Hiện chưa có phép đo phần cứng Pi 4.
 
----
+## 1. Chuẩn bị môi trường
 
-## 1. Yêu cầu Phần cứng & Hệ điều hành
-
-| Hạng mục | Yêu cầu khuyến nghị |
-| :--- | :--- |
-| **Bo mạch** | Raspberry Pi 4 Model B (4GB / 8GB RAM; 2GB chạy được với `MemoryMax=1536M`) |
-| **Hệ điều hành** | **Raspberry Pi OS (64-bit / `aarch64`)** — Bookworm hoặc mới hơn *(Bắt buộc 64-bit để có wheel `onnxruntime` ARM64 NEON)* |
-| **Nguồn & Tản nhiệt** | Nguồn chuẩn **5V – 3A (USB-C)** + tản nhiệt nhôm/quạt nhỏ (tránh `throttled` khi chạy liên tục) |
-| **Thẻ nhớ** | microSD Class 10 / A2 tối thiểu 32 GB |
-
----
-
-## 2. Cài đặt Tự động Trong 2 Lệnh
-
-SSH vào Raspberry Pi 4 rồi chạy:
+Sao chép dự án lên Pi, bỏ qua môi trường `.venv` của Windows. Giữ nguyên các thư mục `configs`, `src`, `deploy`, `models/best.onnx`, tệp `main.py` và clip `data/videos/videotesst2.mp4`. Chạy lệnh từ thư mục gốc bằng người dùng sở hữu dự án.
 
 ```bash
-# 1. Tải mã nguồn mới nhất từ GitHub
-git clone https://github.com/nguyentainang246s-aduvip/phat-hien-bien-quang-cao-lan-chiem-via-he.git
-cd phat-hien-bien-quang-cao-lan-chiem-via-he
-
-# 2. Cài đặt môi trường ARM64 (.venv + opencv-headless + onnxruntime)
 bash deploy/pi4/setup_pi4.sh
 ```
 
----
+Script kiểm tra bo, hệ điều hành và phiên bản Python, cài gói hệ thống qua apt, tạo môi trường ảo và chỉ cho pip chọn gói nhị phân. Giữ riêng [biến thể Ultralytics headless](https://docs.ultralytics.com/quickstart/) và `opencv-python-headless`. Tránh cài chồng `requirements.txt` của Windows. Torch và torchvision vẫn là phụ thuộc của Ultralytics. Phiên suy luận bắt buộc dùng `CPUExecutionProvider`.
 
-## 3. Đo Kiểm Hiệu Năng Thật Trên Raspberry Pi 4 (Lấy Số Liệu Đưa Vào Báo Cáo)
-
-Chạy script đo tự động 3 cấu hình Edge (`640px skip=2`, `640px skip=11`, `960px skip=11`) — tự ghi nhận **FPS hiệu dụng, độ trễ AI (mean/p50/p95 ms), CPU%, RAM RSS (MB), nhiệt độ SoC (`vcgencmd measure_temp`) và cờ sụt áp (`vcgencmd get_throttled`)**:
+Kiểm tra lại sau khi đổi mô hình hoặc sao chép cấu hình bằng lệnh sau.
 
 ```bash
-.venv/bin/python deploy/pi4/benchmark_pi4.py
+.venv/bin/python deploy/pi4/run_pi4.py check
 ```
 
-Kết quả được xuất tự động vào:
-- `artifacts/evaluation/pi4_hardware_benchmark.json`
-- `docs/reports/BAO_CAO_DO_PHAN_CUNG_PI4.md` *(tự động gắn nhãn `[MEASURED_ON_PI4]` khi chạy trên Pi 4 thật)*
+Lệnh đọc khung hình thật từ clip mô phỏng, chạy ONNX và ByteTrack, kiểm tra ROI và tài nguyên Dashboard. Một sự kiện giả định riêng kiểm tra SQLite WAL, ghi ba tệp JPEG, giải mã lại và đối chiếu SHA-256 của ảnh có lớp phủ. CSDL và ảnh kiểm tra được dọn khi kết thúc. Trường `test_event=synthetic` phân biệt phép thử lưu với kết quả phát hiện.
 
-> **Gợi ý tối ưu thêm (tùy chọn):** Theo tài liệu Ultralytics, định dạng **NCNN** thường cho độ trễ thấp hơn trên CPU ARM64 Cortex-A72. Sau khi chạy ONNX, bạn có thể bỏ dấu `#` ở dòng `ncnn` trong `deploy/pi4/requirements-pi4.txt`, xuất mô hình bằng `yolo export model=models/best.pt format=ncnn imgsz=640` và đối sánh trực tiếp với `models/best.onnx`.
-
----
-
-## 4. Vận Hành Tự Động 24/7 Với `systemd` (Tự Khởi Động Lại Khi Mất Điện / Rớt Mạng)
-
-Hệ thống đã tích hợp sẵn **Exponential Backoff Auto-Reconnect** (`src/camera/stream_reader.py`) và **24/7 Garbage Collection** (`src/tracking/tracker.py`). Cài đặt 2 dịch vụ nền (`surveillance-monitor` + `surveillance-dashboard`):
+## 2. Trình diễn khi chưa có camera thật
 
 ```bash
-# Chạy với video kiểm thử có sẵn:
-bash deploy/pi4/install_services.sh
-
-# Hoặc chạy với luồng camera CCTV RTSP thực tế:
-bash deploy/pi4/install_services.sh "rtsp://admin:pass@192.168.1.10:554/stream1" "configs/roi_cam1.json"
+.venv/bin/python deploy/pi4/run_pi4.py demo
+.venv/bin/python main.py --mode dashboard --port 8501 --db artifacts/pi4/demo.db --evidence-dir artifacts/pi4/demo_evidence
 ```
 
-### Lệnh quản trị nhanh
+Demo chạy một lượt clip rồi thoát. Hồ sơ được giữ riêng trong `artifacts/pi4`. Khi chạy lại, hồ sơ cũ có thể chặn ghi trùng. Để xem từ laptop, dùng `ssh -L 8501:127.0.0.1:8501 <tai_khoan>@<dia_chi_pi>` rồi mở [Dashboard](http://127.0.0.1:8501). Không mở trực tiếp cổng ra Internet. Dashboard còn tài khoản mẫu và chế độ xem ảnh cho khách.
+
+## 3. Đo và xuất báo cáo
+
 ```bash
-# Theo dõi nhật ký trực tiếp:
-journalctl -u surveillance-monitor -f
-journalctl -u surveillance-dashboard -f
+# Đọc tối đa 240 khung cho từng cấu hình, chạy hết tốc độ xử lý
+.venv/bin/python deploy/pi4/benchmark_pi4.py --max-frames 240
 
-# Kiểm tra trạng thái & nhiệt độ SoC:
-sudo systemctl status surveillance-monitor surveillance-dashboard
-vcgencmd measure_temp && vcgencmd get_throttled
+# Đo theo nhịp phát. Khi hết tệp, tiếp tục cùng cảnh trong 300 giây thực
+.venv/bin/python deploy/pi4/benchmark_pi4.py --duration-seconds 300 --profile pi4
+
+# Tùy chọn tạo tệp 5 phút để chuyển sang máy khác
+.venv/bin/python deploy/pi4/prepare_loop.py --minutes 5
+.venv/bin/python deploy/pi4/benchmark_pi4.py --video artifacts/pi4/08_mo_phong_5min.mp4 --duration-seconds 300 --profile pi4
 ```
 
----
+- `--max-frames 0` đọc hết tệp một lần. Chỉ chọn một trong hai giới hạn số khung hoặc thời lượng. `--duration-seconds` mặc định chạy cấu hình `pi4`. Với `--profile all`, thời lượng áp dụng riêng cho từng cấu hình.
+- `standard`, `pi4`, `highres` lần lượt dùng kích thước và mức bỏ khung chung, mức bỏ khung Pi, kích thước xác nhận cùng mức bỏ khung Pi từ YAML. Với nguồn 24 FPS, skip 11 tương ứng 2 lượt AI mỗi giây. Xem `sizes_used` để biết số lần chuyển độ phân giải.
+- `prepare_loop.py` dùng FFmpeg sao chép luồng video, bỏ âm thanh, kiểm tra bằng cách giải mã toàn bộ tệp. Hỗ trợ 5–10 phút. Tệp 5 phút từ clip mẫu khoảng 198 MB. Tạo tệp ngoài `data/videos` để không làm tăng số clip dùng đánh giá. Giữ ROI tương ứng khi đổi nguồn bằng `--video` và `--roi`.
+- Báo cáo tự ghi vào `artifacts/pi4/<nhãn>/<thời điểm>/` hoặc thư mục mới truyền qua `--out-dir`. Hai tệp là `pi4_hardware_benchmark.json` và `BAO_CAO_DO_PHAN_CUNG_PI4.md`. Lưu cả cặp. Chương trình từ chối dùng lại thư mục có báo cáo cùng tên.
+- Nhãn `MEASURED_ON_PI4` cần thông tin thiết bị Pi 4 Model B từ device tree, Linux ARM64 và Python 64 bit. Các máy khác mang nhãn `DRY_RUN_NON_PI4_HOST`. Đây là nhận diện môi trường, chưa có xác thực phần cứng bằng chữ ký số.
+- Xem `samples` để đối chiếu CPU toàn máy, RSS tiến trình, nhiệt độ SoC và cờ [get_throttled](https://www.raspberrypi.com/documentation/computers/os.html) lúc đầu, khoảng 5 giây một lần và cuối lượt. Thiếu quyền, thiếu lệnh hoặc không có cảm biến sẽ cho `null` khi không đọc được. Không diễn giải giá trị thiếu thành nhiệt độ 0 hay “không throttling”.
+- `meets_file_rate` chỉ đánh giá theo kịp tệp với FPS giải mã, Hz thực và p95. Đọc thêm `save_failures`, `verified_records` và `decoded_images`. Có lỗi lưu sẽ trả mã thoát khác 0. Bài đo dùng thư mục tạm, có thể nằm trên RAM tùy hệ điều hành. Chưa đại diện cho độ trễ RTSP, tuổi khung trực tiếp hoặc độ bền thẻ nhớ.
 
-## 5. Xem Web Dashboard Từ Laptop Qua Mạng LAN (An Toàn Qua SSH Tunnel)
+## 4. Dịch vụ systemd cho nguồn trực tiếp
 
-Vì Web Dashboard chủ đích chỉ bind tại `127.0.0.1:8501` kèm kiểm tra Host/Origin và mã PIN cán bộ (`DASHBOARD_OFFICER_PIN=TTDT-2026` trong service), cách an toàn nhất để truy cập từ laptop trong mạng LAN là dùng **SSH Port Forwarding** (mã hóa toàn bộ kết nối):
+Chỉ dùng khi đã có camera và ROI riêng. Với video mô phỏng, dùng phần 2 hoặc 3. Chạy lệnh kiểm tra trên máy đã cài đặt và có `systemd-analyze`. Bước này không bật dịch vụ.
 
-```powershell
-# Chạy trên PowerShell của Laptop Windows:
-ssh -L 8501:127.0.0.1:8501 pi@<IP_CUA_RASPBERRY_PI_4>
+```bash
+bash deploy/pi4/install_services.sh --check
 ```
 
-Sau đó mở trình duyệt trên Laptop tại **`http://127.0.0.1:8501`** để xem hồ sơ vi phạm, kiểm chứng `SHA-256`, đối chiếu ảnh gốc `raw/` và duyệt/bác bỏ hồ sơ từ xa.
+Khi cần cài, chuẩn bị tệp JSON riêng bên ngoài dự án, chỉ cho tài khoản triển khai đọc. `source` là chuỗi địa chỉ RTSP, HTTP, HTTPS hoặc chỉ số webcam. `roi` là tệp có độ phân giải và đa giác đã hiệu chỉnh cho camera này. Ví dụ cấu trúc dưới đây dùng địa chỉ minh họa.
+
+```json
+{"source":"rtsp://camera.example/stream","roi":"configs/roi_camera_thuc.json"}
+```
+
+```bash
+chmod 600 "$HOME/camera.json"
+bash deploy/pi4/install_services.sh --install "$HOME/camera.json"
+systemctl status surveillance-monitor.service surveillance-dashboard.service
+journalctl -u surveillance-monitor.service -n 60
+```
+
+Trình cài ghi cấu hình riêng vào `/etc/datn20224083/camera.json` với quyền 0600. Monitor đọc qua [LoadCredential](https://man7.org/linux/man-pages/man5/systemd.exec.5.html). URL không được đưa vào ExecStart hay nội dung unit. Không dùng tham số truy vấn chứa bí mật vì log từ thư viện đọc luồng có thể ghi lại URL. Dịch vụ không cấp PIN chung.
+
+Hai unit dùng `Restart=on-failure` và giới hạn 1536 MiB mỗi tiến trình. Cần chỉnh giới hạn sau khi đo trên thiết bị thật. Trạng thái active chưa chứng minh camera truyền hình hoặc hệ thống đã ghi hồ sơ. Kiểm tra nhật ký, hình ảnh và phiếu duyệt. Để ngừng và bỏ tự khởi động cả hai dịch vụ, dùng `sudo systemctl disable --now surveillance-monitor.service surveillance-dashboard.service`.

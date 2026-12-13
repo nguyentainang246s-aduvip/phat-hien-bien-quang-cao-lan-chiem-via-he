@@ -40,7 +40,7 @@ class SystemBenchmark:
     Thu thập:
       1. Thời gian xử lý từng thành phần (Latency breakdown: Camera, AI Track, Spatial, Temporal, Render).
       2. Tốc độ khung hình (FPS) trung bình, Min, Max, Độ lệch chuẩn.
-      3. Nghiên cứu bóc tách (Ablation Study) chứng minh vai trò của Temporal Verifier trong việc giảm thiểu và loại trừ báo giả.
+      3. Đếm số lần hộp thỏa điều kiện không gian và số sự kiện mới trong cùng một lượt.
     """
 
     def __init__(
@@ -372,7 +372,7 @@ class SystemBenchmark:
         print(f"1. Thiết bị kiểm thử    : {res['hardware']['device_name']} | Python {res['hardware']['python_version']}")
         print(f"2. Độ phân giải video   : {res['source_info']['resolution']} | FPS camera gốc: {res['source_info']['stream_fps']:.1f}")
         print(f"3. Tốc độ hệ thống (FPS): {fps['fps_average']} FPS (Min: {fps['fps_min']}, Max: {fps['fps_max']})")
-        print(f"   -> Đánh giá thời gian thực: {'[ĐẠT CHUẨN REALTIME]' if fps['is_realtime_ready'] else '[CẦN TỐI ƯU THÊM]'}")
+        print("   Thông lượng vòng xử lý, chưa tính thời gian lưu hồ sơ.")
         print("-" * 78)
         print("4. Phân rã độ trễ (Latency Breakdown):")
         print(f"   • Đọc khung hình (Camera/Video Read) : {lat['camera_read_avg']:6.2f} ms")
@@ -382,11 +382,18 @@ class SystemBenchmark:
         print(f"   • Vẽ trực quan (Render Overlay)      : {lat['render_overlay_avg']:6.2f} ms")
         print(f"   => TỔNG ĐỘ TRỄ KHUNG HÌNH (Latency)  : {lat['total_end_to_end_avg']:6.2f} ms (±{lat['total_std_dev']} ms)")
         print("-" * 78)
-        print("5. Nghiên cứu bóc tách thành phần (Ablation Study - Temporal Verification):")
-        print(f"   • Cảnh báo thô từng frame (No Temporal) : {abl['raw_single_frame_alerts']} lần (dễ bị spam/báo giả)")
-        print(f"   • Cảnh báo chốt sau {gate} (Proposed): {abl['temporal_verified_alerts']} sự kiện xác thực")
-        print(f"   => Tỷ lệ giảm thiểu và loại trừ báo động giả/spam   : {abl['false_alarm_reduction_pct']}%")
+        print("5. Từ lượt thỏa điều kiện không gian đến sự kiện mới")
+        print(f"   • Lượt hộp theo khung: {abl['raw_single_frame_alerts']}")
+        print(f"   • Sự kiện mới sau ngưỡng {gate}: {abl['temporal_verified_alerts']}")
+        print(f"   • Chênh lệch hai số đếm: {self._count_difference(abl)}. Không đo FP hoặc số hồ sơ SQLite.")
         print("=" * 78)
+
+    @staticmethod
+    def _count_difference(ablation):
+        """Giữ tên khóa JSON cũ để các công cụ đọc kết quả tiếp tục hoạt động."""
+        if not ablation["raw_single_frame_alerts"]:
+            return "N/A (không có lượt đầu vào)"
+        return f"{ablation['false_alarm_reduction_pct']:.1f}%"
 
     def export_markdown_report(self, results: dict, output_file: str = "artifacts/evaluation/benchmark_report.md") -> str:
         """
@@ -406,12 +413,12 @@ class SystemBenchmark:
         c_secs = v_cfg.get("confirm_seconds", 3.0)
         gate = f"{c_secs:g}s quan sát" if c_secs > 0 else f"{c_frames} mẫu thật"
         cool_secs = v_cfg.get("cooldown_seconds", 60.0)
-
+        reduction = self._count_difference(abl)
         md_content = f"""# CHƯƠNG 7: THỰC NGHIỆM VÀ ĐÁNH GIÁ KẾT QUẢ HỆ THỐNG
 
 ## 7.1. Môi trường thực nghiệm và Cấu hình phần cứng
 
-Hệ thống được kiểm thử và đánh giá hiệu năng thực tế trên môi trường máy tính với cấu hình như sau:
+Môi trường, mô hình và nguồn đầu vào của lượt đo được ghi trong bảng dưới đây.
 
 | Thông số | Chi tiết cấu hình |
 | :--- | :--- |
@@ -421,7 +428,7 @@ Hệ thống được kiểm thử và đánh giá hiệu năng thực tế trê
 | **Bộ nhớ RAM** | {hw.get('ram', 'N/A')} |
 | **Thiết bị xử lý (Device)** | {hw['device_name']} |
 | **Mô hình và runtime** | `{run['model']}` · {run['runtime']} · {run['device']} |
-| **Tham số đo** | imgsz={run['imgsz']}, frame_skip={run['frame_skip']}, conf={run['conf_threshold']}, overlap={run['overlap_threshold']} |
+| **Tham số đo** | imgsz={run['imgsz']}, frame_skip={run['frame_skip']}, conf cấu hình={run['conf_threshold']}, kích hoạt trong/ngoài ROI={run['activation_inside_roi']}/{run['activation_outside_roi']}, overlap={run['overlap_threshold']} |
 | **ByteTrack** | `{run['tracker_config']}` |
 | **Nguồn dữ liệu thực nghiệm** | {mask_source_url(src['source'])} ({src['resolution']}, FPS gốc: {src['stream_fps']:.1f}) |
 | **Nguồn gốc** | {"Video mô phỏng góc nhìn CCTV bằng AI" if src.get("source_type") == "AI_GENERATED" else "Nguồn chưa đối chiếu với danh mục"} |
@@ -429,60 +436,46 @@ Hệ thống được kiểm thử và đánh giá hiệu năng thực tế trê
 
 ---
 
-## 7.2. Kết quả đo đạc tốc độ xử lý và Độ trễ thời gian thực
+## 7.2. Thông lượng và độ trễ của vòng xử lý
 
-Để chứng minh hệ thống đáp ứng tiêu chuẩn giám sát thời gian thực (Real-time Surveillance) trên luồng camera CCTV, thời gian xử lý của từng module trong pipeline đã được đo đạc chính xác qua từng khung hình:
+Mỗi khung được suy luận một lần. Bảng tách thời gian đọc, nhận diện và bám vết, kiểm tra không gian, xác minh thời gian và vẽ ROI.
 
 ### Bảng 7.1. Phân rã độ trễ từng thành phần (Latency Breakdown)
 
 | STT | Thành phần chức năng | Thời gian trung bình (ms) | Tỷ trọng (%) | Ghi chú kỹ thuật |
 | :---: | :--- | :---: | :---: | :--- |
-| 1 | **Đọc khung hình (Camera Ingestion)** | {lat['camera_read_avg']} ms | {round(lat['camera_read_avg']/lat['total_end_to_end_avg']*100, 1) if lat['total_end_to_end_avg'] else 0}% | StreamReader xử lý buffer flush |
+| 1 | **Đọc khung hình (Camera Ingestion)** | {lat['camera_read_avg']} ms | {round(lat['camera_read_avg']/lat['total_end_to_end_avg']*100, 1) if lat['total_end_to_end_avg'] else 0}% | Đọc khung từ StreamReader |
 | 2 | **AI Object Detection + ByteTrack** | **{lat['yolo_track_avg']} ms** | **{round(lat['yolo_track_avg']/lat['total_end_to_end_avg']*100, 1) if lat['total_end_to_end_avg'] else 0}%** | **YOLO26n E2E + gán định danh track_id** |
 | 3 | **Phán quyết hình học (Spatial Check)** | {lat['spatial_check_avg']} ms | {round(lat['spatial_check_avg']/lat['total_end_to_end_avg']*100, 1) if lat['total_end_to_end_avg'] else 0}% | Tọa độ chân $P_{{base}} \\in ROI$ & Overlap |
 | 4 | **Bộ lọc thời gian (Temporal Verifier)** | {lat['temporal_verifier_avg']} ms | {round(lat['temporal_verifier_avg']/lat['total_end_to_end_avg']*100, 1) if lat['total_end_to_end_avg'] else 0}% | Ngưỡng {gate} |
-| 5 | **Vẽ & Trực quan hóa (Rendering)** | {lat['render_overlay_avg']} ms | {round(lat['render_overlay_avg']/lat['total_end_to_end_avg']*100, 1) if lat['total_end_to_end_avg'] else 0}% | Lớp phủ đa giác bán trong suốt + HUD |
+| 5 | **Vẽ & Trực quan hóa (Rendering)** | {lat['render_overlay_avg']} ms | {round(lat['render_overlay_avg']/lat['total_end_to_end_avg']*100, 1) if lat['total_end_to_end_avg'] else 0}% | Vẽ lớp phủ ROI |
 | **—** | **TỔNG THỜI GIAN ĐẦU-CUỐI (E2E Latency)** | **{lat['total_end_to_end_avg']} ms** | **100%** | **Độ lệch chuẩn: ±{lat['total_std_dev']} ms** |
 
 ### Bảng 7.2. Tốc độ khung hình (Throughput FPS)
 
-| Chỉ số FPS | Giá trị đạt được | Tiêu chuẩn đánh giá |
+| Chỉ số | Kết quả | Cách tính |
 | :--- | :---: | :--- |
-| **FPS Trung bình (Average FPS)** | **{fps['fps_average']} FPS** | {'Đạt chuẩn xử lý thời gian thực (>= 15 FPS)' if fps['is_realtime_ready'] else 'Cần nâng cấp GPU'} |
-| **FPS Thấp nhất (Worst Case FPS)** | {fps['fps_min']} FPS | Khung hình có mật độ vật thể phức tạp |
-| **FPS Cao nhất (Peak FPS)** | {fps['fps_max']} FPS | Khung hình ổn định |
+| **FPS trung bình** | **{fps['fps_average']} FPS** | 1.000 chia độ trễ trung bình (ms) |
+| **FPS thấp nhất** | {fps['fps_min']} FPS | Theo khung có độ trễ lớn nhất |
+| **FPS cao nhất** | {fps['fps_max']} FPS | Theo khung có độ trễ nhỏ nhất |
 
-> **Nhận xét chuyên môn:** 
-> - Module **AI YOLO26n + ByteTrack** chiếm tỷ trọng tải tính toán lớn nhất ({round(lat['yolo_track_avg']/lat['total_end_to_end_avg']*100, 1) if lat['total_end_to_end_avg'] else 0}%).
-> - Thuật toán phán quyết hình học và bộ lọc thời gian do tác giả thiết kế hoạt động cực kỳ nhẹ ({lat['spatial_check_avg'] + lat['temporal_verifier_avg']:.2f} ms, chiếm < 5% tổng độ trễ), hầu như không làm giảm hiệu năng chung của hệ thống.
-> - Kết quả **{fps['fps_average']} FPS** chỉ áp dụng cho nguồn và máy nêu trên. Chưa kiểm chứng độ trễ tích lũy khi vận hành camera liên tục.
+Đây là thông lượng trong điều kiện đo trên. Chưa đo độ trễ mạng, thời gian ghi hồ sơ hoặc độ ổn định 24/7.
 
----
+## 7.3. Từ lượt thỏa điều kiện không gian đến sự kiện mới
 
-## 7.3. Nghiên cứu bóc tách (Ablation Study) — Vai trò của Bộ lọc thời gian (Temporal Verification)
+Trong cùng lượt chạy, một đối tượng có thể thỏa điều kiện không gian trên nhiều khung.
+Bộ xác minh dùng ngưỡng {gate}, tỷ lệ hiện diện tối thiểu {run['min_observation_ratio']:.0%},
+giới hạn khoảng cách quan sát {run['max_observation_gap_seconds']:g} s và thời gian chờ {cool_secs:g} s.
 
-Để làm rõ đóng góp khoa học của giải pháp kiểm định thời gian nhiều khung hình, thực nghiệm so sánh hai kịch bản đã được thực hiện:
-1. **Kịch bản cơ sở (Baseline - Không có Temporal Verifier):** Phán quyết vi phạm tức thời theo từng khung hình độc lập (Single-frame).
-2. **Kịch bản đề xuất (Proposed System)** dùng ngưỡng {gate}, tỷ lệ hiện diện tối thiểu {run['min_observation_ratio']:.0%}, giới hạn mất dấu {run['max_observation_gap_seconds']:g}s và thời gian chờ {cool_secs}s.
+| Đại lượng | Số đếm |
+| :--- | ---: |
+| Lượt hộp thỏa điều kiện không gian theo khung | {abl['raw_single_frame_alerts']} |
+| Sự kiện mới do bộ xác minh phát ra | {abl['temporal_verified_alerts']} |
 
-### Bảng 7.3. Kết quả so sánh khả năng giảm thiểu và loại trừ báo động giả
-
-| Kịch bản đánh giá | Tổng số cảnh báo sinh ra | Số vụ vi phạm chốt lưu DB | Tỷ lệ giảm báo giả/spam |
-| :--- | :---: | :---: | :---: |
-| **Baseline (Từng frame đơn lẻ)** | {abl['raw_single_frame_alerts']} cảnh báo | {abl['raw_single_frame_alerts']} (bị spam liên tục mỗi frame) | 0% |
-| **Proposed (Bộ lọc {gate} + Cooldown)** | {abl['temporal_verified_alerts']} sự kiện | {abl['temporal_verified_alerts']} sự kiện | **{abl['false_alarm_reduction_pct']}%** |
-
-> **Kết luận:**
-"""
-        # ISSUE 02 FIX: Kết luận có điều kiện dựa trên dữ liệu thực tế
-        if abl['raw_single_frame_alerts'] == 0 and abl['temporal_verified_alerts'] == 0:
-            md_content += f"""> **Lưu ý:** Không phát hiện sự kiện vi phạm nào trong {src['frames_evaluated']} khung hình đánh giá. Để kết luận chính xác về khả năng giảm thiểu và loại trừ báo động giả, cần chạy lại trên nguồn video có chứa biển hiệu lấn chiếm vỉa hè.
-"""
-        elif abl['raw_single_frame_alerts'] > 0 and abl['false_alarm_reduction_pct'] > 0:
-            md_content += f"""> Nhờ có bộ xác minh thời gian (Temporal Verifier), hệ thống đã loại bỏ được **{abl['false_alarm_reduction_pct']}%** số lượng cảnh báo trùng lặp và các trường hợp người đi bộ mang biển hiệu ngang qua vỉa hè trong chốc lát, giảm đáng kể tình trạng tràn ngập dữ liệu (Alert Fatigue) cho trung tâm chỉ huy đô thị.
-"""
-        else:
-            md_content += f"""> Số lượng cảnh báo thô (Baseline): {abl['raw_single_frame_alerts']}, số sự kiện xác thực (Proposed): {abl['temporal_verified_alerts']}. Tỷ lệ giảm: {abl['false_alarm_reduction_pct']}%.
+Chênh lệch số đếm so với lượt thỏa điều kiện không gian là {reduction}.
+Hai đại lượng có đơn vị đếm khác nhau. Phép đo không ghi hồ sơ vào SQLite và không đối chiếu nhãn.
+Không dùng tỷ lệ này để kết luận mức giảm báo sai hoặc thời gian làm việc của cán bộ.
+Để tính FP theo đối tượng, dùng báo cáo đánh giá trên video có nhãn.
 """
         with open(output_file, "w", encoding="utf-8") as f:
             f.write(md_content)
