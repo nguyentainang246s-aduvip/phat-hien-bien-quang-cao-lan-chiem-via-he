@@ -4615,15 +4615,55 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             const kpiGrid = document.getElementById('eval-kpi-grid');
             const tbody = document.getElementById('eval-gt-tbody');
 
+            function addResult(item, video) {
+                const tr = document.createElement('tr');
+                const tid = item.matched_track_id;
+                const hasTrack = tid != null;
+                const status = item.system_status || 'UNKNOWN';
+                const badge = {CONFIRMED: 'confirmed', SUSPECTED: 'suspected'}[status] || 'dismissed';
+                const result = item.eval_result;
+                const label = {TP: 'TP', FP: 'FP', FN: 'FN (Bỏ sót)', TN: 'TN (Không báo)'}[result] || '—';
+                const tag = label === '—' ? '' : 'eval-tag-' + result.toLowerCase();
+                const note = item.scoring_note || (!hasTrack ? 'Không ghép được track.' : '');
+                const pct = (value, factor) => hasTrack && Number.isFinite(value)
+                    ? (value * factor).toFixed(1) + '%' : '—';
+                tr.innerHTML = `
+                    <td>${escapeHtml(video)}</td>
+                    <td style="text-align:center">${hasTrack ? '#' + escapeHtml(tid) : '—'}</td>
+                    <td class="crop-cell" style="text-align:center">—</td>
+                    <td>${escapeHtml(item.description)}<br><small>${escapeHtml(item.object_id)}</small></td>
+                    <td>${hasTrack ? escapeHtml(item.total_detections) : '—'}</td>
+                    <td>${pct(item.avg_conf, 100)}</td>
+                    <td>${pct(item.avg_overlap, 1)}</td>
+                    <td><span class="badge badge-${badge}">${escapeHtml(status)}</span></td>
+                    <td><strong>${escapeHtml(item.gt_label)}</strong> · ${escapeHtml(item.justification)}
+                        <br><small>${escapeHtml(note)}</small></td>
+                    <td><span class="${tag}">${label}</span></td>
+                `;
+                if (hasTrack && item.best_crop_path) {
+                    const path = item.best_crop_path.replaceAll(String.fromCharCode(92), '/');
+                    const url = '/' + (path.startsWith('/') ? path.slice(1) : path);
+                    const img = document.createElement('img');
+                    img.className = 'eval-crop-thumb';
+                    img.src = url;
+                    img.alt = 'Track #' + tid;
+                    img.onclick = () => openModal(url);
+                    tr.querySelector('.crop-cell').replaceChildren(img);
+                }
+                tbody.appendChild(tr);
+            }
+
+            const formatRate = (value, digits = 2) => Number.isFinite(value)
+                ? (value * 100).toFixed(digits) + '%' : 'N/A';
+            const interval = bounds => bounds && bounds.every(Number.isFinite)
+                ? bounds.map(v => formatRate(v, 1)).join(' – ') : 'N/A';
+
             if (isBatch) {
                 const mb = data.metrics_version_b_official;
-                const precPct = (mb.precision * 100).toFixed(1);
-                const recPct = (mb.recall * 100).toFixed(1);
-                const f1Pct = (mb.f1_score * 100).toFixed(1);
-                const pCi0 = (mb.precision_wilson_95_ci[0] * 100).toFixed(1);
-                const pCi1 = (mb.precision_wilson_95_ci[1] * 100).toFixed(1);
-                const rCi0 = (mb.recall_wilson_95_ci[0] * 100).toFixed(1);
-                const rCi1 = (mb.recall_wilson_95_ci[1] * 100).toFixed(1);
+                if (origin && mb.evaluation_row_count != null) {
+                    origin.textContent += ` ${mb.total_ground_truth_objects} nhãn · ${mb.total_tracks} track · `
+                        + `${mb.evaluation_row_count} dòng đối chiếu · ${mb.unmatched_tn_count} TN không ghép được track.`;
+                }
                 const fpsRange = `${mb.pipeline_throughput_fps_min} – ${mb.pipeline_throughput_fps_max} FPS`;
 
                 if (kpiGrid) {
@@ -4631,86 +4671,39 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         <div class="stat-card">
                             <div class="stat-icon" style="background: rgba(16, 185, 129, 0.15); color: var(--success);"><i class="fa-solid fa-bullseye"></i></div>
                             <div class="stat-label">System Precision</div>
-                            <div class="stat-value" style="color: var(--success);">${precPct}%</div>
-                            <div class="stat-sub">Wilson 95% CI: [${pCi0}% – ${pCi1}%]</div>
+                            <div class="stat-value" style="color: var(--success);">${formatRate(mb.precision)}</div>
+                            <div class="stat-sub">Wilson 95% CI: ${interval(mb.precision_wilson_95_ci)}</div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon" style="background: rgba(59, 130, 246, 0.15); color: var(--primary);"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
                             <div class="stat-label">System Recall</div>
-                            <div class="stat-value" style="color: var(--primary);">${recPct}%</div>
-                            <div class="stat-sub">Wilson 95% CI: [${rCi0}% – ${rCi1}%]</div>
+                            <div class="stat-value" style="color: var(--primary);">${formatRate(mb.recall)}</div>
+                            <div class="stat-sub">Wilson 95% CI: ${interval(mb.recall_wilson_95_ci)}</div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon" style="background: rgba(139, 92, 246, 0.15); color: var(--purple);"><i class="fa-solid fa-scale-balanced"></i></div>
                             <div class="stat-label">System F1-Score</div>
-                            <div class="stat-value" style="color: var(--purple);">${f1Pct}%</div>
-                            <div class="stat-sub">Điều hòa cân bằng tối ưu</div>
+                            <div class="stat-value" style="color: var(--purple);">${formatRate(mb.f1_score)}</div>
+                            <div class="stat-sub">Theo đối tượng</div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon" style="background: rgba(245, 158, 11, 0.15); color: var(--warning);"><i class="fa-solid fa-bolt"></i></div>
                             <div class="stat-label">Throughput Pipeline</div>
                             <div class="stat-value" style="color: var(--warning); font-size: 1.55rem;">${fpsRange}</div>
-                            <div class="stat-sub">Tần suất AI: ${mb.estimated_inference_rate_hz || '~11 - 13 Hz'}</div>
+                            <div class="stat-sub">Tần suất AI: ${mb.estimated_inference_rate_hz || 'N/A'}</div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon" style="background: rgba(148, 163, 184, 0.15); color: var(--text-muted);"><i class="fa-solid fa-table-cells"></i></div>
                             <div class="stat-label">Ma Trận Nhầm Lẫn</div>
                             <div class="stat-value" style="font-size: 1.35rem; color: #38bdf8;">TP:${mb.true_positives} | FP:${mb.false_positives}</div>
-                            <div class="stat-sub">FN:${mb.false_negatives} (Nghi vấn) | TN:${mb.true_negatives}</div>
+                            <div class="stat-sub">FN:${mb.false_negatives} | TN:${mb.true_negatives}</div>
                         </div>
                     `;
                 }
 
                 if (tbody && mb.item_evaluations) {
                     tbody.innerHTML = '';
-                    mb.item_evaluations.forEach(item => {
-                        const tr = document.createElement('tr');
-                        const vName = (item.video_id === 'video_test') ? 'Video 1' : ((item.video_id === 'videotesst2') ? 'Video 2' : 'Video 3');
-                        
-                        let evalBadge = '';
-                        if (item.eval_result === 'TP') {
-                            evalBadge = '<span class="eval-tag-tp"><i class="fa-solid fa-check"></i> TP (Bắt đúng)</span>';
-                        } else if (item.eval_result === 'TN') {
-                            evalBadge = '<span class="eval-tag-tn"><i class="fa-solid fa-shield"></i> TN (Đúng chuẩn)</span>';
-                        } else if (item.eval_result === 'FN') {
-                            evalBadge = '<span class="eval-tag-fn"><i class="fa-solid fa-clock"></i> FN (Nghi vấn)</span>';
-                        } else {
-                            evalBadge = '<span class="eval-tag-fp"><i class="fa-solid fa-triangle-exclamation"></i> FP (Báo sai)</span>';
-                        }
-
-                        let statusBadge = '';
-                        if (item.system_status === 'CONFIRMED') {
-                            statusBadge = '<span class="badge badge-confirmed">VI PHẠM (CONFIRMED)</span>';
-                        } else if (item.system_status === 'SUSPECTED') {
-                            statusBadge = '<span class="badge badge-suspected">NGHI VẤN (SUSPECTED)</span>';
-                        } else {
-                            statusBadge = '<span class="badge badge-dismissed">HỢP LỆ (NORMAL)</span>';
-                        }
-
-                        let cropHtml = '<span style="color: var(--text-dim); font-size: 0.75rem;">N/A</span>';
-                        if (item.best_crop_path) {
-                            const cleanP = item.best_crop_path.replaceAll(String.fromCharCode(92), '/');
-                            const cropUrl = '/' + (cleanP.startsWith('/') ? cleanP.slice(1) : cleanP);
-                            cropHtml = `<img src="${cropUrl}" class="eval-crop-thumb" alt="Crop #${item.expected_track_id}" onclick="openModal('${cropUrl}')" title="Nhấp để phóng to ảnh vi phạm">`;
-                        }
-
-                        tr.innerHTML = `
-                            <td><span style="font-weight: 600; color: #38bdf8;">${vName}</span></td>
-                            <td style="text-align: center; font-weight: 700;">#${item.expected_track_id}</td>
-                            <td style="text-align: center;">${cropHtml}</td>
-                            <td>
-                                <div style="font-weight: 600; color: var(--text-main);">${item.description}</div>
-                                <div style="font-size: 0.75rem; color: var(--text-dim); margin-top: 2px;">Mã mẫu: ${item.object_id}</div>
-                            </td>
-                            <td style="text-align: center; font-family: monospace;">${item.total_detections}</td>
-                            <td style="text-align: center; font-family: monospace; font-weight: 600; color: #34d399;">${(item.avg_conf * 100).toFixed(1)}%</td>
-                            <td style="text-align: center; font-family: monospace; font-weight: 600;">${item.avg_overlap.toFixed(1)}%</td>
-                            <td style="text-align: center;">${statusBadge}</td>
-                            <td style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">${item.justification}</td>
-                            <td style="text-align: center;">${evalBadge}</td>
-                        `;
-                        tbody.appendChild(tr);
-                    });
+                    mb.item_evaluations.forEach(item => addResult(item, item.video_id));
                 }
             } else {
                 const r = data.results || {};
@@ -4753,36 +4746,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
                 if (tbody && hasLabels) {
                     tbody.innerHTML = '';
-                    gt.items.forEach(item => {
-                        const tr = document.createElement('tr');
-                        let evalBadge = (item.eval_result === 'TP') ? '<span class="eval-tag-tp">TP</span>' :
-                            ((item.eval_result === 'TN') ? '<span class="eval-tag-tn">TN</span>' :
-                            ((item.eval_result === 'FN') ? '<span class="eval-tag-fn">FN</span>' : '<span class="eval-tag-fp">FP</span>'));
-                        
-                        let statusBadge = (item.system_status === 'CONFIRMED') ? '<span class="badge badge-confirmed">CONFIRMED</span>' :
-                            ((item.system_status === 'SUSPECTED') ? '<span class="badge badge-suspected">SUSPECTED</span>' : '<span class="badge badge-dismissed">NORMAL</span>');
-
-                        let cropHtml = '<span style="color: var(--text-dim);">N/A</span>';
-                        if (item.best_crop_path) {
-                            const cleanP = item.best_crop_path.replaceAll(String.fromCharCode(92), '/');
-                            const cropUrl = '/' + (cleanP.startsWith('/') ? cleanP.slice(1) : cleanP);
-                            cropHtml = `<img src="${cropUrl}" class="eval-crop-thumb" alt="Crop" onclick="openModal('${cropUrl}')">`;
-                        }
-
-                        tr.innerHTML = `
-                            <td><span style="font-weight: 600; color: #38bdf8;">${data.video}</span></td>
-                            <td style="text-align: center; font-weight: 700;">#${item.expected_track_id}</td>
-                            <td style="text-align: center;">${cropHtml}</td>
-                            <td><div style="font-weight: 600;">${item.description}</div></td>
-                            <td style="text-align: center; font-family: monospace;">${item.total_detections}</td>
-                            <td style="text-align: center; font-family: monospace; color: #34d399;">${(item.avg_conf * 100).toFixed(1)}%</td>
-                            <td style="text-align: center; font-family: monospace;">${item.avg_overlap.toFixed(1)}%</td>
-                            <td style="text-align: center;">${statusBadge}</td>
-                            <td style="font-size: 0.8rem; color: var(--text-muted);">${item.justification}</td>
-                            <td style="text-align: center;">${evalBadge}</td>
-                        `;
-                        tbody.appendChild(tr);
-                    });
+                    gt.items.forEach(item => addResult(item, data.video));
                 }
             }
         }

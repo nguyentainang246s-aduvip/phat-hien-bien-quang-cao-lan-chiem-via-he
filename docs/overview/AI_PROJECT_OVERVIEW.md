@@ -47,15 +47,16 @@
 * **Định vị bài toán:** Hệ thống đóng vai trò Hỗ trợ Ra Quyết định (DSS - Human-in-the-Loop) vì máy không thể tự động xác minh tính "trái phép" (giấy phép kinh doanh, đề án cho thuê vỉa hè từng địa phương).
 
 Ba clip mô phỏng góc nhìn CCTV do AI tạo từ ảnh có tổng cộng **720 khung hình trong 30,0 giây**. Đối chiếu bằng **YOLO26n ONNX (`models/best.onnx`)** cho 18 dòng gồm 14 nhãn vi phạm, 2 nhãn hợp lệ và 2 dự đoán dư. Ba clip thử tải không tham gia phép tính. Xem [nguồn video](nguon_video.md).
-* **True Positives (TP):** **13 vụ vi phạm** được hệ thống bắt chính xác (Version B).
-* **False Positives (FP):** **2 vụ** (`UNMATCHED_videotesst2_T4` và `UNMATCHED_video_test3_T5` nằm ngoài danh sách Ground Truth 16 đối tượng; không phát sinh báo động giả từ người đi bộ hay xe cộ).
-* **False Negatives (FN):** **1 vụ** (`V2_OBJ_8` — biển hiệu cửa hàng ở góc phải cuối khung hình `videotesst2.mp4`, chưa ghép được track).
-* **True Negatives (TN):** **2 biển hiệu** (Track #5 thụt sâu trong nhà ở Video 1 với overlap 10.1%; biển gắn tường `V3_OBJ_14` ở Video 3).
-* **Độ chính xác toàn hệ thống (System Precision):** **86.67%** (Wilson 95% CI: 62.1%–96.3%)
-* **Độ thu hồi toàn hệ thống (System Recall - Version B):** **92.86%** (13/14 vi phạm thực tế, Wilson 95% CI: 68.5%–98.7%)
-* **Độ thu hồi toàn hệ thống (System Recall - Version A baseline):** **85.71%** (12/14 vi phạm thực tế, Wilson 95% CI: 60.1%–96.0%; Precision 85.71%, F1-Score 85.71% — hiệu chuẩn ROI Version B nâng Recall từ 85.71% lên 92.86%).
+* **Tổng số** gồm 16 nhãn, 21 track, 14 cặp ghép. Có 18 dòng đối chiếu gồm 16 nhãn và 2 cảnh báo chưa ghép.
+* **TP** gồm 13 nhãn VIOLATION có track đạt CONFIRMED.
+* **FP** gồm 2 cảnh báo không ghép được với nhãn. Cần xem lại độ đầy đủ của nhãn trước khi quy nguyên nhân cho mô hình.
+* **FN** là `V2_OBJ_8`. Khoảng nhãn 2,63 giây ngắn hơn ngưỡng 3 giây. Hộp nằm trong `V2_OBJ_2`, chưa xác định được đây là hai biển khác nhau.
+* **TN** gồm `V1_OBJ_5` có track NORMAL và `V3_OBJ_14` không ghép được track, trạng thái UNKNOWN. Cả hai đều không có cảnh báo ghép được.
+* **Precision** đạt 86,67% (13/15). Wilson 95% tham khảo 62,12%–96,26%.
+* **Recall B** đạt 92,86% (13/14). Wilson 95% tham khảo 68,53%–98,73%.
+* **Recall A** đạt 85,71% (12/14). Precision và F1 cùng đạt 85,71%.
 * **F1-Score toàn hệ thống (Version B):** **89.66%**
-* **Tốc độ xử lý (Pipeline Throughput):** **51.8 – 54.1 FPS** trên CPU Intel Core i5-10300H (với `frame_skip=2` và bật đồng bộ `Spatial Adaptive Thresholding`, thông lượng ổn định loại trừ frame khởi động: **55.8 – 58.4 FPS**; tần suất suy luận AI: **~17.3 – 18.0 Hz**; độ trễ suy luận AI+Tracker mean: **39.59 ms**, p50 từng video: **36.06 – 36.85 ms**; tổng thời gian khung hình infer mean: **45.84 ms**). Ở chế độ benchmark từng frame không nhảy (`main.py --mode benchmark`, `frame_skip=0`, 100 frames `video test.mp4`), pipeline ONNX đạt **22.7 FPS** (E2E Latency **44.04 ms ± 7.65 ms**, riêng AI + ByteTrack **34.97 ms**).
+* Qua 3 lượt, trạng thái 16/16 nhãn lặp lại. Các track CONFIRMED ngoài cặp ghép được đếm riêng, mỗi lượt có 2. Xem [biên bản](../reports/muc_08_ec61cf0/bao_cao.md) và [số đo CPU từng lượt](../../artifacts/evaluation/system_eval_results.json).
 * **Lịch sử Hiệu chuẩn Vùng ROI (Camera Calibration History) & Mã băm toàn vẹn SHA-256:**
   - **Bản chất khoa học:** Việc khoanh vùng ROI vỉa hè là bước hiệu chuẩn camera (Camera Calibration) bắt buộc khi triển khai thực địa cho từng góc máy cố định. Sự thay đổi giữa các phiên bản là bằng chứng khoa học cho thấy hệ thống nhạy cảm với chất lượng hiệu chuẩn không gian, không phải hành vi điều chỉnh để làm đẹp số liệu.
   - **Version A** (`configs/roi_video_test_version_a.json`, 7 đỉnh, SHA-256: `a47cd6aefe3a88a71af2bf8ffea4b0d61a1b98fd5064e2f60d9e6e96d678500f`): Tái dựng ngày 11/10 (từ ghi chép ban đầu ngày 05/10), vẽ hẹp sát mép trong tường nhà khiến biển bạt lớn `V1_OBJ_1` bị xếp `NORMAL` (False Negative) trên YOLO26n (trong khi Standee #3 `V1_OBJ_3` vẫn đạt `CONFIRMED`), đạt Recall baseline **85.71% (12/14)**.
@@ -63,7 +64,7 @@ Ba clip mô phỏng góc nhìn CCTV do AI tạo từ ảnh có tổng cộng **7
   - **Version C** (`configs/roi_video_test_version_c.json`, 6 đỉnh, SHA-256: `eed72b3341b56109434e0b70e10c378542dddf0a7ed6436c72abd67af309766f`): Sinh ngày 12/10 (14:27:30) trong phiên thử nghiệm tính năng vẽ ROI trên Web Studio; việc giản lược bớt đỉnh làm sai lệch góc vỉa hè, khiến overlap của Standee #3 giảm xuống 63.1%; phiên bản này đã được lưu trữ độc lập và loại bỏ để bảo toàn tính đóng băng của Version B.
   - **Ground Truth** (`configs/video_ground_truth.json`, 16 đối tượng) có SHA-256 `0fe2bc9d4c3f49f96210faac97c1f83e2622dbdef8b5ff77065907e5347bd380` sau khi sửa nguồn và mô tả. Mã băm tại thời điểm đo được giữ trong `integrity_hashes` của JSON gốc. Xem [biên bản mục 07](../reports/muc_07_2bdafb0/bao_cao.md).
 * **Quy chuẩn đánh giá Benchmark so với Tính năng Web Studio mở rộng:**
-  - **Chuẩn hóa Benchmark:** Mọi chỉ số đánh giá chính thức của đề tài (Precision 86.67%, Recall 92.86%, F1 89.66%, 51.8–54.1 FPS / ổn định 55.8–58.4 FPS) đều được kiểm chứng và đo đạc nghiêm ngặt ở cấu hình chuẩn đồng nhất với `configs/settings.yaml`: `imgsz=640`, `conf_threshold=0.25`, `Spatial Adaptive 0.20/0.45`, `overlap_threshold=0.30`, `confirm_seconds=3.0s`, `max_displacement=40.0px` trên mô hình YOLO26n ONNX (`models/best.onnx`, Dynamic E2E) chạy CPU.
+  - **Điều kiện đối chiếu** dùng chung tệp nhãn và cấu hình hệ thống cho ROI A và B. Số đo FPS trong các báo cáo lịch sử tùy thuộc lần chạy. Phiên bản mã chấm `object_alert_v2` dùng `total_tracks` cho số track và `evaluation_row_count` cho số dòng.
   - **Tính năng Web Studio mở rộng:** Giao diện Web Dashboard cho phép người dùng thử nghiệm các mức phân giải khác nhau (640px, 960px, 1280px) nhờ mô hình ONNX Dynamic Shape (`['batch', 3, 'height', 'width']`) và điều chỉnh ngưỡng conf (0.10–0.30) để quan sát trực quan mà không làm lỗi runtime.
 
 ---

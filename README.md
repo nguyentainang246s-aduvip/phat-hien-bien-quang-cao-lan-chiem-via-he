@@ -41,11 +41,11 @@ flowchart TD
 
 Toàn bộ các giải pháp tối ưu được can thiệp trực tiếp vào tầng logic bám vết và xử lý thời gian thực, **tăng ngay 5 – 10% F1-Score thực nghiệm mà không cần tốn công gán nhãn hay train lại mô hình**:
 
-* **Hysteresis Dual-Thresholding:** Ngưỡng kích hoạt cao ($0.22 - 0.25$) để lọc nhiễu ban đầu; ngưỡng duy trì thấp ($0.08$) để bám vết bền bỉ khi bị che khuất hoặc ánh sáng thay đổi.
+* **Ngưỡng bám vết** dùng mức kích hoạt 0,22 trong ROI và 0,45 ngoài ROI theo cấu hình mặc định. Ngưỡng duy trì là 0,08 cho track đủ điều kiện. Tùy chọn `--conf` đồng bộ ngưỡng kích hoạt với sàn trong ROI.
 * **Track Coasting & Visual Persistence:** Đệm hiển thị tối đa 16 khung hình suy luận (tự động co giãn theo `effective_fps`, suy giảm độ tin cậy $0.94\times$/frame) khi vật thể bị người/xe che khuất chớp nhoáng; hộp đệm ảo (`is_coasted=True`) bị chặn tuyệt đối tại `TemporalVerifier` để không cộng khống vào thời gian vi phạm.
 * **Spatial Static Stitching & 24/7 Garbage Collection:** Lưu vết tọa độ biển tĩnh trong 180 frames (co giãn theo `effective_fps`), tự động hàn gắn lại đúng ID cũ sau che khuất và tự thu hồi bộ nhớ các track quá hạn để vận hành RTSP 24/7 không rò rỉ RAM.
 * **Containment De-duplication:** Khử xung đột 2 bounding box lồng nhau trên cùng 1 biển ($IoS \ge 75\%$), đảm bảo mỗi biển chỉ có duy nhất 1 nhãn ổn định.
-* **Memory-Aware Static Thresholding & Combo Zero-Retraining Nâng Cao:** Giữ bám vết ổn định biển ở hậu cảnh xa kết hợp **Temporal Box Smoothing (EMA $\alpha=0.45$)** ổn định cạnh đáy $y_2$, **Conditional Low-Light CLAHE** tự kích hoạt kênh `L` khi độ sáng `< 65` (`0 ms` ban ngày), **Adaptive Multi-Scale Confirmation (`640px -> 960px`)** định kỳ cho biển nghi vấn độ tin cậy thấp, và **Perspective-Adaptive Spatial Cooldown** (`clamp(0.45 * w, 18, 60)`).
+* **Hậu xử lý** dùng EMA với hệ số 0,45. CLAHE chỉ chạy khi độ sáng trung bình lấy mẫu dưới 65. Tracker thường yêu cầu 640 px và định kỳ yêu cầu 960 px. Bán kính chống lặp thích ứng theo bề rộng hộp, trong khoảng 18–50 px theo cấu hình hiện tại.
 * **Tự động bắt cầu môi trường ảo (`.venv`):** Tự động phát hiện và chuyển tiếp môi trường thực thi trong `main.py` và `src/dashboard/web_app.py`, ngăn chặn lỗi thiếu thư viện `ultralytics`.
 
 ---
@@ -142,24 +142,15 @@ python main.py --mode monitor --source "rtsp://admin:pass@192.168.1.10:554/strea
 
 ---
 
-### 4.4. Cấu Hình Tối Ưu Cho Thiết Bị Biên Yếu (Raspberry Pi 4 / Jetson Nano)
-Do biển hiệu là vật thể tĩnh, thiết bị biên không cần chạy 24 FPS liên tục. Sử dụng chiến lược **Suy luận ngắt quãng (1 – 2 FPS)** kết hợp **Độ phân giải cao 960px**:
+### 4.4. Cấu hình thử trên CPU và thiết bị biên
+
+Với clip 24 FPS, cấu hình mặc định `frame_skip=2` xử lý 8 mẫu/giây video. Để thử nhịp 6 mẫu/giây, thêm `--skip-frames 3` vào lệnh monitor. Ví dụ sau dùng clip mô phỏng và tách nơi lưu dữ liệu thử.
 
 ```bash
-python main.py \
-  --mode monitor \
-  --source rtsp://admin:pass@192.168.1.10:554/stream1 \
-  --imgsz 960 \
-  --skip-frames 11 \
-  --onnx \
-  --sync-fps \
-  --headless
+python main.py --mode monitor --source data/videos/videotesst2.mp4 --config configs/roi_videotesst2.json --onnx --imgsz 640 --skip-frames 3 --sync-fps --headless --db artifacts/demo09.db --evidence-dir artifacts/demo09_evidence
 ```
-* **`--imgsz 960`**: Bắt trọn các biển hiệu nhỏ và mờ ở hậu cảnh xa.
-* **`--skip-frames 11`**: Quét 2 lần/giây (ở video 24 FPS), giảm tần suất gọi suy luận AI đi $12\times$ để phù hợp ngân sách tính toán của CPU thiết bị biên *(lưu ý: tốc độ FPS, mức tải CPU và nhiệt độ thực tế trên Raspberry Pi 4 hiện là cấu hình đề xuất sơ bộ, cần đo kiểm trực tiếp khi có phần cứng thật)*.
-* **`--onnx`**: Tăng tốc phần cứng bằng ONNX Runtime CPU AVX2/NEON.
-* **`--headless`**: Tắt giao diện đồ họa để tiết kiệm bộ nhớ RAM và tài nguyên CPU.
-* **Gói triển khai ARM64 & `systemd` 24/7 sẵn sàng cho Pi 4:** Xem hướng dẫn chi tiết, kịch bản cài đặt `setup_pi4.sh`, cấu hình `systemd` và script đo phần cứng thật `benchmark_pi4.py` tại [`deploy/pi4/README_PI4.md`](deploy/pi4/README_PI4.md).
+
+[Dịch vụ Pi 4](deploy/pi4/surveillance-monitor.service) dùng `--imgsz 640 --skip-frames 11`, tương ứng 2 mẫu/giây ở nguồn 24 FPS. Khi bật đa tỉ lệ, tracker có thể yêu cầu 960 px theo chu kỳ. Đặt `--imgsz 960` cố định là một cấu hình khác. Chưa đo tốc độ, nhiệt độ hay độ bền trên Pi 4. Xem [bộ triển khai ARM64](deploy/pi4/README_PI4.md).
 
 ---
 
@@ -178,9 +169,19 @@ Theo khai báo của tác giả, cả 6 clip được tạo bằng AI từ ảnh
 
 Chạy `python scripts/check_video_catalog.py` từ thư mục gốc để kiểm tra SHA-256, nhóm dữ liệu, tệp ROI và trạng thái 8 clip dự kiến. Xem [nguồn và quy trình nhận clip](docs/overview/nguon_video.md) và [báo cáo đánh giá](docs/reports/BAO_CAO_DANH_GIA_VIDEO_MO_PHONG.md). Các số bên dưới thuộc lần đo đã lưu.
 
-* **Đánh giá toàn hệ thống (`src/evaluation/evaluate_videos.py`, `models/best.onnx` @640px + Zero-Retraining Combo, `frame_skip=2`, đồng bộ `configs/settings.yaml`, 720 frames / 30.0s, 18 dòng đối chiếu)** đạt **13 TP, 2 FP, 1 FN, 2 TN** — System Precision **86.67%** (Wilson 95% CI: `62.1% – 96.3%`), System Recall **92.86% (13/14)** (Wilson 95% CI: `68.5% – 98.7%`), System F1-Score **89.66%**; độ lặp lại trên cùng 3 clip qua 3 lượt chạy **100.0% (18/18 đối tượng)**; thông lượng pipeline **45.4 – 48.8 FPS** (**48.8 – 52.0 FPS** steady-state; độ trễ AI+Tracker trung bình **46.47 ms**; tổng thời gian khung hình infer trung bình **52.62 ms**).
+* **Kết quả theo đối tượng ở ROI B** với `models/best.onnx` @640px, `frame_skip=2`, 720 khung trong 30 giây. Có **16 nhãn, 21 track và 18 dòng đối chiếu**. Từ **13 TP, 2 FP, 1 FN, 2 TN**, hệ thống đạt Precision **86,67%** (13/15), Recall **92,86%** (13/14) và F1 **89,66%** (26/29). Qua ba lượt, trạng thái của 16/16 nhãn lặp lại, kể cả hai trạng thái `UNKNOWN`. Hai cảnh báo ngoài cặp ghép được đếm riêng.
+* **Cách đọc kết quả** — `V2_OBJ_8` vẫn là FN, có khoảng nhãn 2,63 giây và nghi vấn trùng vị trí. `V3_OBJ_14` là TN theo tiêu chí không báo, chưa ghép được track. Xem [kiểm toán mục 08](docs/reports/muc_08_ec61cf0/bao_cao.md) và [JSON đánh giá](artifacts/evaluation/system_eval_results.json). Tốc độ của các lần chạy được lưu theo từng cấu hình và thời điểm.
 * **Benchmark từng module & Ablation (`main.py --mode benchmark` / `src/evaluation/benchmark.py`, `models/best.onnx` @640px, `frame_skip=0` trên 100 frames `video test.mp4`):** Đạt **22.7 FPS** (Min `10.1`, Max `26.0`; tổng độ trễ E2E **44.04 ms ± 7.65 ms**, riêng AI + ByteTrack **34.97 ms**); Temporal Verifier giảm **99.1%** cảnh báo trùng lặp (từ 339 khung hình vi phạm đơn lẻ xuống 3 sự kiện chốt lưu DB).
-* **Phụ lục Stress-Test Multi-ROI trên video mô phỏng tổng hợp (`src/evaluation/stress_test_synthetic.py`, 3 clip AI khác, không có nhãn đối chiếu):** Trên 3 clip mô phỏng đa làn/2 bên vỉa hè (`videotest4–6`, 720 frames / 30.0s, mật độ 5–12 biển/frame), hệ thống duy trì **42.1 – 52.7 FPS** (AI+Tracker mean **47.4 ms**, p50 **41.59 ms**), tăng số cảnh báo vật lý duy nhất từ **24 -> 26** nhờ Multi-Scale `960px` (`videotest4`: `8 -> 9`) và Adaptive Spatial Cooldown (`videotest5`: `4 -> 5`), chi tiết tại `docs/reports/BAO_CAO_STRESS_TEST_MULTI_ROI_SYNTHETIC.md`.
+* **Thử tải đa ROI** dùng riêng `videotest4–6`. Các [kết quả lịch sử](docs/reports/BAO_CAO_STRESS_TEST_MULTI_ROI_SYNTHETIC.md) thuộc lần chạy cũ. Ở mục 09, cả cấu hình mặc định và lượt chỉ dùng 640 px đều tạo 26 cảnh báo trên ba clip này. Chưa thể quy riêng mức chênh lệch giữa các phiên bản trước đây cho bước 960 px.
+
+### 5.3. So sánh cấu hình CPU không huấn luyện lại
+
+Xem [báo cáo mục 09](docs/reports/muc_09_ec61cf0/bao_cao.md) để đối chiếu chi phí CPU, số lượt suy luận, vị trí và thời điểm cảnh báo. Muốn chạy lại, dùng tên tệp JSON mới cho từng lệnh. Công cụ chỉ đọc video và cấu hình, không lưu ảnh hay ghi dữ liệu vào SQLite.
+
+```bash
+python src/evaluation/compare_settings.py --output artifacts/evaluation/so_sanh_09.json
+python src/evaluation/compare_settings.py --profiles skip_3 skip_5 skip_11 --repeats 3 --output artifacts/evaluation/lap_09.json
+```
 
 ---
 

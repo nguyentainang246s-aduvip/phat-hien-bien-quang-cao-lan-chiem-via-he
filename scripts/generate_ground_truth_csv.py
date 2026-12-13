@@ -44,21 +44,28 @@ def generate_gt_csv():
         overlap = it.get("avg_overlap", 0.0)
         conf = it.get("avg_conf", 0.0)
         desc = it["description"]
+        kind = it.get("row_type", "unmatched_alert" if gt_label == "BACKGROUND" else "ground_truth")
+        score = it.get("match_score", it.get("match_confidence") if tid is not None else None)
 
         rows.append({
             "Mã clip": vid,
             "Tệp video": source["video_path"],
             "Nguồn": "Mô phỏng CCTV bằng AI",
             "Nhóm": source["purpose"],
+            "Loại dòng": kind,
             "Mã đối tượng (Object ID)": oid,
             "Track ID": tid if tid is not None else "N/A",
             "Mô tả trong clip": desc,
             "Nhãn đối chiếu (GT)": gt_label,
-            "Tỷ lệ đè vỉa hè (Overlap %)": f"{overlap:.1f}%",
-            "Độ tin cậy AI (Conf)": f"{conf*100:.1f}%",
+            "Thời lượng nhãn (s)": it.get("label_duration_sec"),
+            "Ngưỡng xác nhận (s)": it.get("confirm_seconds"),
+            "Điểm ghép (0–1.3)": score,
+            "Tỷ lệ đè vỉa hè (Overlap %)": f"{overlap:.1f}%" if tid is not None else "N/A",
+            "Độ tin cậy AI (Conf)": f"{conf*100:.1f}%" if tid is not None else "N/A",
             "Hệ thống kết luận": sys_status,
             "Phân loại (TP/FP/FN/TN)": eval_res,
             "Ghi chú đối chiếu": it.get("justification", ""),
+            "Lý do chấm": it.get("scoring_note", ""),
         })
 
     if not rows:

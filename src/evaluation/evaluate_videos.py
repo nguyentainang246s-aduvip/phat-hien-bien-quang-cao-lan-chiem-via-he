@@ -15,7 +15,6 @@ import platform
 import hashlib
 import cv2
 import numpy as np
-from math import sqrt
 
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
@@ -54,288 +53,50 @@ LOG_FILE = "artifacts/evaluation/evaluation_run.log"
 GROUND_TRUTH_FILE = GROUND_TRUTH
 
 
-def wilson_score_interval(successes: int, total: int, confidence: float = 0.95):
-    """Tính khoảng tin cậy Wilson Score Interval 95% cho tỷ lệ mẫu nhỏ."""
-    if total == 0:
-        return (0.0, 0.0)
-    z = 1.95996  # 95% confidence
-    p_hat = successes / total
-    denominator = 1 + z**2 / total
-    centre_adjusted_probability = p_hat + z**2 / (2 * total)
-    adjusted_std_dev = sqrt((p_hat * (1 - p_hat) + z**2 / (4 * total)) / total)
-    lower_bound = (centre_adjusted_probability - z * adjusted_std_dev) / denominator
-    upper_bound = (centre_adjusted_probability + z * adjusted_std_dev) / denominator
-    return (max(0.0, lower_bound), min(1.0, upper_bound))
+# Giữ các hàm đã được script thí nghiệm nhập từ evaluate_videos.
+from evaluation.scoring import (
+    _compute_best_spatial_iou, compute_box_iou, compute_temporal_iou, compute_metrics_from_ground_truth,
+    export_metrics, match_gt_to_tracks_robust, wilson_score_interval,
+)
 
 
-def compute_box_iou(b1, b2):
-    """Tính Intersection over Union (IoU) giữa 2 bounding box 2D [x1, y1, x2, y2]."""
-    xA = max(b1[0], b2[0])
-    yA = max(b1[1], b2[1])
-    xB = min(b1[2], b2[2])
-    yB = min(b1[3], b2[3])
-    inter = max(0.0, xB - xA) * max(0.0, yB - yA)
-    a1 = max(0.0, b1[2] - b1[0]) * max(0.0, b1[3] - b1[1])
-    a2 = max(0.0, b2[2] - b2[0]) * max(0.0, b2[3] - b2[1])
-    union = a1 + a2 - inter
-    return inter / union if union > 0 else 0.0
+def _pct(value):
+    return f"{value * 100:.2f}%" if value is not None else "N/A"
 
 
-def compute_temporal_iou(r1, r2):
-    """Tính độ giao thoa thời gian (Temporal IoU) giữa 2 khoảng thời gian [t_start, t_end]."""
-    inter = max(0.0, min(r1[1], r2[1]) - max(r1[0], r2[0]))
-    union = max(r1[1], r2[1]) - min(r1[0], r2[0])
-    return inter / union if union > 0 else 0.0
+def _interval(bounds):
+    return " – ".join(_pct(x) for x in bounds) if bounds[0] is not None else "N/A"
 
 
-def _compute_best_spatial_iou(gbox: list, t_info: dict) -> tuple:
-    """
-    Tính Spatial IoU tốt nhất và khoảng cách tâm giữa Ground Truth Box và Track.
-    Xét cả best_box lẫn toàn bộ lịch sử boxes của track để tránh sai lệch tại 1 frame đơn lẻ.
-    """
-    tbox = t_info.get("best_box", [0, 0, 0, 0])
-    all_boxes = t_info.get("boxes", [])
-    if all_boxes:
-        # Tính Median IoU trên chuỗi lịch sử quan sát thực tế (phản ánh độ chính xác định vị tự nhiên, không lấy max 1.00)
-        ious = [compute_box_iou(gbox, b) for b in all_boxes]
-        s_iou = float(np.median(ious)) if ious else compute_box_iou(gbox, tbox)
-        med_cx = float(np.median([(b[0] + b[2]) / 2.0 for b in all_boxes]))
-        med_cy = float(np.median([(b[1] + b[3]) / 2.0 for b in all_boxes]))
-        c_tr = (med_cx, med_cy)
-    else:
-        s_iou = compute_box_iou(gbox, tbox)
-        c_tr = ((tbox[0] + tbox[2]) / 2.0, (tbox[1] + tbox[3]) / 2.0)
-
-    c_gt = ((gbox[0] + gbox[2]) / 2.0, (gbox[1] + gbox[3]) / 2.0)
-    dist_px = ((c_gt[0] - c_tr[0]) ** 2 + (c_gt[1] - c_tr[1]) ** 2) ** 0.5
-    inside = (gbox[0] <= c_tr[0] <= gbox[2]) and (gbox[1] <= c_tr[1] <= gbox[3])
-    return s_iou, dist_px, inside
-
-
-def match_gt_to_tracks_robust(gt_items_for_video: list, tracks_summary: dict, fps: float = 24.0) -> dict:
-    """
-    Thuật toán đối sánh cực đại lưỡng phân (Spatio-Temporal Hungarian Bipartite Matching)
-    chuẩn quốc tế (CLEAR MOT / HOTA).
-    Giải bài toán phân công tối ưu toàn cục (scipy.optimize.linear_sum_assignment)
-    dựa trên ma trận độ tương đồng không gian - thời gian (Affinity Matrix) kèm gác cổng
-    không gian (Spatial Gating) chặt chẽ, loại bỏ hoàn toàn việc ghép cặp thiên vị direct_id.
-    """
-    matches = {}
-    available_tracks = dict(tracks_summary)
-    unassigned_gts = list(gt_items_for_video)
-    avail_tids = list(available_tracks.keys())
-
-    if unassigned_gts and avail_tids:
-        cost_matrix = np.zeros((len(unassigned_gts), len(avail_tids)), dtype=np.float64)
-        meta_matrix = {}
-
-        for i, it in enumerate(unassigned_gts):
-            oid = it["object_id"]
-            gbox = it["approx_box_xyxy"]
-            gt_time = it["appearance_time_range_sec"]
-
-            for j, tid in enumerate(avail_tids):
-                t_info = available_tracks[tid]
-                t_time = [t_info.get("first_frame", 1) / fps, t_info.get("last_frame", 1) / fps]
-
-                s_iou, dist_px, inside = _compute_best_spatial_iou(gbox, t_info)
-                t_iou = compute_temporal_iou(gt_time, t_time)
-                dist_norm = max(0.0, 1.0 - (dist_px / 1000.0))
-                inside_bonus = 0.3 if inside else 0.0
-
-                if s_iou >= 0.05 or (inside and dist_px <= 150.0):
-                    affinity = 0.4 * s_iou + 0.3 * dist_norm + 0.3 * t_iou + inside_bonus
-                    cost_matrix[i, j] = -affinity
-                else:
-                    affinity = 0.0
-                    cost_matrix[i, j] = 1e6  # Cấm ghép các cặp không giao nhau về không gian
-                meta_matrix[(i, j)] = {
-                    "affinity": affinity,
-                    "object_id": oid,
-                    "expected_track_id": it.get("expected_track_id"),
-                    "matched_track_id": tid,
-                    "spatial_iou": round(s_iou, 3),
-                    "temporal_iou": round(t_iou, 3),
-                    "center_dist_px": round(dist_px, 1),
-                    "is_center_inside": inside,
-                    "track_info": t_info
-                }
-
-        try:
-            from scipy.optimize import linear_sum_assignment
-            row_ind, col_ind = linear_sum_assignment(cost_matrix)
-            selected_pairs = list(zip(row_ind, col_ind))
-        except ImportError:
-            all_pairs = sorted(meta_matrix.keys(), key=lambda k: meta_matrix[k]["affinity"], reverse=True)
-            used_r, used_c, selected_pairs = set(), set(), []
-            for r_idx, c_idx in all_pairs:
-                if r_idx not in used_r and c_idx not in used_c:
-                    used_r.add(r_idx)
-                    used_c.add(c_idx)
-                    selected_pairs.append((r_idx, c_idx))
-
-        for r_idx, c_idx in selected_pairs:
-            cand = meta_matrix[(r_idx, c_idx)]
-            if cost_matrix[r_idx, c_idx] < 1e5 and cand["affinity"] >= 0.20 and (cand["spatial_iou"] >= 0.05 or (cand["is_center_inside"] and cand["center_dist_px"] <= 150.0)):
-                oid = cand["object_id"]
-                matches[oid] = {
-                    "matched_track_id": cand["matched_track_id"],
-                    "expected_track_id": cand["expected_track_id"],
-                    "match_method": "spatio_temporal_bipartite",
-                    "match_confidence": round(cand["affinity"], 3),
-                    "spatial_iou": cand["spatial_iou"],
-                    "temporal_iou": cand["temporal_iou"],
-                    "center_dist_px": cand["center_dist_px"],
-                    "is_center_inside": cand["is_center_inside"],
-                    "track_info": cand["track_info"]
-                }
-
-    return matches
-
-
-def compute_metrics_from_ground_truth(results_by_video: dict, gt_file: str):
-    """
-    Đối chiếu động từng đối tượng trong file Ground Truth với kết quả track thực tế.
-    Sử dụng giải thuật Spatio-Temporal Bipartite Matching khách quan, hoàn toàn không viết cứng alias.
-    Dùng cùng bộ nhãn của các clip mô phỏng cho mọi phiên bản ROI.
-    """
-    with open(gt_file, "r", encoding="utf-8") as f:
-        gt_data = json.load(f)
-
-    gt_items = gt_data["ground_truth_items"]
-    tp = 0
-    fp = 0
-    fn = 0
-    tn = 0
-    item_evaluations = []
-
-    # Nhóm ground truth items theo video
-    gt_by_video = {}
-    for item in gt_items:
-        vid_id = item["video_id"]
-        gt_by_video.setdefault(vid_id, []).append(item)
-
-    # Khớp nối động theo không gian - thời gian cho từng video
-    matched_by_video = {}
-    for vid_id, v_gt_items in gt_by_video.items():
-        vid_res = results_by_video.get(vid_id) or {}
-        v_tracks = vid_res.get("tracks", {})
-        _dur = vid_res.get("duration_sec") or 0
-        _fps = (vid_res["total_frames"] / _dur) if _dur > 0 and "total_frames" in vid_res else 24.0
-        matched_by_video[vid_id] = match_gt_to_tracks_robust(v_gt_items, v_tracks, fps=_fps)
-
-    for item in gt_items:
-        vid_id = item["video_id"]
-        oid = item["object_id"]
-        exp_tid = item["expected_track_id"]
-        gt_label = item["ground_truth_label"]
-
-        m_info = matched_by_video.get(vid_id, {}).get(oid)
-        track_info = m_info["track_info"] if m_info else None
-        actual_tid = m_info["matched_track_id"] if m_info else None
-        match_method = m_info["match_method"] if m_info else "unmatched"
-        match_confidence = m_info.get("match_confidence", 0.0) if m_info else 0.0
-        s_iou = m_info.get("spatial_iou", 0.0) if m_info else 0.0
-        t_iou = m_info.get("temporal_iou", 0.0) if m_info else 0.0
-
-        track_status = track_info["final_status"] if track_info else "UNKNOWN"
-
-        # Phán quyết phân loại
-        if gt_label == "VIOLATION":
-            if track_status == TrackState.CONFIRMED:
-                eval_type = "TP"
-                tp += 1
-            else:
-                eval_type = "FN"
-                fn += 1
-        elif gt_label == "NORMAL":
-            if track_status == TrackState.CONFIRMED:
-                eval_type = "FP"
-                fp += 1
-            else:
-                eval_type = "TN"
-                tn += 1
-        else:
-            eval_type = "UNKNOWN"
-
-        item_evaluations.append({
-            "object_id": oid,
-            "video_id": vid_id,
-            "matched_track_id": actual_tid,
-            "expected_track_id": exp_tid,
-            "match_method": match_method,
-            "match_confidence": match_confidence,
-            "spatial_iou": s_iou,
-            "temporal_iou": t_iou,
-            "description": item["description"],
-            "gt_label": gt_label,
-            "system_status": track_status,
-            "eval_result": eval_type,
-            "justification": item.get("justification", ""),
-            "total_detections": track_info["total_detections"] if track_info else 0,
-            "avg_conf": round(float(np.mean(track_info["conf_list"])), 3) if track_info and track_info["conf_list"] else 0.0,
-            "avg_overlap": round(float(np.mean(track_info["overlap_list"])), 1) if track_info and track_info["overlap_list"] else 0.0,
-            "best_crop_path": track_info.get("best_crop_path", "").replace("\\", "/") if track_info else ""
-        })
-
-    # Kiểm tra thêm các track CONFIRMED không khớp với bất kỳ GT nào (Open-set evaluation - Bug #3 fix)
-    unmatched_confirmed_fps = 0
-    for vid_id, vid_res in results_by_video.items():
-        if not vid_res:
-            continue
-        matched_tids = {
-            m["matched_track_id"]
-            for m in matched_by_video.get(vid_id, {}).values()
-            if m and m.get("matched_track_id") is not None
-        }
-        for tid, t_info in vid_res.get("tracks", {}).items():
-            if tid not in matched_tids and t_info.get("final_status") == TrackState.CONFIRMED:
-                unmatched_confirmed_fps += 1
-                fp += 1
-                item_evaluations.append({
-                    "object_id": f"UNMATCHED_{vid_id}_T{tid}",
-                    "video_id": vid_id,
-                    "matched_track_id": tid,
-                    "expected_track_id": None,
-                    "match_method": "unmatched_false_positive",
-                    "match_confidence": 0.0,
-                    "spatial_iou": 0.0,
-                    "temporal_iou": 0.0,
-                    "description": f"Track #{tid} ngoài Ground Truth bị kết luận nhầm là vi phạm",
-                    "gt_label": "BACKGROUND",
-                    "system_status": TrackState.CONFIRMED,
-                    "eval_result": "FP",
-                    "justification": "Báo động giả (False Positive) từ vật thể ngoài tập nhãn chuẩn.",
-                    "total_detections": t_info.get("total_detections", 0),
-                    "avg_conf": round(float(np.mean(t_info["conf_list"])), 3) if t_info.get("conf_list") else 0.0,
-                    "avg_overlap": round(float(np.mean(t_info["overlap_list"])), 1) if t_info.get("overlap_list") else 0.0,
-                    "best_crop_path": t_info.get("best_crop_path", "").replace("\\", "/")
-                })
-
-    total_evaluated = tp + fp + fn + tn
-    assert total_evaluated == len(gt_items) + unmatched_confirmed_fps, (
-        f"Tong so danh gia ({total_evaluated}) phai bang so mau GT ({len(gt_items)}) + unmatched FP ({unmatched_confirmed_fps})"
-    )
-
-    prec = tp / (tp + fp) if (tp + fp) > 0 else 0.0
-    rec = tp / (tp + fn) if (tp + fn) > 0 else 0.0
-    f1 = 2 * (prec * rec) / (prec + rec) if (prec + rec) > 0 else 0.0
-    prec_ci = wilson_score_interval(tp, tp + fp)
-    rec_ci = wilson_score_interval(tp, tp + fn)
-
-    return {
-        "total_tracks": total_evaluated,
-        "true_positives": tp,
-        "false_positives": fp,
-        "false_negatives": fn,
-        "true_negatives": tn,
-        "precision": prec,
-        "precision_wilson_95_ci": prec_ci,
-        "recall": rec,
-        "recall_wilson_95_ci": rec_ci,
-        "f1_score": f1,
-        "item_evaluations": item_evaluations
-    }
+def _write_scoring_table(mf, a, b):
+    mf.write("## 4. Đánh giá cảnh báo theo đối tượng\n\n")
+    mf.write("Một track được tính dương nếu từng đạt CONFIRMED. Ghép một-một trong từng clip. "
+             "Mỗi nhãn tạo một dòng. Mỗi track dương chưa ghép tạo thêm một FP. "
+             "TN chỉ cho biết không có cảnh báo ghép với nhãn NORMAL.\n\n")
+    mf.write("| Đại lượng | ROI A | ROI B | Diễn giải |\n|---|---:|---:|---|\n")
+    for key, title, note in [
+        ("total_tracks", "Track", "Tổng số ID theo từng clip, gồm cả track không được chấm"),
+        ("total_ground_truth_objects", "Nhãn", "Mỗi đối tượng tính một lần"),
+        ("matched_gt_count", "Nhãn ghép được", "Đối sánh bằng vị trí và thời gian"),
+        ("evaluation_row_count", "Dòng đối chiếu", "TP + FP + FN + TN"),
+        ("true_positives", "TP", "Nhãn VIOLATION có track đã xác nhận"),
+        ("false_positives", "FP", "Xác nhận trên nhãn NORMAL hoặc ngoài cặp ghép"),
+        ("unmatched_confirmed_count", "Trong FP, số ngoài cặp ghép", "Cần rà độ đầy đủ của nhãn"),
+        ("false_negatives", "FN", "Nhãn VIOLATION thiếu cảnh báo ghép được"),
+        ("unmatched_fn_count", "Trong FN, số không có track ghép", "Trạng thái UNKNOWN"),
+        ("true_negatives", "TN", "Nhãn NORMAL không có cảnh báo ghép được"),
+        ("unmatched_tn_count", "Trong TN, số không có track ghép", "Trạng thái UNKNOWN"),
+    ]:
+        mf.write(f"| {title} | {a[key]} | {b[key]} | {note} |\n")
+    for key, title, formula in [("precision", "Precision", "TP / (TP + FP)"),
+                                ("recall", "Recall", "TP / (TP + FN)"),
+                                ("f1_score", "F1", "2TP / (2TP + FP + FN)")]:
+        if key != "f1_score":
+            formula += " · Wilson 95% cho B " + _interval(b[key + "_wilson_95_ci"])
+        mf.write(f"| {title} | {_pct(a[key])} | **{_pct(b[key])}** | {formula} |\n")
+    mf.write("\nN/A nghĩa là mẫu số bằng 0. Khoảng Wilson chỉ tham khảo theo từng dòng. "
+             "Các đối tượng trong cùng clip có thể phụ thuộc nhau. "
+             "Chưa thể ước lượng báo sai theo camera/ngày từ các clip mô phỏng.\n\n")
 
 
 def evaluate_single_video(
@@ -351,8 +112,9 @@ def evaluate_single_video(
     log_file_handle = None,
     progress_callback = None,
     cfg: dict = None,
+    diagnostics: dict = None,
 ):
-    """Đánh giá 1 video cụ thể với timer đo đạc chính xác từng khâu."""
+    """Đánh giá một clip. crop_dir=None bỏ ghi ảnh, diagnostics nhận số đo khi cần."""
     cfg = with_overrides(
         cfg if cfg is not None else load_settings(), conf=conf_threshold, overlap=overlap_threshold,
         confirm_frames=confirm_frames, confirm_seconds=confirm_seconds, skip_frames=frame_skip,
@@ -418,8 +180,12 @@ def evaluate_single_video(
     run = pipeline_metadata(tracker, checker, verifier, frame_skip)
 
     video_basename = os.path.splitext(os.path.basename(video_path))[0].replace(" ", "_")
-    video_crop_dir = os.path.join(crop_dir, video_basename)
-    os.makedirs(video_crop_dir, exist_ok=True)
+    if crop_dir is not None:
+        video_crop_dir = os.path.join(crop_dir, video_basename)
+        os.makedirs(video_crop_dir, exist_ok=True)
+    if diagnostics is not None:
+        scale_counts, first_confirmed, alerts = {}, {}, []
+        clahe_count = 0
 
     tracks_summary = {}
     track_latencies = []       # tracker.track time (ms)
@@ -429,6 +195,8 @@ def evaluate_single_video(
 
     prev_track_status = {}
     frame_idx = 0
+    if diagnostics is not None:
+        cpu_start = time.process_time()
     t_start = time.perf_counter()
 
     while True:
@@ -445,13 +213,17 @@ def evaluate_single_video(
         is_infer = (frame_skip <= 0) or (frame_idx % (frame_skip + 1) == 1)
 
         if is_infer:
-            clean_frame = frame.copy()
+            clean_frame = frame.copy() if crop_dir is not None else None
 
             # 1. Timer cho Detection + Tracking
             t0 = time.perf_counter()
             tracked_objs = tracker.track(frame)
             t_track = (time.perf_counter() - t0) * 1000
             track_latencies.append(t_track)
+            if diagnostics is not None:
+                size = str(tracker.last_infer_imgsz)
+                scale_counts[size] = scale_counts.get(size, 0) + 1
+                clahe_count += int(tracker.last_lowlight_applied)
 
             # 2. Timer cho Temporal Verifier & Spatial Check
             simulated_ts = frame_idx / fps
@@ -474,6 +246,11 @@ def evaluate_single_video(
                 conf = vo["conf"]
                 spatial = vo["spatial_res"]
                 t_status = vo["temporal_status"]
+                if diagnostics is not None and not vo.get("is_coasted", False):
+                    if t_status == TrackState.CONFIRMED:
+                        first_confirmed.setdefault(tid, frame_idx)
+                    if vo.get("is_new_alert", False):
+                        alerts.append({"frame": frame_idx, "track_id": tid, "box": list(map(int, box))})
 
                 rec = verifier.track_records.get(tid, {})
                 cnt = rec.get("count", 0)
@@ -535,7 +312,7 @@ def evaluate_single_video(
                     x1, y1 = max(0, x1), max(0, y1)
                     x2, y2 = min(width, x2), min(height, y2)
                     t_info["best_box"] = [x1, y1, x2, y2]
-                    if (x2 - x1) > 10 and (y2 - y1) > 10:
+                    if clean_frame is not None and (x2 - x1) > 10 and (y2 - y1) > 10:
                         crop = clean_frame[y1:y2, x1:x2]
                         crop_fname = f"track_{tid}_conf{int(conf*100)}.jpg"
                         crop_path = os.path.join(video_crop_dir, crop_fname)
@@ -547,7 +324,17 @@ def evaluate_single_video(
             skip_frame_latencies.append(t_skip_total)
 
     cap.release()
+    if not frame_idx or (total_frames > 0 and frame_idx < total_frames):
+        raise RuntimeError(f"Đọc thiếu khung hình ở {video_path} ({frame_idx}/{total_frames})")
     total_time = time.perf_counter() - t_start
+    if diagnostics is not None:
+        # Cùng cửa sổ với thông lượng, gồm giải mã, khung suy luận đầu và các luồng CPU.
+        diagnostics.update(
+            process_cpu_sec=time.process_time() - cpu_start, wall_sec=total_time,
+            inference_count=len(track_latencies), tracker_imgsz_counts=scale_counts,
+            multiscale_active_at_end=tracker.enable_multiscale_confirm,
+            clahe_count=clahe_count, first_confirmed_frame=first_confirmed, alerts=alerts,
+        )
     avg_fps = frame_idx / total_time if total_time > 0 else 0
 
     # Loai bo frame khoi dong dau tien (warmup frame) de do trinh on dinh
@@ -729,7 +516,7 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
             {"trial": 1, "results": results_dict_b, "metrics": metrics_b}
         ]
         logger.write(f"\n===============================================================================\n")
-        logger.write(f"DO LUONG DO ON DINH QUA 3 LAN CHAY LAP DOC LAP (STABILITY ANALYSIS)\n")
+        logger.write("DO LUONG DO ON DINH QUA 3 LUOT CUNG DAU VAO\n")
         logger.write(f"===============================================================================\n")
         for t_idx in [2, 3]:
             logger.write(f"\n[STABILITY TRIAL {t_idx}/3] Chay lai cung bo clip mo phong co nhan.\n")
@@ -744,6 +531,8 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
 
         stability_summary = []
         for gt_it in metrics_b["item_evaluations"]:
+            if gt_it["row_type"] != "ground_truth":
+                continue
             oid = gt_it["object_id"]
             vid_id = gt_it["video_id"]
             obj_desc = gt_it["description"]
@@ -753,7 +542,9 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
             t_statuses = []
             t_evals = []
             for tr in trial_runs:
-                found = next((x for x in tr["metrics"]["item_evaluations"] if x["object_id"] == oid), None)
+                found = next((x for x in tr["metrics"]["item_evaluations"]
+                              if x["row_type"] == "ground_truth" and x["video_id"] == vid_id
+                              and x["object_id"] == oid), None)
                 if found:
                     t_tids.append(found["matched_track_id"])
                     t_statuses.append(found["system_status"])
@@ -816,6 +607,10 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
         eval_json_data = {
             "metadata": {
                 **source_meta,
+                "scoring_protocol": "object_alert_v2",
+                "scoring_unit": "Mỗi nhãn và mỗi track CONFIRMED chưa ghép được tính một lần.",
+                "match_score_scale": "0–1.3, điểm ghép không phải xác suất. match_confidence là khóa cũ.",
+                "tn_definition": "Nhãn NORMAL không có cảnh báo ghép được, kể cả UNKNOWN.",
                 "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
                 "generator_script": "src/evaluation/evaluate_videos.py",
                 "ground_truth_file": GROUND_TRUTH_FILE,
@@ -835,16 +630,7 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
             "configuration": run,
             "metrics_version_b_official": {
                 "description": "Phiên bản B với ROI 8 đỉnh trên clip mô phỏng thứ nhất",
-                "total_tracks": metrics_b["total_tracks"],
-                "true_positives": metrics_b["true_positives"],
-                "false_positives": metrics_b["false_positives"],
-                "false_negatives": metrics_b["false_negatives"],
-                "true_negatives": metrics_b["true_negatives"],
-                "precision": round(metrics_b["precision"], 4),
-                "precision_wilson_95_ci": [round(metrics_b["precision_wilson_95_ci"][0], 4), round(metrics_b["precision_wilson_95_ci"][1], 4)],
-                "recall": round(metrics_b["recall"], 4),
-                "recall_wilson_95_ci": [round(metrics_b["recall_wilson_95_ci"][0], 4), round(metrics_b["recall_wilson_95_ci"][1], 4)],
-                "f1_score": round(metrics_b["f1_score"], 4),
+                **export_metrics(metrics_b),
                 "false_alarms_in_sample": metrics_b["false_positives"],
                 "standee_3_v1_avg_overlap": standee_3_v1_ov_b,
                 "standee_3_v1_status": standee_3_v1_status_b,
@@ -855,26 +641,17 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
                 "estimated_inference_rate_hz": f"~{min(all_fps)/stride:.1f} - {max(all_fps)/stride:.1f} Hz",
                 "measured_tracker_mean_ms": round(float(np.mean(all_tracker_lat)), 2),
                 "measured_inferred_frame_mean_ms": round(float(np.mean(all_infer_lat)), 2),
-                "item_evaluations": metrics_b.get("item_evaluations", [])
             },
             "metrics_version_a_baseline": {
-                "description": "Phiên bản A (Trước khi mở rộng ROI - 7 đỉnh vẽ hẹp sát mép tường khiến V1_OBJ_1 bị xếp NORMAL)",
-                "total_tracks": metrics_a["total_tracks"],
-                "true_positives": metrics_a["true_positives"],
-                "false_positives": metrics_a["false_positives"],
-                "false_negatives": metrics_a["false_negatives"],
-                "true_negatives": metrics_a["true_negatives"],
-                "precision": round(metrics_a["precision"], 4),
-                "precision_wilson_95_ci": [round(metrics_a["precision_wilson_95_ci"][0], 4), round(metrics_a["precision_wilson_95_ci"][1], 4)],
-                "recall": round(metrics_a["recall"], 4),
-                "recall_wilson_95_ci": [round(metrics_a["recall_wilson_95_ci"][0], 4), round(metrics_a["recall_wilson_95_ci"][1], 4)],
-                "f1_score": round(metrics_a["f1_score"], 4),
+                "description": "Phiên bản A với ROI 7 đỉnh trên clip mô phỏng thứ nhất",
+                **export_metrics(metrics_a),
                 "standee_3_v1_avg_overlap": standee_3_v1_ov_a,
                 "standee_3_v1_status": standee_3_v1_status_a
             },
             "stability_analysis": {
                 "num_trials": 3,
                 "total_ground_truth_objects": total_objects,
+                "unmatched_alerts_across_trials": [tr["metrics"]["unmatched_confirmed_count"] for tr in trial_runs],
                 "stable_status_count": total_stable_status,
                 "classification_consistency_rate_pct": classification_consistency_pct,
                 "metric_consistency": {
@@ -882,8 +659,10 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
                     "fp_across_trials": [tr["metrics"]["false_positives"] for tr in trial_runs],
                     "fn_across_trials": [tr["metrics"]["false_negatives"] for tr in trial_runs],
                     "tn_across_trials": [tr["metrics"]["true_negatives"] for tr in trial_runs],
-                    "recall_across_trials": [round(tr["metrics"]["recall"] * 100, 2) for tr in trial_runs],
-                    "precision_across_trials": [round(tr["metrics"]["precision"] * 100, 2) for tr in trial_runs]
+                    **{key + "_across_trials": [
+                        round(tr["metrics"][key] * 100, 2) if tr["metrics"][key] is not None else None
+                        for tr in trial_runs
+                    ] for key in ("recall", "precision")}
                 },
                 "throughput_across_trials": throughput_trials,
                 "object_stability_details": stability_summary,
@@ -963,7 +742,8 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
                 mf.write(f"* **Phân tích độ trễ:** AI+Tracker Mean = {r['latency_stats']['tracker_mean_ms']:.2f} ms (p50: {r['latency_stats']['tracker_p50_ms']:.2f} ms, p95: {r['latency_stats']['tracker_p95_ms']:.2f} ms); "
                          f"Verifier Mean = {r['latency_stats']['verifier_mean_ms']:.2f} ms; "
                          f"Tổng khung hình infer = {r['latency_stats']['inferred_frame_mean_ms']:.2f} ms (Frame khởi động: {r['latency_stats']['warmup_frame_ms']} ms)\n")
-                mf.write(f"* **Kết quả:** **{r['confirmed_count']} Vi phạm (Confirmed)** | **{r['suspected_count']} Nghi vấn (Suspected)** | **{r['normal_count']} Hợp lệ (Normal)**\n\n")
+                mf.write(f"* Track theo trạng thái cao nhất — {r['confirmed_count']} CONFIRMED, "
+                         f"{r['suspected_count']} SUSPECTED, {r['normal_count']} trạng thái khác.\n\n")
 
                 mf.write("| Track ID | Số frames | Độ tin cậy TB | % Lấn chiếm TB | Kết luận Hệ thống | File ảnh Crop |\n")
                 mf.write("| :---: | :---: | :---: | :---: | :---: | :--- |\n")
@@ -975,100 +755,54 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
                     mf.write(f"| **#{tid}** | {t['total_detections']} | {avg_c*100:.1f}% | {avg_ov:.1f}% | `{st}` | `{crop_name}` |\n")
                 mf.write("\n---\n\n")
 
-            mf.write("## 3. Bảng Đối Sánh Chi Tiết Từng Đối Tượng với Ground Truth\n\n")
-            mf.write("| Video | Ground Truth ID | ByteTrack ID | Tên biển hiệu / Đối tượng | Độ tin cậy ghép nối (IoU/Conf) | Số frames | Độ tin cậy TB | % Lấn chiếm TB | Kết luận Hệ thống | Nhãn đối chiếu | Phân loại Đánh giá |\n")
-            mf.write("| :--- | :---: | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- | :---: |\n")
-
+            mf.write("## 3. Đối chiếu nhãn với track ở phiên bản B\n\n")
+            mf.write("Điểm ghép có thể đạt 1,3 do có phần thưởng 0,3 khi tâm nằm trong hộp. "
+                     "Đây là điểm xếp hạng. Dấu — ở cột track nghĩa là không ghép được.\n\n")
+            mf.write("| Clip | Mã dòng | Nhãn | Track | IoU không gian | Điểm ghép | Trạng thái | Kết quả | Giải thích |\n")
+            mf.write("|---|---|---|---:|---:|---:|---|---|---|\n")
             for item in metrics_b["item_evaluations"]:
-                v_name = "Video 1" if item["video_id"] == "video_test" else ("Video 2" if item["video_id"] == "videotesst2" else "Video 3")
-                eval_label = f"**True Positive ({item['eval_result']})**" if item["eval_result"] == "TP" else (
-                    f"**True Negative ({item['eval_result']})**" if item["eval_result"] == "TN" else (
-                        f"**False Negative ({item['eval_result']})**" if item["eval_result"] == "FN" else f"**False Positive ({item['eval_result']})**"
-                    )
-                )
-                match_col = f"IoU: {item['spatial_iou']:.2f} (Conf: {item['match_confidence']:.2f})" if item["match_method"] == "spatio_temporal_bipartite" else item["match_method"]
-                mf.write(
-                    f"| **{v_name}** | **GT #{item['expected_track_id']}** | **Track #{item['matched_track_id']}** | {item['description']} | "
-                    f"`{match_col}` | {item['total_detections']} | {item['avg_conf']*100:.1f}% | {item['avg_overlap']:.1f}% | "
-                    f"`{item['system_status']}` | {item['justification']} | {eval_label} |\n"
-                )
+                tid = item["matched_track_id"]
+                score = item["match_score"]
+                iou = item["spatial_iou"] if score is not None else "—"
+                mf.write(f"| {item['video_id']} | `{item['object_id']}` | {item['gt_label']} | "
+                         f"{tid if tid is not None else '—'} | {iou} | {score if score is not None else '—'} | "
+                         f"{item['system_status']} | **{item['eval_result']}** | {item['scoring_note']} |\n")
             mf.write("\n")
 
-            mf.write("### Giải Trình Khoa Học Về Hiệu Chuẩn Vùng ROI Video 1 (Version A vs Version B):\n")
-            map_a_v1 = {it["object_id"]: it for it in metrics_a["item_evaluations"] if it["video_id"] == "video_test"}
-            map_b_v1 = {it["object_id"]: it for it in metrics_b["item_evaluations"] if it["video_id"] == "video_test"}
-            changed_v1 = []
-            for oid, it_b in map_b_v1.items():
-                it_a = map_a_v1.get(oid)
-                if not it_a or it_a.get("eval_result") != it_b.get("eval_result"):
-                    st_a = it_a.get("system_status", "UNMATCHED") if it_a else "UNMATCHED"
-                    ev_a = it_a.get("eval_result", "N/A") if it_a else "N/A"
-                    changed_v1.append(
-                        f"`{oid}` ({it_b.get('description', '')}): `{st_a}` ({ev_a}) ở Version A -> `{it_b['system_status']}` ({it_b['eval_result']}) ở Version B"
-                    )
-            mf.write(
-                f"* **Version A (`configs/roi_video_test_version_a.json`, 7 đỉnh):** Đa giác ROI ban đầu vẽ hẹp ở mép trong, đạt Recall "
-                f"**{metrics_a['recall']*100:.2f}%** ({metrics_a['true_positives']}/{metrics_a['true_positives']+metrics_a['false_negatives']}). "
-                f"Riêng Standee #3 (`V1_OBJ_3`) ghi nhận trạng thái `{standee_3_v1_status_a}` (overlap TB {standee_3_v1_ov_a}%).\n"
-            )
-            mf.write(
-                f"* **Version B (`configs/roi_video_test.json`, 8 đỉnh chuẩn hóa):** Hiệu chuẩn lại đa giác ROI theo ranh giới vỉa hè trong clip; "
-                f"Standee #3 (`V1_OBJ_3`) đạt trạng thái `{standee_3_v1_status_b}` (overlap TB {standee_3_v1_ov_b}%), đưa Recall toàn hệ thống đạt "
-                f"**{metrics_b['recall']*100:.2f}%** ({metrics_b['true_positives']}/{metrics_b['true_positives']+metrics_b['false_negatives']}).\n"
-            )
-            if changed_v1:
-                mf.write("* **Các đối tượng thay đổi kết luận giữa Version A và Version B:** " + "; ".join(changed_v1) + ".\n")
-            mf.write("* Để bảo đảm tính minh bạch và liêm chính học thuật, đề tài công bố công khai cả hai phiên bản trong bảng tổng hợp dưới đây.\n\n")
-
-            fn_items = [it for it in metrics_b["item_evaluations"] if it["eval_result"] == "FN"]
-            fp_items = [it for it in metrics_b["item_evaluations"] if it["eval_result"] == "FP"]
-            mf.write("### Phân Tích Hiện Tượng Của Các Trường Hợp False Negative (FN) & False Positive (FP):\n")
-            if fn_items:
-                for fn_idx, fn_it in enumerate(fn_items, 1):
-                    mf.write(f"{fn_idx}. **FN — {fn_it['video_id']} / `{fn_it['object_id']}` ({fn_it['description']}):** Track `#{fn_it['matched_track_id']}`, detections={fn_it['total_detections']}, avg_conf={fn_it['avg_conf']*100:.1f}%, status=`{fn_it['system_status']}` ({fn_it['justification']}).\n")
-            else:
-                mf.write("* Không ghi nhận trường hợp False Negative nào ở cấu hình Version B.\n")
-            if fp_items:
-                for fp_idx, fp_it in enumerate(fp_items, 1):
-                    mf.write(f"* **FP #{fp_idx} — {fp_it['video_id']} / `{fp_it['object_id']}`:** {fp_it['description']} (detections={fp_it['total_detections']}, avg_conf={fp_it['avg_conf']*100:.1f}%, overlap={fp_it['avg_overlap']:.1f}%).\n")
-            mf.write("\n")
+            mf.write("### Đối chiếu hai ROI trên clip thứ nhất\n\n")
+            map_a = {it["object_id"]: it for it in metrics_a["item_evaluations"]
+                     if it["video_id"] == baseline["video_id"] and it["row_type"] == "ground_truth"}
+            for it in metrics_b["item_evaluations"]:
+                if it["video_id"] != baseline["video_id"] or it["row_type"] != "ground_truth":
+                    continue
+                before = map_a[it["object_id"]]
+                if before["eval_result"] != it["eval_result"]:
+                    mf.write(f"* `{it['object_id']}` chuyển từ {before['eval_result']} "
+                             f"({before['system_status']}) sang {it['eval_result']} ({it['system_status']}).\n")
+            mf.write("\nHai ROI dùng cùng nhãn. Đây là so sánh trong mẫu, chưa có tập kiểm tra độc lập.\n\n")
+            _write_scoring_table(mf, metrics_a, metrics_b)
 
             mf.write("---\n\n")
 
-            mf.write("## 4. Tổng Hợp Chỉ Số Hiệu Năng Toàn Hệ Thống (System-level Metrics)\n\n")
-            mf.write("| Chỉ số Đánh giá | Công thức | Version A (ROI cũ) | Version B (ROI chuẩn hóa) | Khoảng tin cậy (Wilson 95% Version B) |\n")
-            mf.write("| :--- | :---: | :---: | :---: | :--- |\n")
-            mf.write(f"| **Tổng số khung** | Tổng trên các clip | {total_frames} | {total_frames} | {duration:.1f} giây cộng dồn, không phải một luồng liên tục |\n")
-            mf.write(f"| **Số dòng đối chiếu** | TP+FP+FN+TN | {metrics_a['total_tracks']} | **{metrics_b['total_tracks']}** | Bao gồm cả cảnh báo ngoài nhãn |\n")
-            mf.write(f"| **True Positives (TP)** | Bắt đúng vi phạm | {metrics_a['true_positives']} vụ | **{metrics_b['true_positives']} vụ** | Bắt chính xác các biển lấn chiếm |\n")
-            mf.write(f"| **False Positives (FP)** | Báo sai | {metrics_a['false_positives']} vụ | **{metrics_b['false_positives']} vụ** | Không có cảnh báo sai từ người/xe |\n")
-            mf.write(f"| **False Negatives (FN)** | Bỏ sót / Chưa đạt ngưỡng | {metrics_a['false_negatives']} vụ | **{metrics_b['false_negatives']} vụ** | Giữ an toàn ở diện Nghi vấn (SUSPECTED) |\n")
-            mf.write(f"| **True Negatives (TN)** | Nhận diện đúng hợp lệ | {metrics_a['true_negatives']} biển | **{metrics_b['true_negatives']} biển** | Track #5 trong nhà, Track #8 biển gắn tường |\n")
-            mf.write(f"| **System Precision** | $\\frac{{TP}}{{TP + FP}}$ | {metrics_a['precision']*100:.2f}% | **{metrics_b['precision']*100:.2f}%** | **{metrics_b['precision_wilson_95_ci'][0]*100:.1f}% – {metrics_b['precision_wilson_95_ci'][1]*100:.1f}%** (Wilson 95% CI) |\n")
-            mf.write(f"| **System Recall** | $\\frac{{TP}}{{TP + FN}}$ | {metrics_a['recall']*100:.2f}% ({metrics_a['true_positives']}/{metrics_a['true_positives']+metrics_a['false_negatives']}) | **{metrics_b['recall']*100:.2f}%** ({metrics_b['true_positives']}/{metrics_b['true_positives']+metrics_b['false_negatives']}) | **{metrics_b['recall_wilson_95_ci'][0]*100:.1f}% – {metrics_b['recall_wilson_95_ci'][1]*100:.1f}%** (Wilson 95% CI) |\n")
-            mf.write(f"| **System F1-Score** | $2 \\cdot \\frac{{P \\cdot R}}{{P + R}}$ | {metrics_a['f1_score']*100:.2f}% | **{metrics_b['f1_score']*100:.2f}%** | Cân bằng điều hòa tối ưu |\n")
-            mf.write(f"| **Cảnh báo sai trong mẫu** | FP trên {duration:.1f} giây | {metrics_a['false_positives']} | **{metrics_b['false_positives']}** | Chưa thể ngoại suy theo giờ hoặc ngày |\n")
-            mf.write(f"| **Thông lượng Pipeline** | Throughput | {min(all_fps):.1f} – {max(all_fps):.1f} FPS | **{min(all_fps):.1f} – {max(all_fps):.1f} FPS** | Ổn định: {min(all_steady_fps):.1f} – {max(all_steady_fps):.1f} FPS |\n")
-            mf.write(f"| **Tần suất suy luận ước tính** | Thông lượng / {stride} | ~{min(all_fps)/stride:.1f} – {max(all_fps)/stride:.1f} Hz | **~{min(all_fps)/stride:.1f} – {max(all_fps)/stride:.1f} Hz** | {run['runtime']} |\n")
-            mf.write(f"| **Độ trễ suy luận AI (Latency)** | Timer đo trực tiếp (p50) | {float(np.median(all_tracker_lat)):.1f} ms | **{float(np.median(all_tracker_lat)):.1f} ms** | Trung vị các giá trị trung bình của từng video, loại trừ khung khởi động |\n\n")
-
-            mf.write("---\n\n")
-
-            mf.write("## 4.2. Đánh Giá Độ Ổn Định Qua 3 Lần Chạy Lặp Độc Lập (Stability & Reproducibility Analysis)\n\n")
+            mf.write("## 4.1. Độ lặp lại trên cùng bộ nhãn\n\n")
             mf.write("Ba lượt chạy sử dụng lại cùng bộ clip mô phỏng. Tỷ lệ nhất quán đo khả năng lặp lại trên mẫu này, không tăng số mẫu độc lập. Mã ByteTrack có thể thay đổi nên dùng đối sánh theo vị trí và thời gian.\n\n")
             mf.write("### Đối chiếu qua ba lượt chạy\n\n")
             mf.write("| Video | Đối tượng Ground Truth | Label GT | Trial 1 (ID / Status) | Trial 2 (ID / Status) | Trial 3 (ID / Status) | Kết luận Độ Ổn Định |\n")
             mf.write("| :--- | :--- | :---: | :---: | :---: | :---: | :---: |\n")
             for stab in stability_summary:
-                v_short = "Video 1" if stab["video_id"] == "video_test" else ("Video 2" if stab["video_id"] == "videotesst2" else "Video 3")
-                t1_str = f"#{stab['trial_matched_track_ids'][0]} (`{stab['trial_system_statuses'][0]}`)"
-                t2_str = f"#{stab['trial_matched_track_ids'][1]} (`{stab['trial_system_statuses'][1]}`)"
-                t3_str = f"#{stab['trial_matched_track_ids'][2]} (`{stab['trial_system_statuses'][2]}`)"
-                st_icon = "**100% Ổn định**" if stab["is_status_stable"] else "Biến thiên"
-                mf.write(f"| **{v_short}** | GT #{stab['expected_track_id']}: {stab['description']} | `{stab['gt_label']}` | {t1_str} | {t2_str} | {t3_str} | {st_icon} |\n")
-            mf.write("\n")
-            mf.write(f"* **Tỷ lệ nhất quán trạng thái qua các lượt (Classification Consistency):** **{classification_consistency_pct:.1f}% ({total_stable_status}/{total_objects} dòng đối chiếu)**\n")
-            mf.write(f"* **Tính ổn định của chỉ số đánh giá (System Metrics Consistency):** Cả 3 lần chạy đều đạt đồng nhất **{metrics_b['true_positives']} TP, {metrics_b['false_positives']} FP, {metrics_b['false_negatives']} FN, {metrics_b['true_negatives']} TN** (Recall: {metrics_b['recall']*100:.2f}%, Precision: {metrics_b['precision']*100:.2f}%).\n")
+                values = [f"{tid if tid is not None else '—'} (`{status}`)"
+                          for tid, status in zip(stab["trial_matched_track_ids"], stab["trial_system_statuses"])]
+                label = "Ổn định" if stab["is_status_stable"] else "Biến thiên"
+                mf.write(f"| {stab['video_id']} | {stab['object_id']} | {stab['gt_label']} | "
+                         + " | ".join(values) + f" | {label} |\n")
+            mf.write(f"\nTrạng thái lặp lại trên {total_stable_status}/{total_objects} nhãn "
+                     f"({classification_consistency_pct:.1f}%). UNKNOWN cũng có thể lặp lại. "
+                     "Các cảnh báo ngoài nhãn được đếm riêng ở từng lượt.\n\n")
+            for trial in trial_runs:
+                m = trial["metrics"]
+                mf.write(f"* Lượt {trial['trial']} — {m['true_positives']} TP, {m['false_positives']} FP, "
+                         f"{m['false_negatives']} FN, {m['true_negatives']} TN. "
+                         f"Có {m['unmatched_confirmed_count']} FP ngoài cặp ghép.\n")
             mf.write(f"* **Độ ổn định thông lượng xử lý:** " + ", ".join([f"Trial {tt['trial']}: {tt['fps_min']}–{tt['fps_max']} FPS (Ổn định {tt['steady_fps_min']}–{tt['steady_fps_max']} FPS)" for tt in throughput_trials]) + ".\n\n")
             mf.write("---\n\n")
 
@@ -1087,18 +821,10 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
 
             mf.write("---\n\n")
             mf.write("## 6. Quản Lý Phiên Bản ROI & Mã Băm Toàn Vẹn Dữ Liệu (SHA-256)\n\n")
-            mf.write("Để bảo đảm tính minh bạch khoa học, khả năng tái lập 100% kết quả và loại trừ hoàn toàn nguy cơ bị nghi vấn 'thao túng ROI để làm đẹp số liệu', toàn bộ các cấu hình ROI và Ground Truth đều được gắn mã băm SHA-256 tính trực tiếp từ file vật lý tại thời điểm chạy:\n\n")
-            mf.write("### Bảng Lịch Sử Hiệu Chuẩn Vùng ROI Video 1:\n")
-            mf.write("| Phiên bản | Tên file cấu hình | Số đỉnh | Mã băm toàn vẹn (SHA-256) | Thời điểm ghi nhận | Kết quả đối sánh | Ghi chú kỹ thuật |\n")
-            mf.write("| :--- | :--- | :---: | :--- | :--- | :---: | :--- |\n")
-            mf.write(f"| **Version A** | `configs/roi_video_test_version_a.json` | 7 đỉnh | `{tracked_hashes.get('configs/roi_video_test_version_a.json', '')}` | Tái dựng 11/10 (từ ghi chép 05/10) | Recall {metrics_a['recall']*100:.2f}% ({metrics_a['true_positives']}/{metrics_a['true_positives']+metrics_a['false_negatives']}) | Thử nghiệm sơ khai: vẽ hẹp sát mép tường khiến biển bạt lớn `V1_OBJ_1` bị xếp `NORMAL` -> bỏ sót (False Negative); Standee #3 vẫn đạt `{standee_3_v1_status_a}`. |\n")
-            mf.write(f"| **Version B** | `configs/roi_video_test_version_b.json` & `roi_video_test.json` | 8 đỉnh | `{tracked_hashes.get('configs/roi_video_test_version_b.json', '')}` | 2026-10-08 22:23:56 (Đóng băng) | Recall {metrics_b['recall']*100:.2f}% ({metrics_b['true_positives']}/{metrics_b['true_positives']+metrics_b['false_negatives']}) | **Bản chuẩn hóa chính thức**: theo vùng vỉa hè mô phỏng, cả `V1_OBJ_1` và Standee #3 (Overlap {standee_3_v1_ov_b}%) đều đạt `CONFIRMED` (True Positive). |\n")
-            mf.write(f"| **Version C** | `configs/roi_video_test_version_c.json` | 6 đỉnh | `{tracked_hashes.get('configs/roi_video_test_version_c.json', '')}` | 2026-10-12 14:27:30 (Thử nghiệm Web) | Overlap giảm còn 63.1% | Thử nghiệm rút gọn đỉnh trên Web Studio; đã lưu trữ độc lập và loại bỏ để đóng băng vĩnh viễn Version B. |\n\n")
-
-            mf.write("### Các file cấu hình chuẩn hóa khác:\n")
-            mf.write(f"* **ROI Video 2:** `configs/roi_videotesst2.json` (5 đỉnh) - SHA-256: `{tracked_hashes.get('configs/roi_videotesst2.json', '')}`\n")
-            mf.write(f"* **ROI Video 3:** `configs/roi_video_test3.json` (7 đỉnh) - SHA-256: `{tracked_hashes.get('configs/roi_video_test3.json', '')}`\n")
-            mf.write(f"* **Ground Truth:** `configs/video_ground_truth.json` (16 đối tượng kiểm thử) - SHA-256: `{tracked_hashes.get('configs/video_ground_truth.json', '')}`\n")
+            mf.write("Mã băm dùng đối chiếu phiên bản đầu vào của lần chạy này.\n\n")
+            for path, digest in sorted(tracked_hashes.items()):
+                if path != CATALOG and path not in {v["video_path"] for v in group}:
+                    mf.write(f"* `{path}` — `{digest}`\n")
             mf.write(f"\nDanh mục `{CATALOG}` có SHA-256 `{tracked_hashes[CATALOG]}`. Các mã băm nhận diện nội dung tệp, không chứng minh nguồn quay.\n")
             for video in group:
                 mf.write(f"* `{video['video_path']}` — `{video['sha256']}`\n")
@@ -1161,7 +887,8 @@ def run_single_video_eval_named(video_filename: str, progress_callback=None, cus
         vid_key = source["video_id"]
         gt_metrics = compute_metrics_from_ground_truth({vid_key: res}, GROUND_TRUTH_FILE)
         vid_items = [it for it in gt_metrics["item_evaluations"] if it["video_id"] == vid_key]
-        gt_eval = {"items": vid_items, **{
+        gt_eval = {"items": vid_items, "total_ground_truth_objects": gt_metrics["total_ground_truth_objects"],
+                   "evaluation_row_count": gt_metrics["evaluation_row_count"], **{
             key.lower(): sum(it["eval_result"] == key for it in vid_items)
             for key in ("TP", "FP", "FN", "TN")
         }}

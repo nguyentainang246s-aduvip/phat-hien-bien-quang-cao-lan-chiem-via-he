@@ -1,0 +1,81 @@
+DATN20224083 · Mục 09 · 13/12/2026 · Các lệnh chạy tuần tự trên bản sao, trích đầu ra kiểm tra.
+
+$ python src/evaluation/compare_settings.py --output docs/reports/muc_09_ec61cf0/sang_loc.json
+exit_code = 0
+Lượt 1/1 · default
+  TP 13 FP 2 FN 1 TN 2 · CPU 133.39062 s · {'video_test': 4, 'videotesst2': 5, 'video_test3': 6, 'videotest4': 9, 'videotest5': 5, 'videotest6': 12}
+Lượt 1/1 · skip_5
+  TP 13 FP 2 FN 1 TN 2 · CPU 83.39062 s · {'video_test': 4, 'videotesst2': 5, 'video_test3': 6, 'videotest4': 9, 'videotest5': 5, 'videotest6': 12}
+Lượt 1/1 · overlap_40
+  TP 13 FP 2 FN 1 TN 2 · CPU 145.625 s · {'video_test': 4, 'videotesst2': 5, 'video_test3': 6, 'videotest4': 9, 'videotest5': 4, 'videotest6': 12}
+Lượt 1/1 · single_scale
+  TP 13 FP 2 FN 1 TN 2 · CPU 143.09375 s · {'video_test': 4, 'videotesst2': 5, 'video_test3': 6, 'videotest4': 9, 'videotest5': 5, 'videotest6': 12}
+Lượt 1/1 · avg_50
+  TP 13 FP 2 FN 1 TN 2 · CPU 154.39062 s · {'video_test': 4, 'videotesst2': 5, 'video_test3': 6, 'videotest4': 9, 'videotest5': 5, 'videotest6': 12}
+Lượt 1/1 · skip_11
+  TP 13 FP 2 FN 1 TN 2 · CPU 59.5 s · {'video_test': 4, 'videotesst2': 5, 'video_test3': 6, 'videotest4': 9, 'videotest5': 5, 'videotest6': 12}
+Lượt 1/1 · activation_30
+  TP 13 FP 2 FN 1 TN 2 · CPU 155.1875 s · {'video_test': 4, 'videotesst2': 5, 'video_test3': 6, 'videotest4': 9, 'videotest5': 5, 'videotest6': 12}
+Lượt 1/1 · skip_3
+  TP 13 FP 2 FN 1 TN 2 · CPU 121.21875 s · {'video_test': 4, 'videotesst2': 5, 'video_test3': 6, 'videotest4': 9, 'videotest5': 5, 'videotest6': 12}
+Đã ghi docs\reports\muc_09_ec61cf0\sang_loc.json
+
+$ python src/evaluation/compare_settings.py --profiles skip_3 skip_5 skip_11 --repeats 3 --output docs/reports/muc_09_ec61cf0/lap_lai.json
+exit_code = 0
+Lượt 1/3 · default
+  TP 13 FP 2 FN 1 TN 2 · CPU 143.65625 s · {'video_test': 4, 'videotesst2': 5, 'video_test3': 6, 'videotest4': 9, 'videotest5': 5, 'videotest6': 12}
+Lượt 1/3 · skip_3
+  TP 13 FP 2 FN 1 TN 2 · CPU 123.90625 s · {'video_test': 4, 'videotesst2': 5, 'video_test3': 6, 'videotest4': 9, 'videotest5': 5, 'videotest6': 12}
+Lượt 1/3 · skip_5
+  TP 13 FP 2 FN 1 TN 2 · CPU 89.15625 s · {'video_test': 4, 'videotesst2': 5, 'video_test3': 6, 'videotest4': 9, 'videotest5': 5, 'videotest6': 12}
+Lượt 1/3 · skip_11
+  TP 13 FP 2 FN 1 TN 2 · CPU 59.125 s · {'video_test': 4, 'videotesst2': 5, 'video_test3': 6, 'videotest4': 9, 'videotest5': 5, 'videotest6': 12}
+Lượt 2/3 · skip_11
+  TP 13 FP 2 FN 1 TN 2 · CPU 60.625 s · {'video_test': 4, 'videotesst2': 5, 'video_test3': 6, 'videotest4': 9, 'videotest5': 5, 'videotest6': 12}
+Lượt 2/3 · skip_5
+  TP 13 FP 2 FN 1 TN 2 · CPU 87.14062 s · {'video_test': 4, 'videotesst2': 5, 'video_test3': 6, 'videotest4': 9, 'videotest5': 5, 'videotest6': 12}
+Lượt 2/3 · skip_3
+  TP 13 FP 2 FN 1 TN 2 · CPU 121.5625 s · {'video_test': 4, 'videotesst2': 5, 'video_test3': 6, 'videotest4': 9, 'videotest5': 5, 'videotest6': 12}
+Lượt 2/3 · default
+  TP 13 FP 2 FN 1 TN 2 · CPU 155.09375 s · {'video_test': 4, 'videotesst2': 5, 'video_test3': 6, 'videotest4': 9, 'videotest5': 5, 'videotest6': 12}
+Lượt 3/3 · default
+  TP 13 FP 2 FN 1 TN 2 · CPU 152.17188 s · {'video_test': 4, 'videotesst2': 5, 'video_test3': 6, 'videotest4': 9, 'videotest5': 5, 'videotest6': 12}
+Lượt 3/3 · skip_3
+  TP 13 FP 2 FN 1 TN 2 · CPU 121.3125 s · {'video_test': 4, 'videotesst2': 5, 'video_test3': 6, 'videotest4': 9, 'videotest5': 5, 'videotest6': 12}
+Lượt 3/3 · skip_5
+  TP 13 FP 2 FN 1 TN 2 · CPU 97.875 s · {'video_test': 4, 'videotesst2': 5, 'video_test3': 6, 'videotest4': 9, 'videotest5': 5, 'videotest6': 12}
+Lượt 3/3 · skip_11
+  TP 13 FP 2 FN 1 TN 2 · CPU 60.54688 s · {'video_test': 4, 'videotesst2': 5, 'video_test3': 6, 'videotest4': 9, 'videotest5': 5, 'videotest6': 12}
+Đã ghi docs\reports\muc_09_ec61cf0\lap_lai.json
+
+$ python -m pytest tests/test_compare_settings.py -v --tb=short -p no:cacheprovider -rs
+exit_code = 0
+18 passed in 4.26s
+
+$ python -m pytest tests/ -v --tb=short -p no:cacheprovider -rs
+exit_code = 0
+215 passed in 45.45s
+
+$ python main.py --mode monitor --source data/videos/videotesst2.mp4 --config configs/roi_videotesst2.json --onnx --imgsz 640 --skip-frames 3 --sync-fps --headless --db artifacts/demo09.db --evidence-dir artifacts/demo09_evidence
+exit_code = 0
+SQLite tạm có 5 bản ghi chờ duyệt. 15 ảnh tồn tại. Kiểm tra lại 5/5 SHA-256 của ảnh hồ sơ thành công.
+
+Ca kiểm thử mới
+tests/test_compare_settings.py::test_profiles_never_mutate_base_or_relax_observation_rule[default] PASSED [  5%]
+tests/test_compare_settings.py::test_profiles_never_mutate_base_or_relax_observation_rule[skip_5] PASSED [ 11%]
+tests/test_compare_settings.py::test_profiles_never_mutate_base_or_relax_observation_rule[overlap_40] PASSED [ 16%]
+tests/test_compare_settings.py::test_profiles_never_mutate_base_or_relax_observation_rule[single_scale] PASSED [ 22%]
+tests/test_compare_settings.py::test_profiles_never_mutate_base_or_relax_observation_rule[avg_50] PASSED [ 27%]
+tests/test_compare_settings.py::test_profiles_never_mutate_base_or_relax_observation_rule[skip_11] PASSED [ 33%]
+tests/test_compare_settings.py::test_profiles_never_mutate_base_or_relax_observation_rule[activation_30] PASSED [ 38%]
+tests/test_compare_settings.py::test_profiles_never_mutate_base_or_relax_observation_rule[skip_3] PASSED [ 44%]
+tests/test_compare_settings.py::test_one_to_one_location_matching_ignores_track_numbers_and_order PASSED [ 50%]
+tests/test_compare_settings.py::test_same_count_can_hide_lost_and_added_locations PASSED [ 55%]
+tests/test_compare_settings.py::test_empty_alert_sets[before0-after0] PASSED [ 61%]
+tests/test_compare_settings.py::test_empty_alert_sets[before1-after1] PASSED [ 66%]
+tests/test_compare_settings.py::test_empty_alert_sets[before2-after2] PASSED [ 72%]
+tests/test_compare_settings.py::test_costs_are_weighted_by_total_video_duration_and_wall_time PASSED [ 77%]
+tests/test_compare_settings.py::test_only_labeled_clips_are_scored_and_stress_alerts_are_retained PASSED [ 83%]
+tests/test_compare_settings.py::test_incomplete_or_silent_fallback_is_rejected PASSED [ 88%]
+tests/test_compare_settings.py::test_output_must_be_new_json PASSED      [ 94%]
+tests/test_compare_settings.py::test_no_crop_mode_measures_exact_frame_and_inference_counts PASSED [100%]

@@ -33,7 +33,7 @@
 
 ## 4. Phần cứng thiết bị biên đích (Raspberry Pi 4) — `[CHƯA ĐO TRỰC TIẾP]`
 
-- **Hiện trạng:** Toàn bộ số liệu tốc độ hiện có trong dự án (ONNX Runtime CPU `51.8 – 54.1 FPS`, steady-state `55.8 – 58.4 FPS` với `frame_skip = 2` trên 3 clip mô phỏng có nhãn, và `22.7 FPS` / E2E Latency `44.04 ms` khi chạy `frame_skip = 0` trong `benchmark.py`) được **đo trực tiếp trên CPU laptop phát triển (`Intel Core i5-10300H`)**.
+- **Hiện trạng:** Các số liệu tốc độ lịch sử nêu ở đây (ONNX Runtime CPU `51.8 – 54.1 FPS`, steady-state `55.8 – 58.4 FPS` với `frame_skip = 2` trên 3 clip mô phỏng có nhãn, và `22.7 FPS` / E2E Latency `44.04 ms` khi chạy `frame_skip = 0` trong `benchmark.py`) được **đo trực tiếp trên CPU laptop phát triển (`Intel Core i5-10300H`)**.
 - **Giới hạn:** Thiết bị biên mục tiêu là **Raspberry Pi 4** hiện **chưa có phần cứng thật để đo trực tiếp** FPS, mức chiếm dụng RAM và nhiệt độ dưới tải ghi ảnh + SQLite WAL liên tục 24/7. Mọi cấu hình chạy biên (như `--skip-frames 11`, `--onnx`) là cấu hình thiết kế sơ bộ dựa trên độ phức tạp mô hình thấp của YOLO26n (`2.38M` tham số sau fuse, `5.3 GFLOPs`).
 
 ---
@@ -42,8 +42,10 @@
 
 1. **Quy mô tập video kiểm thử hệ thống còn nhỏ:**
    - Đánh giá đầu-cuối (`src/evaluation/evaluate_videos.py`) hiện chạy trên **3 video mô phỏng góc nhìn CCTV tạo bằng AI từ ảnh** (`720 frames`, tổng thời lượng `30.0 giây`, `16` đối tượng trong `configs/video_ground_truth.json` gồm `14 VIOLATION` và `2 NORMAL`). Ba clip AI khác chỉ dùng thử tải. Chưa có dữ liệu quay thực địa để đo tỷ lệ báo sai theo camera/ngày. Xem [nguồn video](nguon_video.md).
-   - Với cỡ mẫu nhỏ, khoảng tin cậy Wilson 95% của System Precision và System Recall còn rộng (~`±15–20%`), và chỉ có `2` mẫu âm (`NORMAL`) nên chưa đủ để ngoại suy tỷ lệ báo động giả theo giờ (`FA/hour`) cho điều kiện mưa đêm, ngược sáng hoặc sương mù.
-   - Trường hợp `V2_OBJ_8` xuất hiện ở cuối `videotesst2.mp4` (`7.29s – 9.92s`, tức `2.63s < 3.0s confirm_seconds`) chịu hiệu ứng cắt cụt cuối đoạn video (right-censoring).
+   - Wilson 95% tham khảo cho Precision là 62,12%–96,26% và Recall là 68,53%–98,73%. Các đối tượng trong cùng clip có thể phụ thuộc nhau. Với hai nhãn NORMAL, không thể ước lượng đáng tin cậy tỷ lệ báo sai ngoài đường.
+   - `V2_OBJ_8` có khoảng nhãn 7,29–9,92 giây, ngắn hơn ngưỡng 3 giây. Hộp nằm hoàn toàn trong hộp `V2_OBJ_2`. Chưa đủ bằng chứng quy nguyên nhân cho cắt cụt cuối clip. Giữ FN trong kết quả chính.
+   - `V3_OBJ_14` không có track ghép được. TN ở đây có nghĩa không có cảnh báo ghép với nhãn NORMAL. Chưa chứng minh mô hình đã nhận diện và phân biệt được biển hợp lệ.
+   - Hai cảnh báo ngoài cặp ghép là FP theo quy tắc chấm. Độ đầy đủ của nhãn cần được xem lại. Xem [mục 08](../reports/muc_08_ec61cf0/bao_cao.md).
 2. **Khoảng cách miền dữ liệu huấn luyện (Dataset Domain Shift):**
    - Bộ dữ liệu `v13_clean` gồm **2.674 ảnh** (`2.140 train`, `267 valid`, `267 test`, `8.097` nhãn `bien-quang-cao`) đã được kiểm tra không rò rỉ theo gốc tên ảnh (base stem), nhưng vẫn có tỷ lệ đáng kể ảnh tăng cường/tổng hợp bên cạnh ảnh đường phố thực. Khi triển khai sang các địa bàn có kiểu biển hiệu hoặc cảm biến camera đêm khác biệt, cần thu thập bổ sung dữ liệu thực địa để tinh chỉnh (fine-tune).
 3. **Độ nhạy với hiệu chuẩn vùng ROI & xê dịch góc máy:**
