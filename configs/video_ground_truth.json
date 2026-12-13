@@ -1,37 +1,45 @@
 {
   "metadata": {
-    "title": "Bảng gán nhãn Ground Truth thực nghiệm trên 3 Video CCTV thực tế",
+    "title": "Nhãn đối chiếu cho ba video mô phỏng góc nhìn CCTV tạo bằng AI",
     "annotator": "Nguyễn Đức Tài Năng (Tác giả đề tài ĐATN)",
     "annotation_date": "2026-10-08",
     "last_reviewed": "2026-11-03",
-    "methodology": "Gán nhãn độc lập dựa trên quan sát mắt thường tại khung hình trung tâm (Keyframe t=5.0s), xác định vị trí tiếp xúc của chân đế với mặt đất và mức độ lấn chiếm lối đi bộ. Tọa độ approx_box_xyxy là ước lượng không gian thực tế của vật thể. Thuật toán đánh giá đối sánh Spatio-Temporal Bipartite Matching (Hungarian) tự động tìm ghép cặp tối ưu bằng Median IoU và khoảng cách tâm mà không phụ thuộc vào thứ tự ID của tracker.",
-    "ground_truth_protocol": "Các đối tượng mang mã định danh duy nhất (object_id từ V1_OBJ_1 đến V3_OBJ_14). Trường expected_track_id chỉ mang tính chất ghi chú tham chiếu trực quan ban đầu, hệ thống đánh giá hoàn toàn tự động đối sánh không gian - thời gian khách quan.",
-    "legal_basis": "Nghị định 168/2024/NĐ-CP Điều 12 (Quy định xử phạt hành vi đặt, treo biển hiệu, biển quảng cáo trên lòng đường, hè phố)"
+    "methodology": "Gán nhãn độc lập dựa trên quan sát mắt thường tại khung hình trung tâm (Keyframe t=5.0s), xác định vị trí tiếp xúc của chân đế với mặt đất và mức độ lấn chiếm lối đi bộ. Tọa độ approx_box_xyxy là ước lượng vị trí vật thể trong ảnh mô phỏng. Thuật toán đánh giá đối sánh Spatio-Temporal Bipartite Matching (Hungarian) tự động tìm ghép cặp tối ưu bằng Median IoU và khoảng cách tâm mà không phụ thuộc vào thứ tự ID của tracker.",
+    "ground_truth_protocol": "Mỗi đối tượng có object_id riêng. expected_track_id chỉ dùng tham khảo. Đối sánh dựa trên không gian và thời gian của đối tượng trong clip.",
+    "legal_basis": "Nghị định 168/2024/NĐ-CP Điều 12 (Quy định xử phạt hành vi đặt, treo biển hiệu, biển quảng cáo trên lòng đường, hè phố)",
+    "source_type": "AI_GENERATED",
+    "purpose": "labeled_evaluation",
+    "field_recording": false,
+    "catalog_file": "configs/video_catalog.json",
+    "provenance_reviewed": "2026-12-13"
   },
   "video_sources": {
     "video_test": {
       "path": "data/videos/video test.mp4",
-      "location": "Phố Huế / Hàng Bài, Hoàn Kiếm, Hà Nội",
-      "camera_angle": "Camera góc ngang hướng về vỉa hè thương mại",
+      "location": null,
+      "camera_angle": "Mô phỏng góc ngang hướng về vỉa hè thương mại",
       "fps": 24.0,
       "duration_sec": 10.0,
-      "total_frames": 240
+      "total_frames": 240,
+      "source_type": "AI_GENERATED"
     },
     "videotesst2": {
       "path": "data/videos/videotesst2.mp4",
-      "location": "Phố Bạch Mai, Hai Bà Trưng, Hà Nội",
-      "camera_angle": "Camera góc nghiêng 45 độ hướng vỉa hè và cửa hàng",
+      "location": null,
+      "camera_angle": "Mô phỏng góc nghiêng 45 độ hướng vỉa hè và cửa hàng",
       "fps": 24.0,
       "duration_sec": 10.0,
-      "total_frames": 240
+      "total_frames": 240,
+      "source_type": "AI_GENERATED"
     },
     "video_test3": {
       "path": "data/videos/video test3.mp4",
-      "location": "Phố Trần Đại Nghĩa, Hai Bà Trưng, Hà Nội",
-      "camera_angle": "Camera góc cao nhìn xuống vỉa hè trước cửa hàng",
+      "location": null,
+      "camera_angle": "Mô phỏng góc cao nhìn xuống vỉa hè trước cửa hàng",
       "fps": 24.0,
       "duration_sec": 10.0,
-      "total_frames": 240
+      "total_frames": 240,
+      "source_type": "AI_GENERATED"
     }
   },
   "ground_truth_items": [
@@ -89,7 +97,7 @@
     {
       "video_id": "videotesst2",
       "object_id": "V2_OBJ_1",
-      "description": "Biển hộp đèn lớn cắm chân vỉa hè phố Bạch Mai",
+      "description": "Biển hộp đèn lớn cắm chân vỉa hè",
       "expected_track_id": 1,
       "approx_box_xyxy": [756, 254, 885, 525],
       "appearance_time_range_sec": [0.0, 10.0],
@@ -140,7 +148,7 @@
     {
       "video_id": "video_test3",
       "object_id": "V3_OBJ_1",
-      "description": "Biển quảng cáo cỡ lớn trước cửa hàng phố Trần Đại Nghĩa",
+      "description": "Biển quảng cáo cỡ lớn trước cửa hàng",
       "expected_track_id": 1,
       "approx_box_xyxy": [573, 456, 705, 647],
       "appearance_time_range_sec": [0.0, 10.0],

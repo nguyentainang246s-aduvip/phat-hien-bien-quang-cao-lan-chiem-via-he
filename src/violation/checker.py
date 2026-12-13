@@ -7,8 +7,10 @@ TASK: 18 - Xây dựng Module Quyết định Vi phạm Lai (Hybrid Violation Ch
 """
 
 import time
-import cv2
-import numpy as np
+if __package__ == "src.violation":
+    from ..roi.geometry import ground_contact, normalized_box, region
+else:
+    from roi.geometry import ground_contact, normalized_box, region
 import shapely.geometry as sg
 
 
@@ -49,74 +51,42 @@ class ViolationChecker:
                       "status_text": str
                   }
         """
-        if not polygon_points or len(polygon_points) < 3:
+        bounds = normalized_box(box)
+        roi = region(polygon_points)
+        if bounds is None or roi is None:
             return {
                 "is_violation": False,
                 "overlap_ratio": 0.0,
                 "overlap_pct": 0.0,
                 "base_point": (0, 0),
                 "is_base_inside": False,
-                "status_text": "CHƯA CÓ VÙNG VỈA HÈ"
+                "status_text": "HỘP KHÔNG HỢP LỆ" if bounds is None else "CHƯA CÓ VÙNG VỈA HÈ HỢP LỆ"
             }
 
-        # Chuẩn hóa tọa độ Bounding Box (chống đảo ngược x1>x2 hoặc y1>y2)
-        bx1, by1, bx2, by2 = float(box[0]), float(box[1]), float(box[2]), float(box[3])
-        x1, x2 = min(bx1, bx2), max(bx1, bx2)
-        y1, y2 = min(by1, by2), max(by1, by2)
-        
-        # ---------------------------------------------------------------------
-        # ĐIỀU KIỆN 1: TỌA ĐỘ CHÂN TIẾP ĐẤT (3-POINT GROUND CONTACT POINT)
-        # ---------------------------------------------------------------------
-        # Kiểm tra 3 điểm tiếp xúc mặt đất: Chân trái (x1, y2), Giữa, Chân phải (x2, y2)
-        pt_left = (int(x1), int(y2))
-        pt_center = (int((x1 + x2) / 2), int(y2))
-        pt_right = (int(x2), int(y2))
-        base_point = pt_center
+        sidewalk_poly, contour = roi
+        points, inside = ground_contact(bounds, contour, self.base_margin)
+        pt_left, pt_center, pt_right = [(int(x), int(y)) for x, y in points]
+        left_inside, center_inside, right_inside = inside
+        is_base_inside = any(inside)
 
-        pts_array = np.array(polygon_points, dtype=np.int32)
-        # Dung sai tiếp đất: cho phép lệch tối đa self.base_margin px (do click mép màn hình)
-        left_inside = cv2.pointPolygonTest(pts_array, pt_left, measureDist=True) >= -self.base_margin
-        center_inside = cv2.pointPolygonTest(pts_array, pt_center, measureDist=True) >= -self.base_margin
-        right_inside = cv2.pointPolygonTest(pts_array, pt_right, measureDist=True) >= -self.base_margin
-
-        # Thỏa mãn nếu BẤT KỲ điểm nào trong 3 điểm (Chân trái / Giữa / Chân phải) tiếp đất trên vỉa hè
-        is_base_inside = bool(left_inside or center_inside or right_inside)
-
-        # ---------------------------------------------------------------------
-        # ĐIỀU KIỆN 2: TỶ LỆ DIỆN TÍCH GIAO NHAU (OVERLAP RATIO VỚI SHAPELY)
-        # ---------------------------------------------------------------------
-        overlap_ratio = 0.0
         try:
-            box_poly = sg.box(x1, y1, x2, y2)
-            sidewalk_poly = sg.Polygon(polygon_points)
-            
-            # Sửa lỗi đa giác tự cắt nếu có
-            if not sidewalk_poly.is_valid:
-                sidewalk_poly = sidewalk_poly.buffer(0)
-
-            if box_poly.area > 0 and sidewalk_poly.is_valid and not sidewalk_poly.is_empty:
-                intersection = sidewalk_poly.intersection(box_poly)
-                # Mẫu số là diện tích BOUNDING BOX (không phải IoU, không phải ROI area).
-                overlap_ratio = float(intersection.area / box_poly.area)
+            box_poly = sg.box(*bounds)
+            # Mẫu số là diện tích hộp. Kiểm tra từng ROI riêng, không cộng chồng.
+            overlap_ratio = float(sidewalk_poly.intersection(box_poly).area / box_poly.area)
         except Exception as e_geom:
             overlap_ratio = 0.0
             if not hasattr(self, '_last_geom_warn') or (time.time() - getattr(self, '_last_geom_warn', 0) > 10.0):
                 print(f"[CẢNH BÁO HÌNH HỌC] Lỗi tính diện tích giao cắt Shapely: {e_geom}")
                 self._last_geom_warn = time.time()
 
-        # ---------------------------------------------------------------------
-        # RA QUYẾT ĐỊNH (DECISION RULE)
-        # ---------------------------------------------------------------------
-        if self.ground_contact_rule:
-            is_violation = (is_base_inside and overlap_ratio >= self.threshold)
-        else:
-            is_violation = (overlap_ratio >= self.threshold)
+        # Dù người dùng đặt threshold=0, chỉ chạm biên vẫn chưa lấn diện tích.
+        is_violation = (overlap_ratio > 0 and overlap_ratio >= self.threshold
+                        and (is_base_inside or not self.ground_contact_rule))
 
-        
         overlap_pct = round(overlap_ratio * 100, 1)
         if is_violation:
             status_text = f"VI PHAM LAN CHIEM ({overlap_pct}%)"
-        elif is_base_inside and overlap_ratio < self.threshold:
+        elif is_base_inside:
             status_text = f"CHAM MEP VIA HE ({overlap_pct}%)"
         else:
             status_text = f"HOP LE (NGOAI VIA HE)"
@@ -125,7 +95,7 @@ class ViolationChecker:
             "is_violation": is_violation,
             "overlap_ratio": round(overlap_ratio, 3),
             "overlap_pct": overlap_pct,
-            "base_point": base_point,
+            "base_point": pt_center,
             "base_points": {
                 "left": pt_left,
                 "center": pt_center,

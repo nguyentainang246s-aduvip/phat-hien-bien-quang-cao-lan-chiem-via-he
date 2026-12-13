@@ -215,7 +215,7 @@ p_reasons.add_run("Bốn căn cứ khoa học và thực nghiệm then chốt d�
 reasons_list = [
     ("Độ phức tạp tính toán (GFLOPs) thấp nhất vượt trội: ", "YOLO26n chỉ tiêu tốn 5.89 GFLOPs tại 640x640 (giảm 32.7% so với YOLOv8n 8.75 GFLOPs, giảm 9.4% so với YOLO11n 6.50 GFLOPs và giảm 21.0% so với YOLO12n 7.46 GFLOPs). Ở kích thước 960x960, YOLO26n chỉ tốn 12.30 GFLOPs so với gần 20 GFLOPs của v8n (19.69B) và v12n (19.55B) [ĐỌC TỪ ARTIFACT]. Với trần năng lực tính toán FP32 hạn hẹp khoảng 15–20 GFLOPS của chip Cortex-A72 trên Raspberry Pi 4, mức 5.89 GFLOPs là cơ sở khả thi nhất để hệ thống không bị tràn bộ đệm frame [SUY LUẬN]."),
     ("Chỉ số huấn luyện tổng hợp (Best Fitness) cao nhất: ", "Trong quá trình huấn luyện Colab có đối chứng (seed=42), YOLO26n đạt điểm Fitness tối ưu 0.65240 (epoch 57), vượt qua YOLO11n (0.65162), YOLO12n (0.65065) và YOLOv8n (0.64976) [ĐỌC TỪ ARTIFACT]. mAP50 đo độc lập trên tập valid đạt 85.38% (@640) và 88.05% (@960) [ĐO TRỰC TIẾP TRÊN LAPTOP CPU]."),
-    ("Tốc độ suy luận CPU và bám vết Video thực tế nhanh nhất: ", "Đo lường trực tiếp trên CPU Laptop cho thấy YOLO26n đạt độ trễ trung bình 50.70 ms (19.72 FPS thuần) tại 640x640, nhanh hơn đáng kể so với YOLOv8n (59.58 ms / 16.78 FPS) và YOLO12n (73.43 ms / 13.62 FPS). Trong bài test tích hợp ByteTrack hoàn chỉnh trên video CCTV thực tế videotesst2.mp4 (240 frames), YOLO26n đạt thông lượng ổn định cao nhất 40.4 Steady FPS với tổng thời gian xử lý chỉ 6.31 giây [ĐO TRỰC TIẾP TRÊN LAPTOP CPU]."),
+    ("Tốc độ suy luận CPU và bám vết video mô phỏng AI nhanh nhất: ", "Đo lường trực tiếp trên CPU Laptop cho thấy YOLO26n đạt độ trễ trung bình 50.70 ms (19.72 FPS thuần) tại 640x640, nhanh hơn đáng kể so với YOLOv8n (59.58 ms / 16.78 FPS) và YOLO12n (73.43 ms / 13.62 FPS). Trong bài test tích hợp ByteTrack hoàn chỉnh trên clip mô phỏng AI videotesst2.mp4 (240 frames), YOLO26n đạt thông lượng ổn định cao nhất 40.4 Steady FPS với tổng thời gian xử lý chỉ 6.31 giây [ĐO TRỰC TIẾP TRÊN LAPTOP CPU]."),
     ("Kiến trúc Head loại bỏ DFL – Tối ưu hóa đặc biệt cho CPU Edge: ", "Khác với YOLOv8/11/12 vẫn duy trì Distribution Focal Loss (DFL) với 16 bins hồi quy cho mỗi biên tọa độ đòi hỏi chi phí giải tích Softmax lớn ở đầu ra, YOLO26n loại bỏ hoàn toàn DFL, dự đoán trực tiếp tọa độ hộp. Điều này giúp giảm thiểu hàng triệu phép tính dấu phẩy động ở tầng hậu xử lý CPU [TRA CỨU NGOÀI].")
 ]
 
@@ -250,7 +250,7 @@ p_sec2.add_run(", module theo dõi ")
 p_sec2.add_run("tracking/tracker.py").font.bold = True
 p_sec2.add_run(", cấu hình bám vết ")
 p_sec2.add_run("configs/bytetrack_custom.yaml").font.bold = True
-p_sec2.add_run(" và tập dữ liệu gán nhãn thực địa ")
+p_sec2.add_run(" và tập video mô phỏng AI có nhãn ")
 p_sec2.add_run("configs/video_ground_truth.json").font.bold = True
 p_sec2.add_run(", toàn bộ các ràng buộc nghiệp vụ và kỹ thuật đã được đóng băng xác minh như sau:\n")
 

@@ -42,7 +42,7 @@ Hệ thống được kiểm thử và đánh giá hiệu năng thực tế trê
 > **Nhận xét chuyên môn:** 
 > - Module **AI YOLO26n + ByteTrack** chiếm tỷ trọng tải tính toán lớn nhất (79.4%).
 > - Thuật toán phán quyết hình học và bộ lọc thời gian do tác giả thiết kế hoạt động cực kỳ nhẹ (3.64 ms, chiếm < 5% tổng độ trễ), hầu như không làm giảm hiệu năng chung của hệ thống.
-> - Tốc độ đạt **22.7 FPS** khẳng định hệ thống hoàn toàn vận hành mượt mà trên camera CCTV thực tế mà không gây trễ luồng (Zero Latency Accumulation).
+> - **22.7 FPS** là số đo trên clip mô phỏng bằng AI ở cấu hình trên. Chưa đánh giá trễ tích lũy trên luồng camera trực tiếp hoặc tốc độ trên Pi 4.
 
 ---
 

@@ -15,6 +15,11 @@ import time
 from collections import deque
 from .motion_filter import MotionFilter
 
+if __package__ == "src.tracking":
+    from ..incident import same_sign_box
+else:
+    from incident import same_sign_box
+
 
 class TrackState:
     """Các trạng thái vòng đời của một vật thể biển hiệu được theo dõi."""
@@ -139,6 +144,9 @@ class TemporalVerifier:
 
     @staticmethod
     def _clear_candidate(record):
+        record.pop("pending_alert", None)
+        record.pop("retry_after", None)
+        record.pop("retry_delay", None)
         record["viol_confs"].clear()
         record["valid_steps"].clear()
         record.update(count=0, observed_seconds=0.0, last_viol_timestamp=None,
@@ -168,6 +176,37 @@ class TemporalVerifier:
     # public API
     # ------------------------------------------------------------------
 
+    def _in_cooldown(self, location, locations):
+        for old in locations:
+            if location["time"] - old["time"] >= self.cooldown_seconds:
+                continue
+            if not same_sign_box(location["box"], old["box"]):
+                continue
+            radius = self.spatial_cooldown_radius
+            if self.adaptive_spatial_cooldown:
+                width = max(location["width"], old["width"])
+                radius = max(self.min_spatial_cooldown_radius,
+                             min(radius, self.spatial_cooldown_width_ratio * width))
+            if math.hypot(location["cx"] - old["cx"], location["cy"] - old["cy"]) <= radius:
+                return True
+        return False
+
+    def finish_alert(self, track_id, delivered):
+        """Kết thúc một yêu cầu lưu đồng bộ trước khung tiếp theo. Lỗi không tiêu hao cooldown."""
+        rec = self.track_records.get(track_id)
+        if rec is None or "pending_alert" not in rec:
+            return
+        location = rec.pop("pending_alert")
+        if not delivered:
+            # Giãn lần thử theo thời gian nguồn. Chỉ một quan sát CONFIRMED mới được thử lại.
+            delay = min(8.0, rec.get("retry_delay", 0.5) * 2)
+            rec.update(retry_delay=delay, retry_after=location["time"] + delay)
+            return
+        rec.pop("retry_delay", None)
+        rec.pop("retry_after", None)
+        rec.update(alerted=True, last_alert_time=location["time"])
+        self.confirmed_locations.append(location)
+
     def process_frame(
         self,
         tracked_objects: list,
@@ -175,6 +214,7 @@ class TemporalVerifier:
         polygons: list,
         current_timestamp: float = None,
         precomputed_spatial: list = None,
+        defer_alerts: bool = False,
     ) -> list:
         """
         Phân tích chuỗi thời gian cho danh sách đối tượng trong khung hình hiện tại.
@@ -185,6 +225,7 @@ class TemporalVerifier:
             polygons:            Danh sách đa giác vỉa hè (Multi-ROI)
             current_timestamp:   Mốc nhận ảnh hoặc thời gian video, mặc định dùng đồng hồ đơn điệu.
             precomputed_spatial: Kết quả spatial đã tính trước (tránh tính 2 lần trong benchmark)
+            defer_alerts: Chờ finish_alert khi lưu. Đánh giá chỉ đếm cảnh báo nên chốt ngay.
         """
         if current_timestamp is None:
             current_timestamp = time.monotonic()
@@ -196,6 +237,11 @@ class TemporalVerifier:
             self.current_frame_index += 1
             self._last_time = current_timestamp
 
+        self.confirmed_locations = [
+            loc for loc in self.confirmed_locations
+            if current_timestamp - loc["time"] < self.cooldown_seconds
+        ]
+        reserved = []
         for tid, rec in self.track_records.items():
             last = rec["last_viol_timestamp"]
             if last is not None and current_timestamp - last > self.max_observation_gap_seconds:
@@ -336,41 +382,20 @@ class TemporalVerifier:
                             record["status"] = TrackState.CONFIRMED
                             suspect_reason = ""
 
-                        # Khử trùng lặp cảnh báo (Deduplication) với bán kính thích ứng kích thước hộp
-                        if record["status"] == TrackState.CONFIRMED:
-                            if not record.get("alerted", False):
-                                box_w = max(1.0, float(box[2] - box[0]))
-                                is_spatially_cooldown = False
-                                for c in self.confirmed_locations:
-                                    if (current_timestamp - c["time"]) >= self.cooldown_seconds:
-                                        continue
-                                    if self.adaptive_spatial_cooldown:
-                                        ref_w = max(box_w, float(c.get("width", box_w)))
-                                        eff_rad = max(
-                                            self.min_spatial_cooldown_radius,
-                                            min(self.spatial_cooldown_radius, self.spatial_cooldown_width_ratio * ref_w),
-                                        )
-                                    else:
-                                        eff_rad = self.spatial_cooldown_radius
-                                    if ((cx - c["cx"]) ** 2 + (cy - c["cy"]) ** 2) ** 0.5 <= eff_rad:
-                                        is_spatially_cooldown = True
-                                        break
-                                if not is_spatially_cooldown:
-                                    is_new_alert = True
-                                    record["alerted"] = True
-                                    record["last_alert_time"] = current_timestamp
-                                    self.confirmed_locations.append({
-                                        "cx": cx,
-                                        "cy": cy,
-                                        "width": box_w,
-                                        "time": current_timestamp,
-                                        "track_id": track_id,
-                                    })
-                                    # Dọn dẹp mốc cũ
-                                    self.confirmed_locations = [
-                                        c for c in self.confirmed_locations
-                                        if (current_timestamp - c["time"]) <= self.cooldown_seconds * 2
-                                    ]
+                        if (record["status"] == TrackState.CONFIRMED and not record["alerted"]
+                                and current_timestamp >= record.get("retry_after", current_timestamp)):
+                            location = {
+                                "cx": cx, "cy": cy, "width": box[2] - box[0], "box": tuple(box),
+                                "time": current_timestamp, "track_id": track_id,
+                            }
+                            if (not self._in_cooldown(location, self.confirmed_locations)
+                                    and not self._in_cooldown(location, reserved)):
+                                record["pending_alert"] = location
+                                is_new_alert = True
+                                if defer_alerts:
+                                    reserved.append(location)
+                                else:
+                                    self.finish_alert(track_id, delivered=True)
                     else:
                         record["status"] = TrackState.SUSPECTED
                         if self.confirm_seconds > 0 and record["observed_seconds"] >= self.confirm_seconds:

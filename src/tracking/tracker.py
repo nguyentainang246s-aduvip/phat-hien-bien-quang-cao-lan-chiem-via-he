@@ -13,8 +13,13 @@ TASK: 21 - Module tracking/tracker.py tích hợp ByteTrack & Bộ giải pháp 
 import os
 import cv2
 import math
-import numpy as np
 from ultralytics import YOLO
+
+if __package__ == "src.tracking":
+    from ..roi.geometry import normalized_box, touches_any_region
+else:
+    from roi.geometry import normalized_box, touches_any_region
+from .session_bytetrack import start_session_tracker
 
 
 class ObjectTracker:
@@ -53,6 +58,7 @@ class ObjectTracker:
         confirm_imgsz: int = 960,
         multiscale_interval: int = 16,
         multiscale_low_conf: float = 0.42,
+        base_margin: float = 15.0,
     ):
         self.model_path = model_path
         self.conf_threshold = conf_threshold
@@ -62,7 +68,8 @@ class ObjectTracker:
         self.spatial_adaptive = spatial_adaptive
         self.conf_inside_roi = conf_inside_roi
         self.conf_outside_roi = conf_outside_roi
-        self.roi_polygons = roi_polygons or []
+        self.base_margin = base_margin
+        self.set_roi_polygons(roi_polygons)
 
         # Cơ chế chống chớp tắt & hàn gắn ID
         self.enable_coasting = enable_coasting
@@ -87,7 +94,8 @@ class ObjectTracker:
         self.last_infer_imgsz = imgsz
 
         # Bộ nhớ theo dõi biển hiệu tĩnh:
-        # canonical_id -> { "box": tuple, "conf": float, "class_id": int, "class_name": str, "hits": int, "miss": int, "in_roi": bool, "last_seen": int }
+        # Chỉ giữ một ID nguồn hiện hành cho mỗi biển, kể cả sau nhiều lần đổi ID.
+        self._last_id = 0
         self.track_memory = {}
         # Ánh xạ ID tạm thời từ ByteTrack sang ID chuẩn hóa: byte_id -> canonical_id
         self.id_mapping = {}
@@ -114,37 +122,26 @@ class ObjectTracker:
             print(f"  • Spatial Adaptive: Inside={self.conf_inside_roi:.2f} | Outside={self.conf_outside_roi:.2f}")
         self.model = YOLO(model_path)
         self.class_names = self.model.names
+        if hasattr(self.model, "add_callback"):
+            self.model.add_callback("on_predict_start", start_session_tracker)
 
     def set_roi_polygons(self, polygons: list):
         """Cập nhật danh sách đa giác ROI vỉa hè phục vụ Spatial Adaptive Thresholding."""
-        self.roi_polygons = polygons or []
+        self.roi_polygons = polygons if polygons is not None else []
 
     def adapt_to_effective_fps(self, effective_fps: float, reference_hz: float = 8.0):
         """Quy đổi số frame coasting và stitching theo tần suất suy luận thực tế (chống giãn thời gian ở skip lớn)."""
         if effective_fps and effective_fps > 0 and reference_hz > 0:
             self.effective_fps = float(effective_fps)
             scale = self.effective_fps / float(reference_hz)
-            self.max_coast_frames = max(1, min(self._base_coast_frames, int(round(self._base_coast_frames * scale))))
-            self.stitch_memory_frames = max(4, int(round(self._base_stitch_frames * scale)))
+            self.max_coast_frames = min(self._base_coast_frames, max(1, round(self._base_coast_frames * scale)))
+            self.stitch_memory_frames = (max(1, round(self._base_stitch_frames * scale))
+                                         if self._base_stitch_frames else 0)
 
     @staticmethod
     def is_box_in_roi(box: tuple, polygons: list, margin: float = 15.0) -> bool:
-        """Kiểm tra nhanh xem tọa độ chân đế (đáy bbox) có tiếp đất trên vỉa hè không (<0.02ms)."""
-        if not polygons:
-            return False
-        x1, y1, x2, y2 = box
-        pt_center = (int((x1 + x2) / 2), int(y2))
-        pt_left = (int(x1), int(y2))
-        pt_right = (int(x2), int(y2))
-        for poly in polygons:
-            if len(poly) < 3:
-                continue
-            pts_arr = np.array(poly, dtype=np.int32)
-            if (cv2.pointPolygonTest(pts_arr, pt_center, measureDist=True) >= -margin or
-                cv2.pointPolygonTest(pts_arr, pt_left, measureDist=True) >= -margin or
-                cv2.pointPolygonTest(pts_arr, pt_right, measureDist=True) >= -margin):
-                return True
-        return False
+        """Tiếp xúc đáy dùng để chọn ngưỡng. Checker còn xét diện tích giao."""
+        return touches_any_region(box, polygons, margin)
 
     @staticmethod
     def calc_iou(b1: tuple, b2: tuple) -> float:
@@ -209,6 +206,81 @@ class ObjectTracker:
             return self.confirm_imgsz
         return base_imgsz
 
+    def _candidate(self, raw_id, box, score, cls_id, polygons, activation):
+        """Chỉ một ID đã chấp nhận, cùng lớp và còn khớp vị trí mới được hạ ngưỡng."""
+        matched = self.id_mapping.get(raw_id)
+        rec = self.track_memory.get(matched)
+        if rec is not None:
+            min_iou = 0.35 if rec["miss"] else 0.15
+            iou = self.calc_iou(box, rec["box"])
+            if (rec["class_id"] != cls_id or rec["miss"] > self.stitch_memory_frames
+                    or iou < min_iou):
+                matched = rec = None
+            elif iou < 0.50 and self.enable_stitching and any(
+                other["class_id"] == cls_id and other["hits"] >= 2 and not other["miss"]
+                and self.calc_iou(box, other["box"]) >= max(0.50, iou + 0.10)
+                for other in self.track_memory.values()
+            ):
+                # Hai ID nguồn có thể đổi chỗ ở hai biển sát nhau.
+                matched = rec = None
+
+        # Dùng đúng hộp sẽ chuyển cho checker khi xét chân biển sát mép ROI.
+        smooth = tuple(map(float, box))
+        if rec and self.enable_box_smoothing and not rec["miss"]:
+            prev = rec["smooth_box"]
+            dx = (box[0] + box[2] - prev[0] - prev[2]) / 2
+            dy = (box[1] + box[3] - prev[1] - prev[3]) / 2
+            if math.hypot(dx, dy) <= 20:
+                a = self.box_ema_alpha
+                smooth = tuple(a * v + (1 - a) * p for v, p in zip(box, prev))
+                box = tuple(round(v) for v in smooth)
+
+        in_roi = self.is_box_in_roi(box, polygons, self.base_margin)
+        required = self.retention_conf if rec else activation
+        if self.spatial_adaptive and polygons:
+            if not in_roi:
+                required = max(required, self.conf_outside_roi)
+            elif not rec:
+                required = max(required, self.conf_inside_roi)
+        if score < required:
+            return None
+        return dict(raw_id=raw_id, matched=matched, box=box, smooth_box=smooth,
+                    conf=score, class_id=cls_id, in_roi=in_roi)
+
+    def _assign_ids(self, detections):
+        """Giữ ID đang thấy trước, sau đó nối một-một theo IoU giữa các biển cùng lớp."""
+        claimed = {d["matched"] for d in detections if d["matched"] is not None}
+        pending = [d for d in detections if d["raw_id"] > 0 and d["matched"] is None]
+        if self.enable_stitching and self.stitch_memory_frames:
+            choices = {}
+            for d in pending:
+                scores = []
+                for oid, rec in self.track_memory.items():
+                    if (oid in claimed or rec["class_id"] != d["class_id"]
+                            or rec["hits"] < 2 or rec["miss"] > self.stitch_memory_frames):
+                        continue
+                    iou = self.calc_iou(d["box"], rec["box"])
+                    if iou > 0:
+                        scores.append((iou, oid))
+                scores.sort(reverse=True)
+                # Hai ứng viên gần như ngang nhau: mở vết mới, tránh kế thừa thời gian sai.
+                if not scores or scores[0][0] < 0.35:
+                    continue
+                if len(scores) > 1 and scores[0][0] - scores[1][0] < 0.10:
+                    continue
+                iou, oid = scores[0]
+                choices.setdefault(oid, []).append((iou, d))
+            for oid, matches in choices.items():
+                matches.sort(key=lambda pair: pair[0], reverse=True)
+                if len(matches) == 1 or matches[0][0] - matches[1][0] >= 0.10:
+                    matches[0][1]["matched"] = oid
+
+        # Không tái sử dụng ID chuẩn đã cấp khi ByteTrack trả lại ID cũ ở nơi khác.
+        for d in sorted(pending, key=lambda d: d["raw_id"]):
+            if d["matched"] is None:
+                self._last_id = max(self._last_id + 1, d["raw_id"])
+                d["matched"] = self._last_id
+
     def track(self, frame, conf: float = None, imgsz: int = None, roi_polygons: list = None) -> list:
         """
         Thực hiện phát hiện và bám vết đối tượng kết hợp đầy đủ:
@@ -228,8 +300,6 @@ class ObjectTracker:
 
         # Hạ infer_conf xuống mức thấp nhất để ByteTrack nhận đủ box vòng 2
         lowest_thresh = min(target_conf, self.retention_conf)
-        if self.spatial_adaptive and effective_polygons:
-            lowest_thresh = min(lowest_thresh, self.conf_inside_roi)
 
         track_kwargs = {
             "source": infer_frame,
@@ -269,145 +339,52 @@ class ObjectTracker:
                     if cls_id not in self.allowed_classes and cls_name not in self.allowed_classes:
                         continue
 
-                xyxy = box.xyxy[0].cpu().numpy().astype(int)
+                coords = normalized_box(box.xyxy[0].cpu().numpy())
                 conf_val = float(box.conf[0].cpu().numpy())
-                box_tuple = (int(xyxy[0]), int(xyxy[1]), int(xyxy[2]), int(xyxy[3]))
-
+                if coords is None or not math.isfinite(conf_val):
+                    continue
+                box_tuple = tuple(map(int, coords))
+                if box_tuple[0] == box_tuple[2] or box_tuple[1] == box_tuple[3]:
+                    continue
                 raw_tid = int(box.id[0].cpu().numpy()) if box.id is not None else -1
-
-                # 1. Kỹ thuật Spatial Adaptive Thresholding
-                in_roi = False
-                if self.spatial_adaptive and effective_polygons:
-                    in_roi = self.is_box_in_roi(box_tuple, effective_polygons)
-                    required_activation = self.conf_inside_roi if in_roi else self.conf_outside_roi
-                else:
-                    required_activation = target_conf
-
-                # 2. Kỹ thuật Hysteresis Thresholding
-                # Kiểm tra nhanh xem box có khớp không gian với biển hiệu tĩnh trong bộ nhớ không
-                is_known_stationary = any(
-                    (self.calc_iou(box_tuple, rec["box"]) >= 0.25 or 
-                     math.hypot((box_tuple[0] + box_tuple[2]) / 2 - (rec["box"][0] + rec["box"][2]) / 2, 
-                                (box_tuple[1] + box_tuple[3]) / 2 - (rec["box"][1] + rec["box"][3]) / 2) <= 35.0)
-                    for rec in self.track_memory.values() if rec["hits"] >= 2 and rec["miss"] <= self.stitch_memory_frames
-                )
-
-                if raw_tid > 0 or is_known_stationary:
-                    if (self.spatial_adaptive and effective_polygons and not in_roi) and conf_val < required_activation:
-                        continue
-                    if conf_val < self.retention_conf:
-                        continue
-                else:
-                    if conf_val < required_activation:
-                        continue
-
-                current_frame_detections.append({
-                    "raw_id": raw_tid,
-                    "box": box_tuple,
-                    "conf": conf_val,
-                    "class_id": cls_id,
-                    "class_name": cls_name,
-                    "in_roi": in_roi
-                })
-
-        # Lọc bỏ hộp lồng nhau / phát hiện trùng trên cùng 1 biển hiệu (Containment De-duplication)
-        current_frame_detections.sort(key=lambda d: d["conf"], reverse=True)
+                det = self._candidate(raw_tid, box_tuple, conf_val, cls_id, effective_polygons, target_conf)
+                if det is not None:
+                    det["class_name"] = cls_name
+                    current_frame_detections.append(det)
+        # Các hộp khác lớp không loại nhau. Một ID nguồn chỉ xuất hiện một lần.
+        current_frame_detections.sort(key=lambda d: (-d["conf"], d["raw_id"]))
         unique_detections = []
+        seen_raw = set()
         for det in current_frame_detections:
-            b1 = det["box"]
-            is_dup = False
-            for kept in unique_detections:
-                b2 = kept["box"]
-                if self.calc_iou(b1, b2) >= 0.50 or self.calc_ios(b1, b2) >= 0.75:
-                    is_dup = True
-                    break
-            if not is_dup:
-                unique_detections.append(det)
-        current_frame_detections = unique_detections
+            if det["raw_id"] > 0 and det["raw_id"] in seen_raw:
+                continue
+            if any(det["class_id"] == kept["class_id"] and (
+                    self.calc_iou(det["box"], kept["box"]) >= 0.50
+                    or self.calc_ios(det["box"], kept["box"]) >= 0.75)
+                    for kept in unique_detections):
+                continue
+            unique_detections.append(det)
+            seen_raw.add(det["raw_id"])
 
-        # 3. Kỹ thuật Spatial Static Stitching (Hàn gắn lại ID cũ khi vật thể tĩnh tái xuất hiện)
+        self._assign_ids(unique_detections)
         final_tracked = []
-        claimed_ids_this_frame = set()
-
-        for det in current_frame_detections:
-            raw_tid = det["raw_id"]
-            box_tuple = det["box"]
-
-            canonical_id = -1
-            if raw_tid > 0:
-                mapped = self.id_mapping.get(raw_tid, raw_tid)
-                if mapped not in claimed_ids_this_frame:
-                    canonical_id = mapped
-                else:
-                    canonical_id = raw_tid if raw_tid not in claimed_ids_this_frame else -1
-
-            if self.enable_stitching and (canonical_id <= 0 or canonical_id not in self.track_memory or self.track_memory[canonical_id]["miss"] > 0):
-                best_old_id = None
-                best_iou = 0.28
-                for old_id, rec in self.track_memory.items():
-                    if old_id not in claimed_ids_this_frame and rec["miss"] > 0 and rec["miss"] <= self.stitch_memory_frames:
-                        iou_val = self.calc_iou(box_tuple, rec["box"])
-                        c1 = ((box_tuple[0] + box_tuple[2]) / 2, (box_tuple[1] + box_tuple[3]) / 2)
-                        c2 = ((rec["box"][0] + rec["box"][2]) / 2, (rec["box"][1] + rec["box"][3]) / 2)
-                        dist = math.hypot(c1[0] - c2[0], c1[1] - c2[1])
-                        if iou_val > best_iou or (dist < 35.0 and iou_val > 0.15):
-                            best_old_id = old_id
-                            best_iou = max(best_iou, iou_val)
-
-                if best_old_id is not None:
-                    canonical_id = best_old_id
-                    if raw_tid > 0:
-                        self.id_mapping[raw_tid] = canonical_id
-
-            out_box = box_tuple
+        for det in unique_detections:
+            canonical_id = det.pop("matched") or -1
+            raw_id = det.pop("raw_id")
+            smooth_box = det.pop("smooth_box")
             if canonical_id > 0:
-                claimed_ids_this_frame.add(canonical_id)
                 current_active_ids.add(canonical_id)
-                if canonical_id not in self.track_memory:
-                    self.track_memory[canonical_id] = {
-                        "box": box_tuple,
-                        "smooth_box": tuple(float(v) for v in box_tuple),
-                        "conf": det["conf"],
-                        "class_id": det["class_id"],
-                        "class_name": det["class_name"],
-                        "hits": 1,
-                        "miss": 0,
-                        "in_roi": det["in_roi"],
-                        "last_seen": self.frame_idx
-                    }
-                else:
-                    rec = self.track_memory[canonical_id]
-                    prev_sb = rec.get("smooth_box") or tuple(float(v) for v in rec["box"])
-                    if self.enable_box_smoothing and rec["miss"] == 0:
-                        old_cx = (prev_sb[0] + prev_sb[2]) * 0.5
-                        old_cy = (prev_sb[1] + prev_sb[3]) * 0.5
-                        new_cx = (box_tuple[0] + box_tuple[2]) * 0.5
-                        new_cy = (box_tuple[1] + box_tuple[3]) * 0.5
-                        if math.hypot(new_cx - old_cx, new_cy - old_cy) <= 20.0:
-                            a = self.box_ema_alpha
-                            sb = tuple(a * float(box_tuple[i]) + (1.0 - a) * prev_sb[i] for i in range(4))
-                            rec["smooth_box"] = sb
-                            out_box = tuple(int(round(v)) for v in sb)
-                        else:
-                            rec["smooth_box"] = tuple(float(v) for v in box_tuple)
-                    else:
-                        rec["smooth_box"] = tuple(float(v) for v in box_tuple)
-                    rec["box"] = out_box
-                    rec["conf"] = det["conf"]
-                    rec["hits"] += 1
-                    rec["miss"] = 0
-                    rec["in_roi"] = det["in_roi"]
-                    rec["last_seen"] = self.frame_idx
-
-            final_tracked.append({
-                "track_id": canonical_id,
-                "box": out_box,
-                "conf": round(det["conf"], 4),
-                "class_id": det["class_id"],
-                "class_name": det["class_name"],
-                "in_roi": det["in_roi"],
-                "is_coasted": False
-            })
+                prev = self.track_memory.get(canonical_id, {})
+                old_raw = prev.get("raw_id")
+                if self.id_mapping.get(old_raw) == canonical_id:
+                    del self.id_mapping[old_raw]
+                self.id_mapping[raw_id] = canonical_id
+                self.track_memory[canonical_id] = dict(
+                    det, raw_id=raw_id, smooth_box=smooth_box, hits=prev.get("hits", 0) + 1,
+                    miss=0, last_seen=self.frame_idx,
+                )
+            final_tracked.append(dict(det, track_id=canonical_id, conf=round(det["conf"], 4),
+                                      is_coasted=False))
 
         # 4. Kỹ thuật Visual Coasting (Duy trì hiển thị box khi bị che khuất ngắn, chống chớp tắt)
         for old_id, rec in self.track_memory.items():
@@ -417,7 +394,7 @@ class ObjectTracker:
                 if (
                     self.enable_coasting
                     and rec["hits"] >= 2
-                    and rec["miss"] <= self.max_coast_frames
+                    and rec["miss"] <= min(self.max_coast_frames, self.stitch_memory_frames)
                     and rec["conf"] >= self.retention_conf
                 ):
                     # Tránh vẽ box coast đè lên một đối tượng active đang hiện diện tại vị trí đó
@@ -441,18 +418,10 @@ class ObjectTracker:
             oid for oid, rec in self.track_memory.items()
             if rec["miss"] > self.stitch_memory_frames
         }
-        if expired_ids:
-            for oid in expired_ids:
-                self.track_memory.pop(oid, None)
-            self.id_mapping = {
-                raw_k: canon_v for raw_k, canon_v in self.id_mapping.items()
-                if canon_v in self.track_memory
-            }
-        elif len(self.id_mapping) > 2048:
-            self.id_mapping = {
-                raw_k: canon_v for raw_k, canon_v in self.id_mapping.items()
-                if canon_v in self.track_memory
-            }
+        for oid in expired_ids:
+            raw_id = self.track_memory.pop(oid)["raw_id"]
+            if self.id_mapping.get(raw_id) == oid:
+                del self.id_mapping[raw_id]
 
         return final_tracked
 
@@ -461,23 +430,7 @@ class ObjectTracker:
         self.track_memory.clear()
         self.id_mapping.clear()
         self.frame_idx = 0
-        try:
-            from ultralytics.trackers.basetrack import BaseTrack
-            BaseTrack._count = 0
-        except Exception:
-            pass
-        if hasattr(self.model, 'predictor') and self.model.predictor is not None:
-            pred = self.model.predictor
-            if hasattr(pred, 'trackers') and pred.trackers is not None:
-                for trk in pred.trackers:
-                    if hasattr(trk, 'reset'):
-                        try:
-                            trk.reset()
-                        except Exception:
-                            pass
-            else:
-                if hasattr(pred, 'trackers'):
-                    try:
-                        del pred.trackers
-                    except Exception:
-                        pass
+        self._last_id = 0
+        predictor = getattr(self.model, "predictor", None)
+        for tracker in getattr(predictor, "trackers", None) or ():
+            tracker.reset()

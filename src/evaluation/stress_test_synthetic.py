@@ -6,10 +6,8 @@ Module: src/evaluation/stress_test_synthetic.py
 Phụ lục Kiểm thử Stress-Test Đa Vỉa Hè (Multi-ROI) trên 3 video mô phỏng tổng hợp
 (videotest4.mp4, videotest5.mp4, videotest6.mp4).
 
-LƯU Ý LIÊM CHÍNH HỌC THUẬT:
-  - 3 video này là dữ liệu MÔ PHỎNG TỔNG HỢP (Synthetic CCTV) có mật độ phương tiện
-    và biển hiệu dày đặc hai bên vỉa hè, được tách biệt HOÀN TOÀN khỏi bộ Benchmark
-    thực địa chính thức 3 video CCTV Hà Nội (configs/video_ground_truth.json, F1 89.66%).
+Các clip thử tải và clip có nhãn đều mô phỏng góc nhìn CCTV bằng AI.
+Chỉ bộ có nhãn trong configs/video_ground_truth.json được dùng để tính F1.
   - Mục đích: kiểm chứng khả năng xử lý Multi-ROI 2 bên vỉa hè, tốc độ suy luận CPU
     khi khung hình có 5–12 biển đồng thời, và khả năng chống spam cảnh báo của
     Spatial Cooldown (R <= 50px) khi xảy ra ID-switch do xe máy che khuất.
@@ -43,30 +41,10 @@ from utils.config_loader import (
     build_verifier_from_settings,
 )
 
+from video_catalog import STRESS, metadata, verified_group
+
 JSON_OUTPUT = os.path.join("artifacts", "evaluation", "synthetic_stress_test_results.json")
 REPORT_OUTPUT = os.path.join("docs", "reports", "BAO_CAO_STRESS_TEST_MULTI_ROI_SYNTHETIC.md")
-
-STRESS_VIDEOS = [
-    {
-        "video_id": "videotest4",
-        "video_path": "data/videos/videotest4.mp4",
-        "roi_path": "configs/roi_videotest4.json",
-        "scenario": "Multi-ROI 2 bên vỉa hè (trái + phải), nhiều biển dựng mật độ cao, xe máy lưu thông sát mép hè, có biển gắn mái tôn ngoài ROI.",
-    },
-    {
-        "video_id": "videotest5",
-        "video_path": "data/videos/videotest5.mp4",
-        "roi_path": "configs/roi_videotest5.json",
-        "scenario": "1 vỉa hè phải dài theo chiều sâu phối cảnh, mật độ giao thông hỗn hợp cao (xe tải thùng, ô tô, >10 xe máy), có biển treo tầng 2 hai bên ngoài ROI.",
-    },
-    {
-        "video_id": "videotest6",
-        "video_path": "data/videos/videotest6.mp4",
-        "roi_path": "configs/roi_videotest6.json",
-        "scenario": "Multi-ROI 2 bên vỉa hè (trái + phải) mật độ tới 12+ biển đồng thời, nhiều biển lớn gắn mặt tiền tầng 2 ngoài ROI.",
-    },
-]
-
 
 def _sha256_file(path: str) -> str:
     h = hashlib.sha256()
@@ -77,6 +55,7 @@ def _sha256_file(path: str) -> str:
 
 
 def run_synthetic_stress_test() -> dict:
+    group = verified_group(STRESS)
     cfg = load_settings()
     model_path = resolve_model_path(cfg)
     frame_skip = cfg["performance"]["frame_skip"]
@@ -90,7 +69,7 @@ def run_synthetic_stress_test() -> dict:
     total_confirmed_tracks_all = 0
     total_unique_alerts_all = 0
 
-    for item in STRESS_VIDEOS:
+    for item in group:
         vid_id = item["video_id"]
         vpath = item["video_path"]
         rpath = item["roi_path"]
@@ -220,6 +199,9 @@ def run_synthetic_stress_test() -> dict:
 
         v_summary = {
             "video_id": vid_id,
+            "source_type": item["source_type"],
+            "purpose": STRESS,
+            "video_sha256": item["sha256"],
             "video_path": vpath,
             "roi_path": rpath,
             "roi_regions": len(roi_mgr.polygons),
@@ -253,12 +235,7 @@ def run_synthetic_stress_test() -> dict:
     result = {
         "metadata": {
             "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
-            "dataset_type": "SYNTHETIC_AI_GENERATED_STRESS_TEST",
-            "academic_disclosure": (
-                "Tập 3 video videotest4.mp4, videotest5.mp4, videotest6.mp4 là dữ liệu mô phỏng CCTV "
-                "tạo sinh (Synthetic), tách biệt hoàn toàn khỏi bộ Benchmark thực địa chính thức "
-                "3 video CCTV Hà Nội (configs/video_ground_truth.json)."
-            ),
+            **metadata(STRESS),
             "hardware_cpu": platform.processor(),
             "platform": platform.platform(),
             "model_path": model_path,
@@ -303,8 +280,10 @@ def _export_markdown_report(data: dict, out_path: str):
 
         f.write("> [!IMPORTANT]\n")
         f.write("> **Tuyên bố minh bạch dữ liệu (Academic Integrity Disclosure):**  \n")
-        f.write("> Ba đoạn video `videotest4.mp4`, `videotest5.mp4`, `videotest6.mp4` là **video mô phỏng đường phố tạo sinh bằng AI (Synthetic CCTV)** — **không phải** dữ liệu quay thật ngoài đường phố Hà Nội. ")
-        f.write("Tập dữ liệu này được **tách biệt hoàn toàn** khỏi bộ *Benchmark Thực địa Chính thức* (`configs/video_ground_truth.json`, 3 video CCTV thật, F1 = **89.66%**) và chỉ dùng để kiểm chứng khả năng chịu tải (stress-test) với kịch bản **Multi-ROI 2 bên vỉa hè**, mật độ 5–12+ biển đồng thời, phương tiện giao thông dày đặc và cơ chế khử trùng lặp không gian `Spatial Cooldown`.\n\n")
+        f.write(f"> {meta['academic_disclosure']}\n\n")
+        for v in data["videos"]:
+            f.write(f"* `{v['video_path']}` — SHA-256 `{v['video_sha256']}`\n")
+        f.write("\n")
         f.write("---\n\n")
 
         f.write("## 1. Tổng Hợp Hiệu Năng & Khả Năng Khử Trùng Lặp Stress-Test\n\n")

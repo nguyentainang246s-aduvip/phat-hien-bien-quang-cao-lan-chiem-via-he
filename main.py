@@ -105,6 +105,7 @@ def run_monitor_mode(args):
     from roi import ROIManager
     from tracking import TrackState
     from database import ViolationDatabase
+    from evidence.recorder import EvidenceRecorder
     from utils import (
         FPSTracker,
         draw_fps_badge,
@@ -173,6 +174,7 @@ def run_monitor_mode(args):
     verifier = build_verifier_from_settings(cfg)
     evidence_saver = build_evidence_from_settings(cfg)
     db = ViolationDatabase(db_path=cfg["database"]["db_path"])
+    recorder = EvidenceRecorder(db, evidence_saver, roi_manager.camera_id)
 
     sync_str = f"Realtime {target_fps:g} FPS" if sync_playback else "Unlocked"
     print(f"[*] Nguồn cấp dữ liệu : {mask_source_url(source)}")
@@ -181,7 +183,9 @@ def run_monitor_mode(args):
     print(f"[*] Cấu hình Edge AI  : {model_runtime(tracker.model_path)} | {tracker.device} | Frame Skip: {frame_skip} | Playback: {sync_str}")
     print(f"[*] Ngưỡng tin cậy AI : {tracker.conf_threshold:.1%} (Kích hoạt: {tracker.activation_conf:.1%}, Duy trì: {tracker.retention_conf:.1%})")
     if tracker.spatial_adaptive:
-        print(f"[*] Thích ứng không gian: Trong ROI: {tracker.conf_inside_roi:.1%} | Ngoài ROI: {tracker.conf_outside_roi:.1%}")
+        inside = max(tracker.activation_conf, tracker.conf_inside_roi)
+        outside = max(tracker.activation_conf, tracker.conf_outside_roi)
+        print(f"[*] Kích hoạt ID mới  : Trong ROI: {inside:.1%} | Ngoài ROI: {outside:.1%}")
     print(f"[*] Ngưỡng đè vỉa hè  : {checker.threshold:.1%}")
     gate = (f"{verifier.confirm_seconds:g}s quan sát" if verifier.confirm_seconds > 0
             else f"{verifier.confirm_frames} mẫu thật")
@@ -205,7 +209,7 @@ def run_monitor_mode(args):
         roi_manager.draw_overlay(frame, alpha=0.25)
         base_roi_frame = frame.copy()
 
-        confirmed_count = 0
+        suspected_count = 0
         for obj in tracked_objs:
             box = obj["box"]
             track_id = obj["track_id"]
@@ -214,42 +218,22 @@ def run_monitor_mode(args):
             is_viol = sp["is_violation"]
 
             if is_viol:
-                confirmed_count += 1
+                suspected_count += 1
                 sw_idx = sp.get("sidewalk_index", 1)
                 lbl = f"NGHI VAN VH#{sw_idx}: {sp['overlap_pct']}% (Anh tinh)"
                 status = TrackState.SUSPECTED
 
-                # Kiểm tra khử trùng lặp trước khi ghi nhận bằng chứng
-                if db.is_duplicate_violation(roi_manager.camera_id, box):
-                    print(f"   [BỎ QUA] Vi phạm ID #{track_id} tại vị trí này đang tồn tại trong hệ thống (chống trùng lặp).")
-                else:
-                    ev_res = evidence_saver.save_evidence(
-                        clean_frame, box, track_id=track_id, camera_id=roi_manager.camera_id, overlap_pct=sp['overlap_pct'],
-                        roi_frame=base_roi_frame
-                    )
-                    if ev_res:
-                        rec_id = db.insert_violation(
-                            camera_id=roi_manager.camera_id,
-                            track_id=track_id,
-                            timestamp=ev_res["timestamp"],
-                            confidence=conf,
-                            overlap_pct=sp["overlap_pct"],
-                            full_image_path=ev_res["full_path"],
-                            crop_image_path=ev_res.get("crop_path", ""),
-                            bbox=box,
-                            sidewalk_index=sw_idx
-                        )
-                        print(f"   [BẰNG CHỨNG #{confirmed_count}] Đã ghi nhận vi phạm ID #{track_id} -> DB record #{rec_id}")
-                    else:
-                        print(f"   [CẢNH BÁO] Không thể lưu bằng chứng cho vi phạm ID #{track_id}, bỏ qua chèn DB.")
+                recorder.record(dict(obj, spatial_res=sp), clean_frame, base_roi_frame)
             else:
                 lbl = f"HOP LE: {sp['overlap_pct']}%"
                 status = TrackState.NORMAL
 
             draw_detection(frame, box, lbl, is_violation=is_viol, track_id=track_id, status=status)
 
-        hud_text = f"Tong bien: {len(tracked_objs)} | Vi pham: {confirmed_count}"
-        cv2.putText(frame, hud_text, (20, 35), cv2.FONT_HERSHEY_SIMPLEX, 0.75, (0, 0, 255) if confirmed_count > 0 else (0, 255, 0), 2)
+        hud_text = f"Tong bien: {len(tracked_objs)} | Nghi van: {suspected_count} | Da luu: {recorder.saved_count}"
+        cv2.putText(frame, hud_text, (20, 35), cv2.FONT_HERSHEY_SIMPLEX, 0.75, (0, 0, 255) if suspected_count else (0, 255, 0), 2)
+        print(f"[ẢNH TĨNH] Nghi vấn: {suspected_count} | Đã lưu: {recorder.saved_count} | "
+              f"Trùng: {recorder.duplicate_count} | Lỗi: {recorder.failed_count}")
 
         if not args.headless:
             window_name = "CCTV Sidewalk Surveillance 2.0"
@@ -259,13 +243,12 @@ def run_monitor_mode(args):
             cv2.imshow(window_name, frame)
             cv2.waitKey(0)
             cv2.destroyAllWindows()
-        return True
+        return recorder.failed_count == 0
 
     # 5. XỬ LÝ LUỒNG VIDEO / RTSP / WEBCAM LIÊN TỤC
     loop_video = getattr(args, "loop", False)
     reader = None
     frame_count = 0
-    total_confirmed_events = 0
     fps_tracker = FPSTracker(alpha=0.15)
     stream_failed = False
     rec_delay = cfg["camera"]["reconnect_delay"]
@@ -353,7 +336,8 @@ def run_monitor_mode(args):
                 # Thời gian quan sát độc lập với độ trễ xử lý và thay đổi đồng hồ hệ thống.
                 current_ts = reader.captured_at if reader.is_live_stream else session_frame / reader.fps
                 verified_objects = verifier.process_frame(
-                    tracked_objects, checker, roi_manager.polygons, current_timestamp=current_ts
+                    tracked_objects, checker, roi_manager.polygons, current_timestamp=current_ts,
+                    defer_alerts=True,
                 )
 
                 current_frame_confirmed = 0
@@ -364,7 +348,6 @@ def run_monitor_mode(args):
                 for item in verified_objects:
                     box = item["box"]
                     track_id = item["track_id"]
-                    conf = item["conf"]
                     sp = item["spatial_res"]
                     temporal_status = item["temporal_status"]
                     progress = (f"{item['violation_seconds']:.1f}/{verifier.confirm_seconds:g}s"
@@ -378,34 +361,8 @@ def run_monitor_mode(args):
                         label = f"VI PHAM VH#{sw_idx} ({sp['overlap_pct']}%)"
 
                         if is_new_alert:
-                            try:
-                                is_dup = db.is_duplicate_violation(roi_manager.camera_id, box)
-                                if is_dup:
-                                    print(f"[DEDUP] Bỏ qua vi phạm trùng lặp ID #{track_id} (đã có bản ghi còn hiệu lực hoặc đã được xử lý)")
-                                else:
-                                    total_confirmed_events += 1
-                                    ev_res = evidence_saver.save_evidence(
-                                        clean_frame, box, track_id=track_id, camera_id=roi_manager.camera_id, overlap_pct=sp['overlap_pct'],
-                                        roi_frame=base_roi_frame
-                                    )
-                                    if ev_res:
-                                        rec_id = db.insert_violation(
-                                            camera_id=roi_manager.camera_id,
-                                            track_id=track_id,
-                                            timestamp=ev_res["timestamp"],
-                                            confidence=conf,
-                                            overlap_pct=sp["overlap_pct"],
-                                            full_image_path=ev_res["full_path"],
-                                            crop_image_path=ev_res.get("crop_path", ""),
-                                            bbox=box,
-                                            sidewalk_index=sw_idx,
-                                            raw_image_path=ev_res.get("raw_path", ""),
-                                            evidence_sha256=ev_res.get("sha256", ""),
-                                        )
-                                        print(f" [CẢNH BÁO VI PHẠM MỚI] ID #{track_id} lấn chiếm vỉa hè #{sw_idx} ({sp['overlap_pct']}%)")
-                                        print(f"    Ảnh bằng chứng: {ev_res['full_path']} | DB Record #{rec_id}")
-                            except Exception as e_rec:
-                                print(f"[CẢNH BÁO LƯU TRỮ] Không thể ghi nhận bằng chứng vi phạm ID #{track_id}: {e_rec}")
+                            delivered = recorder.record(item, clean_frame, base_roi_frame)
+                            verifier.finish_alert(track_id, delivered)
 
                     elif item.get("is_moving", False) or temporal_status == TrackState.MOVING:
                         current_frame_moving += 1
@@ -474,7 +431,9 @@ def run_monitor_mode(args):
         print(f"  • Tổng số khung hình đã xử lý            : {frame_count}")
         avg_fps = fps_tracker.smoothed_fps if 'fps_tracker' in locals() else 0.0
         print(f"  • Tốc độ xử lý trung bình                : {avg_fps:.1f} FPS")
-        print(f"  • Tổng số sự kiện vi phạm được ghi nhận  : {total_confirmed_events}")
+        print(f"  • Tổng số sự kiện vi phạm được ghi nhận  : {recorder.saved_count}")
+        print(f"  • Lượt bỏ qua do trùng hồ sơ             : {recorder.duplicate_count}")
+        print(f"  • Lượt lưu thất bại sau khi thử lại      : {recorder.failed_count}")
         print("[OK] Đã giải phóng tài nguyên an toàn.")
         print("=" * 78)
 
@@ -561,7 +520,7 @@ Ví dụ sử dụng:
     parser.add_argument("--model", type=str, default=None,
                         help="Đường dẫn trọng số cụ thể, được ưu tiên hơn --onnx và --edge")
     parser.add_argument("--conf", type=float, default=None,
-                        help="Ghi đè detector.conf_threshold")
+                        help="Ghi đè ngưỡng kích hoạt ID mới, vẫn áp dụng sàn ngoài ROI")
     parser.add_argument("--overlap", type=float, default=None,
                         help="Ghi đè spatial.overlap_threshold")
     parser.add_argument("--confirm-frames", type=int, default=None,

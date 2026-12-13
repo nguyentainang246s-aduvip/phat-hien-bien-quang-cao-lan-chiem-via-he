@@ -6,7 +6,7 @@ Lưu ý khoa học quan trọng:
 - Script này build kiến trúc nc=1 từ YAML chuẩn của Ultralytics và export sang ONNX tĩnh (fused + onnxslim)
   trong thư mục tạm, chỉ để đo tốc độ tính toán kiến trúc (Preprocess + ORT Forward + shape output).
 - Để tránh nhiễu NMS từ trọng số ngẫu nhiên chưa train, thời gian ORT Forward được đo trực tiếp bằng
-  onnxruntime.InferenceSession.run() trên từng frame video thật đã letterbox; đồng thời chạy kèm
+  onnxruntime.InferenceSession.run() trên từng frame video mô phỏng AI đã letterbox; đồng thời chạy kèm
   models/best.onnx làm mốc đối chiếu cùng phép đo.
 - Độ chính xác (Precision / Recall / mAP) của các model mới CHƯA CÓ cho tới khi train trên Google Colab GPU
   bằng colab_train_compare.py.

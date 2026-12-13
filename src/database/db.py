@@ -14,6 +14,11 @@ import secrets
 import sqlite3
 from datetime import datetime
 
+if __package__ == "src.database":
+    from ..incident import same_sign_box
+else:
+    from incident import same_sign_box
+
 logger = logging.getLogger(__name__)
 
 VALID_ROLES = ("admin", "officer", "supervisor")
@@ -204,10 +209,10 @@ class ViolationDatabase:
                          full_image_path: str, crop_image_path: str = "",
                          violation_type: str = "lan_chiem_via_he",
                          bbox: tuple = None, sidewalk_index: int = 1,
-                         raw_image_path: str = "", evidence_sha256: str = "") -> int:
-        """
-        Ghi một bản ghi vi phạm mới vào CSDL kèm mã băm toàn vẹn chứng cứ SHA-256.
-        """
+                         raw_image_path: str = "", evidence_sha256: str = "", *,
+                         deduplicate: bool = False) -> int | None:
+        """Trả ID sau commit. Khi bật kiểm tra trùng, None nghĩa là đã có hồ sơ."""
+
         x1, y1, x2, y2 = bbox if bbox else (0, 0, 0, 0)
         computed_hash = evidence_sha256 or _compute_sha256(full_image_path)
         sql = """
@@ -220,6 +225,13 @@ class ViolationDatabase:
         """
         conn = self.get_connection()
         try:
+            if deduplicate:
+                # Chỉ khóa giao dịch ghi ngắn, không giữ khóa trong lúc mã hóa JPEG.
+                conn.execute("PRAGMA busy_timeout=250")
+                conn.execute("BEGIN IMMEDIATE")
+                if self._has_incident(conn, camera_id, bbox):
+                    conn.rollback()
+                    return None
             cursor = conn.cursor()
             cursor.execute(sql, (
                 camera_id, track_id, timestamp, violation_type,
@@ -228,8 +240,13 @@ class ViolationDatabase:
                 x1, y1, x2, y2, sidewalk_index,
                 raw_image_path or "", computed_hash
             ))
+            if cursor.rowcount != 1:
+                raise sqlite3.IntegrityError("SQLite không chèn đúng một hồ sơ")
             conn.commit()
             return cursor.lastrowid
+        except Exception:
+            conn.rollback()
+            raise
         finally:
             conn.close()
 
@@ -289,34 +306,38 @@ class ViolationDatabase:
         3. Nếu hồ sơ tại vị trí này đã được cán bộ duyệt 'dismissed' (có giấy phép):
            ức chế báo lại trong 24 giờ kể từ thời điểm thẩm định (hoặc theo time_window_minutes nếu được chỉ định).
         """
-        x1, y1, x2, y2 = bbox if bbox else (0, 0, 0, 0)
-        # Tách riêng biên độ pixel theo trục X và trục Y để thích nghi với biển dạng đứng
-        margin_x = max(30, int(abs(x2 - x1) * 0.15))
-        margin_y = max(30, int(abs(y2 - y1) * 0.15))
-        
-        dismiss_window = f"-{time_window_minutes} minutes" if (time_window_minutes and time_window_minutes > 0) else "-24 hours"
-        
         conn = self.get_connection()
         try:
-            cursor = conn.cursor()
-            cursor.execute("""
-                SELECT COUNT(*) FROM violations
-                WHERE camera_id = ?
-                  AND ABS(bbox_x1 - ?) <= ?
-                  AND ABS(bbox_y1 - ?) <= ?
-                  AND ABS(bbox_x2 - ?) <= ?
-                  AND ABS(bbox_y2 - ?) <= ?
-                  AND (
-                      status IN ('pending', 'confirmed')
-                      OR (status = 'dismissed' AND COALESCE(reviewed_at, timestamp) >= datetime('now', 'localtime', ?))
-                  )
-            """, (
-                camera_id,
-                x1, margin_x, y1, margin_y, x2, margin_x, y2, margin_y,
-                dismiss_window
-            ))
-            count = cursor.fetchone()[0]
-            return count > 0
+            return self._has_incident(conn, camera_id, bbox, time_window_minutes)
+        finally:
+            conn.close()
+
+    @staticmethod
+    def _has_incident(conn, camera_id, bbox, time_window_minutes=None):
+        if not bbox:
+            return False
+        x1, y1, x2, y2 = bbox
+        window = (f"-{time_window_minutes} minutes" if time_window_minutes and time_window_minutes > 0
+                  else "-24 hours")
+        candidates = conn.execute("""
+            SELECT bbox_x1, bbox_y1, bbox_x2, bbox_y2 FROM violations
+            WHERE camera_id = ?
+              AND bbox_x1 < ? AND bbox_x2 > ? AND bbox_y1 < ? AND bbox_y2 > ?
+              AND (status IN ('pending', 'confirmed') OR (
+                   status = 'dismissed'
+                   AND COALESCE(reviewed_at, timestamp) >= datetime('now', 'localtime', ?)))
+        """, (camera_id, x2, x1, y2, y1, window))
+        return any(same_sign_box(bbox, tuple(row)) for row in candidates)
+
+    def find_evidence_record(self, camera_id, path):
+        """Đối chiếu tên ảnh duy nhất nếu không rõ lần commit vừa rồi có thành công."""
+        conn = self.get_connection()
+        try:
+            row = conn.execute("""
+                SELECT id FROM violations WHERE camera_id = ?
+                AND ? IN (full_image_path, raw_image_path, crop_image_path)
+            """, (camera_id, path)).fetchone()
+            return row[0] if row else None
         finally:
             conn.close()
 

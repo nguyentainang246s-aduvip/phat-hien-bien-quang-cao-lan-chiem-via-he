@@ -121,11 +121,11 @@ def with_overrides(cfg, *, conf=None, imgsz=None, skip_frames=None, target_fps=N
     """Tạo cấu hình cho một lần chạy. Chỉ None mang nghĩa chưa chỉ định."""
     out = deepcopy(cfg)
     enh = out["enhancements"]
-    if conf is not None and conf != out["detector"]["conf_threshold"]:
+    if conf is not None:
         _validate("conf", conf, 0.0, 0, 1)
         enh["hysteresis_tracking"]["activation_conf"] = conf
         spatial = enh["spatial_adaptive"]
-        spatial["conf_inside_roi"] = min(spatial["conf_inside_roi"], conf)
+        spatial["conf_inside_roi"] = conf
         spatial["conf_outside_roi"] = max(spatial["conf_outside_roi"], conf)
     groups = [
         (out["detector"], dict(conf_threshold=conf, imgsz=imgsz)),
@@ -176,6 +176,9 @@ def pipeline_metadata(tracker, checker, verifier, frame_skip):
         "imgsz": tracker.imgsz, "frame_skip": frame_skip, "conf_threshold": tracker.conf_threshold,
         "activation_conf": tracker.activation_conf, "retention_conf": tracker.retention_conf,
         "overlap_threshold": checker.threshold, "ground_contact_rule": checker.ground_contact_rule,
+        "base_margin": checker.base_margin,
+        "activation_inside_roi": max(tracker.activation_conf, tracker.conf_inside_roi),
+        "activation_outside_roi": max(tracker.activation_conf, tracker.conf_outside_roi),
         "confirm_frames": verifier.confirm_frames, "confirm_seconds": verifier.confirm_seconds,
         "max_observation_gap_seconds": verifier.max_observation_gap_seconds,
         "min_observation_ratio": verifier.min_observation_ratio,
@@ -223,6 +226,7 @@ def build_tracker_from_settings(
         retention_conf=hyst["retention_conf"] if hyst["enabled"] else det["conf_threshold"],
         spatial_adaptive=sa["enabled"], conf_inside_roi=sa["conf_inside_roi"],
         conf_outside_roi=sa["conf_outside_roi"], roi_polygons=roi_polygons,
+        base_margin=cfg["spatial"]["base_margin"],
         enable_coasting=hyst["enable_coasting"], max_coast_frames=hyst["max_coast_frames"],
         enable_stitching=hyst["enable_stitching"], stitch_memory_frames=hyst["stitch_memory_frames"],
         enable_box_smoothing=zr["enable_box_smoothing"], box_ema_alpha=zr["box_ema_alpha"],

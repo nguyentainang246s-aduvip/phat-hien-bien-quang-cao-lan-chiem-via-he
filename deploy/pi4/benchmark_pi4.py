@@ -159,17 +159,20 @@ def benchmark_profile(
             sim_ts = f_idx / fps_src
             ti0 = time.perf_counter()
             tracked = tracker.track(frame, imgsz=imgsz, roi_polygons=roi_mgr.polygons)
-            verified = verifier.process_frame(tracked, checker, roi_mgr.polygons, current_timestamp=sim_ts)
+            verified = verifier.process_frame(tracked, checker, roi_mgr.polygons,
+                                              current_timestamp=sim_ts, defer_alerts=True)
             for obj in verified:
                 if obj["temporal_status"] == TrackState.CONFIRMED and obj.get("is_new_alert", False):
-                    confirmed_alerts += 1
-                    saver.save_evidence(
+                    saved = saver.save_evidence(
                         frame,
                         obj["box"],
                         track_id=obj["track_id"],
                         camera_id="pi4_bench",
                         overlap_pct=obj["spatial_res"]["overlap_pct"],
                     )
+                    verifier.finish_alert(obj["track_id"], bool(saved))
+                    if saved:
+                        confirmed_alerts += 1
             ti1 = time.perf_counter()
 
             # Loại bỏ frame khởi động đầu tiên khỏi thống kê độ trễ ổn định

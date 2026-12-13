@@ -59,8 +59,8 @@ DATN20224083/
 │   ├── dashboard/      # Web Dashboard (`web_app.py`) và Streamlit (`app.py`)
 │   ├── database/       # SQLite Database Manager với schema migration tự động
 │   ├── detection/      # Wrapper chuẩn hóa đầu ra YOLO26n (PyTorch & ONNX Dynamic E2E)
-│   ├── evaluation/     # Đánh giá video thực địa, Sweep threshold & Benchmark
-│   ├── evidence/       # Module trích xuất, làm mờ mặt (Privacy) và đóng dấu ảnh vi phạm
+│   ├── evaluation/     # Đánh giá video mô phỏng, Sweep threshold & Benchmark
+│   ├── evidence/       # Module trích xuất 3 lớp ảnh (raw/crops/records), đóng dấu và băm SHA-256
 │   ├── roi/            # Quản lý đa giác vỉa hè (Multi-ROI, auto-scale resolution)
 │   ├── tracking/       # ObjectTracker, TemporalVerifier và MotionFilter
 │   ├── utils/          # Bộ đếm FPS, vẽ đồ họa bounding box và HUD badge
@@ -69,11 +69,11 @@ DATN20224083/
 ├── configs/            # Tệp cấu hình đa giác vỉa hè (Multi-ROI) & tham số hệ thống
 │   ├── settings.yaml          # Tham số toàn cục: tracking, motion, temporal, evidence
 │   ├── bytetrack_custom.yaml  # Cấu hình tối ưu cho ByteTrack biển hiệu tĩnh
-│   ├── video_ground_truth.json# Nhãn chuẩn thực nghiệm 3 video CCTV
+│   ├── video_ground_truth.json# 16 nhãn trên 3 clip AI
 │   └── roi_*.json             # Tọa độ đa giác vỉa hè cho từng camera
 ├── data/
 │   ├── datasets/       # Dữ liệu huấn luyện YOLO v13_clean (2.674 ảnh: 2.140 train, 267 val, 267 test)
-│   ├── videos/         # Video CCTV thực tế kiểm thử (video test, videotesst2, ...)
+│   ├── videos/         # 6 clip AI mô phỏng góc nhìn CCTV
 │   ├── images/         # Ảnh mẫu kiểm thử tĩnh
 │   └── surveillance.db # Cơ sở dữ liệu SQLite lưu trữ vết vi phạm
 ├── models/             # Trọng số mô hình đã huấn luyện (best.pt & best.onnx)
@@ -172,10 +172,15 @@ python main.py \
   * **Tập Validation (267 ảnh):** `@960px` đạt $mAP_{50} =$ **88.05%**, $mAP_{50-95} =$ **62.58%**, Precision **86.67%**, Recall **82.65%**; `@640px` đạt $mAP_{50} =$ **85.38%**, $mAP_{50-95} =$ **57.05%**, Precision **86.75%**, Recall **79.28%**.
 * **Kích thước & độ phức tạp:** **2.375.031 tham số** sau fuse (**2.38M**, **5.3 GFLOPs**; dung lượng **5.44 MB** bản PyTorch `models/best.pt`, **10.10 MB** bản ONNX Dynamic Shape End-to-End NMS-Free `['batch', 300, 6]` tại `models/best.onnx`).
 
-### 5.2. Đánh giá Thực nghiệm trên 3 Video CCTV Thực tế & Benchmark Pipeline
-* **Đánh giá toàn hệ thống (`src/evaluation/evaluate_videos.py`, `models/best.onnx` @640px + Zero-Retraining Combo, `frame_skip=2`, đồng bộ `configs/settings.yaml`, 720 frames / 30.0s, 18 tracks):** Đạt **13 TP, 2 FP, 1 FN, 2 TN** — System Precision **86.67%** (Wilson 95% CI: `62.1% – 96.3%`), System Recall **92.86% (13/14)** (Wilson 95% CI: `68.5% – 98.7%`), System F1-Score **89.66%**; độ ổn định phán quyết qua 3 lần chạy **100.0% (18/18 đối tượng)**; thông lượng pipeline **45.4 – 48.8 FPS** (**48.8 – 52.0 FPS** steady-state; độ trễ AI+Tracker trung bình **46.47 ms**; tổng thời gian khung hình infer trung bình **52.62 ms**).
+### 5.2. Đánh giá trên video mô phỏng góc nhìn CCTV
+
+Theo khai báo của tác giả, cả 6 clip được tạo bằng AI từ ảnh. **3 clip có nhãn** dùng để tính các chỉ số bên dưới. **3 clip thử tải** chỉ dùng để quan sát hiệu năng và số cảnh báo. Chưa có video thu trực tiếp từ camera ngoài đường. Kết quả không cho biết tỷ lệ báo sai mỗi camera mỗi ngày.
+
+Chạy `python scripts/check_video_catalog.py` từ thư mục gốc để kiểm tra SHA-256, nhóm dữ liệu, tệp ROI và trạng thái 8 clip dự kiến. Xem [nguồn và quy trình nhận clip](docs/overview/nguon_video.md) và [báo cáo đánh giá](docs/reports/BAO_CAO_DANH_GIA_VIDEO_MO_PHONG.md). Các số bên dưới thuộc lần đo đã lưu.
+
+* **Đánh giá toàn hệ thống (`src/evaluation/evaluate_videos.py`, `models/best.onnx` @640px + Zero-Retraining Combo, `frame_skip=2`, đồng bộ `configs/settings.yaml`, 720 frames / 30.0s, 18 dòng đối chiếu)** đạt **13 TP, 2 FP, 1 FN, 2 TN** — System Precision **86.67%** (Wilson 95% CI: `62.1% – 96.3%`), System Recall **92.86% (13/14)** (Wilson 95% CI: `68.5% – 98.7%`), System F1-Score **89.66%**; độ lặp lại trên cùng 3 clip qua 3 lượt chạy **100.0% (18/18 đối tượng)**; thông lượng pipeline **45.4 – 48.8 FPS** (**48.8 – 52.0 FPS** steady-state; độ trễ AI+Tracker trung bình **46.47 ms**; tổng thời gian khung hình infer trung bình **52.62 ms**).
 * **Benchmark từng module & Ablation (`main.py --mode benchmark` / `src/evaluation/benchmark.py`, `models/best.onnx` @640px, `frame_skip=0` trên 100 frames `video test.mp4`):** Đạt **22.7 FPS** (Min `10.1`, Max `26.0`; tổng độ trễ E2E **44.04 ms ± 7.65 ms**, riêng AI + ByteTrack **34.97 ms**); Temporal Verifier giảm **99.1%** cảnh báo trùng lặp (từ 339 khung hình vi phạm đơn lẻ xuống 3 sự kiện chốt lưu DB).
-* **Phụ lục Stress-Test Multi-ROI trên video mô phỏng tổng hợp (`src/evaluation/stress_test_synthetic.py`, tách biệt hoàn toàn với 3 video CCTV thật):** Trên 3 clip mô phỏng đa làn/2 bên vỉa hè (`videotest4–6`, 720 frames / 30.0s, mật độ 5–12 biển/frame), hệ thống duy trì **42.1 – 52.7 FPS** (AI+Tracker mean **47.4 ms**, p50 **41.59 ms**), tăng số cảnh báo vật lý duy nhất từ **24 -> 26** nhờ Multi-Scale `960px` (`videotest4`: `8 -> 9`) và Adaptive Spatial Cooldown (`videotest5`: `4 -> 5`), chi tiết tại `docs/reports/BAO_CAO_STRESS_TEST_MULTI_ROI_SYNTHETIC.md`.
+* **Phụ lục Stress-Test Multi-ROI trên video mô phỏng tổng hợp (`src/evaluation/stress_test_synthetic.py`, 3 clip AI khác, không có nhãn đối chiếu):** Trên 3 clip mô phỏng đa làn/2 bên vỉa hè (`videotest4–6`, 720 frames / 30.0s, mật độ 5–12 biển/frame), hệ thống duy trì **42.1 – 52.7 FPS** (AI+Tracker mean **47.4 ms**, p50 **41.59 ms**), tăng số cảnh báo vật lý duy nhất từ **24 -> 26** nhờ Multi-Scale `960px` (`videotest4`: `8 -> 9`) và Adaptive Spatial Cooldown (`videotest5`: `4 -> 5`), chi tiết tại `docs/reports/BAO_CAO_STRESS_TEST_MULTI_ROI_SYNTHETIC.md`.
 
 ---
 

@@ -1,0 +1,363 @@
+Mục 05 • DATN20224083 • 13/12/2026
+Máy Windows CPU. Chạy từ gốc từng bản sao độc lập, dùng Python của .venv.
+Các lệnh tắt ghi bytecode và dùng UTF-8. Các clip đều mô phỏng.
+
+tests
+[0] tests05  python -m pytest tests/test_tracking_identity.py -v -p no:cacheprovider --tb=short -rs
+[0] alltests  python -m pytest tests/ -v -p no:cacheprovider --tb=short -rs
+
+checks
+[0] probe  python probe_tracking.py after
+[0] eval  python src/evaluation/evaluate_videos.py
+[0] stress  python src/evaluation/stress_test_synthetic.py
+[0] pt  python src/evaluation/benchmark.py --frames 100 --model models/best.pt --report artifacts/evaluation/bench_pt.md
+[0] onnx  python main.py --mode benchmark --onnx --max-frames 100 --report artifacts/evaluation/bench_onnx.md
+[0] normal1  python main.py --mode monitor --source "data/videos/video test.mp4" --config configs/roi_video_test_version_b.json --headless --no-sync --db data/stream05b.db --evidence-dir artifacts/stream05b_evidence
+[0] normal2  python main.py --mode monitor --source "data/videos/videotesst2.mp4" --config configs/roi_videotesst2.json --headless --no-sync --db data/stream05b.db --evidence-dir artifacts/stream05b_evidence
+[0] normal3  python main.py --mode monitor --source "data/videos/video test3.mp4" --config configs/roi_video_test3.json --headless --no-sync --db data/stream05b.db --evidence-dir artifacts/stream05b_evidence
+[0] slow1  python main.py --mode monitor --source "data/videos/video test.mp4" --config configs/roi_video_test_version_b.json --headless --no-sync --skip-frames 11 --db data/slow05b.db --evidence-dir artifacts/slow05b_evidence
+[0] slow2  python main.py --mode monitor --source "data/videos/videotesst2.mp4" --config configs/roi_videotesst2.json --headless --no-sync --skip-frames 11 --db data/slow05b.db --evidence-dir artifacts/slow05b_evidence
+[0] slow3  python main.py --mode monitor --source "data/videos/video test3.mp4" --config configs/roi_video_test3.json --headless --no-sync --skip-frames 11 --db data/slow05b.db --evidence-dir artifacts/slow05b_evidence
+
+previous
+[0] previous_stress  python src/evaluation/stress_test_synthetic.py
+[0] previous_pt  python src/evaluation/benchmark.py --frames 100 --model models/best.pt --report artifacts/evaluation/bench_pt.md
+[0] previous_onnx  python main.py --mode benchmark --onnx --max-frames 100 --report artifacts/evaluation/bench_onnx.md
+
+second
+[0] second_pt  python src/evaluation/benchmark.py --frames 100 --model models/best.pt --report artifacts/evaluation/second_pt.md
+[0] second_onnx  python main.py --mode benchmark --onnx --max-frames 100 --report artifacts/evaluation/second_onnx.md
+
+Đối chứng trước và sau
+{
+  "before": {
+    "weak_fresh_id": [
+      1
+    ],
+    "conf_065_score_030": [
+      1
+    ],
+    "best_iou_after_gap": [
+      2
+    ],
+    "immediate_switch": [
+      5
+    ],
+    "after_2100_switches": [
+      2100,
+      1
+    ],
+    "zero_overlap_violation": true,
+    "ema_bottom_tracker_checker": [
+      113,
+      false,
+      true
+    ],
+    "invalid_rois": [],
+    "session_2_active_ids": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "session_2_next_id_after_session_1_reset": 1
+  },
+  "after": {
+    "weak_fresh_id": [],
+    "conf_065_score_030": [],
+    "best_iou_after_gap": [
+      1
+    ],
+    "immediate_switch": [
+      1
+    ],
+    "after_2100_switches": [
+      1,
+      1
+    ],
+    "zero_overlap_violation": false,
+    "ema_bottom_tracker_checker": [
+      113,
+      true,
+      true
+    ],
+    "invalid_rois": [],
+    "session_2_active_ids": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "session_2_next_id_after_session_1_reset": 6
+  }
+}
+
+Kiểm thử riêng
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.1.1, pluggy-1.6.0 -- .\.venv\Scripts\python.exe
+rootdir: <temp>\stage
+configfile: pytest.ini
+plugins: anyio-4.15.1
+collecting ... collected 33 items
+
+tests/test_tracking_identity.py::test_new_id_requires_activation_and_existing_id_can_retain PASSED [  3%]
+tests/test_tracking_identity.py::test_conf_override_even_when_equal_to_detector_default[0.25] PASSED [  6%]
+tests/test_tracking_identity.py::test_conf_override_even_when_equal_to_detector_default[0.65] PASSED [  9%]
+tests/test_tracking_identity.py::test_web_default_and_explicit_override PASSED [ 12%]
+tests/test_tracking_identity.py::test_outside_roi_floor_and_missing_id PASSED [ 15%]
+tests/test_tracking_identity.py::test_no_roi_and_disabled_hysteresis PASSED [ 18%]
+tests/test_tracking_identity.py::test_exact_match_is_preferred_to_neighbour[0] PASSED [ 21%]
+tests/test_tracking_identity.py::test_exact_match_is_preferred_to_neighbour[1] PASSED [ 24%]
+tests/test_tracking_identity.py::test_exact_match_is_preferred_to_neighbour[10] PASSED [ 27%]
+tests/test_tracking_identity.py::test_equal_candidates_do_not_inherit_either_history PASSED [ 30%]
+tests/test_tracking_identity.py::test_one_old_track_two_equally_likely_returns PASSED [ 33%]
+tests/test_tracking_identity.py::test_mapped_neighbour_reserved_before_higher_score_new_id PASSED [ 36%]
+tests/test_tracking_identity.py::test_narrow_signs_and_classes_are_distinct PASSED [ 39%]
+tests/test_tracking_identity.py::test_two_raw_ids_switch_at_adjacent_signs PASSED [ 42%]
+tests/test_tracking_identity.py::test_recycled_id_and_expiry_are_safe PASSED [ 45%]
+tests/test_tracking_identity.py::test_disable_stitching_and_zero_windows PASSED [ 48%]
+tests/test_tracking_identity.py::test_bounded_aliases_then_reset PASSED  [ 51%]
+tests/test_tracking_identity.py::test_coast_gap_and_new_id_do_not_add_unobserved_time PASSED [ 54%]
+tests/test_tracking_identity.py::test_real_bytetrack_sessions_do_not_reset_each_other PASSED [ 57%]
+tests/test_tracking_identity.py::test_shared_margin_and_reversed_narrow_box[100-True] PASSED [ 60%]
+tests/test_tracking_identity.py::test_shared_margin_and_reversed_narrow_box[103-True] PASSED [ 63%]
+tests/test_tracking_identity.py::test_shared_margin_and_reversed_narrow_box[104-False] PASSED [ 66%]
+tests/test_tracking_identity.py::test_ema_contact_is_computed_on_output_box PASSED [ 69%]
+tests/test_tracking_identity.py::test_only_one_corner_and_exact_overlap_boundary PASSED [ 72%]
+tests/test_tracking_identity.py::test_no_combining_contact_and_area_across_regions PASSED [ 75%]
+tests/test_tracking_identity.py::test_zero_threshold_still_requires_actual_area[box0] PASSED [ 78%]
+tests/test_tracking_identity.py::test_zero_threshold_still_requires_actual_area[box1] PASSED [ 81%]
+tests/test_tracking_identity.py::test_zero_threshold_still_requires_actual_area[box2] PASSED [ 84%]
+tests/test_tracking_identity.py::test_zero_threshold_still_requires_actual_area[box3] PASSED [ 87%]
+tests/test_tracking_identity.py::test_zero_threshold_still_requires_actual_area[box4] PASSED [ 90%]
+tests/test_tracking_identity.py::test_invalid_polygon_does_not_create_violation PASSED [ 93%]
+tests/test_tracking_identity.py::test_resize_restore_and_reload_preserve_references PASSED [ 96%]
+tests/test_tracking_identity.py::test_intersection_error_on_cached_polygon_is_safe PASSED [100%]
+
+============================= 33 passed in 5.60s ==============================
+
+
+Kiểm thử toàn bộ
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.1.1, pluggy-1.6.0 -- .\.venv\Scripts\python.exe
+rootdir: <temp>\stage
+configfile: pytest.ini
+plugins: anyio-4.15.1
+collecting ... collected 139 items
+
+tests/test_audit_regressions.py::test_coasted_boxes_never_trigger_false_confirmed[8.0] PASSED [  0%]
+tests/test_audit_regressions.py::test_coasted_boxes_never_trigger_false_confirmed[2.0] PASSED [  1%]
+tests/test_audit_regressions.py::test_tracker_24_7_garbage_collection_and_coast_decay PASSED [  2%]
+tests/test_audit_regressions.py::test_effective_fps_scaling_for_low_rate_edge_inference PASSED [  2%]
+tests/test_audit_regressions.py::test_unified_config_loader_consistency PASSED [  3%]
+tests/test_audit_regressions.py::test_roi_resolution_scaling_updates_shared_polygon_reference PASSED [  4%]
+tests/test_audit_regressions.py::test_evidence_raw_frame_and_sha256_integrity_verification PASSED [  5%]
+tests/test_audit_regressions.py::test_database_dedup_across_midnight_and_stream_exponential_backoff PASSED [  5%]
+tests/test_audit_regressions.py::test_webapp_json_body_guard_blocks_oversized_and_invalid_payloads PASSED [  6%]
+tests/test_audit_regressions.py::test_webapp_officer_pin_guard PASSED    [  7%]
+tests/test_audit_regressions.py::test_temporal_box_smoothing_and_lowlight_clahe_and_multiscale PASSED [  7%]
+tests/test_audit_regressions.py::test_adaptive_spatial_cooldown_preserves_adjacent_distant_signs PASSED [  8%]
+tests/test_audit_regressions.py::test_rbac_users_scrypt_auth_and_audit_logs PASSED [  9%]
+tests/test_benchmark.py::TestSystemBenchmark::test_export_report PASSED  [ 10%]
+tests/test_benchmark.py::TestSystemBenchmark::test_hardware_info PASSED  [ 10%]
+tests/test_benchmark.py::TestSystemBenchmark::test_run_benchmark PASSED  [ 11%]
+tests/test_configuration.py::test_cli_only_overrides_provided_values PASSED [ 12%]
+tests/test_configuration.py::test_model_selection_and_local_fallback PASSED [ 12%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[[]] PASSED [ 13%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[detector: [640]] PASSED [ 14%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[performance: {frame_skip: -1}] PASSED [ 15%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[performance: {frame_skip: 1.5}] PASSED [ 15%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[performance: {use_onnx: 'false'}] PASSED [ 16%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[performance: {target_fps: 0}] PASSED [ 17%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[temporal: {confirm_seconds: .nan}] PASSED [ 17%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[detector: {imgsz: 0}] PASSED [ 18%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[spatial: {overlap_threshold: 1.1}] PASSED [ 19%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[detector: {conf_threshold: true}] PASSED [ 20%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[database: {db_path: ''}] PASSED [ 20%]
+tests/test_configuration.py::test_bad_settings_fail_before_opening_camera[enhancements: {zero_retraining: {multiscale_interval: 0}}] PASSED [ 21%]
+tests/test_configuration.py::test_authoritative_tracker_yaml_and_legacy_motion PASSED [ 22%]
+tests/test_configuration.py::test_metadata_uses_real_objects PASSED      [ 23%]
+tests/test_configuration.py::test_dashboard_uses_config_for_player_and_paths PASSED [ 23%]
+tests/test_configuration.py::test_pi_profiles_and_seed_wrapper PASSED    [ 24%]
+tests/test_configuration.py::test_web_request_forwards_validated_config PASSED [ 25%]
+tests/test_configuration.py::test_nondefault_yaml_single_video_and_benchmark PASSED [ 25%]
+tests/test_database.py::test_violation_database PASSED                   [ 26%]
+tests/test_enhancements_pipeline.py::test_motion_filter_stationary PASSED [ 27%]
+tests/test_enhancements_pipeline.py::test_motion_filter_moving_vehicle PASSED [ 28%]
+tests/test_enhancements_pipeline.py::test_spatial_adaptive_logic PASSED  [ 28%]
+tests/test_enhancements_pipeline.py::test_combined_temporal_moving_rejection PASSED [ 29%]
+tests/test_enhancements_pipeline.py::test_combined_stationary_confirmation PASSED [ 30%]
+tests/test_evidence_saver.py::test_evidence_saver PASSED                 [ 30%]
+tests/test_live_stream.py::test_one_sequence_never_replayed[0_0] PASSED  [ 31%]
+tests/test_live_stream.py::test_one_sequence_never_replayed[0_1] PASSED  [ 32%]
+tests/test_live_stream.py::test_one_sequence_never_replayed[rtsp://local.invalid/live] PASSED [ 33%]
+tests/test_live_stream.py::test_identical_pixels_are_valid_new_observations PASSED [ 33%]
+tests/test_live_stream.py::test_drop_old_unconsumed_frame_then_deliver_latest PASSED [ 34%]
+tests/test_live_stream.py::test_gap_or_resolution_change_breaks_continuity_without_reconnect[3.1-size0] PASSED [ 35%]
+tests/test_live_stream.py::test_gap_or_resolution_change_breaks_continuity_without_reconnect[0.1-size1] PASSED [ 35%]
+tests/test_live_stream.py::test_stuck_worker_cannot_publish_after_new_session PASSED [ 36%]
+tests/test_live_stream.py::test_short_reconnect_resets_even_when_frame_interval_is_small[None] PASSED [ 37%]
+tests/test_live_stream.py::test_short_reconnect_resets_even_when_frame_interval_is_small[failure1] PASSED [ 38%]
+tests/test_live_stream.py::test_two_stuck_backends_bound_workers_and_fail_closed PASSED [ 38%]
+tests/test_live_stream.py::test_release_during_read_is_idempotent PASSED [ 39%]
+tests/test_live_stream.py::test_retries_end_after_configured_count PASSED [ 40%]
+tests/test_live_stream.py::test_release_cancels_infinite_backoff PASSED  [ 41%]
+tests/test_live_stream.py::test_monitor_wait_and_reset_before_next_inference PASSED [ 41%]
+tests/test_live_stream.py::test_static_scene_can_confirm_from_distinct_captures PASSED [ 42%]
+tests/test_live_stream.py::test_local_video_loop_is_still_sequential PASSED [ 43%]
+tests/test_live_stream.py::test_benchmark_uses_capture_time_and_ignores_waits PASSED [ 43%]
+tests/test_live_stream.py::test_busy_consumer_does_not_break_healthy_capture[16] PASSED [ 44%]
+tests/test_live_stream.py::test_busy_consumer_does_not_break_healthy_capture[18] PASSED [ 45%]
+tests/test_live_stream.py::test_busy_consumer_does_not_break_healthy_capture[21] PASSED [ 46%]
+tests/test_live_stream.py::test_capture_gap_survives_overwritten_frames_and_is_consumed_once PASSED [ 46%]
+tests/test_live_stream.py::test_edge_stride_survives_slow_inference_and_evidence_writes[16] PASSED [ 47%]
+tests/test_live_stream.py::test_edge_stride_survives_slow_inference_and_evidence_writes[21] PASSED [ 48%]
+tests/test_main_cli.py::TestMainCLI::test_main_help PASSED               [ 48%]
+tests/test_main_cli.py::TestMainCLI::test_main_invalid_source PASSED     [ 49%]
+tests/test_main_cli.py::TestMainCLI::test_main_live_stream_masked_password PASSED [ 50%]
+tests/test_main_cli.py::TestMainCLI::test_main_live_stream_missing_roi PASSED [ 51%]
+tests/test_main_cli.py::TestMainCLI::test_main_monitor_image_headless SKIPPED [ 51%]
+tests/test_main_cli.py::TestMainCLI::test_main_monitor_video_max_frames PASSED [ 52%]
+tests/test_modules.py::test_all_modules PASSED                           [ 53%]
+tests/test_observation_time.py::test_real_samples_confirm_at_three_seconds_and_only_once[2] PASSED [ 53%]
+tests/test_observation_time.py::test_real_samples_confirm_at_three_seconds_and_only_once[8] PASSED [ 54%]
+tests/test_observation_time.py::test_long_gap_needs_fresh_evidence_and_motion_history[coast-2] PASSED [ 55%]
+tests/test_observation_time.py::test_long_gap_needs_fresh_evidence_and_motion_history[coast-8] PASSED [ 56%]
+tests/test_observation_time.py::test_long_gap_needs_fresh_evidence_and_motion_history[missing-2] PASSED [ 56%]
+tests/test_observation_time.py::test_long_gap_needs_fresh_evidence_and_motion_history[missing-8] PASSED [ 57%]
+tests/test_observation_time.py::test_long_gap_needs_fresh_evidence_and_motion_history[no_call-2] PASSED [ 58%]
+tests/test_observation_time.py::test_long_gap_needs_fresh_evidence_and_motion_history[no_call-8] PASSED [ 58%]
+tests/test_observation_time.py::test_brief_occlusion_pauses_both_clocks[coast-2] PASSED [ 59%]
+tests/test_observation_time.py::test_brief_occlusion_pauses_both_clocks[coast-8] PASSED [ 60%]
+tests/test_observation_time.py::test_brief_occlusion_pauses_both_clocks[missing-2] PASSED [ 61%]
+tests/test_observation_time.py::test_brief_occlusion_pauses_both_clocks[missing-8] PASSED [ 61%]
+tests/test_observation_time.py::test_density_rejects_scattered_samples_then_recovers[2] PASSED [ 62%]
+tests/test_observation_time.py::test_density_rejects_scattered_samples_then_recovers[8] PASSED [ 63%]
+tests/test_observation_time.py::test_slow_consumer_gets_at_most_one_nominal_interval_per_pair[2] PASSED [ 64%]
+tests/test_observation_time.py::test_slow_consumer_gets_at_most_one_nominal_interval_per_pair[8] PASSED [ 64%]
+tests/test_observation_time.py::test_moving_sign_then_stops[2] PASSED    [ 65%]
+tests/test_observation_time.py::test_moving_sign_then_stops[8] PASSED    [ 66%]
+tests/test_observation_time.py::test_duplicate_timestamp_and_backwards_clock PASSED [ 66%]
+tests/test_observation_time.py::test_motion_query_cannot_advance_standing_time_or_reuse_old_pair PASSED [ 67%]
+tests/test_observation_time.py::test_explicit_frame_mode_counts_only_real_samples PASSED [ 68%]
+tests/test_observation_time.py::test_settings_applied_to_verifier_and_motion PASSED [ 69%]
+tests/test_observation_time.py::test_invalid_time_config[min_observation_ratio: 0] PASSED [ 69%]
+tests/test_observation_time.py::test_invalid_time_config[min_observation_ratio: 1.01] PASSED [ 70%]
+tests/test_observation_time.py::test_invalid_time_config[max_observation_gap_seconds: -1] PASSED [ 71%]
+tests/test_observation_time.py::test_invalid_time_config[max_observation_gap_seconds: 0] PASSED [ 71%]
+tests/test_observation_time.py::test_legal_detection_and_coast_cannot_raise_average_confidence PASSED [ 72%]
+tests/test_observation_time.py::test_long_stream_bounds_history_and_garbage_collects PASSED [ 73%]
+tests/test_stream_reader.py::test_stream_reader PASSED                   [ 74%]
+tests/test_temporal_verifier.py::test_temporal_verifier PASSED           [ 74%]
+tests/test_tracker.py::test_object_tracker PASSED                        [ 75%]
+tests/test_tracking_identity.py::test_new_id_requires_activation_and_existing_id_can_retain PASSED [ 76%]
+tests/test_tracking_identity.py::test_conf_override_even_when_equal_to_detector_default[0.25] PASSED [ 76%]
+tests/test_tracking_identity.py::test_conf_override_even_when_equal_to_detector_default[0.65] PASSED [ 77%]
+tests/test_tracking_identity.py::test_web_default_and_explicit_override PASSED [ 78%]
+tests/test_tracking_identity.py::test_outside_roi_floor_and_missing_id PASSED [ 79%]
+tests/test_tracking_identity.py::test_no_roi_and_disabled_hysteresis PASSED [ 79%]
+tests/test_tracking_identity.py::test_exact_match_is_preferred_to_neighbour[0] PASSED [ 80%]
+tests/test_tracking_identity.py::test_exact_match_is_preferred_to_neighbour[1] PASSED [ 81%]
+tests/test_tracking_identity.py::test_exact_match_is_preferred_to_neighbour[10] PASSED [ 82%]
+tests/test_tracking_identity.py::test_equal_candidates_do_not_inherit_either_history PASSED [ 82%]
+tests/test_tracking_identity.py::test_one_old_track_two_equally_likely_returns PASSED [ 83%]
+tests/test_tracking_identity.py::test_mapped_neighbour_reserved_before_higher_score_new_id PASSED [ 84%]
+tests/test_tracking_identity.py::test_narrow_signs_and_classes_are_distinct PASSED [ 84%]
+tests/test_tracking_identity.py::test_two_raw_ids_switch_at_adjacent_signs PASSED [ 85%]
+tests/test_tracking_identity.py::test_recycled_id_and_expiry_are_safe PASSED [ 86%]
+tests/test_tracking_identity.py::test_disable_stitching_and_zero_windows PASSED [ 87%]
+tests/test_tracking_identity.py::test_bounded_aliases_then_reset PASSED  [ 87%]
+tests/test_tracking_identity.py::test_coast_gap_and_new_id_do_not_add_unobserved_time PASSED [ 88%]
+tests/test_tracking_identity.py::test_real_bytetrack_sessions_do_not_reset_each_other PASSED [ 89%]
+tests/test_tracking_identity.py::test_shared_margin_and_reversed_narrow_box[100-True] PASSED [ 89%]
+tests/test_tracking_identity.py::test_shared_margin_and_reversed_narrow_box[103-True] PASSED [ 90%]
+tests/test_tracking_identity.py::test_shared_margin_and_reversed_narrow_box[104-False] PASSED [ 91%]
+tests/test_tracking_identity.py::test_ema_contact_is_computed_on_output_box PASSED [ 92%]
+tests/test_tracking_identity.py::test_only_one_corner_and_exact_overlap_boundary PASSED [ 92%]
+tests/test_tracking_identity.py::test_no_combining_contact_and_area_across_regions PASSED [ 93%]
+tests/test_tracking_identity.py::test_zero_threshold_still_requires_actual_area[box0] PASSED [ 94%]
+tests/test_tracking_identity.py::test_zero_threshold_still_requires_actual_area[box1] PASSED [ 94%]
+tests/test_tracking_identity.py::test_zero_threshold_still_requires_actual_area[box2] PASSED [ 95%]
+tests/test_tracking_identity.py::test_zero_threshold_still_requires_actual_area[box3] PASSED [ 96%]
+tests/test_tracking_identity.py::test_zero_threshold_still_requires_actual_area[box4] PASSED [ 97%]
+tests/test_tracking_identity.py::test_invalid_polygon_does_not_create_violation PASSED [ 97%]
+tests/test_tracking_identity.py::test_resize_restore_and_reload_preserve_references PASSED [ 98%]
+tests/test_tracking_identity.py::test_intersection_error_on_cached_polygon_is_safe PASSED [ 99%]
+tests/test_violation_checker.py::test_scenarios PASSED                   [100%]
+
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_main_cli.py:26: Image not found: data/images/Duck-ai-image-2026-09-14-09-20 (1).jpeg
+======================= 138 passed, 1 skipped in 34.32s =======================
+
+
+Mã phép thử đối chứng dùng trên bản sao có thư mục logs/
+python probe_tracking.py before
+python probe_tracking.py after
+import sys, json, cv2, numpy as np
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+sys.path[:0]=['src','tests']
+from test_audit_regressions import _FakeBox, _StubYOLO
+from utils.config_loader import load_settings,with_overrides,build_tracker_from_settings
+from tracking.tracker import ObjectTracker
+from violation.checker import ViolationChecker
+from roi.roi_manager import ROIManager
+from ultralytics.trackers.basetrack import BaseTrack
+from shapely.geometry import Polygon
+r={}
+region=[[[0,0],[200,0],[200,100],[0,100]]]
+a=(10,10,50,60)
+b=(36,10,76,60)
+def run(t,*boxes):
+ t.model.next_boxes=list(boxes)
+ return [d["track_id"] for d in t.track(np.zeros((32,32,3),np.uint8)) if not d["is_coasted"]]
+with patch("tracking.tracker.YOLO",_StubYOLO):
+ def new():return build_tracker_from_settings(load_settings(),roi_polygons=region)
+ t=new()
+ r['weak_fresh_id']=run(t,_FakeBox(a,0.12,1))
+ t=build_tracker_from_settings(with_overrides(load_settings(),conf=.65),roi_polygons=region)
+ r['conf_065_score_030']=run(t,_FakeBox(a,.30,1))
+ t=new()
+ for i in range(2):run(t,_FakeBox(a,.91,1),_FakeBox(b,.85,2))
+ run(t)
+ r['best_iou_after_gap']=run(t,_FakeBox(a,.88,3))
+ t=new()
+ for i in range(2):run(t,_FakeBox(a,.91,1))
+ r['immediate_switch']=run(t,_FakeBox(a,.92,5))
+ t=new()
+ for i in range(2):run(t,_FakeBox(a,.91,1))
+ for i in range(2,2102):
+  run(t)
+  run(t,_FakeBox(a,.91,i))
+ r['after_2100_switches']=[len(t.id_mapping),len(t.track_memory)]
+ r['zero_overlap_violation']=ViolationChecker(threshold=0,ground_contact_rule=False).check((300,300,310,310),region[0])['is_violation']
+ t=new()
+ run(t,_FakeBox((10,40,50,108),.9,3))
+ t.model.next_boxes=[_FakeBox((10,40,50,119),.9,3)]
+ d=t.track(np.zeros((32,32,3),np.uint8))[0]
+ r['ema_bottom_tracker_checker']=[d['box'][3],d['in_roi'],ViolationChecker().check(d['box'],region[0])['is_base_inside']]
+r['invalid_rois']=[]
+for f in Path("configs").glob("roi*.json"):
+ m=ROIManager(str(f))
+ if m.load_config():
+  for j,p in enumerate(m.polygons):
+   if not Polygon(p).is_valid:r['invalid_rois'].append([f.name,j])
+cap=cv2.VideoCapture('data/videos/video test.mp4')
+ok,frame=cap.read()
+cap.release()
+assert ok
+t1=ObjectTracker(model_path="models/best.pt",device="cpu")
+t2=ObjectTracker(model_path="models/best.pt",device="cpu")
+t1.track(frame)
+t2.track(frame)
+s=t2.model.predictor.trackers[0]
+assert s.tracked_stracks
+used=[int(o.track_id) for o in s.tracked_stracks]
+t1.reset()
+r['session_2_active_ids']=used
+r['session_2_next_id_after_session_1_reset']=int(s.tracked_stracks[0].next_id())
+print(json.dumps(r,indent=2))
+Path('logs/probe_'+sys.argv[1]+'.json').write_text(json.dumps(r),encoding='utf8')

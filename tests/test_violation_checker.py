@@ -49,8 +49,11 @@ def test_scenarios():
     # Kịch bản 4: Xử lý ngoại lệ hình học Shapely (Error Path Resilience - N2)
     from unittest.mock import patch
     print("\n[KỊCH BẢN 4] Kiểm thử đường lỗi ngoại lệ hình học Shapely:")
-    with patch("shapely.geometry.Polygon", side_effect=RuntimeError("Lỗi cấu trúc đa giác Shapely mô phỏng")):
+    from roi.geometry import _region
+    _region.cache_clear()  # Buộc dựng lại đa giác để chạy đúng nhánh lỗi, dù ROI đã được dùng ở trên.
+    with patch("shapely.geometry.Polygon", side_effect=RuntimeError("Lỗi cấu trúc đa giác Shapely mô phỏng")) as build:
         res4 = checker.check(box_violation, roi.points)
+        build.assert_called_once()
         print(f"  Kết quả khi Shapely ném lỗi: Overlap = {res4['overlap_pct']}% | Vi phạm = {res4['is_violation']}")
         assert res4['overlap_ratio'] == 0.0, "Khi hình học lỗi, overlap_ratio phải là 0.0"
         assert res4['is_violation'] is False, "Khi hình học lỗi, không được kết luận vi phạm bừa bãi"

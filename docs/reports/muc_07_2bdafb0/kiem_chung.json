@@ -1,0 +1,1030 @@
+{
+  "project": "DATN20224083",
+  "stage": "07",
+  "git_base": "2bdafb0809ccf66d4eee2712e87507d0351741b3",
+  "verification_date_local": "2026-12-13",
+  "scope": "Nguồn video mô phỏng và phân nhóm dữ liệu v2.0",
+  "source_basis": "author_declaration",
+  "catalog": {
+    "verified_files": 6,
+    "declared_field_recordings": 0,
+    "groups": {
+      "labeled_evaluation": [
+        "video_test",
+        "videotesst2",
+        "video_test3"
+      ],
+      "stress_test": [
+        "videotest4",
+        "videotest5",
+        "videotest6"
+      ]
+    },
+    "intake": [
+      {
+        "video_path": "data/videos/01_chuan_ban_ngay.mp4",
+        "purpose": "scenario",
+        "status": "pending"
+      },
+      {
+        "video_path": "data/videos/02_bien_di_chuyen.mp4",
+        "purpose": "scenario",
+        "status": "pending"
+      },
+      {
+        "video_path": "data/videos/03_che_khuat_dong_xe.mp4",
+        "purpose": "scenario",
+        "status": "pending"
+      },
+      {
+        "video_path": "data/videos/04_bien_hop_le_ngoai_roi.mp4",
+        "purpose": "scenario",
+        "status": "pending"
+      },
+      {
+        "video_path": "data/videos/05_toi_thieu_sang.mp4",
+        "purpose": "scenario",
+        "status": "pending"
+      },
+      {
+        "video_path": "data/videos/06_nang_gat_bong_do.mp4",
+        "purpose": "scenario",
+        "status": "pending"
+      },
+      {
+        "video_path": "data/videos/07_mua_gio_cao_diem.mp4",
+        "purpose": "scenario",
+        "status": "pending"
+      },
+      {
+        "video_path": "data/videos/08_thuc_te_pi4_ben_bi.mp4",
+        "purpose": "soak_test",
+        "status": "pending"
+      }
+    ]
+  },
+  "decoded": {
+    "video test.mp4": {
+      "fps": 24.0,
+      "decoded_frames": 240,
+      "width": 1280,
+      "height": 720,
+      "duration_sec": 10.0,
+      "sha256": "d37cb2f5605cebde85bb7b03213628753ed9305ba2626a5447e584608593e94e"
+    },
+    "video test3.mp4": {
+      "fps": 24.0,
+      "decoded_frames": 240,
+      "width": 1280,
+      "height": 720,
+      "duration_sec": 10.0,
+      "sha256": "0375333d414cc16354f8eb66aa4742b852f72b790d8e720b764a71404900a755"
+    },
+    "videotesst2.mp4": {
+      "fps": 24.0,
+      "decoded_frames": 240,
+      "width": 1280,
+      "height": 720,
+      "duration_sec": 10.0,
+      "sha256": "497e1d9cb747747af8c4d09e2667a26e579192a244c33606628c4b300eddaccd"
+    },
+    "videotest4.mp4": {
+      "fps": 24.0,
+      "decoded_frames": 240,
+      "width": 1280,
+      "height": 720,
+      "duration_sec": 10.0,
+      "sha256": "156fa7d47972ab0e2c0bb01a35d99fabceb4bbeb3653bda1b569c4be555b2b4f"
+    },
+    "videotest5.mp4": {
+      "fps": 24.0,
+      "decoded_frames": 240,
+      "width": 1280,
+      "height": 720,
+      "duration_sec": 10.0,
+      "sha256": "901a3af1c6a73e008b6e5e48cf592ade7f34510ef509953618bdaf5883b6dd99"
+    },
+    "videotest6.mp4": {
+      "fps": 24.0,
+      "decoded_frames": 240,
+      "width": 1280,
+      "height": 720,
+      "duration_sec": 10.0,
+      "sha256": "3188aa577f963cbc9bc023ce00edab93082dcc36713e8f01c29fc516063cd6b2"
+    }
+  },
+  "commands_in_isolated_copy": {
+    "catalog": {
+      "command": "python scripts/check_video_catalog.py",
+      "exit_code": 0
+    },
+    "eval": {
+      "command": "python src/evaluation/evaluate_videos.py",
+      "exit_code": 0
+    },
+    "stress": {
+      "command": "python src/evaluation/stress_test_synthetic.py",
+      "exit_code": 0
+    },
+    "csv": {
+      "command": "python scripts/generate_ground_truth_csv.py",
+      "exit_code": 0
+    },
+    "benchmark": {
+      "command": "python main.py --mode benchmark --onnx --max-frames 100 --report artifacts/evaluation/bench07.md",
+      "exit_code": 0
+    },
+    "provenance": {
+      "command": "python -m pytest tests/test_video_provenance.py -v --tb=short -p no:cacheprovider -rs",
+      "exit_code": 0
+    },
+    "suite": {
+      "command": "python -m pytest tests/ -v --tb=short -p no:cacheprovider -rs",
+      "exit_code": 0
+    }
+  },
+  "tests": {
+    "collected": 175,
+    "passed": 175,
+    "skipped": 0,
+    "failed": 0,
+    "warnings_reported": 0,
+    "new_cases": 14,
+    "summary": "175 passed in 44.58s",
+    "focused": "14 passed in 2.77s"
+  },
+  "dashboard": {
+    "syntax": "passed",
+    "mock_dom_batch_to_unlabeled_to_labeled": "passed"
+  },
+  "quality_after": {
+    "A": {
+      "total_tracks": 18,
+      "true_positives": 12,
+      "false_positives": 2,
+      "false_negatives": 2,
+      "true_negatives": 2,
+      "precision": 0.8571,
+      "recall": 0.8571,
+      "f1_score": 0.8571
+    },
+    "B": {
+      "total_tracks": 18,
+      "true_positives": 13,
+      "false_positives": 2,
+      "false_negatives": 1,
+      "true_negatives": 2,
+      "precision": 0.8667,
+      "recall": 0.9286,
+      "f1_score": 0.8966
+    }
+  },
+  "comparison": {
+    "items": [
+      {
+        "object_id": "V1_OBJ_1",
+        "video_id": "video_test",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 2,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.981,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.288
+      },
+      {
+        "object_id": "V1_OBJ_2",
+        "video_id": "video_test",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 1,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.936,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.27
+      },
+      {
+        "object_id": "V1_OBJ_3",
+        "video_id": "video_test",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 3,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.961,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.28
+      },
+      {
+        "object_id": "V1_OBJ_4",
+        "video_id": "video_test",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 4,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.766,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.201
+      },
+      {
+        "object_id": "V1_OBJ_5",
+        "video_id": "video_test",
+        "gt_label": "NORMAL",
+        "matched_track_id": 5,
+        "system_status": "NORMAL",
+        "eval_result": "TN",
+        "spatial_iou": 0.745,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.19
+      },
+      {
+        "object_id": "V2_OBJ_1",
+        "video_id": "videotesst2",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 1,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.905,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.256
+      },
+      {
+        "object_id": "V2_OBJ_2",
+        "video_id": "videotesst2",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 3,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.732,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.185
+      },
+      {
+        "object_id": "V2_OBJ_3",
+        "video_id": "videotesst2",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 5,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.825,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.225
+      },
+      {
+        "object_id": "V2_OBJ_7",
+        "video_id": "videotesst2",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 2,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.5,
+        "temporal_iou": 0.903,
+        "match_confidence": 1.06
+      },
+      {
+        "object_id": "V2_OBJ_8",
+        "video_id": "videotesst2",
+        "gt_label": "VIOLATION",
+        "matched_track_id": null,
+        "system_status": "UNKNOWN",
+        "eval_result": "FN",
+        "spatial_iou": 0.0,
+        "temporal_iou": 0.0,
+        "match_confidence": 0.0
+      },
+      {
+        "object_id": "V3_OBJ_1",
+        "video_id": "video_test3",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 2,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.961,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.28
+      },
+      {
+        "object_id": "V3_OBJ_2",
+        "video_id": "video_test3",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 4,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.931,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.268
+      },
+      {
+        "object_id": "V3_OBJ_3",
+        "video_id": "video_test3",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 3,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.935,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.269
+      },
+      {
+        "object_id": "V3_OBJ_4",
+        "video_id": "video_test3",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 1,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.96,
+        "temporal_iou": 0.988,
+        "match_confidence": 1.28
+      },
+      {
+        "object_id": "V3_OBJ_11",
+        "video_id": "video_test3",
+        "gt_label": "VIOLATION",
+        "matched_track_id": 6,
+        "system_status": "CONFIRMED",
+        "eval_result": "TP",
+        "spatial_iou": 0.654,
+        "temporal_iou": 0.481,
+        "match_confidence": 1.001
+      },
+      {
+        "object_id": "V3_OBJ_14",
+        "video_id": "video_test3",
+        "gt_label": "NORMAL",
+        "matched_track_id": null,
+        "system_status": "UNKNOWN",
+        "eval_result": "TN",
+        "spatial_iou": 0.0,
+        "temporal_iou": 0.0,
+        "match_confidence": 0.0
+      },
+      {
+        "object_id": "UNMATCHED_videotesst2_T4",
+        "video_id": "videotesst2",
+        "gt_label": "BACKGROUND",
+        "matched_track_id": 4,
+        "system_status": "CONFIRMED",
+        "eval_result": "FP",
+        "spatial_iou": 0.0,
+        "temporal_iou": 0.0,
+        "match_confidence": 0.0
+      },
+      {
+        "object_id": "UNMATCHED_video_test3_T5",
+        "video_id": "video_test3",
+        "gt_label": "BACKGROUND",
+        "matched_track_id": 5,
+        "system_status": "CONFIRMED",
+        "eval_result": "FP",
+        "spatial_iou": 0.0,
+        "temporal_iou": 0.0,
+        "match_confidence": 0.0
+      }
+    ],
+    "fields_compared": [
+      "object_id",
+      "video_id",
+      "gt_label",
+      "matched_track_id",
+      "system_status",
+      "eval_result",
+      "spatial_iou",
+      "temporal_iou",
+      "match_confidence"
+    ],
+    "previous_rows_equal": true,
+    "compared_to": "docs/reports/muc_06_2bdafb0/kiem_chung.json"
+  },
+  "first_confirmation_frames": {
+    "after": {
+      "video test.mp4 | ID 1": 73,
+      "video test.mp4 | ID 3": 73,
+      "video test.mp4 | ID 2": 73,
+      "video test.mp4 | ID 4": 73,
+      "videotesst2.mp4 | ID 1": 73,
+      "videotesst2.mp4 | ID 2": 73,
+      "videotesst2.mp4 | ID 4": 73,
+      "videotesst2.mp4 | ID 3": 73,
+      "videotesst2.mp4 | ID 5": 73,
+      "video test3.mp4 | ID 2": 73,
+      "video test3.mp4 | ID 1": 73,
+      "video test3.mp4 | ID 6": 73,
+      "video test3.mp4 | ID 4": 73,
+      "video test3.mp4 | ID 3": 73,
+      "video test3.mp4 | ID 5": 73
+    },
+    "matches_stage_06": true
+  },
+  "stress": {
+    "by_clip": {
+      "videotest4": 9,
+      "videotest5": 5,
+      "videotest6": 12
+    },
+    "unique_alerts": {
+      "videotest4": [
+        {
+          "track_id": 1,
+          "timestamp_sec": 3.04,
+          "box": [
+            734,
+            381,
+            783,
+            456
+          ],
+          "overlap_pct": 100.0
+        },
+        {
+          "track_id": 2,
+          "timestamp_sec": 3.04,
+          "box": [
+            874,
+            527,
+            1007,
+            709
+          ],
+          "overlap_pct": 90.5
+        },
+        {
+          "track_id": 3,
+          "timestamp_sec": 3.04,
+          "box": [
+            375,
+            307,
+            406,
+            354
+          ],
+          "overlap_pct": 99.6
+        },
+        {
+          "track_id": 4,
+          "timestamp_sec": 3.04,
+          "box": [
+            765,
+            435,
+            836,
+            563
+          ],
+          "overlap_pct": 100.0
+        },
+        {
+          "track_id": 6,
+          "timestamp_sec": 3.04,
+          "box": [
+            479,
+            231,
+            495,
+            255
+          ],
+          "overlap_pct": 100.0
+        },
+        {
+          "track_id": 5,
+          "timestamp_sec": 3.04,
+          "box": [
+            416,
+            280,
+            447,
+            324
+          ],
+          "overlap_pct": 100.0
+        },
+        {
+          "track_id": 8,
+          "timestamp_sec": 3.04,
+          "box": [
+            195,
+            470,
+            257,
+            574
+          ],
+          "overlap_pct": 100.0
+        },
+        {
+          "track_id": 9,
+          "timestamp_sec": 3.04,
+          "box": [
+            707,
+            309,
+            753,
+            377
+          ],
+          "overlap_pct": 100.0
+        },
+        {
+          "track_id": 7,
+          "timestamp_sec": 3.04,
+          "box": [
+            443,
+            264,
+            461,
+            291
+          ],
+          "overlap_pct": 100.0
+        }
+      ],
+      "videotest5": [
+        {
+          "track_id": 1,
+          "timestamp_sec": 3.04,
+          "box": [
+            772,
+            222,
+            802,
+            265
+          ],
+          "overlap_pct": 100.0
+        },
+        {
+          "track_id": 4,
+          "timestamp_sec": 3.04,
+          "box": [
+            839,
+            420,
+            930,
+            538
+          ],
+          "overlap_pct": 96.6
+        },
+        {
+          "track_id": 2,
+          "timestamp_sec": 3.04,
+          "box": [
+            839,
+            271,
+            867,
+            331
+          ],
+          "overlap_pct": 36.0
+        },
+        {
+          "track_id": 3,
+          "timestamp_sec": 3.54,
+          "box": [
+            789,
+            274,
+            840,
+            352
+          ],
+          "overlap_pct": 99.2
+        },
+        {
+          "track_id": 5,
+          "timestamp_sec": 3.54,
+          "box": [
+            915,
+            544,
+            1039,
+            683
+          ],
+          "overlap_pct": 77.5
+        }
+      ],
+      "videotest6": [
+        {
+          "track_id": 1,
+          "timestamp_sec": 3.04,
+          "box": [
+            201,
+            571,
+            255,
+            640
+          ],
+          "overlap_pct": 100.0
+        },
+        {
+          "track_id": 3,
+          "timestamp_sec": 3.04,
+          "box": [
+            795,
+            534,
+            856,
+            613
+          ],
+          "overlap_pct": 100.0
+        },
+        {
+          "track_id": 2,
+          "timestamp_sec": 3.04,
+          "box": [
+            760,
+            434,
+            811,
+            506
+          ],
+          "overlap_pct": 99.3
+        },
+        {
+          "track_id": 5,
+          "timestamp_sec": 3.04,
+          "box": [
+            809,
+            430,
+            858,
+            480
+          ],
+          "overlap_pct": 100.0
+        },
+        {
+          "track_id": 4,
+          "timestamp_sec": 3.04,
+          "box": [
+            146,
+            538,
+            201,
+            612
+          ],
+          "overlap_pct": 86.4
+        },
+        {
+          "track_id": 6,
+          "timestamp_sec": 3.04,
+          "box": [
+            491,
+            353,
+            517,
+            396
+          ],
+          "overlap_pct": 100.0
+        },
+        {
+          "track_id": 10,
+          "timestamp_sec": 3.04,
+          "box": [
+            757,
+            349,
+            782,
+            410
+          ],
+          "overlap_pct": 100.0
+        },
+        {
+          "track_id": 12,
+          "timestamp_sec": 3.04,
+          "box": [
+            304,
+            421,
+            337,
+            496
+          ],
+          "overlap_pct": 63.1
+        },
+        {
+          "track_id": 7,
+          "timestamp_sec": 3.04,
+          "box": [
+            73,
+            555,
+            132,
+            629
+          ],
+          "overlap_pct": 46.9
+        },
+        {
+          "track_id": 9,
+          "timestamp_sec": 3.04,
+          "box": [
+            554,
+            292,
+            573,
+            316
+          ],
+          "overlap_pct": 99.9
+        },
+        {
+          "track_id": 11,
+          "timestamp_sec": 3.04,
+          "box": [
+            802,
+            317,
+            823,
+            353
+          ],
+          "overlap_pct": 74.8
+        },
+        {
+          "track_id": 8,
+          "timestamp_sec": 3.04,
+          "box": [
+            921,
+            559,
+            996,
+            691
+          ],
+          "overlap_pct": 98.2
+        }
+      ]
+    },
+    "matches_previous_alerts": true,
+    "aggregate": {
+      "num_videos": 3,
+      "total_frames": 720,
+      "total_duration_sec": 30.0,
+      "throughput_fps_min": 41.2,
+      "throughput_fps_max": 53.2,
+      "tracker_mean_ms": 47.24,
+      "tracker_p50_ms": 38.08,
+      "total_confirmed_tracks": 26,
+      "total_unique_alerts_after_spatial_cooldown": 26,
+      "duplicate_alerts_suppressed_by_spatial_cooldown": 0
+    }
+  },
+  "rerun_json_sha256": {
+    "synthetic_stress_test_results.json": "c9833a353f8a039ebedfddaa4456d202f341d8032b9ee028e0adab16de69b83a",
+    "system_eval_results.json": "ad8461b7bf04f476a0bfeb8aab200b55b68750d962ad3522aa1f805ed608e026"
+  },
+  "source_correction": {
+    "label_records": 16,
+    "only_description_suffix_changed": 2,
+    "unchanged_numeric_values": {
+      "artifacts/evaluation/system_eval_results.json": 439,
+      "artifacts/evaluation/synthetic_stress_test_results.json": 581
+    },
+    "historical_integrity_hashes_preserved": true,
+    "gt_sha256_original": "a0c788cb7c638b47177c1f995f268c901b29c816ac13446701b852e54229f292",
+    "gt_sha256_corrected": "0fe2bc9d4c3f49f96210faac97c1f83e2622dbdef8b5ff77065907e5347bd380",
+    "catalog_sha256": "bd70576fab39248e31dce5a39cf1e64f7c64ab3734c640d37c7b6b4fa68646b2",
+    "archive_sha256": "3c89713a18d00118620521084173d141c17a60d916dee09d431f4509dc3a3072",
+    "archive_members": {
+      "configs/video_ground_truth.json": "a0c788cb7c638b47177c1f995f268c901b29c816ac13446701b852e54229f292",
+      "artifacts/evaluation/system_eval_results.json": "57201201c0026af811c01aac99ffe35dcd13fc9ebd1033b4211daa497cfdb3fe",
+      "artifacts/evaluation/synthetic_stress_test_results.json": "65460184e06648427734310cd1df570980c3628b1524d37f41adbd8c158a3366",
+      "artifacts/evaluation/evaluation_run.log": "1637ee63d18770f19e48f240a15b3d732686988d7c6774bc65d7902787810ad9",
+      "artifacts/evaluation/ground_truth_events_cctv.csv": "1003857d150c8d911f74fb74f9a556772bf7b9afe73336a4d785c76b01d93520",
+      "artifacts/evaluation/system_eval_report.md": "6fd4f69c837ce18de83d3ea774881dcce539eefae1c43cc615b80fa5ad3138d4",
+      "artifacts/evaluation/benchmark_report.md": "8921cc53d4e38f9f916c99ef7022b8c7e4af1ae950d59a51fb2709f0c35d3e85",
+      "docs/reports/BAO_CAO_THUC_NGHIEM_VIDEO_THAT.md": "eaecfbe96bf598118c72f55b3c581f92da1cb752c27c166301e79838e0ca7bd0",
+      "docs/reports/BAO_CAO_STRESS_TEST_MULTI_ROI_SYNTHETIC.md": "ad61efaed2b12f239a98e2852de61954b12c06fbce5844bfeeffe50bbedcd686",
+      "artifacts/experiments/model_comparison/results/advanced_evaluation_results.json": "91743c6528bbe718f7d3080dd45ba6a49ecdf5c4422630b5af3e09ab1279627f",
+      "artifacts/experiments/model_comparison/results/video_tracking_comprehensive_benchmark.json": "f486cfa25b8364d4fcaf0752937ab3b7e3330a468e79f324508606f9edf49849"
+    }
+  },
+  "word": {
+    "paragraphs_edited": {
+      "lotrinhhoctungngay/00_Lo_Trinh_34_Ngay_va_Doi_Chieu_Nguon.docx": [
+        9,
+        107
+      ],
+      "lotrinhhoctungngay/Ngay_01_12-12_Dinh_Vi_Bai_Toan_va_Hanh_Trinh_Frame.docx": [
+        54,
+        76
+      ],
+      "lotrinhhoctungngaygemini/Ngay_01_12-12_Dinh_Vi_Bai_Toan_va_Hanh_Trinh_Frame_De_Hieu.docx": [
+        84,
+        106
+      ],
+      "taikhoan&terminal/Tai_Khoan_RBAC_va_Lenh_Terminal_Trien_Khai.docx": [
+        52,
+        68
+      ]
+    },
+    "pages": {
+      "lotrinhhoctungngay/00_Lo_Trinh_34_Ngay_va_Doi_Chieu_Nguon.docx": {
+        "before": 3,
+        "after": 3
+      },
+      "lotrinhhoctungngay/Ngay_01_12-12_Dinh_Vi_Bai_Toan_va_Hanh_Trinh_Frame.docx": {
+        "before": 4,
+        "after": 4
+      },
+      "lotrinhhoctungngaygemini/Ngay_01_12-12_Dinh_Vi_Bai_Toan_va_Hanh_Trinh_Frame_De_Hieu.docx": {
+        "before": 6,
+        "after": 6
+      },
+      "taikhoan&terminal/Tai_Khoan_RBAC_va_Lenh_Terminal_Trien_Khai.docx": {
+        "before": 4,
+        "after": 4
+      }
+    }
+  },
+  "guard": {
+    "files_checked_before": 6910,
+    "scope": [
+      "src",
+      "tests",
+      "deploy",
+      "configs",
+      "models",
+      "scripts",
+      "data",
+      "artifacts/evidence",
+      "artifacts/evaluation",
+      "docs",
+      "baocao_chuyende",
+      "lotrinhhoctungngay",
+      "lotrinhhoctungngaygemini",
+      "taikhoan&terminal",
+      "main.py",
+      "README.md",
+      "requirements.txt",
+      "pytest.ini",
+      "artifacts/experiments/model_comparison/arch_speed_benchmark.py",
+      "artifacts/experiments/model_comparison/benchmark_colab_artifacts.py",
+      "artifacts/experiments/model_comparison/generate_docx_report.py",
+      "artifacts/experiments/model_comparison/generate_docx_report_v2.py",
+      "artifacts/experiments/model_comparison/generate_docx_report_v3.py",
+      "artifacts/experiments/model_comparison/generate_excel.py",
+      "artifacts/experiments/model_comparison/generate_excel_v2.py",
+      "artifacts/experiments/model_comparison/generate_excel_v3.py",
+      "artifacts/experiments/model_comparison/run_bootstrap_and_tracking.py",
+      "artifacts/experiments/model_comparison/run_video_benchmark_all.py",
+      "artifacts/experiments/model_comparison/README.md",
+      "artifacts/experiments/model_comparison/results/advanced_evaluation_results.json",
+      "artifacts/experiments/model_comparison/results/video_tracking_comprehensive_benchmark.json"
+    ],
+    "changes": {
+      "artifacts/evaluation/benchmark_report.md": {
+        "before": "8921cc53d4e38f9f916c99ef7022b8c7e4af1ae950d59a51fb2709f0c35d3e85",
+        "after": "9ad2a9d77d51bb4319d81b9e057d52d25e673d303e43fcd686c6575872c0b808"
+      },
+      "artifacts/evaluation/evaluation_run.log": {
+        "before": "1637ee63d18770f19e48f240a15b3d732686988d7c6774bc65d7902787810ad9",
+        "after": "c98f94bfc5a3f251311175137e569775b799ea08c2b49a1bf561b7b38382d432"
+      },
+      "artifacts/evaluation/ground_truth_events_cctv.csv": {
+        "before": "1003857d150c8d911f74fb74f9a556772bf7b9afe73336a4d785c76b01d93520",
+        "after": "4907f776c6ce7be2b47fb42a4ac0ac570a3fbad3a733d20d1f4fdbf35bb6a3fc"
+      },
+      "artifacts/evaluation/ground_truth_events_simulated.csv": {
+        "before": null,
+        "after": "6a090230accc6f7b5941bea266c9aeca6fa0d1a5e0aa599d8837a830da932182"
+      },
+      "artifacts/evaluation/synthetic_stress_test_results.json": {
+        "before": "65460184e06648427734310cd1df570980c3628b1524d37f41adbd8c158a3366",
+        "after": "05b1d8b8a88878cca31e82835304cfd727ec4cbb03e14fc5a2e2ce3c904df257"
+      },
+      "artifacts/evaluation/system_eval_report.md": {
+        "before": "6fd4f69c837ce18de83d3ea774881dcce539eefae1c43cc615b80fa5ad3138d4",
+        "after": "5fe1c19bf4722eb67f035b042482e440eb06b11fc9ab046af7d3b8e0a48d6a0c"
+      },
+      "artifacts/evaluation/system_eval_results.json": {
+        "before": "57201201c0026af811c01aac99ffe35dcd13fc9ebd1033b4211daa497cfdb3fe",
+        "after": "55ad78c4650175ddf0cd81fa45abd89a2e41f788785b11383d00d0bc085460cb"
+      },
+      "artifacts/experiments/model_comparison/arch_speed_benchmark.py": {
+        "before": "0e1d5c8ef5d4b10a0694609c9f838125ce95ac7ef309d170e8a0660e56ae4c35",
+        "after": "d54d6df4f87075b573308dbc01d29235978687e45cda5471133e99cad01f0b2b"
+      },
+      "artifacts/experiments/model_comparison/benchmark_colab_artifacts.py": {
+        "before": "e1717fd224144130be1231facaa9b542c3042274a0973af268ee20a87a0410a7",
+        "after": "ea212c410cac197ac487665be8726e07745afd75b2801f9c59e40a429accbea8"
+      },
+      "artifacts/experiments/model_comparison/generate_docx_report.py": {
+        "before": "9bb6822e59d20678588edce4698483a331238826f04ae4f1634d85bf1768a0d1",
+        "after": "462d7ade19d3e5a6b8d44c329be8c5a9a11af3fc3b204c5f61e600f1a9e61148"
+      },
+      "artifacts/experiments/model_comparison/generate_docx_report_v2.py": {
+        "before": "0b41f9fac8249374db5e127e4c1f4e46ce09ee7e03bc9cdce496b22cbf47c944",
+        "after": "32363600d307715bbcaf3b06a64c71bbc69dc47a2bdbbc1f9f8fa6987c6359e5"
+      },
+      "artifacts/experiments/model_comparison/generate_docx_report_v3.py": {
+        "before": "b620ee5c6a0e900c986ec31b49fc79cd5bbe8aca5ce11508f222667b269aba63",
+        "after": "48267831d6091729ffa28f6401dc091b809bf0eafcaa2790b4835ec74d0f781c"
+      },
+      "artifacts/experiments/model_comparison/generate_excel.py": {
+        "before": "07e1c422a6cae9b21112169cc11756504c562aa855521cab6deebb39e2ee664d",
+        "after": "b3971397dcf5c46a36f37718c999858dc3fb7a690d7f3e8ac357489ece2fd714"
+      },
+      "artifacts/experiments/model_comparison/generate_excel_v2.py": {
+        "before": "6f5916f17e355f346c5106d03776f06d6c330c7b4a041c164d514c1df151dedd",
+        "after": "0287a351dbf8b75885701830e8194817a736350aceebae9521932f9ba51c4ded"
+      },
+      "artifacts/experiments/model_comparison/generate_excel_v3.py": {
+        "before": "30c4889ac89c44d9ed629cd2e52eb64f4c47259094f767fe85ce1aca047a6e01",
+        "after": "ae863d3a2dc5e72f2ad7e29e1df0d3dfa8a289bfb79c67e022575ff346bb7377"
+      },
+      "artifacts/experiments/model_comparison/README.md": {
+        "before": "d7c977e7bfadfce313b5cf6134f21796e2b20beacdcefcc3fa82bf990768f961",
+        "after": "5c21596c7bd9023afc131b23c126fd948d2f00bb465c2a512156d6865d6124de"
+      },
+      "artifacts/experiments/model_comparison/results/advanced_evaluation_results.json": {
+        "before": "91743c6528bbe718f7d3080dd45ba6a49ecdf5c4422630b5af3e09ab1279627f",
+        "after": "db9d4bcf8659368c44fcfe897bf542d433032d49039e38bc31f72fb724f84235"
+      },
+      "artifacts/experiments/model_comparison/results/video_tracking_comprehensive_benchmark.json": {
+        "before": "f486cfa25b8364d4fcaf0752937ab3b7e3330a468e79f324508606f9edf49849",
+        "after": "66eecb4e318015dc2cc238ea2c91f97bc6563bb0ce74d96ec179a7487bc67dcc"
+      },
+      "artifacts/experiments/model_comparison/run_bootstrap_and_tracking.py": {
+        "before": "e5712c85b3b5417a4578ffa4bb30c32beb234c495b4856ad1579037332dab49e",
+        "after": "3a86d0036b5a52976a8c52745a7463ddb4f653e874356ba50fb54c3d514ce441"
+      },
+      "artifacts/experiments/model_comparison/run_video_benchmark_all.py": {
+        "before": "fda5395c58b0f965721d2f7d39fb9ba89dfa000b6c6c5cd0c6817828212b3e19",
+        "after": "e697a6986b5075de53962c83b520c92c07766e8e081c8a03ed45d4af3cd0dbf6"
+      },
+      "configs/video_catalog.json": {
+        "before": null,
+        "after": "bd70576fab39248e31dce5a39cf1e64f7c64ab3734c640d37c7b6b4fa68646b2"
+      },
+      "configs/video_ground_truth.json": {
+        "before": "a0c788cb7c638b47177c1f995f268c901b29c816ac13446701b852e54229f292",
+        "after": "0fe2bc9d4c3f49f96210faac97c1f83e2622dbdef8b5ff77065907e5347bd380"
+      },
+      "configs/video_intake_plan.json": {
+        "before": null,
+        "after": "2ae719690e1a9e3ed809178bba6b784f74b7be8ca5116a39e75f4e9140242eb2"
+      },
+      "docs/overview/AI_PROJECT_OVERVIEW.md": {
+        "before": "a812b8a0f9afe8df7b212f01a40d5a946c856772be05d91f9fe7a0e492fe3ad1",
+        "after": "7bda9b79ff5af9a3b146568efd3816fcc50961f9eee8476c84260c05d1677fd9"
+      },
+      "docs/overview/known_limitations.md": {
+        "before": "29a54c1c4583e1d94eb418937cedf9a82fecb879418d829bf8bfc0e73634185a",
+        "after": "aa193ca1ab58882dc27bd2592e1bcd360d6f21718266276720af3607d5c487fc"
+      },
+      "docs/overview/nguon_video.md": {
+        "before": null,
+        "after": "83c8265adf4d3032e8ad7a53faf26ce126c84640d824fa312ebeb1a8c3a24153"
+      },
+      "docs/prompts/PROMPT_GIA_SU_ON_THI_BAO_VE_TUNG_NGAY_15_01.md": {
+        "before": "56d5219c1f8e50404b8fbf87f1a893aba647e1dead4487fb11eff99cde665cc3",
+        "after": "215b9f85ffc61a32b6be96039bb6bc0aadb2104e583507ccb84756f54e1d7c23"
+      },
+      "docs/prompts/PROMPT_REVIEW_AI_CHO_FILE_ZIP.md": {
+        "before": "054bc4d3f5fd3c2c5d657af33f5e37a7bf6ec597f690ccf75d6d2484e8957f68",
+        "after": "646a33eb07a2377df4638dc20faf5bcb925db9177999901d72903ecfd33b8930"
+      },
+      "docs/reports/BAO_CAO_DANH_GIA_VIDEO_MO_PHONG.md": {
+        "before": null,
+        "after": "a41139fcd48f16dd5d3b3ff9a9d3dbd46df93a367144f5bba3921b9d2937cd07"
+      },
+      "docs/reports/BAO_CAO_STRESS_TEST_MULTI_ROI_SYNTHETIC.md": {
+        "before": "ad61efaed2b12f239a98e2852de61954b12c06fbce5844bfeeffe50bbedcd686",
+        "after": "3efccc12f7c84016665f00d9c3dfb4580b695496e8aef816d976a1f24874e454"
+      },
+      "docs/reports/kiem_tra_so_lieu_train_moi_nhat.md": {
+        "before": "bd509f4201b136c37ddadf0d06a2a1dbc8d6bcdb19d6804389934ccc712a089a",
+        "after": "4d6a6707ae0007cbb3a6dd5846ca9936a18082d00884174d978e415df7b6993d"
+      },
+      "docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md": {
+        "before": "b5fbf0c8390e413a2b62e8cb3b496b749ac3fa8d5d05661a78455183ed854fd1",
+        "after": "84fcd45530fcca4bd89192aa1ab28382b800b9d325e54868f16c1c6fd69ccb07"
+      },
+      "lotrinhhoctungngay/00_Lo_Trinh_34_Ngay_va_Doi_Chieu_Nguon.docx": {
+        "before": "7097a76d2ff231eada78461df71c15ece82c1e84c7de8519e1870035d69c825e",
+        "after": "7451f80c19d0c504184dda85a69451ec1d8957b3e623815e01ec18a51e70dd5e"
+      },
+      "lotrinhhoctungngay/Ngay_01_12-12_Dinh_Vi_Bai_Toan_va_Hanh_Trinh_Frame.docx": {
+        "before": "e9655bf9402989a4fbe83e12d77a1aa3043354517d7953ac4b444d011abe8ac3",
+        "after": "341242abf4b5b31d59d1515d770f315d062fdcfbd6f873ab88a34ba2f52912ff"
+      },
+      "lotrinhhoctungngaygemini/Ngay_01_12-12_Dinh_Vi_Bai_Toan_va_Hanh_Trinh_Frame_De_Hieu.docx": {
+        "before": "966610f0d52f986dfa7da3ccd3396c026a300023b6ed8563180c7e7c3cc1091d",
+        "after": "0b69f2f3f5d65898d2dc91f7549f0041f6a3d2634d583a85c71280da327aa19a"
+      },
+      "README.md": {
+        "before": "88f92a5d2522f7dc7e31f3bcea384a67db5ced2d2720a48fc25fbb54a1568e4b",
+        "after": "7569f701c3fd7293d7bf67c82723ae4013fad11c43b788bc20a2d06e05619228"
+      },
+      "scripts/check_video_catalog.py": {
+        "before": null,
+        "after": "6f07b2bbe81e305672228c5a87f9da7487894f1824b8bcbafcd772fcea11785f"
+      },
+      "scripts/generate_ground_truth_csv.py": {
+        "before": "99d1086e502481e98663b79ded111bb4222a4dc2c93cb9d39d417a88b8897782",
+        "after": "2b7cebd1c4eb00aeee991c73fc3b922567c27e622d7aa3dbd5e5ac88984aae09"
+      },
+      "src/dashboard/web_app.py": {
+        "before": "72c18d9acc5a7becbdcf597994715ca1935924d81bd84be1f9a3cedebe6f8657",
+        "after": "343395a290aed4995d7ad8ba9523303a4c5b9bb8e91b4f38ead1150bffab473e"
+      },
+      "src/evaluation/benchmark.py": {
+        "before": "55c0e4e54077ea6ca87ac2f1a4444b233fbfc302f451aaf72c80227e8ca8f5ef",
+        "after": "0ba65ed446ec41512e09e7d591b0d5f8150bb0bd145ed5ac7d72903e38b8733d"
+      },
+      "src/evaluation/evaluate_videos.py": {
+        "before": "f60206558da2c2645f3d9534062024863f9efe605b66f0285f884cdcdc57c325",
+        "after": "622f4efd3c9e1d0cde5005e05c2fa66bf027b84a7e5c4c455275f253ac859be0"
+      },
+      "src/evaluation/stress_test_synthetic.py": {
+        "before": "564d15b6fceefee2c381c275fe9368f0cc7b2b8a4b92ca82c83485fea303154e",
+        "after": "75a5c5d5d6e3f6a0c244634ec226bf25aa4b41a66e47f597295c4cdf0c05aef6"
+      },
+      "src/video_catalog.py": {
+        "before": null,
+        "after": "337d1b58fb0e3dadcbbe5e097065842805ede602ed990f15504155ca1843eabf"
+      },
+      "taikhoan&terminal/Tai_Khoan_RBAC_va_Lenh_Terminal_Trien_Khai.docx": {
+        "before": "f2e811ad752c1b5b41902aeee7da5dafc8122543ed459fac42c6e250bbff8d04",
+        "after": "1577d663d6b51ddb8f92b280178f397608846b7613cb76c3cb8da0e293eac16a"
+      },
+      "tests/test_video_provenance.py": {
+        "before": null,
+        "after": "0168ada79c9903228e1214d606d4d03a793f27a11922da4911a0b4169cf23adc"
+      },
+      "docs/reports/BAO_CAO_THUC_NGHIEM_VIDEO_THAT.md": {
+        "before": "eaecfbe96bf598118c72f55b3c581f92da1cb752c27c166301e79838e0ca7bd0",
+        "after": null,
+        "renamed_to": "docs/reports/BAO_CAO_DANH_GIA_VIDEO_MO_PHONG.md"
+      }
+    },
+    "unchanged_model_sha256": {
+      "models/best.onnx": "8c3b397d354b47a26cbb63239180bfaec616013ac0dd1e4ac58daf5f9f7ec958",
+      "models/best.pt": "76f8787dd4c76690b45a8fa66d88b1d213d0ef03e437cfab3ddf6ee926487a12"
+    },
+    "unchanged_evidence_files": 824,
+    "original_db_sha256": {
+      "data/surveillance.db": "4db3bb7b6118d3ec614a387f11bd60e897460a57cdca32be7e0dc1661c356752"
+    }
+  }
+}

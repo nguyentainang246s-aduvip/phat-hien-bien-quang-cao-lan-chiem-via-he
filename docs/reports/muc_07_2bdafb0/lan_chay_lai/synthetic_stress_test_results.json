@@ -1,0 +1,911 @@
+{
+  "metadata": {
+    "timestamp": "2026-12-13 11:46:56",
+    "source_type": "AI_GENERATED",
+    "purpose": "stress_test",
+    "field_recording": false,
+    "provenance_basis": "author_declaration",
+    "dataset_type": "SYNTHETIC_AI_GENERATED_STRESS_TEST",
+    "ground_truth_used": false,
+    "catalog_file": "configs/video_catalog.json",
+    "catalog_sha256": "bd70576fab39248e31dce5a39cf1e64f7c64ab3734c640d37c7b6b4fa68646b2",
+    "academic_disclosure": "Ba clip mô phỏng góc nhìn CCTV do AI tạo từ ảnh, dùng thử tải. Không có nhãn đối chiếu và không tham gia tính Precision, Recall hay F1.",
+    "hardware_cpu": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "model_path": "models/best.onnx",
+    "model": "models/best.onnx",
+    "runtime": "ONNX Runtime 1.30.0",
+    "device": "cpu",
+    "tracker_config": "configs/bytetrack_custom.yaml",
+    "imgsz": 640,
+    "frame_skip": 2,
+    "conf_threshold": 0.25,
+    "activation_conf": 0.22,
+    "retention_conf": 0.08,
+    "overlap_threshold": 0.3,
+    "ground_contact_rule": true,
+    "base_margin": 15.0,
+    "activation_inside_roi": 0.22,
+    "activation_outside_roi": 0.45,
+    "confirm_frames": 20,
+    "confirm_seconds": 3.0,
+    "max_observation_gap_seconds": 1.5,
+    "min_observation_ratio": 0.75,
+    "cooldown_seconds": 60.0,
+    "min_avg_confidence": 0.4,
+    "require_stationary": true,
+    "max_displacement_pixels": 40.0,
+    "stationary_window_seconds": 1.0,
+    "spatial_adaptive_enabled": true,
+    "hysteresis_coasting_enabled": true,
+    "confirm_imgsz": 960,
+    "enable_multiscale_confirm": true,
+    "spatial_cooldown_radius_px": 50.0
+  },
+  "aggregate": {
+    "num_videos": 3,
+    "total_frames": 720,
+    "total_duration_sec": 30.0,
+    "throughput_fps_min": 41.2,
+    "throughput_fps_max": 53.2,
+    "tracker_mean_ms": 47.24,
+    "tracker_p50_ms": 38.08,
+    "total_confirmed_tracks": 26,
+    "total_unique_alerts_after_spatial_cooldown": 26,
+    "duplicate_alerts_suppressed_by_spatial_cooldown": 0
+  },
+  "videos": [
+    {
+      "video_id": "videotest4",
+      "source_type": "AI_GENERATED",
+      "purpose": "stress_test",
+      "video_sha256": "156fa7d47972ab0e2c0bb01a35d99fabceb4bbeb3653bda1b569c4be555b2b4f",
+      "video_path": "data/videos/videotest4.mp4",
+      "roi_path": "configs/roi_videotest4.json",
+      "roi_regions": 2,
+      "roi_sha256": "ae839efc5378a96f6059d53701776395f74d4b93cdb7c9575e4ae24e7af74481",
+      "scenario": "Multi-ROI 2 bên vỉa hè (trái + phải), nhiều biển dựng mật độ cao, xe máy lưu thông sát mép hè, có biển gắn mái tôn ngoài ROI.",
+      "resolution": "1280x720",
+      "fps": 24.0,
+      "total_frames": 240,
+      "duration_sec": 10.0,
+      "throughput_fps": 53.2,
+      "tracker_mean_ms": 43.57,
+      "tracker_p50_ms": 33.39,
+      "tracker_p95_ms": 92.68,
+      "verifier_mean_ms": 3.03,
+      "total_tracks": 9,
+      "confirmed_tracks": 9,
+      "suspected_tracks": 0,
+      "normal_tracks": 0,
+      "unique_new_alerts_after_spatial_cooldown": 9,
+      "coasted_boxes_blocked": 6,
+      "unique_alerts": [
+        {
+          "track_id": 1,
+          "timestamp_sec": 3.04,
+          "box": [
+            734,
+            381,
+            783,
+            456
+          ],
+          "overlap_pct": 100.0
+        },
+        {
+          "track_id": 2,
+          "timestamp_sec": 3.04,
+          "box": [
+            874,
+            527,
+            1007,
+            709
+          ],
+          "overlap_pct": 90.5
+        },
+        {
+          "track_id": 3,
+          "timestamp_sec": 3.04,
+          "box": [
+            375,
+            307,
+            406,
+            354
+          ],
+          "overlap_pct": 99.6
+        },
+        {
+          "track_id": 4,
+          "timestamp_sec": 3.04,
+          "box": [
+            765,
+            435,
+            836,
+            563
+          ],
+          "overlap_pct": 100.0
+        },
+        {
+          "track_id": 6,
+          "timestamp_sec": 3.04,
+          "box": [
+            479,
+            231,
+            495,
+            255
+          ],
+          "overlap_pct": 100.0
+        },
+        {
+          "track_id": 5,
+          "timestamp_sec": 3.04,
+          "box": [
+            416,
+            280,
+            447,
+            324
+          ],
+          "overlap_pct": 100.0
+        },
+        {
+          "track_id": 8,
+          "timestamp_sec": 3.04,
+          "box": [
+            195,
+            470,
+            257,
+            574
+          ],
+          "overlap_pct": 100.0
+        },
+        {
+          "track_id": 9,
+          "timestamp_sec": 3.04,
+          "box": [
+            707,
+            309,
+            753,
+            377
+          ],
+          "overlap_pct": 100.0
+        },
+        {
+          "track_id": 7,
+          "timestamp_sec": 3.04,
+          "box": [
+            443,
+            264,
+            461,
+            291
+          ],
+          "overlap_pct": 100.0
+        }
+      ],
+      "tracks": [
+        {
+          "track_id": 1,
+          "detections": 79,
+          "time_range_sec": [
+            0.04,
+            9.92
+          ],
+          "avg_conf": 0.899,
+          "avg_overlap_pct": 100.0,
+          "final_status": "CONFIRMED",
+          "median_box_xyxy": [
+            733,
+            381,
+            783,
+            458
+          ]
+        },
+        {
+          "track_id": 2,
+          "detections": 80,
+          "time_range_sec": [
+            0.04,
+            9.92
+          ],
+          "avg_conf": 0.91,
+          "avg_overlap_pct": 90.6,
+          "final_status": "CONFIRMED",
+          "median_box_xyxy": [
+            874,
+            527,
+            1007,
+            709
+          ]
+        },
+        {
+          "track_id": 3,
+          "detections": 80,
+          "time_range_sec": [
+            0.04,
+            9.92
+          ],
+          "avg_conf": 0.89,
+          "avg_overlap_pct": 99.4,
+          "final_status": "CONFIRMED",
+          "median_box_xyxy": [
+            374,
+            307,
+            406,
+            355
+          ]
+        },
+        {
+          "track_id": 4,
+          "detections": 80,
+          "time_range_sec": [
+            0.04,
+            9.92
+          ],
+          "avg_conf": 0.859,
+          "avg_overlap_pct": 100.0,
+          "final_status": "CONFIRMED",
+          "median_box_xyxy": [
+            765,
+            435,
+            837,
+            564
+          ]
+        },
+        {
+          "track_id": 5,
+          "detections": 80,
+          "time_range_sec": [
+            0.04,
+            9.92
+          ],
+          "avg_conf": 0.722,
+          "avg_overlap_pct": 100.0,
+          "final_status": "CONFIRMED",
+          "median_box_xyxy": [
+            416,
+            280,
+            447,
+            324
+          ]
+        },
+        {
+          "track_id": 6,
+          "detections": 80,
+          "time_range_sec": [
+            0.04,
+            9.92
+          ],
+          "avg_conf": 0.742,
+          "avg_overlap_pct": 100.0,
+          "final_status": "CONFIRMED",
+          "median_box_xyxy": [
+            479,
+            231,
+            495,
+            256
+          ]
+        },
+        {
+          "track_id": 7,
+          "detections": 77,
+          "time_range_sec": [
+            0.04,
+            9.92
+          ],
+          "avg_conf": 0.394,
+          "avg_overlap_pct": 100.0,
+          "final_status": "CONFIRMED",
+          "median_box_xyxy": [
+            444,
+            265,
+            462,
+            292
+          ]
+        },
+        {
+          "track_id": 8,
+          "detections": 80,
+          "time_range_sec": [
+            0.04,
+            9.92
+          ],
+          "avg_conf": 0.716,
+          "avg_overlap_pct": 100.0,
+          "final_status": "CONFIRMED",
+          "median_box_xyxy": [
+            195,
+            470,
+            257,
+            573
+          ]
+        },
+        {
+          "track_id": 9,
+          "detections": 78,
+          "time_range_sec": [
+            0.04,
+            9.92
+          ],
+          "avg_conf": 0.587,
+          "avg_overlap_pct": 100.0,
+          "final_status": "CONFIRMED",
+          "median_box_xyxy": [
+            707,
+            310,
+            752,
+            376
+          ]
+        }
+      ]
+    },
+    {
+      "video_id": "videotest5",
+      "source_type": "AI_GENERATED",
+      "purpose": "stress_test",
+      "video_sha256": "901a3af1c6a73e008b6e5e48cf592ade7f34510ef509953618bdaf5883b6dd99",
+      "video_path": "data/videos/videotest5.mp4",
+      "roi_path": "configs/roi_videotest5.json",
+      "roi_regions": 1,
+      "roi_sha256": "84fdfd88c1bbc32d728430f33f6fbb897e88c87979967611722c671e1aa18c17",
+      "scenario": "1 vỉa hè phải dài theo chiều sâu phối cảnh, mật độ giao thông hỗn hợp cao (xe tải thùng, ô tô, >10 xe máy), có biển treo tầng 2 hai bên ngoài ROI.",
+      "resolution": "1280x720",
+      "fps": 24.0,
+      "total_frames": 240,
+      "duration_sec": 10.0,
+      "throughput_fps": 41.2,
+      "tracker_mean_ms": 56.73,
+      "tracker_p50_ms": 49.83,
+      "tracker_p95_ms": 118.14,
+      "verifier_mean_ms": 1.49,
+      "total_tracks": 5,
+      "confirmed_tracks": 5,
+      "suspected_tracks": 0,
+      "normal_tracks": 0,
+      "unique_new_alerts_after_spatial_cooldown": 5,
+      "coasted_boxes_blocked": 5,
+      "unique_alerts": [
+        {
+          "track_id": 1,
+          "timestamp_sec": 3.04,
+          "box": [
+            772,
+            222,
+            802,
+            265
+          ],
+          "overlap_pct": 100.0
+        },
+        {
+          "track_id": 4,
+          "timestamp_sec": 3.04,
+          "box": [
+            839,
+            420,
+            930,
+            538
+          ],
+          "overlap_pct": 96.6
+        },
+        {
+          "track_id": 2,
+          "timestamp_sec": 3.04,
+          "box": [
+            839,
+            271,
+            867,
+            331
+          ],
+          "overlap_pct": 36.0
+        },
+        {
+          "track_id": 3,
+          "timestamp_sec": 3.54,
+          "box": [
+            789,
+            274,
+            840,
+            352
+          ],
+          "overlap_pct": 99.2
+        },
+        {
+          "track_id": 5,
+          "timestamp_sec": 3.54,
+          "box": [
+            915,
+            544,
+            1039,
+            683
+          ],
+          "overlap_pct": 77.5
+        }
+      ],
+      "tracks": [
+        {
+          "track_id": 1,
+          "detections": 80,
+          "time_range_sec": [
+            0.04,
+            9.92
+          ],
+          "avg_conf": 0.842,
+          "avg_overlap_pct": 100.0,
+          "final_status": "CONFIRMED",
+          "median_box_xyxy": [
+            773,
+            222,
+            801,
+            263
+          ]
+        },
+        {
+          "track_id": 2,
+          "detections": 80,
+          "time_range_sec": [
+            0.04,
+            9.92
+          ],
+          "avg_conf": 0.792,
+          "avg_overlap_pct": 35.3,
+          "final_status": "CONFIRMED",
+          "median_box_xyxy": [
+            839,
+            269,
+            867,
+            332
+          ]
+        },
+        {
+          "track_id": 3,
+          "detections": 77,
+          "time_range_sec": [
+            0.04,
+            9.92
+          ],
+          "avg_conf": 0.755,
+          "avg_overlap_pct": 99.2,
+          "final_status": "CONFIRMED",
+          "median_box_xyxy": [
+            789,
+            273,
+            840,
+            352
+          ]
+        },
+        {
+          "track_id": 4,
+          "detections": 80,
+          "time_range_sec": [
+            0.04,
+            9.92
+          ],
+          "avg_conf": 0.819,
+          "avg_overlap_pct": 96.9,
+          "final_status": "CONFIRMED",
+          "median_box_xyxy": [
+            840,
+            422,
+            930,
+            542
+          ]
+        },
+        {
+          "track_id": 5,
+          "detections": 78,
+          "time_range_sec": [
+            0.04,
+            9.92
+          ],
+          "avg_conf": 0.753,
+          "avg_overlap_pct": 77.4,
+          "final_status": "CONFIRMED",
+          "median_box_xyxy": [
+            916,
+            543,
+            1039,
+            683
+          ]
+        }
+      ]
+    },
+    {
+      "video_id": "videotest6",
+      "source_type": "AI_GENERATED",
+      "purpose": "stress_test",
+      "video_sha256": "3188aa577f963cbc9bc023ce00edab93082dcc36713e8f01c29fc516063cd6b2",
+      "video_path": "data/videos/videotest6.mp4",
+      "roi_path": "configs/roi_videotest6.json",
+      "roi_regions": 2,
+      "roi_sha256": "1a6c71f3ec1f1e81fd12c9c1ce3b174b0d37f3498c23446ea340345c6cdc2bd2",
+      "scenario": "Multi-ROI 2 bên vỉa hè (trái + phải) mật độ tới 12+ biển đồng thời, nhiều biển lớn gắn mặt tiền tầng 2 ngoài ROI.",
+      "resolution": "1280x720",
+      "fps": 24.0,
+      "total_frames": 240,
+      "duration_sec": 10.0,
+      "throughput_fps": 52.1,
+      "tracker_mean_ms": 41.43,
+      "tracker_p50_ms": 37.89,
+      "tracker_p95_ms": 67.96,
+      "verifier_mean_ms": 4.35,
+      "total_tracks": 14,
+      "confirmed_tracks": 12,
+      "suspected_tracks": 2,
+      "normal_tracks": 0,
+      "unique_new_alerts_after_spatial_cooldown": 12,
+      "coasted_boxes_blocked": 52,
+      "unique_alerts": [
+        {
+          "track_id": 1,
+          "timestamp_sec": 3.04,
+          "box": [
+            201,
+            571,
+            255,
+            640
+          ],
+          "overlap_pct": 100.0
+        },
+        {
+          "track_id": 3,
+          "timestamp_sec": 3.04,
+          "box": [
+            795,
+            534,
+            856,
+            613
+          ],
+          "overlap_pct": 100.0
+        },
+        {
+          "track_id": 2,
+          "timestamp_sec": 3.04,
+          "box": [
+            760,
+            434,
+            811,
+            506
+          ],
+          "overlap_pct": 99.3
+        },
+        {
+          "track_id": 5,
+          "timestamp_sec": 3.04,
+          "box": [
+            809,
+            430,
+            858,
+            480
+          ],
+          "overlap_pct": 100.0
+        },
+        {
+          "track_id": 4,
+          "timestamp_sec": 3.04,
+          "box": [
+            146,
+            538,
+            201,
+            612
+          ],
+          "overlap_pct": 86.4
+        },
+        {
+          "track_id": 6,
+          "timestamp_sec": 3.04,
+          "box": [
+            491,
+            353,
+            517,
+            396
+          ],
+          "overlap_pct": 100.0
+        },
+        {
+          "track_id": 10,
+          "timestamp_sec": 3.04,
+          "box": [
+            757,
+            349,
+            782,
+            410
+          ],
+          "overlap_pct": 100.0
+        },
+        {
+          "track_id": 12,
+          "timestamp_sec": 3.04,
+          "box": [
+            304,
+            421,
+            337,
+            496
+          ],
+          "overlap_pct": 63.1
+        },
+        {
+          "track_id": 7,
+          "timestamp_sec": 3.04,
+          "box": [
+            73,
+            555,
+            132,
+            629
+          ],
+          "overlap_pct": 46.9
+        },
+        {
+          "track_id": 9,
+          "timestamp_sec": 3.04,
+          "box": [
+            554,
+            292,
+            573,
+            316
+          ],
+          "overlap_pct": 99.9
+        },
+        {
+          "track_id": 11,
+          "timestamp_sec": 3.04,
+          "box": [
+            802,
+            317,
+            823,
+            353
+          ],
+          "overlap_pct": 74.8
+        },
+        {
+          "track_id": 8,
+          "timestamp_sec": 3.04,
+          "box": [
+            921,
+            559,
+            996,
+            691
+          ],
+          "overlap_pct": 98.2
+        }
+      ],
+      "tracks": [
+        {
+          "track_id": 1,
+          "detections": 80,
+          "time_range_sec": [
+            0.04,
+            9.92
+          ],
+          "avg_conf": 0.916,
+          "avg_overlap_pct": 100.0,
+          "final_status": "CONFIRMED",
+          "median_box_xyxy": [
+            201,
+            571,
+            255,
+            640
+          ]
+        },
+        {
+          "track_id": 2,
+          "detections": 80,
+          "time_range_sec": [
+            0.04,
+            9.92
+          ],
+          "avg_conf": 0.901,
+          "avg_overlap_pct": 99.4,
+          "final_status": "CONFIRMED",
+          "median_box_xyxy": [
+            760,
+            434,
+            812,
+            507
+          ]
+        },
+        {
+          "track_id": 3,
+          "detections": 80,
+          "time_range_sec": [
+            0.04,
+            9.92
+          ],
+          "avg_conf": 0.9,
+          "avg_overlap_pct": 100.0,
+          "final_status": "CONFIRMED",
+          "median_box_xyxy": [
+            796,
+            534,
+            856,
+            612
+          ]
+        },
+        {
+          "track_id": 4,
+          "detections": 80,
+          "time_range_sec": [
+            0.04,
+            9.92
+          ],
+          "avg_conf": 0.886,
+          "avg_overlap_pct": 86.4,
+          "final_status": "CONFIRMED",
+          "median_box_xyxy": [
+            146,
+            538,
+            201,
+            612
+          ]
+        },
+        {
+          "track_id": 5,
+          "detections": 80,
+          "time_range_sec": [
+            0.04,
+            9.92
+          ],
+          "avg_conf": 0.898,
+          "avg_overlap_pct": 100.0,
+          "final_status": "CONFIRMED",
+          "median_box_xyxy": [
+            809,
+            430,
+            858,
+            480
+          ]
+        },
+        {
+          "track_id": 6,
+          "detections": 78,
+          "time_range_sec": [
+            0.04,
+            9.92
+          ],
+          "avg_conf": 0.693,
+          "avg_overlap_pct": 100.0,
+          "final_status": "CONFIRMED",
+          "median_box_xyxy": [
+            492,
+            353,
+            516,
+            392
+          ]
+        },
+        {
+          "track_id": 7,
+          "detections": 80,
+          "time_range_sec": [
+            0.04,
+            9.92
+          ],
+          "avg_conf": 0.73,
+          "avg_overlap_pct": 46.7,
+          "final_status": "CONFIRMED",
+          "median_box_xyxy": [
+            73,
+            555,
+            132,
+            629
+          ]
+        },
+        {
+          "track_id": 8,
+          "detections": 80,
+          "time_range_sec": [
+            0.04,
+            9.92
+          ],
+          "avg_conf": 0.543,
+          "avg_overlap_pct": 98.2,
+          "final_status": "CONFIRMED",
+          "median_box_xyxy": [
+            921,
+            559,
+            996,
+            692
+          ]
+        },
+        {
+          "track_id": 9,
+          "detections": 80,
+          "time_range_sec": [
+            0.04,
+            9.92
+          ],
+          "avg_conf": 0.693,
+          "avg_overlap_pct": 99.9,
+          "final_status": "CONFIRMED",
+          "median_box_xyxy": [
+            555,
+            292,
+            573,
+            316
+          ]
+        },
+        {
+          "track_id": 10,
+          "detections": 80,
+          "time_range_sec": [
+            0.04,
+            9.92
+          ],
+          "avg_conf": 0.739,
+          "avg_overlap_pct": 100.0,
+          "final_status": "CONFIRMED",
+          "median_box_xyxy": [
+            758,
+            350,
+            782,
+            407
+          ]
+        },
+        {
+          "track_id": 11,
+          "detections": 76,
+          "time_range_sec": [
+            0.04,
+            9.79
+          ],
+          "avg_conf": 0.621,
+          "avg_overlap_pct": 74.2,
+          "final_status": "CONFIRMED",
+          "median_box_xyxy": [
+            802,
+            317,
+            823,
+            353
+          ]
+        },
+        {
+          "track_id": 12,
+          "detections": 78,
+          "time_range_sec": [
+            0.04,
+            9.92
+          ],
+          "avg_conf": 0.63,
+          "avg_overlap_pct": 61.9,
+          "final_status": "CONFIRMED",
+          "median_box_xyxy": [
+            305,
+            421,
+            336,
+            493
+          ]
+        },
+        {
+          "track_id": 13,
+          "detections": 16,
+          "time_range_sec": [
+            0.04,
+            5.17
+          ],
+          "avg_conf": 0.176,
+          "avg_overlap_pct": 100.0,
+          "final_status": "SUSPECTED",
+          "median_box_xyxy": [
+            524,
+            328,
+            541,
+            349
+          ]
+        },
+        {
+          "track_id": 16,
+          "detections": 46,
+          "time_range_sec": [
+            0.92,
+            9.92
+          ],
+          "avg_conf": 0.281,
+          "avg_overlap_pct": 41.5,
+          "final_status": "SUSPECTED",
+          "median_box_xyxy": [
+            529,
+            284,
+            554,
+            313
+          ]
+        }
+      ]
+    }
+  ]
+}

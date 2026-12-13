@@ -137,7 +137,7 @@ def main():
     md = [
         f"# Benchmark Trên CPU Laptop Hiện Tại (`{args.name}`)",
         "",
-        "> **Lưu ý:** Đo trên cùng CPU laptop phát triển (`videotesst2.mp4`, 3 lượt, 15 warm-up), **CHƯA phải kết quả trên thiết bị biên**.",
+        "> **Lưu ý:** Đo trên cùng CPU laptop phát triển (clip AI `videotesst2.mp4`, 3 lượt, 15 warm-up), **CHƯA phải kết quả trên thiết bị biên**.",
         "",
         "| Model | Backend | `imgsz` | Size (MB) | Pure Infer (ms) | AI E2E Mean±Std (ms) | p50/p95 AI (ms) | Pure AI FPS (`skip=0`) | Pipeline FPS (`skip=0`) | Pipeline FPS (`skip=2`, AI Hz) |",
         "| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |",

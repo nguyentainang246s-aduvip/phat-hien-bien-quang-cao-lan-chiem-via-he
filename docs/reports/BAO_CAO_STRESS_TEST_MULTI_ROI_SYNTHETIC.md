@@ -6,7 +6,7 @@
 
 > [!IMPORTANT]
 > **Tuyên bố minh bạch dữ liệu (Academic Integrity Disclosure):**  
-> Ba đoạn video `videotest4.mp4`, `videotest5.mp4`, `videotest6.mp4` là **video mô phỏng đường phố tạo sinh bằng AI (Synthetic CCTV)** — **không phải** dữ liệu quay thật ngoài đường phố Hà Nội. Tập dữ liệu này được **tách biệt hoàn toàn** khỏi bộ *Benchmark Thực địa Chính thức* (`configs/video_ground_truth.json`, 3 video CCTV thật, F1 = **89.66%**) và chỉ dùng để kiểm chứng khả năng chịu tải (stress-test) với kịch bản **Multi-ROI 2 bên vỉa hè**, mật độ 5–12+ biển đồng thời, phương tiện giao thông dày đặc và cơ chế khử trùng lặp không gian `Spatial Cooldown`.
+> Theo khai báo của tác giả, ba clip `videotest4.mp4`, `videotest5.mp4`, `videotest6.mp4` được tạo bằng AI từ ảnh để thử tải. Không có nhãn đối chiếu cho nhóm này. Số cảnh báo không cho biết số dự đoán đúng. Ba clip [đánh giá có nhãn](BAO_CAO_DANH_GIA_VIDEO_MO_PHONG.md) cũng là dữ liệu mô phỏng.
 
 ---
 

@@ -81,8 +81,12 @@ def player_settings(cfg, query):
     def number(name, cast):
         return cast(query[name][0]) if name in query else None
 
+    # Trình phát luôn gửi cả tùy chọn mặc định. Khi đó giữ ngưỡng kích hoạt của YAML.
+    conf = number("conf", float)
+    if conf == cfg["detector"]["conf_threshold"]:
+        conf = None
     return with_overrides(cfg, skip_frames=number("skip", int),
-                          conf=number("conf", float), imgsz=number("imgsz", int))
+                          conf=conf, imgsz=number("imgsz", int))
 
 
 def evidence_url(path, base_dir):
@@ -2603,7 +2607,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 <div onclick="toggleEvalAcademicMetrics()" style="cursor: pointer; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; background: #0f172a; border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
                     <div style="font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; gap: 10px; color: #fff;">
                         <i class="fa-solid fa-chart-pie" style="color: var(--primary);"></i>
-                        <span>Chỉ Số Đánh Giá Học Thuật Toàn Hệ Thống & Bảng Đối Chiếu Ground Truth (16 Mẫu)</span>
+                        <span>Đánh giá video và đối chiếu nhãn · Bộ chuẩn gồm 3 clip mô phỏng AI</span>
                     </div>
                     <div style="display: flex; align-items: center; gap: 12px;">
                         <button class="btn-eval-primary" style="padding: 6px 12px; font-size: 0.78rem;" onclick="event.stopPropagation(); startEvaluation();" title="Chạy đánh giá toàn diện ngầm">
@@ -2614,6 +2618,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 </div>
 
                 <div id="eval-academic-body" style="padding: 20px; display: none;">
+                    <p id="eval-provenance" style="margin: 0 0 14px; color: var(--text-muted);">Bộ đánh giá có 16 đối tượng gán nhãn trên 3 clip mô phỏng AI. Ba clip thử tải được báo cáo riêng.</p>
                     <div class="stats-grid" id="eval-kpi-grid">
                         <!-- Rendered by JS -->
                     </div>
@@ -2621,7 +2626,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     <div class="table-container" style="margin-top: 20px;">
                         <div class="table-header-title" style="padding: 16px 20px 8px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
                             <i class="fa-solid fa-table-list" style="color: var(--primary);"></i>
-                            Bảng Đối Sánh Chi Tiết Từng Đối Tượng Với Ground Truth (16 Mẫu Thực Địa)
+                            Đối chiếu từng đối tượng với nhãn tham chiếu
                         </div>
                         <table class="data-table" id="eval-gt-table">
                             <thead>
@@ -2634,7 +2639,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                                     <th style="width: 80px; text-align: center;">Độ Tin Cậy</th>
                                     <th style="width: 85px; text-align: center;">% Lấn Chiếm</th>
                                     <th style="width: 125px; text-align: center;">Kết Luận AI</th>
-                                    <th>Cơ Sở Thực Tế (Ground Truth)</th>
+                                    <th>Nhãn tham chiếu (GT)</th>
                                     <th style="width: 110px; text-align: center;">Phân Loại</th>
                                 </tr>
                             </thead>
@@ -4354,6 +4359,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         } else {
                             violAlertText.innerHTML = `AI đã phát hiện <strong>${data.violations_count} vi phạm</strong> trong video!`;
                         }
+                        if (data.save_error_count > 0) {
+                            violAlertText.append(` · ${data.save_error_count} lượt lưu thất bại`);
+                        }
                     }
                 } else {
                     if (violAlert) violAlert.style.display = 'none';
@@ -4594,6 +4602,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
             const isBatch = !!data.metrics_version_b_official;
             const meta = data.metadata || {};
+            const origin = document.getElementById('eval-provenance');
+            if (origin) {
+                origin.textContent = meta.academic_disclosure ||
+                    'Nguồn clip chưa được khai báo trong kết quả này.';
+            }
             const tsLabel = document.getElementById('results-timestamp');
             if (tsLabel) {
                 tsLabel.textContent = `Cập nhật lúc: ${meta.generated_at || new Date().toLocaleString()}`;
@@ -4701,7 +4714,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 }
             } else {
                 const r = data.results || {};
-                const gt = data.gt_eval || {};
+                const gt = data.gt_eval;
+                const hasLabels = !!(gt && gt.items && gt.items.length);
+                if (tbody && !hasLabels) {
+                    tbody.innerHTML = '<tr><td colspan="10">Chưa có nhãn đối chiếu cho tệp này. Không tính TP, FP, FN, TN.</td></tr>';
+                }
                 const fps = r.avg_fps ? r.avg_fps.toFixed(1) : 'N/A';
                 const lat = r.latency_stats ? r.latency_stats.tracker_p50_ms : 'N/A';
 
@@ -4728,13 +4745,13 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         <div class="stat-card">
                             <div class="stat-icon" style="background: rgba(16, 185, 129, 0.15); color: var(--success);"><i class="fa-solid fa-chart-line"></i></div>
                             <div class="stat-label">Đối Chiếu Ground Truth</div>
-                            <div class="stat-value" style="font-size: 1.25rem; color: var(--success);">TP: ${gt.tp || 0} | FP: ${gt.fp || 0}</div>
-                            <div class="stat-sub">FN: ${gt.fn || 0} | TN: ${gt.tn || 0}</div>
+                            <div class="stat-value" style="font-size: 1.25rem; color: var(--success);">${hasLabels ? `TP: ${gt.tp} | FP: ${gt.fp}` : 'Chưa có nhãn'}</div>
+                            <div class="stat-sub">${hasLabels ? `FN: ${gt.fn} | TN: ${gt.tn}` : 'Không chấm điểm'}</div>
                         </div>
                     `;
                 }
 
-                if (tbody && gt.items && gt.items.length > 0) {
+                if (tbody && hasLabels) {
                     tbody.innerHTML = '';
                     gt.items.forEach(item => {
                         const tr = document.createElement('tr');
@@ -5080,15 +5097,15 @@ def _eval_worker_func(mode: str, video_name: str):
     try:
         if mode == "batch":
             with _EVAL_LOCK:
-                _EVAL_STATE["message"] = "Đang chạy đánh giá toàn diện 3 video nghiên cứu..."
+                _EVAL_STATE["message"] = "Đang đánh giá 3 clip mô phỏng có nhãn..."
             res = ev.run_full_evaluation(progress_callback=_batch_cb, custom_logger=logger, cfg=dashboard_settings())
             with _EVAL_LOCK:
                 _EVAL_STATE["results"] = res
                 _EVAL_STATE["status"] = "completed"
                 _EVAL_STATE["percent"] = 100.0
                 _EVAL_STATE["elapsed_sec"] = time.time() - t_start
-                _EVAL_STATE["message"] = "Đã hoàn thành đánh giá toàn diện 3 video thành công!"
-                _EVAL_STATE["logs"].append(f"[{time.strftime('%H:%M:%S')}] HOÀN THÀNH ĐÁNH GIÁ TOÀN DIỆN 3 VIDEO.")
+                _EVAL_STATE["message"] = "Đã đánh giá xong 3 clip mô phỏng có nhãn."
+                _EVAL_STATE["logs"].append(f"[{time.strftime('%H:%M:%S')}] ĐÃ ĐÁNH GIÁ 3 CLIP MÔ PHỎNG CÓ NHÃN.")
         else:
             with _EVAL_LOCK:
                 _EVAL_STATE["message"] = f"Đang chạy kiểm thử video {video_name}..."
@@ -5234,6 +5251,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) or 0
         frame_delay = 1.0 / max(10.0, fps_source)
 
+        from evidence.recorder import EvidenceRecorder
         from tracking import TrackState
         from roi import ROIManager
         from utils import (
@@ -5267,8 +5285,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         roi_validated = False
         last_results = []
         confirmed_ids = set()
-        saved_new_count = 0
-        dup_skipped_count = 0
+        recorder = EvidenceRecorder(db, evidence_saver, camera_clean_id, force_save=force_save)
 
         try:
             while True:
@@ -5304,7 +5321,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     tracked_objs = tracker.track(frame, roi_polygons=roi_manager.polygons)
                     sim_ts = frame_idx / fps_source
                     last_results = verifier.process_frame(
-                        tracked_objs, checker, roi_manager.polygons, current_timestamp=sim_ts
+                        tracked_objs, checker, roi_manager.polygons, current_timestamp=sim_ts,
+                        defer_alerts=True,
                     )
 
                     events = []
@@ -5323,35 +5341,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
                             # Tự động lưu bằng chứng ảnh & ghi nhận hồ sơ vi phạm vào CSDL (phục vụ duyệt phạt nguội)
                             if obj.get("is_new_alert", False):
-                                is_dup = (not force_save) and db.is_duplicate_violation(camera_clean_id, box)
-                                if is_dup:
-                                    dup_skipped_count += 1
-                                    print(f"   [WEB LIVE AI] Bỏ qua lưu trùng Track #{tid} ({camera_clean_id}) — đã có hồ sơ pending/confirmed tại vị trí này.")
-                                else:
-                                    sw_idx = sp.get("sidewalk_index", 1)
-                                    base_roi_frame = clean_frame.copy()
-                                    roi_manager.draw_overlay(base_roi_frame, alpha=0.25)
-                                    ev_res = evidence_saver.save_evidence(
-                                        clean_frame, box, track_id=tid, camera_id=camera_clean_id, overlap_pct=sp["overlap_pct"],
-                                        roi_frame=base_roi_frame
-                                    )
-                                    if not ev_res:
-                                        continue
-                                    rec_id = db.insert_violation(
-                                        camera_id=camera_clean_id,
-                                        track_id=tid,
-                                        timestamp=ev_res["timestamp"],
-                                        confidence=obj["conf"],
-                                        overlap_pct=sp["overlap_pct"],
-                                        full_image_path=ev_res["full_path"],
-                                        crop_image_path=ev_res.get("crop_path", ""),
-                                        bbox=box,
-                                        sidewalk_index=sw_idx,
-                                        raw_image_path=ev_res.get("raw_path", ""),
-                                        evidence_sha256=ev_res.get("sha256", ""),
-                                    )
-                                    saved_new_count += 1
-                                    print(f"   [WEB LIVE AI] Đã lưu bằng chứng & hồ sơ vi phạm #{rec_id} cho Track #{tid} ({camera_clean_id})")
+                                base_roi_frame = clean_frame.copy()
+                                roi_manager.draw_overlay(base_roi_frame, alpha=0.25)
+                                delivered = recorder.record(obj, clean_frame, base_roi_frame)
+                                verifier.finish_alert(tid, delivered)
                         elif is_mov or stat == TrackState.MOVING:
                             # Kỹ thuật 2: Đang di chuyển (xe cộ / người bê biển) -> Loại trừ khỏi vi phạm
                             reason = obj.get("suspect_reason", "DI CHUYEN")
@@ -5370,8 +5363,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             "fps": round(curr_fps, 1),
                             "objects_count": len(last_results),
                             "violations_count": len(confirmed_ids),
-                            "saved_new_count": saved_new_count,
-                            "dup_skipped_count": dup_skipped_count,
+                            "saved_new_count": recorder.saved_count,
+                            "dup_skipped_count": recorder.duplicate_count,
+                            "save_error_count": recorder.failed_count,
                             "events": events[:8]
                         }
 

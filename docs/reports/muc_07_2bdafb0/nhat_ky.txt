@@ -1,0 +1,118 @@
+Mục 07 · 13/12/2026 · Bản sao cục bộ tách biệt
+Đầu ra kiểm thử được trích từ các lượt chạy hoàn tất.
+
+python scripts/check_video_catalog.py
+exit_code = 0
+{
+  "verified_files": 6,
+  "declared_field_recordings": 0,
+  "groups": {
+    "labeled_evaluation": [
+      "video_test",
+      "videotesst2",
+      "video_test3"
+    ],
+    "stress_test": [
+      "videotest4",
+      "videotest5",
+      "videotest6"
+    ]
+  },
+  "intake": [
+    {
+      "video_path": "data/videos/01_chuan_ban_ngay.mp4",
+      "purpose": "scenario",
+      "status": "pending"
+    },
+    {
+      "video_path": "data/videos/02_bien_di_chuyen.mp4",
+      "purpose": "scenario",
+      "status": "pending"
+    },
+    {
+      "video_path": "data/videos/03_che_khuat_dong_xe.mp4",
+      "purpose": "scenario",
+      "status": "pending"
+    },
+    {
+      "video_path": "data/videos/04_bien_hop_le_ngoai_roi.mp4",
+      "purpose": "scenario",
+      "status": "pending"
+    },
+    {
+      "video_path": "data/videos/05_toi_thieu_sang.mp4",
+      "purpose": "scenario",
+      "status": "pending"
+    },
+    {
+      "video_path": "data/videos/06_nang_gat_bong_do.mp4",
+      "purpose": "scenario",
+      "status": "pending"
+    },
+    {
+      "video_path": "data/videos/07_mua_gio_cao_diem.mp4",
+      "purpose": "scenario",
+      "status": "pending"
+    },
+    {
+      "video_path": "data/videos/08_thuc_te_pi4_ben_bi.mp4",
+      "purpose": "soak_test",
+      "status": "pending"
+    }
+  ]
+}
+
+python src/evaluation/evaluate_videos.py
+exit_code = 0
+
+python src/evaluation/stress_test_synthetic.py
+exit_code = 0
+
+python scripts/generate_ground_truth_csv.py
+exit_code = 0
+13 TP, 2 FP, 1 FN, 2 TN
+
+python main.py --mode benchmark --onnx --max-frames 100 --report artifacts/evaluation/bench07.md
+exit_code = 0
+| **Nguồn gốc** | Video mô phỏng góc nhìn CCTV bằng AI |
+
+python -m pytest tests/test_video_provenance.py -v --tb=short -p no:cacheprovider -rs
+exit_code = 0
+14 passed in 2.77s
+
+python -m pytest tests/ -v --tb=short -p no:cacheprovider -rs
+exit_code = 0
+175 passed in 44.58s
+
+Chi tiết kiểm thử riêng mục 07
+tests/test_video_provenance.py::test_disjoint_sets_and_annotated_objects PASSED [  7%]
+tests/test_video_provenance.py::test_duplicate_in_catalog_rejected[video_id] PASSED [ 14%]
+tests/test_video_provenance.py::test_duplicate_in_catalog_rejected[video_path] PASSED [ 21%]
+tests/test_video_provenance.py::test_duplicate_in_catalog_rejected[sha256] PASSED [ 28%]
+tests/test_video_provenance.py::test_contradictory_label_source_rejected[location] PASSED [ 35%]
+tests/test_video_provenance.py::test_contradictory_label_source_rejected[source_type] PASSED [ 42%]
+tests/test_video_provenance.py::test_contradictory_label_source_rejected[field_recording] PASSED [ 50%]
+tests/test_video_provenance.py::test_contradictory_label_source_rejected[purpose] PASSED [ 57%]
+tests/test_video_provenance.py::test_contradictory_label_source_rejected[cross_group] PASSED [ 64%]
+tests/test_video_provenance.py::test_changed_file_stops_evaluation_before_output PASSED [ 71%]
+tests/test_video_provenance.py::test_plan_is_optional_and_duplicate_never_promoted PASSED [ 78%]
+tests/test_video_provenance.py::test_single_unlabeled_cannot_borrow_labels[video-test.mp4-UNVERIFIED] PASSED [ 85%]
+tests/test_video_provenance.py::test_single_unlabeled_cannot_borrow_labels[videotest4.mp4-AI_GENERATED] PASSED [ 92%]
+tests/test_video_provenance.py::test_csv_excludes_stress_and_uses_measured_rows PASSED [100%]
+
+Khung xác nhận lần đầu theo nhật ký chạy lại
+video test.mp4 | ID 1 · F73
+video test.mp4 | ID 3 · F73
+video test.mp4 | ID 2 · F73
+video test.mp4 | ID 4 · F73
+videotesst2.mp4 | ID 1 · F73
+videotesst2.mp4 | ID 2 · F73
+videotesst2.mp4 | ID 4 · F73
+videotesst2.mp4 | ID 3 · F73
+videotesst2.mp4 | ID 5 · F73
+video test3.mp4 | ID 2 · F73
+video test3.mp4 | ID 1 · F73
+video test3.mp4 | ID 6 · F73
+video test3.mp4 | ID 4 · F73
+video test3.mp4 | ID 3 · F73
+video test3.mp4 | ID 5 · F73

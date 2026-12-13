@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from camera import StreamReader
 from roi import ROIManager
+from video_catalog import identify_video
 from utils.config_loader import pipeline_metadata
 from utils import (
     mask_source_url,
@@ -313,6 +314,9 @@ class SystemBenchmark:
             "hardware": hw,
             "configuration": pipeline_metadata(tracker, checker, verifier, frame_skip=0),
             "source_info": {
+                "source_type": ((identify_video(self.source) or {}).get("source_type", "UNVERIFIED")
+                                if isinstance(self.source, str) and os.path.isfile(self.source)
+                                else "UNVERIFIED"),
                 "source": mask_source_url(self.source),
                 "resolution": f"{reader.width}x{reader.height}",
                 "stream_fps": reader.fps,
@@ -420,6 +424,7 @@ Hệ thống được kiểm thử và đánh giá hiệu năng thực tế trê
 | **Tham số đo** | imgsz={run['imgsz']}, frame_skip={run['frame_skip']}, conf={run['conf_threshold']}, overlap={run['overlap_threshold']} |
 | **ByteTrack** | `{run['tracker_config']}` |
 | **Nguồn dữ liệu thực nghiệm** | {mask_source_url(src['source'])} ({src['resolution']}, FPS gốc: {src['stream_fps']:.1f}) |
+| **Nguồn gốc** | {"Video mô phỏng góc nhìn CCTV bằng AI" if src.get("source_type") == "AI_GENERATED" else "Nguồn chưa đối chiếu với danh mục"} |
 | **Số lượng khung hình đánh giá** | {src['frames_evaluated']} frames |
 
 ---
@@ -450,7 +455,7 @@ Hệ thống được kiểm thử và đánh giá hiệu năng thực tế trê
 > **Nhận xét chuyên môn:** 
 > - Module **AI YOLO26n + ByteTrack** chiếm tỷ trọng tải tính toán lớn nhất ({round(lat['yolo_track_avg']/lat['total_end_to_end_avg']*100, 1) if lat['total_end_to_end_avg'] else 0}%).
 > - Thuật toán phán quyết hình học và bộ lọc thời gian do tác giả thiết kế hoạt động cực kỳ nhẹ ({lat['spatial_check_avg'] + lat['temporal_verifier_avg']:.2f} ms, chiếm < 5% tổng độ trễ), hầu như không làm giảm hiệu năng chung của hệ thống.
-> - Tốc độ đạt **{fps['fps_average']} FPS** khẳng định hệ thống hoàn toàn vận hành mượt mà trên camera CCTV thực tế mà không gây trễ luồng (Zero Latency Accumulation).
+> - Kết quả **{fps['fps_average']} FPS** chỉ áp dụng cho nguồn và máy nêu trên. Chưa kiểm chứng độ trễ tích lũy khi vận hành camera liên tục.
 
 ---
 

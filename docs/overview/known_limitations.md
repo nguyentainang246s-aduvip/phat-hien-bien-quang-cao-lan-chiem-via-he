@@ -33,7 +33,7 @@
 
 ## 4. Phần cứng thiết bị biên đích (Raspberry Pi 4) — `[CHƯA ĐO TRỰC TIẾP]`
 
-- **Hiện trạng:** Toàn bộ số liệu tốc độ hiện có trong dự án (ONNX Runtime CPU `51.8 – 54.1 FPS`, steady-state `55.8 – 58.4 FPS` với `frame_skip = 2` trên 3 video CCTV; và `22.7 FPS` / E2E Latency `44.04 ms` khi chạy `frame_skip = 0` trong `benchmark.py`) được **đo trực tiếp trên CPU laptop phát triển (`Intel Core i5-10300H`)**.
+- **Hiện trạng:** Toàn bộ số liệu tốc độ hiện có trong dự án (ONNX Runtime CPU `51.8 – 54.1 FPS`, steady-state `55.8 – 58.4 FPS` với `frame_skip = 2` trên 3 clip mô phỏng có nhãn, và `22.7 FPS` / E2E Latency `44.04 ms` khi chạy `frame_skip = 0` trong `benchmark.py`) được **đo trực tiếp trên CPU laptop phát triển (`Intel Core i5-10300H`)**.
 - **Giới hạn:** Thiết bị biên mục tiêu là **Raspberry Pi 4** hiện **chưa có phần cứng thật để đo trực tiếp** FPS, mức chiếm dụng RAM và nhiệt độ dưới tải ghi ảnh + SQLite WAL liên tục 24/7. Mọi cấu hình chạy biên (như `--skip-frames 11`, `--onnx`) là cấu hình thiết kế sơ bộ dựa trên độ phức tạp mô hình thấp của YOLO26n (`2.38M` tham số sau fuse, `5.3 GFLOPs`).
 
 ---
@@ -41,7 +41,7 @@
 ## 5. Các mối đe dọa đến tính hợp lệ thực nghiệm (Threats to Validity)
 
 1. **Quy mô tập video kiểm thử hệ thống còn nhỏ:**
-   - Đánh giá đầu-cuối (`src/evaluation/evaluate_videos.py`) hiện chạy trên **3 video CCTV thực tế tại Hà Nội** (`720 frames`, tổng thời lượng `30.0 giây`, `16` đối tượng trong `configs/video_ground_truth.json` gồm `14 VIOLATION` và `2 NORMAL`).
+   - Đánh giá đầu-cuối (`src/evaluation/evaluate_videos.py`) hiện chạy trên **3 video mô phỏng góc nhìn CCTV tạo bằng AI từ ảnh** (`720 frames`, tổng thời lượng `30.0 giây`, `16` đối tượng trong `configs/video_ground_truth.json` gồm `14 VIOLATION` và `2 NORMAL`). Ba clip AI khác chỉ dùng thử tải. Chưa có dữ liệu quay thực địa để đo tỷ lệ báo sai theo camera/ngày. Xem [nguồn video](nguon_video.md).
    - Với cỡ mẫu nhỏ, khoảng tin cậy Wilson 95% của System Precision và System Recall còn rộng (~`±15–20%`), và chỉ có `2` mẫu âm (`NORMAL`) nên chưa đủ để ngoại suy tỷ lệ báo động giả theo giờ (`FA/hour`) cho điều kiện mưa đêm, ngược sáng hoặc sương mù.
    - Trường hợp `V2_OBJ_8` xuất hiện ở cuối `videotesst2.mp4` (`7.29s – 9.92s`, tức `2.63s < 3.0s confirm_seconds`) chịu hiệu ứng cắt cụt cuối đoạn video (right-censoring).
 2. **Khoảng cách miền dữ liệu huấn luyện (Dataset Domain Shift):**

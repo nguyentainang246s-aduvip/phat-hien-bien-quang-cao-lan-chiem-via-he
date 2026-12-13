@@ -1,0 +1,89 @@
+{
+  "description": "Kế hoạch nhận video mô phỏng. Chưa đưa vào bộ đánh giá v2.0. Thời lượng là mục tiêu, không phải kết quả đo.",
+  "planned": [
+    {
+      "video_path": "data/videos/01_chuan_ban_ngay.mp4",
+      "purpose": "scenario",
+      "planned_source_type": "AI_GENERATED",
+      "target_duration_seconds": [
+        10,
+        10
+      ],
+      "goal": "Biển tĩnh trong ROI. Kiểm tra thời gian xác nhận, ba lớp ảnh và SHA-256."
+    },
+    {
+      "video_path": "data/videos/02_bien_di_chuyen.mp4",
+      "purpose": "scenario",
+      "planned_source_type": "AI_GENERATED",
+      "target_duration_seconds": [
+        10,
+        15
+      ],
+      "goal": "Biển được di chuyển liên tục trong ROI 4–6 giây. Kiểm tra bộ lọc chuyển động."
+    },
+    {
+      "video_path": "data/videos/03_che_khuat_dong_xe.mp4",
+      "purpose": "scenario",
+      "planned_source_type": "AI_GENERATED",
+      "target_duration_seconds": [
+        10,
+        12
+      ],
+      "goal": "Che biển 1–1,5 giây. Theo dõi chuyển ID, thời gian quan sát và số hồ sơ."
+    },
+    {
+      "video_path": "data/videos/04_bien_hop_le_ngoai_roi.mp4",
+      "purpose": "scenario",
+      "planned_source_type": "AI_GENERATED",
+      "target_duration_seconds": [
+        10,
+        20
+      ],
+      "goal": "Biển ngoài ROI hoặc tỷ lệ giao dưới 30%. Kiểm tra cảnh báo sai."
+    },
+    {
+      "video_path": "data/videos/05_toi_thieu_sang.mp4",
+      "purpose": "scenario",
+      "planned_source_type": "AI_GENERATED",
+      "target_duration_seconds": [
+        10,
+        20
+      ],
+      "goal": "Đo độ sáng và so sánh bật/tắt CLAHE. Nếu chỉnh sáng, ghi rõ phép biến đổi."
+    },
+    {
+      "video_path": "data/videos/06_nang_gat_bong_do.mp4",
+      "purpose": "scenario",
+      "planned_source_type": "AI_GENERATED",
+      "target_duration_seconds": [
+        10,
+        20
+      ],
+      "goal": "Đo độ rung hộp khi bật/tắt EMA dưới bóng đổ."
+    },
+    {
+      "video_path": "data/videos/07_mua_gio_cao_diem.mp4",
+      "purpose": "scenario",
+      "planned_source_type": "AI_GENERATED",
+      "target_duration_seconds": [
+        15,
+        20
+      ],
+      "goal": "Ghi nhận che khuất và độ tin cậy trong mưa mô phỏng. Chỉ tính FP/FN khi có nhãn."
+    },
+    {
+      "video_path": "data/videos/08_thuc_te_pi4_ben_bi.mp4",
+      "purpose": "soak_test",
+      "planned_source_type": "DERIVED_LOOP",
+      "target_duration_seconds": [
+        300,
+        600
+      ],
+      "goal": "Lặp clip 01 hoặc 03. Kiểm tra FPS, RAM, nhiệt và số hồ sơ trên thiết bị được ghi nhận. Không dùng để tính F1.",
+      "parent_candidates": [
+        "01_chuan_ban_ngay.mp4",
+        "03_che_khuat_dong_xe.mp4"
+      ]
+    }
+  ]
+}

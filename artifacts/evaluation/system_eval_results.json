@@ -5,7 +5,20 @@
     "ground_truth_file": "configs/video_ground_truth.json",
     "hardware_platform": "Windows-11-10.0.26300-SP0",
     "processor": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
-    "python_version": "3.12.10"
+    "python_version": "3.12.10",
+    "source_type": "AI_GENERATED",
+    "purpose": "labeled_evaluation",
+    "field_recording": false,
+    "provenance_basis": "author_declaration",
+    "dataset_type": "SYNTHETIC_AI_GENERATED_LABELED",
+    "ground_truth_used": true,
+    "catalog_file": "configs/video_catalog.json",
+    "catalog_sha256": "bd70576fab39248e31dce5a39cf1e64f7c64ab3734c640d37c7b6b4fa68646b2",
+    "academic_disclosure": "Ba clip mô phỏng góc nhìn CCTV do AI tạo từ ảnh, có nhãn đối chiếu. Kết quả chỉ mô tả mẫu mô phỏng, chưa kiểm chứng bằng camera ngoài đường.",
+    "provenance_reviewed": "2026-12-13",
+    "provenance_note": "Giữ số đo gốc. Nguồn do tác giả khai báo. Mã băm video và danh mục bổ sung khi rà soát, chưa xác lập nội dung tệp ở thời điểm đo cũ.",
+    "corrected_ground_truth_sha256": "0fe2bc9d4c3f49f96210faac97c1f83e2622dbdef8b5ff77065907e5347bd380",
+    "integrity_note": "integrity_hashes ghi nhận bản nhãn lúc đo, lưu trong docs/reports/muc_07_2bdafb0/luu_tru_goc.zip."
   },
   "integrity_hashes": {
     "configs/video_ground_truth.json": "a0c788cb7c638b47177c1f995f268c901b29c816ac13446701b852e54229f292",
@@ -41,7 +54,7 @@
     "hysteresis_coasting_enabled": true
   },
   "metrics_version_b_official": {
-    "description": "Phiên bản B (Chính thức - Vùng ROI 8 đỉnh chuẩn hóa bao phủ đúng mặt cắt vỉa hè thực tế)",
+    "description": "Phiên bản B (Chính thức - Vùng ROI 8 đỉnh chuẩn hóa bao phủ vùng vỉa hè trong clip mô phỏng)",
     "total_tracks": 18,
     "true_positives": 13,
     "false_positives": 2,
@@ -173,7 +186,7 @@
         "match_confidence": 1.256,
         "spatial_iou": 0.905,
         "temporal_iou": 0.988,
-        "description": "Biển hộp đèn lớn cắm chân vỉa hè phố Bạch Mai",
+        "description": "Biển hộp đèn lớn cắm chân vỉa hè",
         "gt_label": "VIOLATION",
         "system_status": "CONFIRMED",
         "eval_result": "TP",
@@ -268,7 +281,7 @@
         "match_confidence": 1.28,
         "spatial_iou": 0.961,
         "temporal_iou": 0.988,
-        "description": "Biển quảng cáo cỡ lớn trước cửa hàng phố Trần Đại Nghĩa",
+        "description": "Biển quảng cáo cỡ lớn trước cửa hàng",
         "gt_label": "VIOLATION",
         "system_status": "CONFIRMED",
         "eval_result": "TP",
@@ -621,7 +634,7 @@
       {
         "object_id": "V2_OBJ_1",
         "video_id": "videotesst2",
-        "description": "Biển hộp đèn lớn cắm chân vỉa hè phố Bạch Mai",
+        "description": "Biển hộp đèn lớn cắm chân vỉa hè",
         "gt_label": "VIOLATION",
         "expected_track_id": 1,
         "trial_matched_track_ids": [
@@ -741,7 +754,7 @@
       {
         "object_id": "V3_OBJ_1",
         "video_id": "video_test3",
-        "description": "Biển quảng cáo cỡ lớn trước cửa hàng phố Trần Đại Nghĩa",
+        "description": "Biển quảng cáo cỡ lớn trước cửa hàng",
         "gt_label": "VIOLATION",
         "expected_track_id": 1,
         "trial_matched_track_ids": [
@@ -931,7 +944,7 @@
         "is_eval_stable": true
       }
     ],
-    "technical_explanation": "ByteTrack cấp phát track_id số nguyên tăng dần. Do các frame nhiễu thoáng qua ở cự ly xa, mã ID có thể bị hoán đổi giữa các lần chạy. Tuy nhiên thuật toán Spatio-Temporal Bipartite Matching đối sánh tự động chính xác 100% vào đúng đối tượng Ground Truth mà không cần alias map, và trạng thái phán quyết pháp lý (CONFIRMED/SUSPECTED/NORMAL) đạt độ ổn định 100% qua cả 3 lần chạy độc lập."
+    "technical_explanation": "Ba lượt chạy cùng ba clip mô phỏng kiểm tra độ lặp lại. Mã theo dõi có thể thay đổi. Tỷ lệ ổn định trạng thái 100% chỉ áp dụng cho bộ đối chiếu này."
   },
   "videos": [
     {
@@ -1019,7 +1032,11 @@
           "status": "SUSPECTED",
           "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test\\track_17_conf88.jpg"
         }
-      ]
+      ],
+      "video_id": "video_test",
+      "source_type": "AI_GENERATED",
+      "purpose": "labeled_evaluation",
+      "video_sha256": "d37cb2f5605cebde85bb7b03213628753ed9305ba2626a5447e584608593e94e"
     },
     {
       "video_path": "data/videos/videotesst2.mp4",
@@ -1090,7 +1107,11 @@
           "status": "CONFIRMED",
           "best_crop_path": "artifacts/evaluation/video_eval_crops\\videotesst2\\track_5_conf78.jpg"
         }
-      ]
+      ],
+      "video_id": "videotesst2",
+      "source_type": "AI_GENERATED",
+      "purpose": "labeled_evaluation",
+      "video_sha256": "497e1d9cb747747af8c4d09e2667a26e579192a244c33606628c4b300eddaccd"
     },
     {
       "video_path": "data/videos/video test3.mp4",
@@ -1209,7 +1230,11 @@
           "status": "SUSPECTED",
           "best_crop_path": "artifacts/evaluation/video_eval_crops\\video_test3\\track_16_conf42.jpg"
         }
-      ]
+      ],
+      "video_id": "video_test3",
+      "source_type": "AI_GENERATED",
+      "purpose": "labeled_evaluation",
+      "video_sha256": "0375333d414cc16354f8eb66aa4742b852f72b790d8e720b764a71404900a755"
     }
   ]
 }

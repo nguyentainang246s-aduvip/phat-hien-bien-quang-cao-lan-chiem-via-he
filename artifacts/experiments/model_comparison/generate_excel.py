@@ -68,7 +68,7 @@ model_scores = [
     # Model, Qual(40%), Speed(20%), Track(20%), Compat(15%), Size(5%), Status, Pi4 Bench, Note
     ("YOLO26n (Đề xuất)", 8.8, 9.8, 9.0, 9.5, 9.8, "HẠNG 1", "ĐỀ XUẤT LỰA CHỌN SƠ BỘ", "CHƯA ĐO TRÊN PI 4", "FLOPs thấp nhất (5.89B @640), Fitness cao nhất (0.6524), ONNX nhẹ nhất (9.79MB)"),
     ("YOLO11n", 8.8, 8.8, 9.0, 8.8, 9.0, "HẠNG 2", "DỰ PHÒNG TIN CẬY", "CHƯA ĐO TRÊN PI 4", "C3k2/C2PSA cân bằng, tốc độ CPU khá, tương thích hoàn toàn ByteTrack"),
-    ("YOLOv8n (Baseline)", 8.7, 7.8, 8.8, 8.5, 8.0, "HẠNG 3", "BASELINE ĐỐI CHỨNG", "CHƯA ĐO TRÊN PI 4", "Baseline ổn định đã chạy tốt trên CCTV thực tế, FLOPs cao hơn 48% vs YOLO26n"),
+    ("YOLOv8n (Baseline)", 8.7, 7.8, 8.8, 8.5, 8.0, "HẠNG 3", "BASELINE ĐỐI CHỨNG", "CHƯA ĐO TRÊN PI 4", "Baseline ổn định đã chạy tốt trên clip mô phỏng AI, FLOPs cao hơn 48% vs YOLO26n"),
     ("YOLO12n", 8.9, 6.2, 7.5, 7.5, 8.8, "HẠNG 4", "KHÔNG ĐỀ XUẤT CHO PI 4", "CHƯA ĐO TRÊN PI 4", "FlashAttention overhead lớn trên CPU, độ trễ 960x960 lên tới 209ms, FLOPs cao"),
 ]
 
@@ -185,7 +185,7 @@ tech_data = [
     ("5. Độ trễ ONNX CPU (Laptop)", "Độ trễ TB (Mean) @ 960x960", "ms", 158.82, 186.45, 149.05, 209.69, "[ĐO TRỰC TIẾP TRÊN LAPTOP CPU]", "onnx_cpu_benchmark_results.json"),
     ("5. Độ trễ ONNX CPU (Laptop)", "Tốc độ FPS thuần @ 960x960", "FPS", 6.30, 5.36, 6.71, 4.77, "[ĐO TRỰC TIẾP TRÊN LAPTOP CPU]", "onnx_cpu_benchmark_results.json"),
 
-    # Nhóm 6: Thực nghiệm ByteTrack trên Video CCTV Thực địa (videotesst2.mp4, 240 frames)
+    # Nhóm 6: Thực nghiệm ByteTrack trên clip mô phỏng AI (videotesst2.mp4, 240 frames)
     ("6. Thực nghiệm ByteTrack Video", "True Positives (Biển vi phạm chuẩn)", "Đối tượng", 4, 4, 4, 4, "[ĐO TRỰC TIẾP]", "experiments/.../advanced_evaluation_results.json"),
     ("6. Thực nghiệm ByteTrack Video", "False Positives (Báo động sai)", "Đối tượng", 0, 0, 1, 1, "[ĐO TRỰC TIẾP]", "experiments/.../advanced_evaluation_results.json"),
     ("6. Thực nghiệm ByteTrack Video", "False Negatives (Bỏ sót vi phạm)", "Đối tượng", 1, 1, 1, 1, "[ĐO TRỰC TIẾP]", "experiments/.../advanced_evaluation_results.json (V2_OBJ_8 xuất hiện cuối)"),
@@ -269,7 +269,7 @@ evidence_log = [
     (7, "Độ trễ suy luận ONNX Runtime 640", "[ĐO TRỰC TIẾP TRÊN LAPTOP CPU]", "YOLO26n: 50.70ms | v8n: 59.58ms", "artifacts/experiments/model_comparison/results/onnx_cpu_benchmark_results.json", "latency_mean_ms, latency_p50_ms, latency_p95_ms", "onnxruntime 1.30.0 CPUExecutionProvider, 4 threads, 15 warmup, 50 iters"),
     (8, "Độ trễ suy luận ONNX Runtime 960", "[ĐO TRỰC TIẾP TRÊN LAPTOP CPU]", "YOLO26n: 149.05ms | v8n: 158.82ms", "artifacts/experiments/model_comparison/results/onnx_cpu_benchmark_results.json", "latency_mean_ms, latency_p50_ms, latency_p95_ms", "onnxruntime 1.30.0 CPUExecutionProvider, 4 threads, 15 warmup, 50 iters"),
     (9, "Thống kê Paired Bootstrap Resampling", "[ĐO TRỰC TIẾP]", "B=1000, 139 base stems", "artifacts/experiments/model_comparison/results/advanced_evaluation_results.json", "paired_differences_vs_yolo26n", "Tái lấy mẫu có hoàn lại trên 139 base stems độc lập, tính 95% CI phân bố cặp"),
-    (10, "Bám vết ByteTrack trên CCTV", "[ĐO TRỰC TIẾP]", "videotesst2.mp4 (240 frames)", "artifacts/experiments/model_comparison/results/advanced_evaluation_results.json", "video_tracking_evaluation -> tp, fp, fn, steady_fps", "Chạy pipeline hoàn chỉnh: ONNX Detector + ByteTrack + Verifier + ROI Manager"),
+    (10, "Bám vết ByteTrack trên CCTV", "[ĐO TRỰC TIẾP]", "Clip AI videotesst2.mp4 (240 frames)", "artifacts/experiments/model_comparison/results/advanced_evaluation_results.json", "video_tracking_evaluation -> tp, fp, fn, steady_fps", "Chạy pipeline hoàn chỉnh: ONNX Detector + ByteTrack + Verifier + ROI Manager"),
     (11, "Kiểm tra rò rỉ dữ liệu (Leakage)", "[ĐO TRỰC TIẾP]", "Overlap = 0 giữa các tập", "data/datasets/v13_clean/ (train, valid, test)", "audit_models.py (set intersection base stems)", "1,042 train stems, 139 valid stems, 146 test stems - Tuyệt đối không rò rỉ"),
     (12, "Tương thích Kiến trúc Edge ARMv8", "[TRA CỨU NGOÀI]", "ONNX Opset 18 / CPU FP32", "Tài liệu chính thức Ultralytics & ONNX Runtime", "CPU Execution Provider ARM NEON SIMD", "Mô hình FP32 ONNX tương thích 100% với ONNX Runtime ARM64 trên Raspberry Pi OS"),
     (13, "Độ trễ thực tế trên Raspberry Pi 4", "[CHƯA ĐO TRÊN RASPBERRY PI 4]", "CHƯA ĐO", "Không áp dụng", "Không áp dụng", "Chưa có phần cứng Pi 4 vật lý để kết nối đo trực tiếp; mọi số đo Laptop là bằng chứng gián tiếp"),

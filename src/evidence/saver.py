@@ -9,6 +9,7 @@ import datetime
 import hashlib
 import os
 import re
+from uuid import uuid4
 import cv2
 import numpy as np
 
@@ -19,7 +20,7 @@ def _safe_imwrite(path: str, img: np.ndarray) -> bool:
         ok, buf = cv2.imencode(".jpg", img)
         if ok:
             buf.tofile(path)
-            return True
+            return os.path.getsize(path) == buf.nbytes and buf.nbytes > 0
     except Exception as e:
         print(f"[LỖI GHI ẢNH] Không thể lưu {path}: {e}")
     return False
@@ -35,6 +36,22 @@ def _file_sha256(path: str) -> str:
             h.update(chunk)
     return h.hexdigest()
 
+
+def _remove_files(paths):
+    for path in paths:
+        if not path:
+            continue
+        try:
+            os.remove(path)
+        except FileNotFoundError:
+            pass
+        except OSError as exc:
+            print(f"[CẢNH BÁO LƯU TRỮ] Không thể dọn ảnh {path}: {exc}")
+
+
+def discard_evidence(bundle):
+    """Chỉ gọi với bộ ảnh vừa tạo, chưa liên kết với bản ghi nào."""
+    _remove_files(bundle[key] for key in ("raw_path", "crop_path", "full_path"))
 
 class EvidenceSaver:
     """
@@ -56,7 +73,6 @@ class EvidenceSaver:
         self.save_crop = save_crop
         self.save_full = save_full
         self.save_raw = save_raw
-        os.makedirs(self.base_dir, exist_ok=True)
 
     def save_evidence(
         self,
@@ -66,18 +82,44 @@ class EvidenceSaver:
         camera_id: str = "cam_01",
         overlap_pct: float = 0.0,
         roi_frame: np.ndarray = None,
-    ) -> dict:
-        """Lưu bộ ảnh bằng chứng (toàn cảnh + cận cảnh + nguyên bản) kèm mã băm SHA-256."""
+    ) -> dict | None:
+        """Chỉ trả thành công khi mọi lớp ảnh đang bật đều đã ghi xong."""
+        staged = {}
+        published = []
+        try:
+            bundle = self._stage_images(staged, frame, box, int(track_id), camera_id, overlap_pct, roi_frame)
+            for final, temp in staged.items():
+                os.replace(temp, final)
+                published.append(final)
+            return bundle
+        except (OSError, ValueError, cv2.error) as exc:
+            print(f"[LỖI GHI ẢNH] Không lưu được bộ ảnh ID #{track_id}: {exc}")
+            return None
+        finally:
+            if len(published) != len(staged):
+                _remove_files([*staged.values(), *published])
+
+    def _stage_images(self, staged, frame, box, track_id, camera_id, overlap_pct, roi_frame):
+        def write(path, image):
+            temp = path + ".part"
+            staged[path] = temp
+            if not _safe_imwrite(temp, image) or os.path.getsize(temp) == 0:
+                raise OSError(f"Ghi JPEG thất bại: {path}")
+            return temp
+
+        if not any((self.save_crop, self.save_full, self.save_raw)):
+            raise ValueError("Chưa bật lớp ảnh nào")
         now = datetime.datetime.now()
         date_str = now.strftime("%Y-%m-%d")
-        time_str = now.strftime("%H-%M-%S-%f")
+        time_str = now.strftime("%H-%M-%S-%f") + "_" + uuid4().hex
         iso_timestamp = now.strftime("%Y-%m-%d %H:%M:%S")
 
         camera_clean_id = re.sub(r"[^a-zA-Z0-9_-]", "_", str(camera_id))
         full_dir = os.path.join(self.base_dir, "records", camera_clean_id, date_str)
         crop_dir = os.path.join(self.base_dir, "crops", camera_clean_id, date_str)
         raw_dir = os.path.join(self.base_dir, "raw", camera_clean_id, date_str)
-        os.makedirs(full_dir, exist_ok=True)
+        if self.save_full:
+            os.makedirs(full_dir, exist_ok=True)
         if self.save_crop:
             os.makedirs(crop_dir, exist_ok=True)
         if self.save_raw:
@@ -88,30 +130,31 @@ class EvidenceSaver:
         x1_clamped, y1_clamped = max(0, x1), max(0, y1)
         x2_clamped, y2_clamped = min(w, x2), min(h, y2)
 
-        stamped_frame = roi_frame.copy() if roi_frame is not None else frame.copy()
-        clean_frame = frame.copy()
+        if x1_clamped >= x2_clamped or y1_clamped >= y2_clamped:
+            raise ValueError("Hộp không giao với khung hình")
+        raw_hash = ""
 
         # 1. Lưu ảnh gốc nguyên bản (chưa vẽ bất kỳ lớp phủ nào)
         raw_path = ""
         if self.save_raw:
             raw_filename = f"raw_id{track_id}_{time_str}.jpg"
-            raw_candidate = os.path.join(raw_dir, raw_filename)
-            if _safe_imwrite(raw_candidate, clean_frame):
-                raw_path = raw_candidate
+            raw_path = os.path.join(raw_dir, raw_filename)
+            raw_hash = _file_sha256(write(raw_path, frame))
+            if not raw_hash:
+                raise OSError("Không tính được SHA-256 ảnh gốc")
 
         # 2. Lưu ảnh cận cảnh (Cropped Target Sign)
         crop_path = ""
         if self.save_crop:
-            cropped_img = clean_frame[y1_clamped:y2_clamped, x1_clamped:x2_clamped].copy()
-            crop_filename = f"crop_id{track_id}_{time_str}.jpg"
-            crop_candidate = os.path.join(crop_dir, crop_filename)
-            if cropped_img.size > 0 and _safe_imwrite(crop_candidate, cropped_img):
-                crop_path = crop_candidate
+            cropped_img = frame[y1_clamped:y2_clamped, x1_clamped:x2_clamped]
+            crop_path = os.path.join(crop_dir, f"crop_id{track_id}_{time_str}.jpg")
+            write(crop_path, cropped_img)
 
         # 3. Lưu ảnh toàn cảnh có khung đỏ + tem pháp lý
         full_path = ""
         sha256_hex = ""
         if self.save_full:
+            stamped_frame = roi_frame.copy() if roi_frame is not None else frame.copy()
             font = cv2.FONT_HERSHEY_SIMPLEX
             cv2.rectangle(stamped_frame, (x1_clamped, y1_clamped), (x2_clamped, y2_clamped), (0, 0, 255), 2)
             box_label = f"VI PHAM ID:#{track_id} ({overlap_pct:.1f}%)"
@@ -129,7 +172,7 @@ class EvidenceSaver:
                 cv2.LINE_AA,
             )
 
-            raw_hash_tag = f" | RawSHA:{_file_sha256(raw_path)[:10]}" if raw_path else ""
+            raw_hash_tag = f" | RawSHA:{raw_hash[:10]}" if raw_hash else ""
             stamp_text = (
                 f"BANG CHUNG CCTV | Cam: {camera_id} | ID: #{track_id} | "
                 f"Lan chiem: {overlap_pct:.1f}% | {iso_timestamp}{raw_hash_tag}"
@@ -140,10 +183,9 @@ class EvidenceSaver:
 
             full_filename = f"violation_id{track_id}_{time_str}.jpg"
             full_path = os.path.join(full_dir, full_filename)
-            if not _safe_imwrite(full_path, stamped_frame):
-                print(f"[CẢNH BÁO] Không thể lưu ảnh bằng chứng toàn cảnh: {full_path}")
-                return None
-            sha256_hex = _file_sha256(full_path)
+            sha256_hex = _file_sha256(write(full_path, stamped_frame))
+            if not sha256_hex:
+                raise OSError("Không tính được SHA-256 ảnh toàn cảnh")
 
         return {
             "full_path": full_path.replace("\\", "/"),

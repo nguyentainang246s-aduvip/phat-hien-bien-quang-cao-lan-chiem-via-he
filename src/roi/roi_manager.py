@@ -6,6 +6,8 @@ import json
 import cv2
 import numpy as np
 
+from .geometry import region
+
 class ROIManager:
     def __init__(self, config_path: str = "configs/roi_camera1.json"):
         self.config_path = config_path
@@ -33,6 +35,7 @@ class ROIManager:
         self.camera_id = data.get("camera_id", "cam_01")
         
         # Đọc resolution gốc từ cấu hình
+        self.orig_width = self.orig_height = None
         res = data.get("resolution", {})
         if isinstance(res, dict):
             self.orig_width = res.get("width")
@@ -41,9 +44,10 @@ class ROIManager:
             self.orig_width = res[0]
             self.orig_height = res[1]
 
+        # Giữ tham chiếu danh sách mà tracker đang sử dụng khi nạp lại ROI.
+        self.polygons.clear()
         # 1. Hỗ trợ định dạng Multi-ROI mới: "polygons": [ [[...]], [[...]] ] hoặc [{"points": [...]}]
         if "polygons" in data and isinstance(data["polygons"], list):
-            self.polygons = []
             for item in data["polygons"]:
                 pts = item.get("points", item) if isinstance(item, dict) else item
                 if len(pts) >= 3:
@@ -51,7 +55,12 @@ class ROIManager:
 
         # 2. Tương thích ngược với định dạng cũ: "polygon_points": [...]
         elif "polygon_points" in data and len(data["polygon_points"]) >= 3:
-            self.polygons = [[[int(p[0]), int(p[1])] for p in data["polygon_points"]]]
+            self.polygons.append([[int(p[0]), int(p[1])] for p in data["polygon_points"]])
+
+        valid = [poly for poly in self.polygons if region(poly) is not None]
+        if len(valid) != len(self.polygons):
+            print(f"[ROI WARNING] Bo qua da giac khong hop le trong {self.config_path}")
+            self.polygons[:] = valid
 
         # Sao lưu polygons gốc để tái co giãn khi cần
         import copy
@@ -80,9 +89,7 @@ class ROIManager:
             return False
 
         if frame_width == self.orig_width and frame_height == self.orig_height:
-            print(f"[ROI OK] Resolution frame ({frame_width}x{frame_height}) "
-                  f"khop chinh xac voi config. Khong can co gian.")
-            return True
+            return self.adapt_to_resolution(frame_width, frame_height)
 
         # Resolution lech -> auto-scale
         print(f"[ROI RESOLUTION MISMATCH] Frame thuc te: {frame_width}x{frame_height} "
@@ -94,7 +101,7 @@ class ROIManager:
         Tự động co giãn (scale) tọa độ các đỉnh ROI khi độ phân giải khung hình
         thực tế khác với độ phân giải lúc vẽ ROI.
         """
-        if not self.orig_width or not self.orig_height:
+        if not self.orig_width or not self.orig_height or target_width <= 0 or target_height <= 0:
             return False
 
         if target_width == self.current_width and target_height == self.current_height:

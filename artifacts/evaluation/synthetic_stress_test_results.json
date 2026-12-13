@@ -2,7 +2,7 @@
   "metadata": {
     "timestamp": "2026-12-11 21:06:26",
     "dataset_type": "SYNTHETIC_AI_GENERATED_STRESS_TEST",
-    "academic_disclosure": "Tập 3 video videotest4.mp4, videotest5.mp4, videotest6.mp4 là dữ liệu mô phỏng CCTV tạo sinh (Synthetic), tách biệt hoàn toàn khỏi bộ Benchmark thực địa chính thức 3 video CCTV Hà Nội (configs/video_ground_truth.json).",
+    "academic_disclosure": "Ba clip mô phỏng góc nhìn CCTV do AI tạo từ ảnh, dùng thử tải. Không có nhãn đối chiếu và không tham gia tính Precision, Recall hay F1.",
     "hardware_cpu": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
     "platform": "Windows-11-10.0.26300-SP0",
     "model_path": "models/best.onnx",
@@ -10,7 +10,16 @@
     "frame_skip": 2,
     "spatial_adaptive_enabled": true,
     "confirm_seconds": 3.0,
-    "spatial_cooldown_radius_px": 50.0
+    "spatial_cooldown_radius_px": 50.0,
+    "source_type": "AI_GENERATED",
+    "purpose": "stress_test",
+    "field_recording": false,
+    "provenance_basis": "author_declaration",
+    "ground_truth_used": false,
+    "catalog_file": "configs/video_catalog.json",
+    "catalog_sha256": "bd70576fab39248e31dce5a39cf1e64f7c64ab3734c640d37c7b6b4fa68646b2",
+    "provenance_reviewed": "2026-12-13",
+    "provenance_note": "Giữ số đo gốc. Nguồn do tác giả khai báo. Mã băm video và danh mục bổ sung khi rà soát, chưa xác lập nội dung tệp ở thời điểm đo cũ."
   },
   "aggregate": {
     "num_videos": 3,
@@ -370,7 +379,10 @@
             374
           ]
         }
-      ]
+      ],
+      "source_type": "AI_GENERATED",
+      "purpose": "stress_test",
+      "video_sha256": "156fa7d47972ab0e2c0bb01a35d99fabceb4bbeb3653bda1b569c4be555b2b4f"
     },
     {
       "video_id": "videotest5",
@@ -537,7 +549,10 @@
             683
           ]
         }
-      ]
+      ],
+      "source_type": "AI_GENERATED",
+      "purpose": "stress_test",
+      "video_sha256": "901a3af1c6a73e008b6e5e48cf592ade7f34510ef509953618bdaf5883b6dd99"
     },
     {
       "video_id": "videotest6",
@@ -968,7 +983,10 @@
             691
           ]
         }
-      ]
+      ],
+      "source_type": "AI_GENERATED",
+      "purpose": "stress_test",
+      "video_sha256": "3188aa577f963cbc9bc023ce00edab93082dcc36713e8f01c29fc516063cd6b2"
     }
   ]
 }

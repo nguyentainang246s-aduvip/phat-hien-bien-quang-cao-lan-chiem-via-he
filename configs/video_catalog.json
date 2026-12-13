@@ -1,0 +1,58 @@
+{
+  "description": "Sáu clip mô phỏng góc nhìn CCTV do AI tạo từ ảnh theo khai báo của tác giả. Chưa xác minh địa điểm, công cụ tạo từng clip hay hồ sơ nguồn ảnh. SHA-256 chỉ nhận dạng tệp.",
+  "provenance_basis": "author_declaration",
+  "videos": [
+    {
+      "video_id": "video_test",
+      "video_path": "data/videos/video test.mp4",
+      "roi_path": "configs/roi_video_test_version_b.json",
+      "baseline_roi_path": "configs/roi_video_test_version_a.json",
+      "source_type": "AI_GENERATED",
+      "purpose": "labeled_evaluation",
+      "sha256": "d37cb2f5605cebde85bb7b03213628753ed9305ba2626a5447e584608593e94e"
+    },
+    {
+      "video_id": "videotesst2",
+      "video_path": "data/videos/videotesst2.mp4",
+      "roi_path": "configs/roi_videotesst2.json",
+      "source_type": "AI_GENERATED",
+      "purpose": "labeled_evaluation",
+      "sha256": "497e1d9cb747747af8c4d09e2667a26e579192a244c33606628c4b300eddaccd"
+    },
+    {
+      "video_id": "video_test3",
+      "video_path": "data/videos/video test3.mp4",
+      "roi_path": "configs/roi_video_test3.json",
+      "source_type": "AI_GENERATED",
+      "purpose": "labeled_evaluation",
+      "sha256": "0375333d414cc16354f8eb66aa4742b852f72b790d8e720b764a71404900a755"
+    },
+    {
+      "video_id": "videotest4",
+      "video_path": "data/videos/videotest4.mp4",
+      "roi_path": "configs/roi_videotest4.json",
+      "scenario": "Multi-ROI 2 bên vỉa hè (trái + phải), nhiều biển dựng mật độ cao, xe máy lưu thông sát mép hè, có biển gắn mái tôn ngoài ROI.",
+      "source_type": "AI_GENERATED",
+      "purpose": "stress_test",
+      "sha256": "156fa7d47972ab0e2c0bb01a35d99fabceb4bbeb3653bda1b569c4be555b2b4f"
+    },
+    {
+      "video_id": "videotest5",
+      "video_path": "data/videos/videotest5.mp4",
+      "roi_path": "configs/roi_videotest5.json",
+      "scenario": "1 vỉa hè phải dài theo chiều sâu phối cảnh, mật độ giao thông hỗn hợp cao (xe tải thùng, ô tô, >10 xe máy), có biển treo tầng 2 hai bên ngoài ROI.",
+      "source_type": "AI_GENERATED",
+      "purpose": "stress_test",
+      "sha256": "901a3af1c6a73e008b6e5e48cf592ade7f34510ef509953618bdaf5883b6dd99"
+    },
+    {
+      "video_id": "videotest6",
+      "video_path": "data/videos/videotest6.mp4",
+      "roi_path": "configs/roi_videotest6.json",
+      "scenario": "Multi-ROI 2 bên vỉa hè (trái + phải) mật độ tới 12+ biển đồng thời, nhiều biển lớn gắn mặt tiền tầng 2 ngoài ROI.",
+      "source_type": "AI_GENERATED",
+      "purpose": "stress_test",
+      "sha256": "3188aa577f963cbc9bc023ce00edab93082dcc36713e8f01c29fc516063cd6b2"
+    }
+  ]
+}

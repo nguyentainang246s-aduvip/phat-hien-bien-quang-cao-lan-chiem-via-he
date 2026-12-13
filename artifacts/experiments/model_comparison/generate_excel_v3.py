@@ -284,7 +284,7 @@ ws3 = wb.create_sheet(title="KiemDinh_Video")
 ws3.views.sheetView[0].showGridLines = True
 
 ws3.merge_cells("A1:I1")
-ws3["A1"] = "KẾT QUẢ THỬ NGHIỆM VIDEO THỰC ĐỊA & SO SÁNH nmsNone VS nmsFalse (E2E)"
+ws3["A1"] = "KẾT QUẢ THỬ NGHIỆM VIDEO MÔ PHỎNG AI & SO SÁNH nmsNone VS nmsFalse (E2E)"
 ws3["A1"].font = Font(name="Calibri", size=13, bold=True, color=WHITE)
 ws3["A1"].fill = PatternFill(start_color=NAVY, fill_type="solid")
 ws3["A1"].alignment = Alignment(horizontal="center", vertical="center")

@@ -74,10 +74,10 @@ flowchart LR
 | :--- | :--- | :--- |
 | **Dataset `v13_clean`** | **2.674 ảnh** (`2.140 / 267 / 267`), **8.097 bbox** | `data/datasets/v13_clean/data.yaml` |
 | **Model YOLO26n (Test 267 ảnh)** | `@960px`: **$mAP_{50}=88.65\%$**, $mAP_{50-95}=63.56\%$; `@640px`: **$mAP_{50}=86.33\%$** (`2.38M` params, `5.3 GFLOPs`) | `README.md`, `models/best.onnx` |
-| **3 Video CCTV thật (`evaluate_videos.py`)** | `18 tracks` (`13 TP, 2 FP, 1 FN, 2 TN`), **Precision `86.67%`**, **Recall `92.86%` (`13/14`)**, **F1 `89.66%`**, ổn định **`100%` (3 trials)** | `artifacts/evaluation/system_eval_results.json` |
-| **Hiệu chuẩn ROI Video 1 (A vs B)** | Version A (7 đỉnh): Recall **`85.71%` (12/14)** (bỏ sót `V1_OBJ_1`); Version B (8 đỉnh đóng băng): Recall **`92.86%` (13/14)** | `docs/reports/BAO_CAO_THUC_NGHIEM_VIDEO_THAT.md` |
+| **3 clip AI có nhãn (`evaluate_videos.py`)** | `18 tracks` (`13 TP, 2 FP, 1 FN, 2 TN`), **Precision `86.67%`**, **Recall `92.86%` (`13/14`)**, **F1 `89.66%`**, ổn định **`100%` (3 trials)** | `artifacts/evaluation/system_eval_results.json` |
+| **Hiệu chuẩn ROI Video 1 (A vs B)** | Version A (7 đỉnh): Recall **`85.71%` (12/14)** (bỏ sót `V1_OBJ_1`); Version B (8 đỉnh đóng băng): Recall **`92.86%` (13/14)** | `docs/reports/BAO_CAO_DANH_GIA_VIDEO_MO_PHONG.md` |
 | **Thông lượng & Độ trễ CPU (i5-10300H)** | `frame_skip=2`: **`45.4 – 48.8 FPS`** (steady `48.8 – 52.0 FPS`, AI+Track mean `46.47 ms`); `frame_skip=0` (`benchmark.py` ONNX): **`22.7 FPS`** (E2E `44.04 ms`, AI `34.97 ms`, giảm spam **`99.1%`**) | `artifacts/evaluation/benchmark_report.md` |
-| **Phụ lục Stress-Test Multi-ROI (Synthetic)** | `videotest4–6` (tách bạch rõ là video mô phỏng): **`42.1 – 52.7 FPS`**, Combo Zero-Retraining nâng cảnh báo duy nhất từ **`24 -> 26`** (`videotest4: 8->9`, `videotest5: 4->5`) | `docs/reports/BAO_CAO_STRESS_TEST_MULTI_ROI_SYNTHETIC.md` |
+| **Phụ lục Stress-Test Multi-ROI (Synthetic)** | `videotest4–6` (mô phỏng AI, không dùng để tính F1): **`42.1 – 52.7 FPS`**, Combo Zero-Retraining nâng cảnh báo duy nhất từ **`24 -> 26`** (`videotest4: 8->9`, `videotest5: 4->5`) | `docs/reports/BAO_CAO_STRESS_TEST_MULTI_ROI_SYNTHETIC.md` |
 | **Kiểm thử tự động (`pytest`)** | **`34 passed, 1 skipped, 0 warnings`** | `tests/` |
 
 ### Lịch làm việc Tuần 4
@@ -87,7 +87,7 @@ flowchart LR
   2. Kiến trúc hệ thống 5 tầng & Lý do chọn YOLO26n + ROI tĩnh + SQLite WAL (2–3 slide)
   3. Điểm nhấn kỹ thuật: Quy tắc 3 điểm tiếp đất + Overlap, Motion Filter & 8 kỹ thuật Zero-Retraining (3–4 slide)
   4. Chuỗi chứng cứ pháp lý (YuNet + Raw + `SHA-256`) & Phân quyền RBAC 3 vai trò (2 slide)
-  5. Thực nghiệm: Dataset `v13_clean`, 3 Video CCTV thật (`F1 89.66%`), Ablation (`-99.1%` spam), Stress-Test Multi-ROI (`24->26`) & Gói biên Pi 4 (3–4 slide)
+  5. Thực nghiệm: Dataset `v13_clean`, 3 clip AI có nhãn (`F1 89.66%`), Ablation (`-99.1%` spam), Stress-Test Multi-ROI (`24->26`) & Gói biên Pi 4 (3–4 slide)
   6. Hạn chế minh bạch & Hướng phát triển (1–2 slide)
 - **07–08/01:** Đọc kỹ [known_limitations.md](file:///c:/Users/Admin/Downloads/DATN20224083/docs/overview/known_limitations.md) để nắm chắc mọi giới hạn kỹ thuật (chưa che biển số xe, hình học 2D, cỡ mẫu 30s ban ngày, Pi 4 chưa đo phần cứng thật).
 
@@ -123,8 +123,8 @@ flowchart LR
    -> Kiểm tra trực tiếp ảnh crop cho thấy `Track #4` và `Track #5` thực chất là **2 biển quảng cáo thật ở hậu cảnh xa nằm trong ROI** mà YOLO26n bắt được nhưng chưa có trong Ground Truth đóng băng từ giai đoạn trước (giữ nguyên GT đóng băng để đảm bảo minh bạch khoa học). Còn `V2_OBJ_8` xuất hiện từ `7.29s – 9.92s` (`2.63s < 3.0s`), tức bị cắt cụt do clip kết thúc sớm (*right-censoring*).
 8. ***"Vì sao Version A đạt Recall 85.71% còn Version B đạt 92.86%? Có phải em sửa ROI để làm đẹp số liệu không?"***
    -> Hiệu chuẩn ROI là bước lắp đặt camera bắt buộc. Đề tài công bố minh bạch cả hai phiên bản kèm mã băm **`SHA-256`** đóng băng của từng file ROI và GT (GT không hề đổi). Sự thay đổi nằm ở biển `V1_OBJ_1` (`NORMAL` ở Ver A -> `CONFIRMED` ở Ver B), chứng minh hệ thống nhạy với chất lượng hiệu chuẩn ranh giới vỉa hè.
-9. ***"Ba video `videotest4–6` có phải quay thật ở Hà Nội không?"***
-   -> Không, đề tài **tách bạch rõ ràng**: 3 video `videotest4–6` là dữ liệu **mô phỏng tổng hợp (Synthetic CCTV)** đưa vào phụ lục riêng để Stress-Test Multi-ROI 2 bên vỉa hè và chứng minh Combo Zero-Retraining (`24 -> 26` cảnh báo duy nhất), hoàn toàn không trộn vào bộ Benchmark 3 video CCTV thật (`F1 89.66%`).
+9. ***"Sáu video có nguồn gốc thế nào và em dùng chúng để đo gì?"***
+   -> Cả sáu clip đều được tạo từ ảnh bằng AI theo góc nhìn CCTV. Ba clip có 16 đối tượng gán nhãn, cho F1 89,66% trên mẫu mô phỏng. Ba clip `videotest4–6` chỉ dùng thử tải, ghi nhận 26 cảnh báo sau cooldown. Ba lượt chạy lại cùng clip giúp kiểm tra độ lặp lại. Em chưa có dữ liệu quay trực tiếp để kết luận về hiệu quả ngoài đường.
 10. ***"Em đã đo thực tế trên Raspberry Pi 4 chưa? Tốc độ trên Pi 4 bao nhiêu?"***
     -> Trả lời trung thực 100%: Toàn bộ số liệu FPS hiện tại (`45.4–48.8 FPS` skip=2, `22.7 FPS` skip=0) được đo trực tiếp trên CPU laptop `Intel Core i5-10300H`. Với Pi 4, do chưa có phần cứng thật để đo trực tiếp, đề tài đã chuẩn bị hoàn chỉnh gói triển khai ARM64 (`deploy/pi4/` gồm `requirements-pi4.txt`, `setup_pi4.sh`, `systemd` và `benchmark_pi4.py` tự đo FPS/CPU/RAM/nhiệt độ `vcgencmd`) với chiến lược `--skip-frames 11` (`2 Hz`), sẵn sàng đo nghiệm thu ngay khi có bo mạch.
 11. ***"Chứng cứ ảnh lưu trên máy tính có thể bị ai đó sửa bằng Photoshop không? Bảo vệ quyền riêng tư thế nào?"***
@@ -158,7 +158,7 @@ flowchart LR
 - [ ] [src/evidence/saver.py](file:///c:/Users/Admin/Downloads/DATN20224083/src/evidence/saver.py) — Làm mờ khuôn mặt YuNet ONNX (`cv2.FaceDetectorYN`), lưu 3 lớp ảnh (`records/`, `crops/`, `raw/`), tính `SHA-256`.
 - [ ] [src/database/db.py](file:///c:/Users/Admin/Downloads/DATN20224083/src/database/db.py) — SQLite WAL, chống trùng xuyên nửa đêm, `verify_evidence_integrity()`, RBAC (`users` + `scrypt`), `audit_logs` bất biến.
 - [ ] [src/dashboard/web_app.py](file:///c:/Users/Admin/Downloads/DATN20224083/src/dashboard/web_app.py) — Web Dashboard thuần Python (`ThreadingHTTPServer`), RBAC 3 vai trò (`ADMIN`/`OFFICER`/`SUPERVISOR`), Audit Trail, Live AI MJPEG đa tab, Studio ROI, kiểm chứng `SHA-256` & đối chiếu Raw.
-- [ ] [src/evaluation/evaluate_videos.py](file:///c:/Users/Admin/Downloads/DATN20224083/src/evaluation/evaluate_videos.py) — Đánh giá 3 video CCTV thật (Hungarian Bipartite Matching, 3 trials, Wilson 95% CI, SHA-256 ROI/GT).
+- [ ] [src/evaluation/evaluate_videos.py](file:///c:/Users/Admin/Downloads/DATN20224083/src/evaluation/evaluate_videos.py) — Đánh giá 3 clip AI có nhãn (Hungarian Bipartite Matching, 3 trials, Wilson 95% CI, SHA-256 ROI/GT).
 - [ ] [src/evaluation/benchmark.py](file:///c:/Users/Admin/Downloads/DATN20224083/src/evaluation/benchmark.py) — Đo latency từng tầng & Ablation Study (`-99.1%` cảnh báo spam).
 - [ ] [src/evaluation/stress_test_synthetic.py](file:///c:/Users/Admin/Downloads/DATN20224083/src/evaluation/stress_test_synthetic.py) — Phụ lục Stress-Test Multi-ROI tách biệt cho `videotest4–6`.
 
@@ -182,4 +182,3 @@ flowchart LR
 - `scripts/demos/*` (8 bài demo học OpenCV/YOLO giai đoạn khởi động đồ án).
 - `scripts/exporters/*` (các script Python dùng để xuất nhanh báo cáo Word theo tuần trong quá trình làm đồ án).
 - Các script tiện ích một lần (`check_env.py`, `create_sample_video.py`, `seed_today_violations.py`, `reorganize_dataset.py`, ...).
-

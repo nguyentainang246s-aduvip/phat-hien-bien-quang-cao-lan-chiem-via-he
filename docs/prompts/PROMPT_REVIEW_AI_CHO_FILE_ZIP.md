@@ -32,7 +32,7 @@ HƯỚNG DẪN RÀ SOÁT TỆP ZIP
 Trước khi đưa ra nhận xét, xin vui lòng đọc và kiểm tra các tệp quan trọng trong tệp ZIP:
 1. "PROJECT_ESSENTIALS_FOR_AI.txt" & "AI_PROJECT_OVERVIEW.md": Tóm tắt toàn diện bài toán, kiến trúc 5 tầng, số liệu thực nghiệm chuẩn và cơ sở toán học.
 2. "tracking/verifier.py": Bộ xác minh chuỗi thời gian (Sliding Window, Perspective-Adaptive Stationary Threshold, Cooldown logic).
-3. "evaluation/evaluate_videos.py": Kịch bản đánh giá toàn diện hệ thống trên 3 video CCTV thực tế (720 frames, 16 đối tượng Ground Truth) áp dụng Bipartite Hungarian Matching (Pass 2) và Spatial IoU cực đại.
+3. "evaluation/evaluate_videos.py": Kịch bản đánh giá toàn diện hệ thống trên 3 clip mô phỏng AI có nhãn (720 frames, 16 đối tượng Ground Truth) áp dụng Bipartite Hungarian Matching (Pass 2) và Spatial IoU cực đại.
 4. "violation/checker.py" & "roi/roi_manager.py": Thuật toán kiểm tra không gian, Đa giác vỉa hè Multi-ROI, Quy tắc tiếp đất (Base Contact Rule) và tỷ lệ đè vỉa hè (Overlap Ratio >= 30%).
 5. "detection/detector.py" & "tracking/tracker.py": Tầng tri giác YOLOv8n ONNX và bám vết đa đối tượng ByteTrack.
 6. "dashboard/web_app.py" & "database/db.py": Web Dashboard giám sát trực quan, quy trình Cán bộ phê duyệt/bác bỏ hồ sơ (Human-in-the-Loop), trích xuất bằng chứng (Watermark tem pháp lý + Face Blurring) và cơ chế lọc phân chia theo từng ngày.

@@ -1,5 +1,5 @@
 """
-Benchmark toàn diện 5 cấu hình mô hình ONNX trên video thực địa 'videotesst2.mp4' (240 khung hình)
+Benchmark toàn diện 5 cấu hình mô hình ONNX trên video mô phỏng AI 'videotesst2.mp4' (240 khung hình)
 kết hợp hệ thống ByteTrack + bộ lọc thời gian TemporalVerifier + bộ kiểm tra vi phạm ViolationChecker:
 1. YOLOv8n (640 ONNX)
 2. YOLO11n (640 ONNX)
@@ -63,7 +63,7 @@ candidates = [
 benchmark_results = {}
 
 print("=" * 80)
-print(f"BẮT ĐẦU BENCHMARK VIDEO THỰC ĐỊA: {video_path} (240 frames, 5 Ground Truth items)")
+print(f"BẮT ĐẦU BENCHMARK VIDEO MÔ PHỎNG AI: {video_path} (240 frames, 5 Ground Truth items)")
 print("=" * 80)
 
 for cand in candidates:

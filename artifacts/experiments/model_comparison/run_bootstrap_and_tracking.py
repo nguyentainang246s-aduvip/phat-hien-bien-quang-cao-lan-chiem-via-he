@@ -153,7 +153,7 @@ for k in keys:
 
 # Video Tracking Evaluation on videotesst2.mp4
 print("\n" + "=" * 80)
-print("BẮT ĐẦU: ĐÁNH GIÁ BYTETRACKING TRÊN VIDEO THỰC ĐỊA (videotesst2.mp4, 240 frames)")
+print("BẮT ĐẦU: ĐÁNH GIÁ BYTETRACKING TRÊN VIDEO MÔ PHỎNG AI (videotesst2.mp4, 240 frames)")
 print("=" * 80)
 
 video_path = "data/videos/videotesst2.mp4"
