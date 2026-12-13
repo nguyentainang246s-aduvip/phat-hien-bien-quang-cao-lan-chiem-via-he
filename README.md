@@ -21,7 +21,7 @@ flowchart TD
     F --> G["Tầng 5: Temporal Verification Streak\nĐứng yên liên tục ≥ 3.0s | Conf TB ≥ 40%"]
     G --> H["Lập Hồ Sơ Bằng Chứng Vi Phạm\n(3 lớp ảnh raw/crops/records + SHA-256)"]
     H --> I[("SQLite Database\n(surveillance.db)")]
-    I --> J["Web Dashboard Phạt Nguội\n(Cán bộ Đô thị Duyệt / Bác bỏ Hồ sơ)"]
+    I --> J["Web Dashboard\n(Cán bộ duyệt hoặc bác bỏ cảnh báo)"]
 ```
 
 ### 5 Tầng Phân Tách Trách Nhiệm Chặt Chẽ:
@@ -56,7 +56,7 @@ Toàn bộ các giải pháp tối ưu được can thiệp trực tiếp vào t
 DATN20224083/
 ├── src/                # Mã nguồn lõi của hệ thống (tách biệt với scripts/ và artifacts/)
 │   ├── camera/         # Đọc luồng video/RTSP tự động kết nối lại & flush buffer
-│   ├── dashboard/      # Web Dashboard (`web_app.py`) và Streamlit (`app.py`)
+│   ├── dashboard/      # Dashboard cục bộ, CSS và JavaScript
 │   ├── database/       # SQLite Database Manager với schema migration tự động
 │   ├── detection/      # Wrapper chuẩn hóa đầu ra YOLO26n (PyTorch & ONNX Dynamic E2E)
 │   ├── evaluation/     # Đánh giá video mô phỏng, Sweep threshold & Benchmark
@@ -116,18 +116,28 @@ pip install -r requirements.txt
 
 ---
 
-### 4.2. Khởi Chạy Web Dashboard Quản Lý Phạt Nguội (Khuyên dùng)
-Khởi chạy bảng điều khiển trung tâm tại cổng 8501:
+### 4.2. Web Dashboard hỗ trợ duyệt hồ sơ
+
+Chạy từ thư mục gốc rồi mở [Dashboard cục bộ](http://127.0.0.1:8501).
+
 ```bash
 python main.py --mode dashboard --port 8501
 ```
-* Mở trình duyệt truy cập: **`http://localhost:8501`**
-* **Trình phát AI trực tiếp (Live AI Player):** Xem trực tiếp video/RTSP kèm nhận diện bounding box, bộ lọc chuyển động, HUD thống kê. Hỗ trợ tùy chỉnh tức thì:
-  * **Tần suất (Frame Skip):** `Skip 0` (Mượt từng khung hình), `Skip 1` hoặc `Skip 2`.
-  * **Độ nét suy luận:** `640px`, `960px` hoặc `1280px`.
-  * **Độ nhạy AI:** `15% - Cao`, `25% - Chuẩn` hoặc `40% - Khắt khe`.
-* **Hồ sơ Phạt nguội (Human-in-the-Loop) & Phân quyền RBAC 3 vai trò:** Tích hợp đăng nhập bằng `HttpOnly Session Cookie` (mật khẩu băm `scrypt`) với 3 vai trò tách bạch trách nhiệm (`admin / admin123`, `canbo / canbo123`, `doitruong / doitruong123`), tự động gắn danh tính cán bộ duyệt chống giả mạo, nút **Kiểm chứng SHA-256**, đối chiếu **Ảnh gốc (Raw)** và tab **Nhật ký Kiểm toán (Audit Trail)** bất biến.
-* **Studio Vẽ ROI Vỉa Hè Trực Tuyến:** Vẽ và chỉnh sửa đa giác vỉa hè trực tiếp trên trình duyệt Web.
+
+Khi trình diễn, có thể tách riêng CSDL và ảnh để tránh trộn hồ sơ thử với lần chạy trước. Lệnh sau vẫn dùng chung cấu hình ROI. Không lưu thay đổi ROI nếu chỉ muốn xem.
+
+```bash
+python main.py --mode dashboard --port 8501 --db data/demo_dashboard.db --evidence-dir artifacts/demo_dashboard
+```
+
+- **Chỉ xem** cho phép xem hồ sơ và phát video. Luồng AI mở khi chưa đăng nhập sẽ không ghi hồ sơ. Xem [tài liệu tài khoản mẫu](taikhoan%26terminal/Tai_Khoan_RBAC_va_Lenh_Terminal_Trien_Khai.docx) nếu cần đăng nhập để trình diễn. Không công khai máy chủ demo có tài khoản mặc định.
+- **Video AI** phát tệp trong `data/videos`. Chọn chế độ và thông số trước khi bấm vào tệp. Video gốc chỉ phát hình. Lớp phủ AI khi đã đăng nhập có thể ghi hồ sơ chờ duyệt. Tùy chọn **Ghi nhận lại** bỏ qua chống trùng, chỉ dùng khi chủ động thử trên dữ liệu tách riêng. Rời tab sẽ dừng trình phát. MJPEG không hỗ trợ tạm dừng tại cùng một khung như video gốc.
+- **Cấu hình trình diễn** lấy mặc định từ YAML. Có thể thử bỏ qua 3 khung trên CPU theo mục 09. Các mức 0, 1, 2, 3, 5, 11 chỉ áp dụng cho trình phát. Chưa có phép đo xác nhận trên Pi 4.
+- **Hồ sơ** cho phép lọc theo ngày và trạng thái. Gõ `#5` để tìm đúng mã hồ sơ hoặc nhập tên camera hay `track 5`. Ô tìm kiếm áp dụng cho tối đa 300 hồ sơ vừa tải, hiển thị 12 thẻ mỗi lượt. Bấm ảnh để phóng to, **So ảnh gốc** để đối chiếu và **Kiểm tra SHA-256** để so mã băm của ảnh có lớp phủ với CSDL.
+- **Phân quyền** cho phép cán bộ và đội trưởng duyệt, bác bỏ hoặc đánh dấu đã xử lý. Chỉ đội trưởng được mở lại hồ sơ đã đóng. Quản trị viên quản lý tài khoản và lưu ROI, không duyệt hồ sơ. Nhật ký dành cho đội trưởng và quản trị viên. Khi có xung đột, hủy thao tác rồi làm mới để xem quyết định trước đó.
+- **Tài nguyên ngoại tuyến** gồm `src/dashboard/dashboard.css` và `src/dashboard/review.js`. Giữ hai tệp này bên cạnh `web_app.py` khi sao chép dự án. Khởi động lại Dashboard sau khi cập nhật.
+
+Xem [ảnh giao diện, kịch bản trình diễn và biên bản kiểm tra mục 10](docs/reports/muc_10_bd187e2/bao_cao.md).
 
 ---
 
@@ -187,11 +197,13 @@ python src/evaluation/compare_settings.py --profiles skip_3 skip_5 skip_11 --rep
 
 ## 6. Chạy Kiểm Thử Tự Động (Automated Testing)
 
-Toàn bộ hệ thống được bảo vệ bởi bộ kiểm thử tự động toàn diện:
+Chạy bộ kiểm thử bằng môi trường Python của dự án.
+
 ```bash
-pytest tests/
+python -m pytest tests/
 ```
-**Kết quả kiểm thử:** `33 passed, 1 skipped, 0 warnings (100% PASS)` bao gồm kiểm tra bám vết, lọc chuyển động, chặn hộp ảo Coasting, dọn rác RAM 24/7, lưu bằng chứng 3 lớp & kiểm chứng toàn vẹn `SHA-256`, đăng nhập RBAC 3 vai trò & Audit Trail, bộ 4 kỹ thuật Zero-Retraining, cơ sở dữ liệu SQLite và giao diện dòng lệnh CLI.
+
+[Mục 10](docs/reports/muc_10_bd187e2/bao_cao.md) ghi nhận 224 kiểm thử đạt trên bản sao dự án, gồm 9 kiểm thử dành cho Dashboard. Các phép thử trình duyệt được ghi riêng.
 
 ---
 

@@ -341,7 +341,10 @@ class ViolationDatabase:
         finally:
             conn.close()
 
-    def update_violation_status(self, violation_id: int, new_status: str, reviewed_by: str = None, dismiss_reason: str = None) -> bool:
+    def update_violation_status(
+        self, violation_id: int, new_status: str, reviewed_by: str = None,
+        dismiss_reason: str = None, *, expected_status: str = None
+    ) -> bool:
         """
         Cập nhật trạng thái xử lý vi phạm kèm thông tin cán bộ duyệt và lý do bác bỏ (Human-in-the-Loop).
         Trạng thái hợp lệ: 'pending', 'confirmed', 'dismissed', 'resolved'
@@ -362,9 +365,10 @@ class ViolationDatabase:
                     reviewed_by = COALESCE(?, reviewed_by), 
                     dismiss_reason = ?, 
                     reviewed_at = ?
-                WHERE id = ?
+                WHERE id = ? AND (? IS NULL OR status = ?)
                 """,
-                (new_status, reviewed_by, dismiss_reason, reviewed_at, violation_id)
+                (new_status, reviewed_by, dismiss_reason, reviewed_at, violation_id,
+                 expected_status, expected_status)
             )
             conn.commit()
             return cursor.rowcount > 0
@@ -617,4 +621,3 @@ class ViolationDatabase:
             return [dict(r) for r in cursor.fetchall()]
         finally:
             conn.close()
-

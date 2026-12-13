@@ -1,0 +1,135 @@
+{
+  "base_commit": "bd187e202a35003453a36818fef4f9f63c5949de",
+  "date_local": "2026-12-13",
+  "test_context": "Windows, Edge headless, Playwright, localhost, isolated temporary SQLite and evidence files, AI_GENERATED video, CPUExecutionProvider",
+  "pytest": {
+    "focus10": {
+      "command": "python -m pytest tests/test_dashboard_review.py -v --tb=short -p no:cacheprovider -rs",
+      "exit_code": 0,
+      "summary": "9 passed in 1.11s"
+    },
+    "suite10": {
+      "command": "python -m pytest tests/ -v --tb=short -p no:cacheprovider -rs",
+      "exit_code": 0,
+      "summary": "224 passed in 46.69s"
+    }
+  },
+  "before": {
+    "viewport_width": 390,
+    "document_width": 719,
+    "external_requests": 2
+  },
+  "browser": {
+    "layouts": {
+      "desktop": [
+        1440,
+        960,
+        1440
+      ],
+      "laptop": [
+        1366,
+        768,
+        1366
+      ],
+      "review1024": [
+        1024,
+        768,
+        1024
+      ],
+      "review768": [
+        768,
+        1024,
+        768
+      ],
+      "review320": [
+        320,
+        640,
+        320
+      ],
+      "review390": [
+        390,
+        844,
+        390
+      ],
+      "roi": [
+        390,
+        844,
+        390
+      ],
+      "eval": [
+        390,
+        844,
+        390
+      ],
+      "results": [
+        390,
+        844,
+        390
+      ],
+      "admin": [
+        390,
+        844,
+        390
+      ]
+    },
+    "checks": [
+      "guest-officer",
+      "responsive",
+      "images-hash",
+      "filters-error-retry",
+      "fast-filters-id-vs-track",
+      "dismiss-validation-retry-reset",
+      "stale-write-409",
+      "double-submit-resolve",
+      "roi-file-filter-name",
+      "no-autoplay-raw-stop",
+      "supervisor-reopen-audit",
+      "admin-view-only",
+      "expired-session"
+    ],
+    "buttonBottom": 698.75,
+    "external": 0,
+    "errors": 0,
+    "layout_fields": [
+      "viewport_width",
+      "viewport_height",
+      "document_width"
+    ]
+  },
+  "guest_playback": {
+    "alerts": 5,
+    "saved": 0,
+    "duplicates": 0,
+    "failures": 0,
+    "recordsAfter": 5,
+    "video": "videotesst2.mp4",
+    "skip": 3,
+    "frame": "Khung 73/240",
+    "after": "stopped",
+    "pollsAfterLeaving": 0,
+    "errors": 0,
+    "external": 0
+  },
+  "officer_playback_with_force_save": {
+    "saved": 5,
+    "errorsSaving": 0,
+    "checkedId": 10,
+    "matched": true,
+    "reviewed": "confirmed",
+    "video": "videotesst2.mp4",
+    "skip": 3,
+    "frame": "Khung 73/240",
+    "after": "stopped",
+    "pollsAfterLeaving": 0,
+    "errors": 0,
+    "external": 0
+  },
+  "hashes_sha256": {
+    "README.md": "f7041f34bf101b050c69380fdc0d60826b1463d65d7c1a68b02dc8e5e226e53d",
+    "src/dashboard/web_app.py": "d0706cec482d0fd23f44a3f2ce1591b6f04a034547ba62b4cf9bc4b2e4055d63",
+    "src/dashboard/dashboard.css": "34ebe6a03d49514603a09732374b3a70ecd0b3933c3d9b95543a0a33923d57c3",
+    "src/dashboard/review.js": "250eb2310cc933fdf35a83892a2904295163d709150529494dee9b2bb2f3c995",
+    "src/database/db.py": "e30ddfd4b9b14003d4f6f04ef488cae74dc47c0f4a14de88688984b4ae75791d",
+    "tests/test_dashboard_review.py": "71d03868f56be9c67c4f1393597fc738f399f9b2947061bd00738d23ab0e7293"
+  }
+}

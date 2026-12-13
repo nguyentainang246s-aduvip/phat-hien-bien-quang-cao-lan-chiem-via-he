@@ -1,12 +1,13 @@
 """
 ==============================================================================
 ĐỒ ÁN TỐT NGHIỆP: PHÁT HIỆN BIỂN HIỆU/BIỂN QUẢNG CÁO LẤN CHIẾM VỈA HÈ QUA CCTV
-Chủ đề: Web Dashboard Giám Sát & Quản Lý Phạt Nguội (Human-in-the-Loop Workflow)
+Chủ đề: Web Dashboard hỗ trợ cán bộ duyệt hồ sơ cảnh báo (Human-in-the-Loop)
 Hỗ trợ Cán bộ Đội Quản lý Trật tự Đô thị duyệt/bác bỏ hồ sơ vi phạm theo quy trình
 ==============================================================================
 """
 
 import os
+from pathlib import Path
 import sys
 import json
 import re
@@ -63,7 +64,7 @@ def player_html(cfg):
     defaults = {
         "CONF": (det["conf_threshold"], (0.10, 0.15, 0.20, 0.25, 0.30), "Độ nhạy", "%"),
         "IMGSZ": (det["imgsz"], (640, 960, 1280), "Độ nét", "px"),
-        "SKIP": (cfg["performance"]["frame_skip"], (0, 1, 2), "Bỏ qua", " khung"),
+        "SKIP": (cfg["performance"]["frame_skip"], (0, 1, 2, 3, 5, 11), "Bỏ qua", " khung"),
     }
     html = HTML_TEMPLATE
     for key, (default, choices, label, unit) in defaults.items():
@@ -72,7 +73,10 @@ def player_html(cfg):
             selected = " selected" if value == default else ""
             display = value * 100 if unit == "%" else value
             suffix = " (mặc định)" if selected else ""
-            options.append(f'<option value="{value}"{selected}>{label} {display:g}{unit}{suffix}</option>')
+            text = f"{label} {display:g}{unit}{suffix}"
+            if key == "CONF" and selected:
+                text = "Ngưỡng theo cấu hình"
+            options.append(f'<option value="{value}"{selected}>{text}</option>')
         html = html.replace(f"__{key}_OPTIONS__", "".join(options))
     return html
 
@@ -150,9 +154,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hệ Thống Giám Sát & Quản Lý Phạt Nguội Vỉa Hè - ĐATN 2026</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <title>Giám sát vỉa hè · Duyệt cảnh báo</title>
     <style>
         :root {
             --bg-dark: #0b1120;
@@ -172,53 +174,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             --text-muted: #94a3b8;
             --text-dim: #64748b;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, sans-serif; }
         body { background-color: var(--bg-dark); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; }
         
-        /* Navbar */
-        .navbar {
-            background-color: #111827;
-            border-bottom: 1px solid var(--border);
-            padding: 0.9rem 2rem;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-        .navbar .brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 1.15rem;
-            font-weight: 700;
-            color: #fff;
-        }
-        .navbar .brand i { font-size: 1.4rem; color: #ef4444; }
-        .navbar .brand-subtitle { font-size: 0.78rem; color: var(--text-muted); font-weight: 400; }
-        .navbar .badge-status {
-            background: var(--success-bg);
-            color: var(--success);
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            border: 1px solid rgba(16, 185, 129, 0.3);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .navbar .badge-status::before {
-            content: "";
-            width: 8px;
-            height: 8px;
-            background: var(--success);
-            border-radius: 50%;
-            display: inline-block;
-            box-shadow: 0 0 8px var(--success);
-        }
-
         /* Container */
         .container { max-width: 1440px; margin: 0 auto; padding: 1.8rem; width: 100%; flex: 1; }
 
@@ -257,230 +215,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         }
         .step-pill.active { background: rgba(59, 130, 246, 0.2); color: var(--primary); border-color: var(--primary); }
 
-        /* KPI Cards */
-        .kpi-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 1.2rem;
-            margin-bottom: 2rem;
-        }
-        .kpi-card {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 1.25rem;
-            display: flex;
-            align-items: center;
-            gap: 1.1rem;
-            transition: transform 0.2s, box-shadow 0.2s;
-            cursor: pointer;
-        }
-        .kpi-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.3); }
-        .kpi-icon {
-            width: 50px;
-            height: 50px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.35rem;
-        }
-        .kpi-icon.blue { background: rgba(59, 130, 246, 0.15); color: var(--primary); }
-        .kpi-icon.yellow { background: var(--warning-bg); color: var(--warning); }
-        .kpi-icon.green { background: var(--success-bg); color: var(--success); }
-        .kpi-icon.gray { background: rgba(148, 163, 184, 0.15); color: #94a3b8; }
-        .kpi-icon.purple { background: rgba(139, 92, 246, 0.15); color: var(--purple); }
-        .kpi-info .val { font-size: 1.65rem; font-weight: 700; margin-bottom: 2px; }
-        .kpi-info .lbl { font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
-
-        /* Filter Tabs */
-        .filter-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-            background: var(--card-bg);
-            padding: 0.75rem 1rem;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-        }
-        .filter-tabs {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-        .filter-btn {
-            background: transparent;
-            border: 1px solid transparent;
-            color: var(--text-muted);
-            padding: 6px 14px;
-            border-radius: 8px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            transition: all 0.2s;
-        }
-        .filter-btn:hover { color: #fff; background: rgba(255,255,255,0.05); }
-        .filter-btn.active {
-            background: var(--primary);
-            color: white;
-            border-color: var(--primary);
-        }
-        .filter-count {
-            background: rgba(0,0,0,0.3);
-            padding: 2px 7px;
-            border-radius: 10px;
-            font-size: 0.75rem;
-        }
-        .filter-btn.active .filter-count {
-            background: rgba(255,255,255,0.25);
-        }
-        .btn-refresh {
-            background: #334155;
-            color: white;
-            border: none;
-            padding: 7px 15px;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 0.85rem;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            transition: background 0.2s;
-        }
-        .btn-refresh:hover { background: #475569; }
-
-        /* Violations Grid */
-        .violations-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 2rem;
-        }
-        .violation-card {
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            transition: border-color 0.2s, transform 0.2s;
-        }
-        .violation-card:hover { transform: translateY(-2px); border-color: #475569; }
-        .violation-card.status-pending { border-left: 4px solid var(--warning); }
-        .violation-card.status-confirmed { border-left: 4px solid var(--success); }
-        .violation-card.status-dismissed { border-left: 4px solid var(--text-dim); opacity: 0.85; }
-        .violation-card.status-resolved { border-left: 4px solid var(--primary); }
-
-        .card-img-container {
-            position: relative;
-            background: #000;
-            height: 185px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-        }
-        .card-img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            cursor: pointer;
-            transition: transform 0.3s;
-        }
-        .card-img:hover { transform: scale(1.03); }
-        .card-crop-thumb {
-            position: absolute;
-            bottom: 8px;
-            right: 8px;
-            width: 76px;
-            height: 76px;
-            object-fit: contain;
-            border-radius: 6px;
-            border: 2px solid var(--danger);
-            box-shadow: 0 4px 10px rgba(0,0,0,0.6);
-            background: rgba(15, 23, 42, 0.95);
-            cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-        .card-crop-thumb:hover {
-            transform: scale(1.1);
-            box-shadow: 0 6px 16px rgba(239, 68, 68, 0.45);
-        }
-        
-        /* Status Badges */
-        .card-status-badge {
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            padding: 5px 12px;
-            border-radius: 6px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            backdrop-filter: blur(6px);
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-        }
-        .badge-pending { background: rgba(245, 158, 11, 0.9); color: #000; }
-        .badge-confirmed { background: rgba(16, 185, 129, 0.9); color: #fff; }
-        .badge-dismissed { background: rgba(100, 116, 139, 0.9); color: #fff; }
-        .badge-resolved { background: rgba(59, 130, 246, 0.9); color: #fff; }
-
-        .card-privacy-tag {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            background: rgba(15, 23, 42, 0.85);
-            color: #cbd5e1;
-            font-size: 0.7rem;
-            padding: 3px 8px;
-            border-radius: 4px;
-            border: 1px solid rgba(255,255,255,0.1);
-        }
-
-        .card-body { padding: 0.9rem 1.1rem; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-        .card-meta { display: flex; justify-content: space-between; margin-bottom: 0.45rem; font-size: 0.82rem; color: var(--text-muted); }
-        .card-meta span { display: flex; align-items: center; gap: 6px; }
-        .card-title { font-size: 1.02rem; font-weight: 700; margin-bottom: 0.35rem; color: #fff; }
-        
-        /* Review Audit Box */
-        .review-audit-box {
-            background: rgba(15, 23, 42, 0.7);
-            border: 1px dashed var(--border);
-            border-radius: 8px;
-            padding: 0.45rem 0.75rem;
-            margin: 0.45rem 0;
-            font-size: 0.78rem;
-            line-height: 1.35;
-        }
-        .review-audit-box.confirmed-box { border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.05); }
-        .review-audit-box.dismissed-box { border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.05); }
-        .review-audit-box.pending-box { border-color: rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.05); }
-
-        /* Overlap Progress Bar */
-        .progress-container { margin: 0.45rem 0; }
-        .progress-label { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 4px; color: var(--text-muted); }
-        .progress-bar { background: #334155; height: 7px; border-radius: 4px; overflow: hidden; }
-        .progress-fill { height: 100%; background: linear-gradient(90deg, #f59e0b, #ef4444); border-radius: 4px; }
-
-        /* Action Buttons */
-        .card-actions {
-            margin-top: 0.65rem;
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            border-top: 1px solid rgba(255,255,255,0.08);
-            padding-top: 0.65rem;
-        }
         .btn-action {
             flex: 1;
             padding: 7px 12px;
@@ -504,18 +238,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         .btn-reopen { background: #64748b; color: white; }
         .btn-reopen:hover { background: #475569; }
 
-        /* Forensic Evidence Bar (SHA-256 + Raw Frame Comparison) */
-        .evidence-forensic-bar {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 6px;
-            margin-top: 0.45rem;
-            padding: 0.45rem 0.6rem;
-            background: rgba(15, 23, 42, 0.78);
-            border: 1px solid rgba(148, 163, 184, 0.22);
-            border-radius: 8px;
-        }
         .btn-forensic {
             background: rgba(56, 189, 248, 0.14);
             color: #7dd3fc;
@@ -639,54 +361,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             border-color: rgba(59, 130, 246, 0.5);
         }
         .btn-auth-login:hover { background: rgba(59, 130, 246, 0.4); color: #fff; }
-        .login-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(2, 6, 23, 0.86);
-            backdrop-filter: blur(6px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 3000;
-            padding: 16px;
-        }
-        .login-card {
-            width: 100%;
-            max-width: 440px;
-            background: #0f172a;
-            border: 1px solid rgba(148, 163, 184, 0.28);
-            border-radius: 14px;
-            padding: 24px;
-            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-        }
-        .login-demo-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            margin: 12px 0 14px;
-        }
-        .btn-demo-role {
-            background: rgba(30, 41, 59, 0.9);
-            border: 1px solid var(--border);
-            color: #cbd5e1;
-            border-radius: 8px;
-            padding: 7px 6px;
-            font-size: 0.74rem;
-            font-weight: 600;
-            cursor: pointer;
-            text-align: center;
-        }
-        .btn-demo-role:hover { border-color: var(--primary); color: #fff; }
-        .role-lock-note {
-            width: 100%;
-            font-size: 0.76rem;
-            color: #94a3b8;
-            background: rgba(15, 23, 42, 0.65);
-            border: 1px dashed rgba(148, 163, 184, 0.3);
-            border-radius: 6px;
-            padding: 7px 10px;
-            text-align: center;
-        }
         .audit-grid {
             display: grid;
             grid-template-columns: 1fr;
@@ -705,35 +379,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             margin-bottom: 14px;
         }
 
-        /* Review Guide & Alert Banners */
-        .review-guide-banner {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: rgba(30, 41, 59, 0.85);
-            border: 1px solid var(--border);
-            border-left: 4px solid var(--primary);
-            padding: 0.65rem 1.1rem;
-            border-radius: 8px;
-            margin-bottom: 1.1rem;
-            font-size: 0.83rem;
-            color: #cbd5e1;
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-        .review-guide-banner .rgb-left {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .review-guide-banner .scroll-hint {
-            color: #38bdf8;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 0.78rem;
-        }
         .player-viol-banner {
             display: flex;
             justify-content: space-between;
@@ -778,165 +423,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             transform: translateY(-1px);
         }
 
-        /* Date Filter Toolbar */
-        .date-filter-toolbar {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #1e293b;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 0.75rem 1.2rem;
-            margin-bottom: 1rem;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
-        .dft-left {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-        .dft-title {
-            font-size: 0.88rem;
-            font-weight: 700;
-            color: #fff;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .date-pills {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-        .date-pill-btn {
-            background: #0f172a;
-            color: var(--text-muted);
-            border: 1px solid var(--border);
-            border-radius: 20px;
-            padding: 5px 12px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.15s;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .date-pill-btn:hover {
-            color: #fff;
-            border-color: #64748b;
-        }
-        .date-pill-btn.active {
-            background: var(--primary);
-            color: #fff;
-            border-color: var(--primary);
-            box-shadow: 0 0 10px rgba(59, 130, 246, 0.4);
-        }
-        .date-pill-count {
-            background: rgba(255, 255, 255, 0.2);
-            padding: 1px 7px;
-            border-radius: 10px;
-            font-size: 0.72rem;
-        }
-        .dft-right {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-        .dft-label {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .date-picker-input {
-            background: #0f172a;
-            color: #fff;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 5px 10px;
-            font-size: 0.8rem;
-            cursor: pointer;
-            outline: none;
-            color-scheme: dark;
-        }
-        .date-picker-input:focus {
-            border-color: var(--primary);
-        }
-        .btn-all-dates {
-            background: #334155;
-            color: #f1f5f9;
-            border: 1px solid #475569;
-            border-radius: 6px;
-            padding: 5px 12px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            transition: all 0.15s;
-        }
-        .btn-all-dates:hover {
-            background: #475569;
-        }
-        .btn-all-dates.active {
-            background: #2563eb;
-            border-color: #3b82f6;
-            color: #fff;
-        }
-
-        /* Date Group Header */
-        .date-group-header {
-            grid-column: 1 / -1;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #0f172a;
-            border: 1px solid var(--border);
-            border-left: 4px solid var(--primary);
-            padding: 0.65rem 1rem;
-            border-radius: 8px;
-            margin-top: 1rem;
-            margin-bottom: 0.4rem;
-        }
-        .date-group-header:first-child {
-            margin-top: 0;
-        }
-        .date-group-title {
-            font-size: 0.95rem;
-            font-weight: 700;
-            color: #fff;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .date-group-badge {
-            background: rgba(59, 130, 246, 0.15);
-            color: #60a5fa;
-            border: 1px solid rgba(59, 130, 246, 0.3);
-            border-radius: 12px;
-            padding: 2px 10px;
-            font-size: 0.75rem;
-            font-weight: 600;
-        }
-
-        /* Empty State */
-        .empty-state {
-            text-align: center;
-            padding: 4rem 2rem;
-            background: var(--card-bg);
-            border: 1px dashed var(--border);
-            border-radius: 12px;
-            color: var(--text-muted);
-        }
-        .empty-state i { font-size: 3.5rem; margin-bottom: 1rem; color: var(--primary); }
-
         /* Modal Preview */
         .modal {
             display: none;
@@ -953,53 +439,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         .modal-content { max-width: 90%; max-height: 90%; border-radius: 8px; border: 2px solid var(--border); }
         .modal-close { position: absolute; top: 20px; right: 30px; color: white; font-size: 2rem; cursor: pointer; }
 
-        /* Modal Dismiss / Reject Dialog */
-        .dialog-overlay {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.7);
-            z-index: 1100;
-            align-items: center;
-            justify-content: center;
-            backdrop-filter: blur(4px);
-        }
-        .dialog-box {
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            width: 90%;
-            max-width: 520px;
-            padding: 1.8rem;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
-        }
-        .dialog-title {
-            font-size: 1.2rem;
-            font-weight: 700;
-            color: #fff;
-            margin-bottom: 0.5rem;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        .dialog-desc {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            margin-bottom: 1.2rem;
-            line-height: 1.4;
-        }
-        .dialog-group {
-            margin-bottom: 1rem;
-        }
-        .dialog-label {
-            display: block;
-            font-size: 0.8rem;
-            font-weight: 600;
-            color: var(--text-muted);
-            margin-bottom: 6px;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
         .dialog-input, .dialog-select {
             width: 100%;
             background: #0f172a;
@@ -1011,65 +450,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             outline: none;
         }
         .dialog-input:focus, .dialog-select:focus { border-color: var(--primary); }
-        .dialog-actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            margin-top: 1.5rem;
-        }
-        .btn-cancel {
-            background: #334155;
-            color: white;
-            border: none;
-            padding: 8px 16px;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        .btn-confirm-action {
-            background: var(--danger);
-            color: white;
-            border: none;
-            padding: 8px 18px;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-        }
-
-        /* Navigation Tabs */
-        .nav-tabs-wrapper {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            background: #0f172a;
-            padding: 4px;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-        }
-        .nav-tab-btn {
-            background: transparent;
-            color: var(--text-muted);
-            border: none;
-            padding: 8px 18px;
-            border-radius: 7px;
-            font-size: 0.88rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            transition: all 0.2s;
-        }
-        .nav-tab-btn:hover {
-            color: #fff;
-            background: rgba(255, 255, 255, 0.05);
-        }
-        .nav-tab-btn.active {
-            background: var(--primary);
-            color: #fff;
-            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35);
-        }
-
         /* ROI Studio Layout */
         .roi-header-stats {
             display: flex;
@@ -2192,156 +1572,50 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             color: var(--text-muted);
             background: #111827;
         }
+        __DASHBOARD_STYLE__
     </style>
 </head>
 <body>
-    <div class="navbar">
-        <div class="brand">
-            <i class="fa-solid fa-shield-halved"></i>
-            <div>
-                <div>CCTV SMART SURVEILLANCE &middot; LẤN CHIẾM VỈA HÈ</div>
-                <div class="brand-subtitle">Hệ Thống Giám Sát & Hỗ Trợ Ra Quyết Định Xử Phạt (Human-in-the-Loop)</div>
-            </div>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="wordmark"><span class="brand-mark"><i class="fa-solid fa-video"></i></span>Giám sát vỉa hè</div>
+            <nav class="main-tabs" aria-label="Phân hệ">
+                <button id="btn-tab-violations" class="nav-tab-btn active" onclick="switchMainTab('violations')"><i class="fa-solid fa-clipboard-list"></i>Hồ sơ</button>
+                <button id="btn-tab-roi" class="nav-tab-btn" onclick="switchMainTab('roi')"><i class="fa-solid fa-draw-polygon"></i>Vùng ROI</button>
+                <button id="btn-tab-eval" class="nav-tab-btn" onclick="switchMainTab('eval')"><i class="fa-solid fa-play-circle"></i>Video AI</button>
+                <button id="btn-tab-audit" class="nav-tab-btn" style="display:none" onclick="switchMainTab('audit')"><i class="fa-solid fa-user-shield"></i>Kiểm toán</button>
+            </nav>
+            <div class="header-user-box" id="header-user-box"></div>
         </div>
-        <div class="nav-tabs-wrapper">
-            <button id="btn-tab-violations" class="nav-tab-btn active" onclick="switchMainTab('violations')">
-                <i class="fa-solid fa-clipboard-list"></i> Hồ Sơ Vi Phạm
-            </button>
-            <button id="btn-tab-roi" class="nav-tab-btn" onclick="switchMainTab('roi')">
-                <i class="fa-solid fa-draw-polygon"></i> Studio Vẽ ROI Vỉa Hè
-            </button>
-            <button id="btn-tab-eval" class="nav-tab-btn" onclick="switchMainTab('eval')">
-                <i class="fa-solid fa-play-circle"></i> Phát & Kiểm Thử Video AI
-            </button>
-            <button id="btn-tab-audit" class="nav-tab-btn" style="display: none;" onclick="switchMainTab('audit')">
-                <i class="fa-solid fa-user-shield"></i> Kiểm Toán & Phân Quyền
-            </button>
-        </div>
-        <div class="header-user-box" id="header-user-box">
-            <i class="fa-solid fa-user-lock" style="color: #94a3b8;"></i>
-            <span>Chưa đăng nhập</span>
-            <button class="btn-auth-mini btn-auth-login" onclick="openLoginModal()">Đăng nhập</button>
-        </div>
-    </div>
-
+    </header>
     <div class="container">
-        <!-- TAB 1: QUẢN LÝ VI PHẠM & PHẠT NGUỘI -->
-        <div id="tab-view-violations">
-            <!-- Quy trình Banner -->
-        <div class="workflow-banner">
-            <div class="workflow-banner-text">
-                <i class="fa-solid fa-circle-info" style="color: var(--primary); margin-right: 6px;"></i>
-                <strong>Quy trình xử lý chuẩn:</strong> AI phát hiện & lưu cảnh báo vào hàng chờ <strong>Pending</strong>  
-                Cán bộ Đội TTĐT đối chiếu ảnh toàn cảnh/cận cảnh  <strong>Xác nhận phạt</strong> hoặc <strong>Bác bỏ</strong> (kèm lý do)  <strong>Thi hành xử phạt</strong>.
-            </div>
-            <div class="workflow-steps">
-                <span class="step-pill active">1. AI Phát hiện</span>
-                <i class="fa-solid fa-arrow-right"></i>
-                <span class="step-pill">2. Cán bộ duyệt</span>
-                <i class="fa-solid fa-arrow-right"></i>
-                <span class="step-pill">3. Lập biên bản</span>
-            </div>
-        </div>
-
-        <!-- KPI Metrics -->
-        <div class="kpi-grid">
-            <div class="kpi-card" onclick="filterByStatus('all')">
-                <div class="kpi-icon blue"><i class="fa-solid fa-folder-open"></i></div>
-                <div class="kpi-info">
-                    <div class="val" id="total-val">0</div>
-                    <div class="lbl">Tổng hồ sơ ghi nhận</div>
+        <main id="tab-view-violations">
+            <div class="review-heading">
+                <div>
+                    <h1>Duyệt cảnh báo</h1>
+                    <p>Đối chiếu ảnh gốc và vùng vỉa hè trước khi xác nhận hoặc bác bỏ hồ sơ do AI đề xuất.</p>
+                </div>
+                <div class="review-refresh">
+                    <span id="last-update"></span>
+                    <button class="control" id="refresh-cases" onclick="loadData()" title="Làm mới hồ sơ" aria-label="Làm mới hồ sơ"><i class="fa-solid fa-rotate"></i><span>Làm mới</span></button>
                 </div>
             </div>
-            <div class="kpi-card" onclick="filterByStatus('pending')">
-                <div class="kpi-icon yellow"><i class="fa-solid fa-clock"></i></div>
-                <div class="kpi-info">
-                    <div class="val" id="pending-val" style="color: var(--warning);">0</div>
-                    <div class="lbl">Chờ cán bộ duyệt (Pending)</div>
-                </div>
+            <div id="case-statuses" role="group" aria-label="Lọc trạng thái theo ngày đã chọn"></div>
+            <div class="review-tools">
+                <label class="control search-control">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="search" id="case-search" placeholder="Tìm mã hồ sơ, camera hoặc track" aria-label="Tìm trong danh sách đã tải theo mã hồ sơ, camera hoặc track">
+                </label>
+                <label class="control date-control">
+                    <i class="fa-solid fa-calendar"></i>
+                    <select id="case-date" aria-label="Ngày ghi nhận" onchange="loadData()"><option value="all">Tất cả các ngày</option></select>
+                </label>
+                <button class="link-button" id="clear-search" hidden onclick="resetReview()">Xóa bộ lọc</button>
+                <span id="case-count" role="status"></span>
             </div>
-            <div class="kpi-card" onclick="filterByStatus('confirmed')">
-                <div class="kpi-icon green"><i class="fa-solid fa-circle-check"></i></div>
-                <div class="kpi-info">
-                    <div class="val" id="confirmed-val" style="color: var(--success);">0</div>
-                    <div class="lbl">Đã xác nhận vi phạm</div>
-                </div>
-            </div>
-            <div class="kpi-card" onclick="filterByStatus('dismissed')">
-                <div class="kpi-icon gray"><i class="fa-solid fa-ban"></i></div>
-                <div class="kpi-info">
-                    <div class="val" id="dismissed-val" style="color: #94a3b8;">0</div>
-                    <div class="lbl">Đã bác bỏ / Miễn trừ</div>
-                </div>
-            </div>
-            <div class="kpi-card" onclick="filterByStatus('resolved')">
-                <div class="kpi-icon purple"><i class="fa-solid fa-gavel"></i></div>
-                <div class="kpi-info">
-                    <div class="val" id="resolved-val" style="color: var(--purple);">0</div>
-                    <div class="lbl">Đã hoàn thành xử lý</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Filter Bar -->
-        <div class="filter-bar">
-            <div class="filter-tabs">
-                <button class="filter-btn active" id="tab-all" onclick="filterByStatus('all')">
-                    Tất cả <span class="filter-count" id="count-all">0</span>
-                </button>
-                <button class="filter-btn" id="tab-pending" onclick="filterByStatus('pending')">
-                    <i class="fa-solid fa-hourglass-half"></i> Chờ duyệt (Pending) <span class="filter-count" id="count-pending">0</span>
-                </button>
-                <button class="filter-btn" id="tab-confirmed" onclick="filterByStatus('confirmed')">
-                    <i class="fa-solid fa-check"></i> Đã xác nhận <span class="filter-count" id="count-confirmed">0</span>
-                </button>
-                <button class="filter-btn" id="tab-dismissed" onclick="filterByStatus('dismissed')">
-                    <i class="fa-solid fa-xmark"></i> Đã bác bỏ <span class="filter-count" id="count-dismissed">0</span>
-                </button>
-                <button class="filter-btn" id="tab-resolved" onclick="filterByStatus('resolved')">
-                    <i class="fa-solid fa-flag-checkered"></i> Đã xử lý <span class="filter-count" id="count-resolved">0</span>
-                </button>
-            </div>
-            <button class="btn-refresh" onclick="loadData()">
-                <i class="fa-solid fa-rotate-right"></i> Làm mới
-            </button>
-        </div>
-
-        <!-- Toolbar Lọc Theo Ngày Ghi Nhận Vi Phạm -->
-        <div class="date-filter-toolbar">
-            <div class="dft-left">
-                <div class="dft-title">
-                    <i class="fa-solid fa-calendar-days" style="color: var(--primary);"></i>
-                    <span>Xem Hồ Sơ Theo Ngày:</span>
-                </div>
-                <div class="date-pills" id="date-pills-container">
-                    <!-- Nạp động qua JS -->
-                </div>
-            </div>
-            <div class="dft-right">
-                <span class="dft-label"><i class="fa-regular fa-calendar"></i> Chọn ngày khác:</span>
-                <input type="date" id="date-picker-input" class="date-picker-input" onchange="onDatePickerChange(this.value)">
-                <button class="btn-all-dates" id="btn-all-dates" onclick="filterByDate('all')" title="Xem tất cả hồ sơ từ mọi ngày">
-                    <i class="fa-solid fa-layer-group"></i> Tất Cả Các Ngày
-                </button>
-            </div>
-        </div>
-
-        <!-- Hướng dẫn Cán bộ & Trạng thái Cuộn -->
-        <div class="review-guide-banner">
-            <div class="rgb-left">
-                <i class="fa-solid fa-circle-info" style="color: var(--primary);"></i>
-                <span><strong>Quy trình Xác nhận Vi phạm (Human-in-the-Loop):</strong> Nhấn <strong><i class="fa-solid fa-check"></i> Duyệt vi phạm</strong> trên từng thẻ hồ sơ để xác nhận lập biên bản xử phạt, hoặc <strong><i class="fa-solid fa-ban"></i> Bác bỏ</strong> nếu biển hiệu hợp lệ.</span>
-            </div>
-            <div class="rgb-right">
-                <span class="scroll-hint"><i class="fa-solid fa-arrow-down"></i> Cuộn xuống xem chi tiết hồ sơ & nút duyệt</span>
-            </div>
-        </div>
-
-        <!-- Cards Container -->
-        <div class="violations-grid" id="violations-container">
-            <!-- Render via JS -->
-        </div>
-        </div> <!-- /#tab-view-violations -->
+            <div id="violations-grid" aria-label="Danh sách hồ sơ"></div>
+            <button id="more-cases" class="control" hidden>Xem thêm hồ sơ <i class="fa-solid fa-arrow-down"></i></button>
+        </main>
 
         <!-- TAB 2: STUDIO CẤU HÌNH VỈA HÈ (MULTI-ROI) CHO TẤT CẢ VIDEO -->
         <div id="tab-view-roi" style="display: none;">
@@ -2349,8 +1623,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             <div class="workflow-banner" style="border-left-color: #10b981;">
                 <div class="workflow-banner-text">
                     <i class="fa-solid fa-compass-drafting" style="color: var(--success); margin-right: 6px;"></i>
-                    <strong>Studio Cấu Hình Vỉa Hè (Multi-ROI):</strong> Chọn bất kỳ video nào trong danh sách bên trái để xem và vẽ vùng vỉa hè.
-                    Hỗ trợ vẽ nhiều vùng riêng biệt (vỉa hè trái, vỉa hè phải). Nhấp chuyển video ngay lập tức mà không cần chạy lại terminal!
+                    <strong>Vùng vỉa hè (ROI).</strong> Chọn video rồi vẽ đa giác trên khung hình. Chỉ quản trị viên được lưu cấu hình. Trình phát sử dụng các vùng đã lưu.
                 </div>
                 <div class="roi-header-stats">
                     <span class="badge-pill-stat"><i class="fa-solid fa-video"></i> <span id="roi-video-count-badge">0</span> Video</span>
@@ -2413,7 +1686,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                             <button class="roi-btn roi-btn-danger" onclick="clearAllPolygons()" title="Xóa tất cả các vùng">
                                 <i class="fa-solid fa-trash-can"></i> Xóa Hết
                             </button>
-                            <button class="roi-btn roi-btn-success" onclick="saveRoiConfigToServer()" title="Lưu cấu hình ra file JSON (Phím S)">
+                            <button class="roi-btn roi-btn-success" id="save-roi" hidden onclick="saveRoiConfigToServer()" title="Lưu cấu hình ra file JSON (Phím S)">
                                 <i class="fa-solid fa-floppy-disk"></i> Lưu Cấu Hình ROI
                             </button>
                             <button class="roi-btn" style="background: rgba(139, 92, 246, 0.22); border: 1px solid rgba(139, 92, 246, 0.5); color: #c4b5fd;" onclick="testCurrentVideoFromRoi()" title="Chuyển sang tab Đánh giá và kiểm thử ngay video này">
@@ -2459,8 +1732,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             <div class="workflow-banner" style="border-left-color: #8b5cf6;">
                 <div class="workflow-banner-text">
                     <i class="fa-solid fa-play-circle" style="color: var(--purple); margin-right: 6px;"></i>
-                    <strong>Phát & Kiểm Thử Video AI Trực Tiếp (Live Video Player & Testing):</strong>
-                    Chọn bất kỳ video nào trong danh sách bên trái để phát trực tiếp kèm thuật toán YOLO26n (End-to-End) nhận diện, ByteTrack bám vết và phán quyết lấn chiếm vỉa hè theo thời gian thực!
+                    <strong>Phát lại video.</strong> Chọn chế độ trước khi chọn tệp. Lớp phủ AI có thể lưu hồ sơ chờ duyệt. Chế độ video gốc chỉ phát hình.
                 </div>
                 <div class="roi-header-stats">
                     <span class="badge-pill-stat" id="player-active-video-pill">
@@ -2480,7 +1752,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     <div class="player-sidebar-header">
                         <div class="sidebar-title">
                             <i class="fa-solid fa-film" style="color: var(--primary);"></i>
-                            <span>Danh Sách Video (data/videos)</span>
+                            <span>Video cục bộ</span>
                         </div>
                         <button class="btn-sidebar-refresh" onclick="loadPlayerVideos()" title="Quét lại thư mục video">
                             <i class="fa-solid fa-rotate-right"></i>
@@ -2504,18 +1776,18 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         <!-- HUD nổi trên video -->
                         <div class="player-hud-top" id="player-hud-top">
                             <div class="player-hud-title-badge">
-                                <span class="hud-live-tag">LIVE AI</span>
+                                <span class="hud-live-tag">VIDEO AI</span>
                                 <span id="player-hud-title">Chưa chọn video</span>
                             </div>
                             <div class="player-hud-stats-group">
                                 <div class="hud-stat-chip"><i class="fa-solid fa-gauge"></i> <span id="player-stat-fps">0.0 FPS</span></div>
                                 <div class="hud-stat-chip"><i class="fa-solid fa-clock"></i> <span id="player-stat-frame">Khung 0/0</span></div>
-                                <div class="hud-stat-chip" style="color: #f87171;"><i class="fa-solid fa-triangle-exclamation"></i> <span id="player-stat-viol">0 Vi Phạm</span></div>
+                                <div class="hud-stat-chip" style="color: #f87171;"><i class="fa-solid fa-triangle-exclamation"></i> <span id="player-stat-viol">0 cảnh báo</span></div>
                             </div>
                         </div>
 
                         <!-- 1. Trình phát luồng AI (MJPEG Stream) -->
-                        <img id="ai-live-stream-player" src="" alt="Luồng Video AI">
+                        <img id="ai-live-stream-player" alt="Luồng Video AI">
 
                         <!-- 2. Trình phát Video Gốc (HTML5 MP4) -->
                         <video id="raw-video-player" controls playsinline></video>
@@ -2524,18 +1796,18 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         <div class="player-screen-placeholder" id="player-screen-placeholder">
                             <i class="fa-solid fa-circle-play"></i>
                             <h3>Chưa chọn video để phát</h3>
-                            <p>Nhấp vào bất kỳ video nào trong danh sách bên trái để phát trực tiếp kèm nhận diện AI và phán quyết vi phạm.</p>
+                            <p>Chọn video trong danh sách để bắt đầu. Với dữ liệu đồ án, đây là video mô phỏng.</p>
                         </div>
                     </div>
 
                     <!-- Thanh Điều Khiển Phát Video -->
                     <div class="player-controls-bar">
                         <div class="player-btn-group">
-                            <button id="btn-player-play" class="btn-pctrl btn-pctrl-primary" onclick="resumeLiveStream()" title="Tiếp tục phát">
-                                <i class="fa-solid fa-play"></i> Phát Video
+                            <button id="btn-player-play" class="btn-pctrl btn-pctrl-primary" onclick="resumeLiveStream()" title="Phát video">
+                                <i class="fa-solid fa-play"></i> Phát
                             </button>
-                            <button id="btn-player-pause" class="btn-pctrl" onclick="pauseLiveStream()" title="Tạm dừng phát">
-                                <i class="fa-solid fa-pause"></i> Tạm Dừng
+                            <button id="btn-player-pause" class="btn-pctrl" onclick="pauseLiveStream()" hidden>
+                                <i class="fa-solid fa-pause"></i> Tạm dừng
                             </button>
                             <button class="btn-pctrl" onclick="restartLiveStream()" title="Phát lại từ đầu">
                                 <i class="fa-solid fa-rotate-left"></i> Phát Lại
@@ -2572,9 +1844,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                             </select>
 
                             <!-- Tùy chọn ghi nhận lại khi kiểm thử video trùng -->
-                            <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.78rem;color:#cbd5e1;cursor:pointer;padding:5px 9px;border-radius:6px;background:rgba(15,23,42,0.7);border:1px solid var(--border);" title="Cho phép lưu hồ sơ mới khi phát lại video kiểm thử dù vị trí đó đã có hồ sơ chờ duyệt cũ trong CSDL">
+                            <label id="force-save-label" hidden style="display:inline-flex;align-items:center;gap:6px;font-size:0.78rem;color:#cbd5e1;cursor:pointer;padding:5px 9px;border-radius:6px;background:rgba(15,23,42,0.7);border:1px solid var(--border);" title="Cho phép lưu hồ sơ mới khi phát lại video kiểm thử dù vị trí đó đã có hồ sơ chờ duyệt cũ trong CSDL">
                                 <input type="checkbox" id="player-force-save" onchange="onPlayerSettingChange()"> Ghi nhận lại (bỏ chống trùng)
-                            </label>
+                                </label>
+                                <span id="preview-hint" style="font-size:.82rem;color:var(--accent)">Chỉ xem · Không lưu hồ sơ</span>
                         </div>
                     </div>
 
@@ -2582,10 +1855,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     <div id="player-violation-alert" class="player-viol-banner" style="display: none;">
                         <div class="pvb-left">
                             <i class="fa-solid fa-triangle-exclamation" style="font-size: 1.1rem; color: #ef4444;"></i>
-                            <span id="player-viol-alert-text">Đã phát hiện vi phạm lấn chiếm vỉa hè trong video!</span>
+                            <span id="player-viol-alert-text">Có cảnh báo từ AI</span>
                         </div>
-                        <button class="btn-goto-viol-tab" onclick="currentDateFilter='all'; switchMainTab('violations'); filterByStatus('pending');" title="Chuyển sang Tab 1 để cán bộ đối chiếu và xác nhận xử phạt">
-                            <i class="fa-solid fa-clipboard-check"></i> Chuyển Sang Hồ Sơ Vi Phạm Để Xác Nhận &rarr;
+                        <button class="btn-goto-viol-tab" onclick="resetReview('pending')">
+                            <i class="fa-solid fa-clipboard-check"></i> Xem hồ sơ chờ duyệt &rarr;
                         </button>
                     </div>
 
@@ -2593,10 +1866,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     <div class="player-live-feed">
                         <div class="player-live-feed-header">
                             <i class="fa-solid fa-bullseye" style="color: var(--primary);"></i>
-                            <span>Đối tượng nhận diện & phán quyết trong video</span>
+                            <span>Kết quả nhận diện của AI</span>
                         </div>
                         <div class="player-live-feed-chips" id="player-live-chips">
-                            <span style="font-size: 0.8rem; color: var(--text-dim); padding: 4px 0;">Đang kết nối luồng AI...</span>
+                            <span style="font-size: 0.8rem; color: var(--text-dim); padding: 4px 0;">Chưa phát video AI</span>
                         </div>
                     </div>
                 </div>
@@ -2610,8 +1883,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         <span>Đánh giá video và đối chiếu nhãn · Bộ chuẩn gồm 3 clip mô phỏng AI</span>
                     </div>
                     <div style="display: flex; align-items: center; gap: 12px;">
-                        <button class="btn-eval-primary" style="padding: 6px 12px; font-size: 0.78rem;" onclick="event.stopPropagation(); startEvaluation();" title="Chạy đánh giá toàn diện ngầm">
-                            <i class="fa-solid fa-flask"></i> Chạy Full Đánh Giá
+                        <button class="btn-eval-primary" id="btn-start-eval" hidden style="padding: 6px 12px; font-size: 0.78rem;" onclick="event.stopPropagation(); startEvaluation();" title="Chạy đánh giá toàn diện ngầm">
+                            <i class="fa-solid fa-flask"></i> <span id="btn-start-text">Chạy đánh giá</span>
                         </button>
                         <i id="eval-metrics-chevron" class="fa-solid fa-chevron-down" style="color: var(--text-muted); transition: transform 0.2s;"></i>
                     </div>
@@ -2657,10 +1930,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             <div class="workflow-banner">
                 <div class="workflow-banner-text">
                     <i class="fa-solid fa-scale-balanced" style="color: #fcd34d; margin-right: 6px;"></i>
-                    <strong>Phân tách trách nhiệm (RBAC — Separation of Duties):</strong>
-                    <code>ADMIN</code> cấu hình ROI &amp; tài khoản (không duyệt phạt) &bull;
-                    <code>OFFICER</code> thẩm định &amp; lập biên bản (không sửa ROI / không mở lại hồ sơ đã đóng) &bull;
-                    <code>SUPERVISOR</code> giám sát kiểm toán, duyệt cấp 2 &amp; mở lại hồ sơ khiếu nại.
+                    <strong>Quyền truy cập.</strong> Quản trị viên quản lý tài khoản và cấu hình ROI.
+                    Cán bộ duyệt hồ sơ. Đội trưởng có thể duyệt và mở lại hồ sơ đã đóng.
                 </div>
             </div>
 
@@ -2731,138 +2002,75 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     </div>
 
     <!-- Modal Đăng nhập Hệ thống RBAC -->
-    <div class="login-overlay" id="loginOverlay">
-        <div class="login-card">
-            <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
-                <i class="fa-solid fa-shield-halved" style="font-size:1.5rem; color:#38bdf8;"></i>
-                <div>
-                    <div style="font-size:1.08rem; font-weight:700; color:#fff;">Đăng Nhập Hệ Thống Phạt Nguội</div>
-                    <div style="font-size:0.78rem; color:#94a3b8;">Phân quyền 3 vai trò (RBAC) &amp; Lưu vết Kiểm toán</div>
-                </div>
+    <dialog id="loginOverlay" class="desk-dialog" aria-labelledby="login-title">
+        <form onsubmit="submitLogin(event)">
+            <div class="brand-mark"><i class="fa-solid fa-video"></i></div>
+            <h2 id="login-title">Đăng nhập hệ thống</h2>
+            <p>Dùng tài khoản được cấp để duyệt hồ sơ, quản lý vùng ROI hoặc xem nhật ký theo quyền của bạn.</p>
+            <label>Tên đăng nhập<input class="dialog-input" id="login-username" autocomplete="username" required autofocus></label>
+            <label>Mật khẩu<input type="password" class="dialog-input" id="login-password" autocomplete="current-password" required></label>
+            <div id="login-error-msg" role="alert"></div>
+            <div class="desk-buttons">
+                <button class="control" type="button" onclick="closeLoginModal()">Chỉ xem</button>
+                <button class="control primary" type="submit">Đăng nhập <i class="fa-solid fa-arrow-right"></i></button>
             </div>
-
-            <div style="font-size:0.75rem; color:#94a3b8; margin-top:10px;">Chọn nhanh tài khoản mẫu để demo phân quyền:</div>
-            <div class="login-demo-grid">
-                <button type="button" class="btn-demo-role" onclick="fillDemoCreds('canbo', 'canbo123')">
-                    <span class="role-pill role-officer">OFFICER</span><br>canbo
-                </button>
-                <button type="button" class="btn-demo-role" onclick="fillDemoCreds('doitruong', 'doitruong123')">
-                    <span class="role-pill role-supervisor">SUPERVISOR</span><br>doitruong
-                </button>
-                <button type="button" class="btn-demo-role" onclick="fillDemoCreds('admin', 'admin123')">
-                    <span class="role-pill role-admin">ADMIN</span><br>admin
-                </button>
-            </div>
-
-            <form onsubmit="submitLogin(event)">
-                <div class="dialog-group">
-                    <label class="dialog-label">Tên đăng nhập:</label>
-                    <input type="text" class="dialog-input" id="login-username" placeholder="canbo / doitruong / admin" required>
-                </div>
-                <div class="dialog-group">
-                    <label class="dialog-label">Mật khẩu:</label>
-                    <input type="password" class="dialog-input" id="login-password" placeholder="Nhập mật khẩu..." required>
-                </div>
-                <div id="login-error-msg" style="display:none; color:#fca5a5; font-size:0.8rem; margin-bottom:10px;"></div>
-                <div class="dialog-actions">
-                    <button type="button" class="btn-cancel" onclick="closeLoginModal()">Xem chỉ đọc</button>
-                    <button type="submit" class="btn-confirm-action" style="background: var(--primary);">Đăng nhập</button>
-                </div>
-            </form>
-        </div>
-    </div>
+        </form>
+    </dialog>
 
     <!-- Image Modal Preview (Single & Side-by-Side Raw Forensic Comparison) -->
-    <div class="modal" id="imageModal" onclick="closeModal()">
-        <span class="modal-close">&times;</span>
-        <img class="modal-content" id="modalImg">
+    <dialog class="modal" id="imageModal" aria-label="Ảnh hồ sơ" onclick="closeModal()">
+        <button class="modal-close" aria-label="Đóng ảnh">&times;</button>
+        <img class="modal-content" id="modalImg" alt="Ảnh hồ sơ">
         <div class="compare-modal-box" id="compareModalBox" onclick="event.stopPropagation()">
             <div class="compare-modal-header">
-                <span id="compareModalTitle"><i class="fa-solid fa-scale-balanced"></i> Đối Chiếu Bằng Chứng Pháp Lý</span>
+                <span id="compareModalTitle">Đối chiếu ảnh</span>
                 <button class="btn-forensic" onclick="closeModal()"><i class="fa-solid fa-xmark"></i> Đóng</button>
             </div>
             <div class="compare-modal-grid">
                 <div class="compare-pane">
-                    <div class="compare-pane-title"><i class="fa-solid fa-stamp" style="color: #f87171;"></i> Ảnh Bằng Chứng Đóng Dấu + Đa Giác ROI</div>
-                    <img id="compareFullImg" alt="Ảnh đóng dấu pháp lý">
+                    <div class="compare-pane-title">Ảnh bằng chứng có lớp phủ</div>
+                    <img id="compareFullImg" alt="Ảnh bằng chứng">
                 </div>
                 <div class="compare-pane">
-                    <div class="compare-pane-title"><i class="fa-solid fa-camera" style="color: #c084fc;"></i> Ảnh Gốc Nguyên Bản (Raw — Chưa vẽ lớp phủ)</div>
+                    <div class="compare-pane-title">Ảnh gốc chưa vẽ lớp phủ</div>
                     <img id="compareRawImg" alt="Ảnh gốc nguyên bản">
                 </div>
             </div>
             <div class="compare-hash-footer" id="compareModalHash"></div>
         </div>
-    </div>
+    </dialog>
 
-    <!-- Dialog Bác bỏ vi phạm (Dismiss Modal) -->
-    <div class="dialog-overlay" id="dismissDialog">
-        <div class="dialog-box">
-            <div class="dialog-title">
-                <i class="fa-solid fa-triangle-exclamation" style="color: var(--warning);"></i>
-                Bác Bỏ Hồ Sơ Vi Phạm #<span id="dialog-viol-id">0</span>
+    <dialog class="desk-dialog" id="reviewDialog" aria-labelledby="decision-title">
+        <form id="review-form">
+            <h2 id="decision-title"></h2>
+            <p id="decision-summary"></p>
+            <div id="decision-reason" hidden>
+                <label>Lý do bác bỏ
+                    <select class="dialog-select" id="dismiss-reason-select">
+                        <option value="">Chọn lý do</option>
+                        <option>Biển nằm ngoài vùng vỉa hè</option>
+                        <option>Nhận diện nhầm vật thể</option>
+                        <option>Di chuyển hoặc dừng tạm thời</option>
+                        <option>Đã kiểm tra giấy phép sử dụng tạm thời</option>
+                        <option value="other">Lý do khác</option>
+                    </select>
+                </label>
+                <label id="custom-reason-group" hidden>Chi tiết
+                    <textarea id="dismiss-reason-custom" class="dialog-input" rows="3" maxlength="300"></textarea>
+                </label>
             </div>
-            <div class="dialog-desc">
-                Cán bộ vui lòng chọn lý do bác bỏ cảnh báo này. Dữ liệu này sẽ được lưu trữ làm bằng chứng kiểm toán và dùng để tối ưu mô hình AI sau này.
+            <p id="decision-actor"></p>
+            <div role="alert" id="decision-error"></div>
+            <div class="desk-buttons">
+                <button type="button" class="control" id="decision-cancel" autofocus>Hủy</button>
+                <button type="submit" class="control primary" id="decision-submit"></button>
             </div>
-
-            <div class="dialog-group">
-                <label class="dialog-label">Họ tên / Mã Cán bộ duyệt:</label>
-                <input type="text" class="dialog-input" id="dismiss-reviewer" value="Cán bộ Đội TTĐT">
-            </div>
-
-            <div class="dialog-group">
-                <label class="dialog-label">Lý do bác bỏ:</label>
-                <select class="dialog-select" id="dismiss-reason-select" onchange="toggleCustomReason()">
-                    <option value="Biển có giấy phép sử dụng tạm thời vỉa hè hợp lệ">Biển có giấy phép sử dụng tạm thời vỉa hè hợp lệ</option>
-                    <option value="Người dân đang bốc dỡ hàng / chuyển đồ đi ngang (tạm thời)">Người dân đang bốc dỡ hàng / chuyển đồ đi ngang (tạm thời)</option>
-                    <option value="Nhận diện nhầm vật thể khác (cửa cuốn, cây cối, xe cộ, mái hiên)">Nhận diện nhầm vật thể khác (cửa cuốn, cây cối, xe cộ, mái hiên)</option>
-                    <option value="Biển đặt lùi vào trong chỉ giới đỏ (không chiếm lòng hè)">Biển đặt lùi vào trong chỉ giới đỏ (không chiếm lòng hè)</option>
-                    <option value="other">Lý do khác (Nhập thủ công)...</option>
-                </select>
-            </div>
-
-            <div class="dialog-group" id="custom-reason-group" style="display: none;">
-                <label class="dialog-label">Chi tiết lý do khác:</label>
-                <input type="text" class="dialog-input" id="dismiss-reason-custom" placeholder="Nhập lý do chi tiết...">
-            </div>
-
-            <div class="dialog-actions">
-                <button class="btn-cancel" onclick="closeDismissDialog()">Hủy bỏ</button>
-                <button class="btn-confirm-action" onclick="submitDismiss()">Xác Nhận Bác Bỏ</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Dialog Phê duyệt vi phạm (Confirm Modal) -->
-    <div class="dialog-overlay" id="confirmDialog">
-        <div class="dialog-box">
-            <div class="dialog-title">
-                <i class="fa-solid fa-shield-check" style="color: var(--success);"></i>
-                Xác Nhận Lập Biên Bản Vi Phạm #<span id="dialog-confirm-id">0</span>
-            </div>
-            <div class="dialog-desc">
-                Xác nhận biển hiệu này lấn chiếm vỉa hè trái phép. Hồ sơ sẽ được chuyển sang trạng thái <strong>Đã xác nhận</strong> để in biên bản hoặc xử phạt nguội.
-            </div>
-
-            <div class="dialog-group">
-                <label class="dialog-label">Họ tên / Mã Cán bộ ký duyệt:</label>
-                <input type="text" class="dialog-input" id="confirm-reviewer" value="Cán bộ Đội TTĐT">
-            </div>
-
-            <div class="dialog-actions">
-                <button class="btn-cancel" onclick="closeConfirmDialog()">Hủy bỏ</button>
-                <button class="btn-confirm-action" style="background: var(--success);" onclick="submitConfirm()">Xác Nhận Vi Phạm</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Toast Notification for ROI Studio -->
-    <div class="roi-toast" id="roi-toast"></div>
+        </form>
+    </dialog>
+    <div class="roi-toast" id="roi-toast" role="status"></div>
 
     <footer>
-        Đồ Án Tốt Nghiệp: Phát hiện biển quảng cáo/biển hiệu lấn chiếm vỉa hè qua CCTV cố định &middot; 2026<br>
-        <span style="font-size:0.75rem; color:#64748b;">Decision Support System (Hệ thống Hỗ trợ ra quyết định & lưu bằng chứng bảo vệ quyền riêng tư)</span>
+        ĐATN 20224083 · Hệ thống hỗ trợ phát hiện biển hiệu lấn chiếm vỉa hè qua CCTV cố định
     </footer>
 
     <script>
@@ -2876,345 +2084,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 .replace(/'/g, '&#39;');
         }
         
-        let currentStatusFilter = 'all';
-        let currentDateFilter = 'all'; // Mặc định hiển thị tất cả hồ sơ để vi phạm mới phát sinh luôn hiển thị ngay
-        let allAvailableDates = [];
-        let activeViolIdForDismiss = null;
-        let activeViolIdForConfirm = null;
-
-        function formatDateVN(dateStr) {
-            if (!dateStr || dateStr === 'all') return 'Tất cả các ngày';
-            const parts = dateStr.split('-');
-            if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
-            return dateStr;
-        }
-
-
-        function getTodayStrLocal() {
-            const now = new Date();
-            const y = now.getFullYear();
-            const m = String(now.getMonth() + 1).padStart(2, '0');
-            const d = String(now.getDate()).padStart(2, '0');
-            return `${y}-${m}-${d}`;
-        }
-
-        async function loadDatesList() {
-            try {
-                const res = await fetch('/api/dates');
-                allAvailableDates = await res.json() || [];
-
-                const todayStr = getTodayStrLocal();
-                const todayItem = allAvailableDates.find(item => item.date === todayStr);
-                if (!todayItem) {
-                    allAvailableDates.unshift({ date: todayStr, count: 0 });
-                }
-
-                // Nếu ngày mặc định chưa có dữ liệu và danh sách có ngày khác, chọn ngày mới nhất
-                if (allAvailableDates && allAvailableDates.length > 0) {
-                    const hasSelected = allAvailableDates.some(item => item.date === currentDateFilter);
-                    if (!hasSelected && currentDateFilter !== 'all') {
-                        currentDateFilter = allAvailableDates[0].date;
-                    }
-                }
-
-                renderDatePills();
-            } catch (e) {
-                console.error('Lỗi nạp danh sách ngày:', e);
-            }
-        }
-
-        function renderDatePills() {
-            const container = document.getElementById('date-pills-container');
-            if (!container) return;
-
-            if (!allAvailableDates || allAvailableDates.length === 0) {
-                container.innerHTML = `<span style="font-size: 0.78rem; color: var(--text-dim);">Chưa có dữ liệu ngày</span>`;
-                return;
-            }
-
-            const todayStr = getTodayStrLocal();
-            const pillsHtml = allAvailableDates.slice(0, 6).map(item => {
-                const isAct = (currentDateFilter === item.date) ? 'active' : '';
-                const safeDate = escapeHtml(item.date || '');
-                const isToday = (item.date === todayStr);
-                const label = isToday ? `Hôm nay (${formatDateVN(item.date)})` : formatDateVN(item.date);
-                const icon = isToday ? 'fa-solid fa-star' : 'fa-solid fa-calendar-day';
-                const todayStyle = isToday ? 'style="border-color: rgba(59, 130, 246, 0.6); font-weight: 700; background: rgba(59, 130, 246, 0.15);"' : '';
-                return `
-                    <button class="date-pill-btn ${isAct}" ${todayStyle} onclick="filterByDate('${safeDate}')" title="Chỉ xem hồ sơ ngày ${safeDate}">
-                        <i class="${icon}" style="${isToday ? 'color: #f59e0b;' : ''}"></i> ${label}
-                        <span class="date-pill-count">${parseInt(item.count, 10) || 0}</span>
-                    </button>
-                `;
-            }).join('');
-
-            container.innerHTML = pillsHtml;
-
-            // Nút Xem Tất Cả
-            const btnAll = document.getElementById('btn-all-dates');
-            if (btnAll) {
-                btnAll.classList.toggle('active', currentDateFilter === 'all');
-            }
-
-            // Input date picker
-            const dateInput = document.getElementById('date-picker-input');
-            if (dateInput && currentDateFilter !== 'all') {
-                dateInput.value = currentDateFilter;
-            }
-        }
-
-        function filterByDate(dateStr) {
-            currentDateFilter = dateStr;
-            renderDatePills();
-            loadData();
-        }
-
-        function onDatePickerChange(val) {
-            if (val) {
-                filterByDate(val);
-            }
-        }
-
-        async function loadData() {
-            try {
-                // Nạp thống kê KPI theo ngày lọc (nếu chọn)
-                const statsUrl = currentDateFilter === 'all' ? '/api/stats' : `/api/stats?date=${encodeURIComponent(currentDateFilter)}`;
-                const statsRes = await fetch(statsUrl);
-                const stats = await statsRes.json();
-
-                // Update KPIs
-                const byStatus = stats.violations_by_status || {};
-                const total = stats.total_violations || 0;
-                const pending = byStatus.pending || 0;
-                const confirmed = byStatus.confirmed || 0;
-                const dismissed = byStatus.dismissed || 0;
-                const resolved = byStatus.resolved || 0;
-
-                document.getElementById('total-val').innerText = total;
-                document.getElementById('pending-val').innerText = pending;
-                document.getElementById('confirmed-val').innerText = confirmed;
-                document.getElementById('dismissed-val').innerText = dismissed;
-                document.getElementById('resolved-val').innerText = resolved;
-
-                document.getElementById('count-all').innerText = total;
-                document.getElementById('count-pending').innerText = pending;
-                document.getElementById('count-confirmed').innerText = confirmed;
-                document.getElementById('count-dismissed').innerText = dismissed;
-                document.getElementById('count-resolved').innerText = resolved;
-
-                // Load violations with filter: status & date
-                let url = '/api/violations?';
-                if (currentStatusFilter !== 'all') url += `status=${encodeURIComponent(currentStatusFilter)}&`;
-                if (currentDateFilter !== 'all') url += `date=${encodeURIComponent(currentDateFilter)}&`;
-
-                const violsRes = await fetch(url);
-                const viols = await violsRes.json();
-
-                const container = document.getElementById('violations-container');
-                if (!viols || viols.length === 0) {
-                    const dateMsg = currentDateFilter === 'all' ? '' : ` trong ngày ${formatDateVN(currentDateFilter)}`;
-                    container.innerHTML = `
-                        <div class="empty-state" style="grid-column: 1/-1;">
-                            <i class="fa-solid fa-clipboard-check"></i>
-                            <h3>Không có hồ sơ nào${dateMsg}</h3>
-                            <p>Không tìm thấy bản ghi vi phạm phù hợp với bộ lọc hiện tại. Nhấn <a href="javascript:void(0)" onclick="filterByDate('all')" style="color: var(--primary); font-weight:700;">Xem tất cả các ngày</a> để mở rộng.</p>
-                        </div>
-                    `;
-                    return;
-                }
-
-                function renderCardHtml(v) {
-                    const status = v.status || 'pending';
-                    const role = currentUser ? currentUser.role : 'guest';
-                    const canReview = (role === 'officer' || role === 'supervisor');
-                    const canReopen = (role === 'supervisor');
-                    let statusBadge = '';
-                    let actionButtons = '';
-                    let auditBox = '';
-
-                    if (status === 'pending') {
-                        statusBadge = `<span class="card-status-badge badge-pending"><i class="fa-solid fa-hourglass-start"></i> Chờ duyệt</span>`;
-                        if (canReview) {
-                            actionButtons = `
-                                <button class="btn-action btn-confirm" onclick="openConfirmDialog(${v.id})" title="Xác nhận vi phạm để lập biên bản xử phạt">
-                                    <i class="fa-solid fa-circle-check"></i> Duyệt vi phạm (Xác nhận)
-                                </button>
-                                <button class="btn-action btn-dismiss" onclick="openDismissDialog(${v.id})" title="Bác bỏ hoặc miễn trừ vi phạm">
-                                    <i class="fa-solid fa-ban"></i> Bác bỏ
-                                </button>
-                            `;
-                        } else if (role === 'admin') {
-                            actionButtons = `<div class="role-lock-note"><i class="fa-solid fa-lock"></i> Quyền <strong>ADMIN (Kỹ thuật)</strong> chỉ cấu hình hệ thống, không duyệt biên bản phạt.</div>`;
-                        } else {
-                            actionButtons = `<button class="btn-action btn-reopen" onclick="openLoginModal()"><i class="fa-solid fa-right-to-bracket"></i> Đăng nhập Cán bộ để duyệt hồ sơ</button>`;
-                        }
-                        auditBox = `
-                            <div class="review-audit-box pending-box">
-                                <i class="fa-solid fa-circle-exclamation" style="color: var(--warning);"></i> 
-                                Cần Cán bộ Đội TTĐT xem xét ảnh toàn cảnh và xác nhận trước khi lập biên bản.
-                            </div>
-                        `;
-                    } else if (status === 'confirmed') {
-                        statusBadge = `<span class="card-status-badge badge-confirmed"><i class="fa-solid fa-circle-check"></i> Đã xác nhận</span>`;
-                        if (canReview) {
-                            actionButtons = `
-                                <button class="btn-action btn-resolve" onclick="updateStatusDirect(${v.id}, 'resolved', null, null)">
-                                    <i class="fa-solid fa-gavel"></i> Đã nộp phạt / Xử lý
-                                </button>
-                                <button class="btn-action btn-dismiss" onclick="openDismissDialog(${v.id})">
-                                    <i class="fa-solid fa-ban"></i> Bác bỏ lại
-                                </button>
-                            `;
-                        } else {
-                            actionButtons = `<div class="role-lock-note"><i class="fa-solid fa-lock"></i> Chỉ tài khoản <strong>OFFICER / SUPERVISOR</strong> được cập nhật xử phạt.</div>`;
-                        }
-                        auditBox = `
-                            <div class="review-audit-box confirmed-box">
-                                <strong> Người duyệt:</strong> ${escapeHtml(v.reviewed_by || 'Cán bộ TTĐT')}<br>
-                                <span style="color: var(--text-muted); font-size: 0.75rem;">Thời gian duyệt: ${escapeHtml(v.reviewed_at || v.timestamp)}</span>
-                            </div>
-                        `;
-                    } else if (status === 'dismissed') {
-                        statusBadge = `<span class="card-status-badge badge-dismissed"><i class="fa-solid fa-ban"></i> Đã bác bỏ</span>`;
-                        if (canReopen) {
-                            actionButtons = `
-                                <button class="btn-action btn-reopen" onclick="updateStatusDirect(${v.id}, 'pending', null, null)">
-                                    <i class="fa-solid fa-rotate-left"></i> Phục hồi về chờ duyệt (Đội trưởng)
-                                </button>
-                            `;
-                        } else {
-                            actionButtons = `<div class="role-lock-note"><i class="fa-solid fa-user-shield"></i> Hồ sơ đã đóng — chỉ <strong>Đội trưởng (SUPERVISOR)</strong> được mở lại.</div>`;
-                        }
-                        auditBox = `
-                            <div class="review-audit-box dismissed-box">
-                                <strong> Lý do bác bỏ:</strong> ${escapeHtml(v.dismiss_reason || 'Không có lý do chi tiết')}<br>
-                                <span style="color: var(--text-muted); font-size: 0.75rem;">Cán bộ: ${escapeHtml(v.reviewed_by || 'Chưa rõ')} &bull; ${escapeHtml(v.reviewed_at || '')}</span>
-                            </div>
-                        `;
-                    } else if (status === 'resolved') {
-                        statusBadge = `<span class="card-status-badge badge-resolved"><i class="fa-solid fa-circle-check"></i> Đã hoàn thành</span>`;
-                        if (canReopen) {
-                            actionButtons = `
-                                <button class="btn-action btn-reopen" onclick="updateStatusDirect(${v.id}, 'confirmed', null, null)">
-                                    <i class="fa-solid fa-arrow-rotate-left"></i> Mở lại về Đã duyệt (Đội trưởng)
-                                </button>
-                            `;
-                        } else {
-                            actionButtons = `<div class="role-lock-note"><i class="fa-solid fa-check-double"></i> Hồ sơ đã hoàn thành — chỉ <strong>Đội trưởng (SUPERVISOR)</strong> được mở lại.</div>`;
-                        }
-                        auditBox = `
-                            <div class="review-audit-box">
-                                <span style="color: var(--success); font-weight:600;"><i class="fa-solid fa-check-double"></i> Vụ việc đã được chấp hành/nộp phạt.</span>
-                            </div>
-                        `;
-                    }
-
-                    const fullUrl = normImgUrl(v.full_image_path);
-                    const cropUrl = normImgUrl(v.crop_image_path);
-                    const rawUrl = normImgUrl(v.raw_image_path);
-                    const shaHex = v.evidence_sha256 || '';
-                    const shortSha = shaHex ? (shaHex.slice(0, 12) + '…') : '';
-
-                    return `
-                        <div class="violation-card status-${status}">
-                            <div class="card-img-container">
-                                ${statusBadge}
-                                <img class="card-img" src="${fullUrl}" alt="Bằng chứng toàn cảnh" onclick="openModal('${fullUrl}')">
-                                ${cropUrl ? `<img class="card-crop-thumb" src="${cropUrl}" title="Ảnh cận cảnh biển hiệu" onclick="openModal('${cropUrl}')">` : ''}
-                            </div>
-                            <div class="card-body">
-                                <div class="card-meta">
-                                    <span><i class="fa-solid fa-video"></i> ${escapeHtml(v.camera_id)}</span>
-                                    <span><i class="fa-solid fa-clock"></i> ${escapeHtml(v.timestamp)}</span>
-                                </div>
-                                <div class="card-title">Hồ sơ #${v.id} &bull; Biển hiệu Track #${v.track_id}</div>
-                                
-                                <div class="progress-container">
-                                    <div class="progress-label">
-                                        <span>Độ tin cậy: <strong>${(v.confidence*100).toFixed(0)}%</strong></span>
-                                        <span>Lấn chiếm vỉa hè: <strong style="color: var(--danger);">${v.overlap_pct}%</strong></span>
-                                    </div>
-                                    <div class="progress-bar">
-                                        <div class="progress-fill" style="width: ${Math.min(100, v.overlap_pct)}%;"></div>
-                                    </div>
-                                </div>
-
-                                ${auditBox}
-
-                                <div class="evidence-forensic-bar">
-                                    <button class="btn-forensic" onclick="verifyEvidenceIntegrity(${v.id}, this)" title="${shaHex ? 'SHA-256: ' + escapeHtml(shaHex) : 'Kiểm tra mã băm SHA-256 trên đĩa'}">
-                                        <i class="fa-solid fa-shield-halved"></i> Kiểm chứng SHA-256${shortSha ? ` (${shortSha})` : ''}
-                                    </button>
-                                    ${rawUrl ? `<button class="btn-forensic btn-raw" onclick="openCompareModal('${fullUrl}', '${rawUrl}', ${v.id}, '${escapeHtml(shaHex)}')" title="Mở đối chiếu song song ảnh đóng dấu và ảnh gốc nguyên bản">
-                                        <i class="fa-solid fa-images"></i> Ảnh gốc (Raw)
-                                    </button>` : ''}
-                                    <div class="integrity-badge" id="integrity-badge-${v.id}"></div>
-                                </div>
-
-                                <div class="card-actions">
-                                    ${actionButtons}
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }
-
-                // Nếu chọn một ngày cụ thể (Ví dụ: Ngày 19)
-                if (currentDateFilter !== 'all') {
-                    const headerHtml = `
-                        <div class="date-group-header">
-                            <div class="date-group-title">
-                                <i class="fa-solid fa-calendar-check" style="color: var(--primary);"></i>
-                                <span>Hồ sơ vi phạm ngày: <strong>${formatDateVN(currentDateFilter)}</strong></span>
-                            </div>
-                            <div class="date-group-badge">
-                                ${viols.length} Hồ Sơ Trong Ngày
-                            </div>
-                        </div>
-                    `;
-                    container.innerHTML = headerHtml + viols.map(renderCardHtml).join('');
-                } else {
-                    // Gom nhóm và chia theo từng ngày rõ ràng
-                    const groups = {};
-                    viols.forEach(v => {
-                        const d = (v.timestamp || '').split(' ')[0] || 'Khác';
-                        if (!groups[d]) groups[d] = [];
-                        groups[d].push(v);
-                    });
-
-                    let finalHtml = '';
-                    for (const [d, items] of Object.entries(groups)) {
-                        finalHtml += `
-                            <div class="date-group-header">
-                                <div class="date-group-title">
-                                    <i class="fa-solid fa-calendar-days" style="color: var(--primary);"></i>
-                                    <span>Ngày: <strong>${formatDateVN(d)}</strong></span>
-                                </div>
-                                <div class="date-group-badge">
-                                    ${items.length} Hồ Sơ Vi Phạm
-                                </div>
-                            </div>
-                        `;
-                        finalHtml += items.map(renderCardHtml).join('');
-                    }
-                    container.innerHTML = finalHtml;
-                }
-            } catch (err) {
-                console.error("Lỗi tải dữ liệu:", err);
-            }
-        }
-
-        function filterByStatus(status) {
-            currentStatusFilter = status;
-            ['all', 'pending', 'confirmed', 'dismissed', 'resolved'].forEach(s => {
-                const el = document.getElementById(`tab-${s}`);
-                if (el) {
-                    if (s === status) el.classList.add('active');
-                    else el.classList.remove('active');
-                }
-            });
-            loadData();
-        }
+        __REVIEW_SCRIPT__
 
         function normImgUrl(pathStr) {
             if (!pathStr) return '';
@@ -3231,7 +2101,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 img.style.display = 'block';
                 img.src = src;
             }
-            document.getElementById('imageModal').style.display = 'flex';
+            document.getElementById('imageModal').showModal();
         }
 
         function openCompareModal(fullSrc, rawSrc, violId, sha256) {
@@ -3241,18 +2111,18 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             if (cmp) {
                 cmp.style.display = 'flex';
                 document.getElementById('compareModalTitle').innerHTML =
-                    `<i class="fa-solid fa-scale-balanced" style="color:#38bdf8;"></i> Đối Chiếu Bằng Chứng Hồ Sơ #${violId}`;
+                    `<i class="fa-solid fa-scale-balanced" style="color:#38bdf8;"></i> Đối chiếu ảnh hồ sơ #${violId}`;
                 document.getElementById('compareFullImg').src = fullSrc;
                 document.getElementById('compareRawImg').src = rawSrc;
                 document.getElementById('compareModalHash').textContent = sha256
-                    ? `SHA-256 (Ảnh bằng chứng lưu DB): ${sha256}`
+                    ? `SHA-256 (ảnh có lớp phủ): ${sha256}`
                     : 'Hồ sơ này chưa có mã băm SHA-256 (tạo trước bản cập nhật v2.0).';
             }
-            document.getElementById('imageModal').style.display = 'flex';
+            document.getElementById('imageModal').showModal();
         }
 
         function closeModal() {
-            document.getElementById('imageModal').style.display = 'none';
+            document.getElementById('imageModal').close();
         }
 
         async function verifyEvidenceIntegrity(id, btnEl) {
@@ -3271,7 +2141,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 if (data.valid && data.reason === 'VERIFIED_INTACT') {
                     badge.classList.add('ok');
                     const h = (data.actual_sha256 || '').slice(0, 16);
-                    badge.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span><strong>Nguyên vẹn 100%</strong> &bull; Khớp SHA-256 (<code>${escapeHtml(h)}…</code>)</span>`;
+                    badge.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span><strong>Ảnh có lớp phủ</strong> &bull; Khớp SHA-256 (<code>${escapeHtml(h)}…</code>)</span>`;
                 } else if (data.reason === 'NO_HASH_RECORDED') {
                     badge.classList.add('warn');
                     badge.innerHTML = `<i class="fa-solid fa-circle-info"></i> <span>Hồ sơ cũ chưa có mã băm gốc trong DB.</span>`;
@@ -3291,106 +2161,40 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             }
         }
 
-        /* Confirm Dialog */
-        function openConfirmDialog(id) {
-            if (!currentUser) { openLoginModal(); return; }
-            activeViolIdForConfirm = id;
-            document.getElementById('dialog-confirm-id').innerText = id;
-            const inp = document.getElementById('confirm-reviewer');
-            if (inp) {
-                inp.value = `${currentUser.full_name} (@${currentUser.username})`;
-                inp.readOnly = true;
-            }
-            document.getElementById('confirmDialog').style.display = 'flex';
-        }
-
-        function closeConfirmDialog() {
-            document.getElementById('confirmDialog').style.display = 'none';
-            activeViolIdForConfirm = null;
-        }
-
-        async function submitConfirm() {
-            const reviewer = document.getElementById('confirm-reviewer').value.trim() || 'Cán bộ Đội TTĐT';
-            await updateStatusDirect(activeViolIdForConfirm, 'confirmed', reviewer, null);
-            closeConfirmDialog();
-        }
-
-        /* Dismiss Dialog */
-        function openDismissDialog(id) {
-            if (!currentUser) { openLoginModal(); return; }
-            activeViolIdForDismiss = id;
-            document.getElementById('dialog-viol-id').innerText = id;
-            const inp = document.getElementById('dismiss-reviewer');
-            if (inp) {
-                inp.value = `${currentUser.full_name} (@${currentUser.username})`;
-                inp.readOnly = true;
-            }
-            document.getElementById('dismissDialog').style.display = 'flex';
-        }
-
-        function closeDismissDialog() {
-            document.getElementById('dismissDialog').style.display = 'none';
-            activeViolIdForDismiss = null;
-        }
-
-        function toggleCustomReason() {
-            const sel = document.getElementById('dismiss-reason-select').value;
-            const customGroup = document.getElementById('custom-reason-group');
-            if (sel === 'other') {
-                customGroup.style.display = 'block';
-            } else {
-                customGroup.style.display = 'none';
-            }
-        }
-
-        async function submitDismiss() {
-            const reviewer = document.getElementById('dismiss-reviewer').value.trim() || 'Cán bộ Đội TTĐT';
-            const sel = document.getElementById('dismiss-reason-select').value;
-            let reason = sel;
-            if (sel === 'other') {
-                reason = document.getElementById('dismiss-reason-custom').value.trim();
-                if (!reason) {
-                    alert('Vui lòng nhập lý do bác bỏ chi tiết!');
-                    return;
-                }
-            }
-
-            await updateStatusDirect(activeViolIdForDismiss, 'dismissed', reviewer, reason);
-            closeDismissDialog();
-        }
-
         /* API Call & RBAC Session State */
         let currentUser = null;
         let dashboardPinRequired = false;
 
         function openLoginModal() {
-            const el = document.getElementById('loginOverlay');
-            const err = document.getElementById('login-error-msg');
-            if (err) err.style.display = 'none';
-            if (el) el.style.display = 'flex';
+            byId('login-error-msg').textContent = '';
+            byId('loginOverlay').showModal();
         }
 
         function closeLoginModal() {
-            const el = document.getElementById('loginOverlay');
-            if (el) el.style.display = 'none';
+            byId('loginOverlay').close();
         }
 
-        function fillDemoCreds(u, p) {
-            document.getElementById('login-username').value = u;
-            document.getElementById('login-password').value = p;
-        }
+        byId('loginOverlay').onclose = () => {
+            byId('login-password').value = '';
+        };
 
         function renderAuthHeader() {
             const box = document.getElementById('header-user-box');
             const auditTabBtn = document.getElementById('btn-tab-audit');
             const adminPanel = document.getElementById('admin-users-panel');
             if (!box) return;
+            byId('save-roi').hidden = currentUser?.role !== 'admin';
+            byId('btn-start-eval').hidden = !['admin', 'supervisor'].includes(currentUser?.role);
+            byId('force-save-label').hidden = !currentUser;
+            byId('preview-hint').hidden = !!currentUser;
+            if (!currentUser) byId('player-force-save').checked = false;
             if (currentUser) {
-                const r = currentUser.role || 'officer';
+                const r = currentUser.role;
+                const roles = {officer: 'Cán bộ', supervisor: 'Đội trưởng', admin: 'Quản trị'};
                 box.innerHTML = `
                     <i class="fa-solid fa-user-check" style="color: #34d399;"></i>
-                    <span><strong>${escapeHtml(currentUser.full_name)}</strong> (@${escapeHtml(currentUser.username)})</span>
-                    <span class="role-pill role-${escapeHtml(r)}">${escapeHtml(r)}</span>
+                    <span class="display-name" title="@${escapeHtml(currentUser.username)}">${escapeHtml(currentUser.full_name)}</span>
+                    <span class="role-pill role-${escapeHtml(r)}">${escapeHtml(roles[r] || r)}</span>
                     <button class="btn-auth-mini" onclick="logoutUser()">Đăng xuất</button>
                 `;
                 if (auditTabBtn) auditTabBtn.style.display = (r === 'supervisor' || r === 'admin') ? 'inline-flex' : 'none';
@@ -3450,7 +2254,14 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         }
 
         async function logoutUser() {
-            try { await fetch('/api/auth/logout', { method: 'POST' }); } catch (e) {}
+            try {
+                const res = await fetch('/api/auth/logout', {method: 'POST'});
+                if (!res.ok) throw new Error();
+            } catch {
+                showToast('Không thể đăng xuất. Kiểm tra kết nối và thử lại.', true);
+                return;
+            }
+            sessionStorage.removeItem('dashboard_officer_pin');
             currentUser = null;
             renderAuthHeader();
             switchMainTab('violations');
@@ -3554,38 +2365,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             return headers;
         }
 
-        async function updateStatusDirect(id, status, reviewer, reason) {
-            try {
-                const res = await fetch(`/api/violations/${id}/status`, {
-                    method: 'POST',
-                    headers: getOfficerHeaders(),
-                    body: JSON.stringify({
-                        status: status,
-                        reviewed_by: reviewer,
-                        dismiss_reason: reason
-                    })
-                });
-                const payload = await res.json().catch(() => ({}));
-                if (res.status === 401) {
-                    sessionStorage.removeItem('dashboard_officer_pin');
-                    alert(payload.error || 'Yêu cầu đăng nhập tài khoản cán bộ!');
-                    openLoginModal();
-                    return;
-                }
-                if (res.status === 403) {
-                    alert(payload.error || 'Vai trò hiện tại không có quyền thực hiện thao tác này!');
-                    return;
-                }
-                if (res.ok) {
-                    loadData();
-                } else {
-                    alert(payload.error || 'Lỗi cập nhật trạng thái vi phạm!');
-                }
-            } catch (err) {
-                console.error('Lỗi API:', err);
-                alert('Không thể kết nối đến máy chủ.');
-            }
-        }
 
         /* ====================================================================
            CHUYỂN ĐỔI TAB CHÍNH: HỒ SƠ VI PHẠM <-> STUDIO ROI <-> KIỂM THỬ VIDEO
@@ -3599,7 +2378,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             const btnRoi = document.getElementById('btn-tab-roi');
             const btnEval = document.getElementById('btn-tab-eval');
             const btnAudit = document.getElementById('btn-tab-audit');
-
+            if (tabName !== 'eval' && tabEval.style.display !== 'none') stopLiveStream();
             // Ẩn tất cả tab và bỏ active class
             if (tabViol) tabViol.style.display = 'none';
             if (tabRoi) tabRoi.style.display = 'none';
@@ -3633,7 +2412,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             } else {
                 if (tabViol) tabViol.style.display = 'block';
                 if (btnViol) btnViol.classList.add('active');
-                loadDatesList();
                 loadData();
             }
         }
@@ -3664,7 +2442,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 if (!res.ok) throw new Error('Không thể tải danh sách video');
                 allVideosList = await res.json();
 
-                renderRoiVideoList(allVideosList);
+                filterRoiVideoList();
 
                 // Cập nhật thống kê
                 const total = allVideosList.length;
@@ -3674,7 +2452,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
                 // Tự động nạp video đầu tiên nếu chưa chọn
                 if (!currentVideo && allVideosList.length > 0) {
-                    selectVideoByIndex(0);
+                    selectVideo(allVideosList[0].filename);
                 }
             } catch (err) {
                 console.error('Lỗi loadRoiVideos:', err);
@@ -3686,24 +2464,24 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             if (!videos || videos.length === 0) {
                 listEl.innerHTML = `
                     <div style="text-align: center; color: var(--text-dim); padding: 2rem 1rem; font-size: 0.85rem;">
-                        <i class="fa-solid fa-folder-open" style="font-size: 2rem; margin-bottom: 8px; color: #334155;"></i>
-                        <p>Không tìm thấy video nào trong thư mục data/videos/</p>
+                        <i class="fa-solid fa-film" style="font-size: 2rem; margin-bottom: 8px; color: #334155;"></i>
+                        <p>Không tìm thấy video phù hợp</p>
                     </div>
                 `;
                 return;
             }
 
-            listEl.innerHTML = videos.map((v, idx) => {
+            listEl.innerHTML = videos.map(v => {
                 const isActive = currentVideo && currentVideo.filename === v.filename ? 'active' : '';
                 const statusBadge = v.has_roi
                     ? `<span class="badge-roi-status configured"><i class="fa-solid fa-circle-check"></i> Đã có ROI (${v.regions_count} vùng / ${v.points_count} đỉnh)</span>`
                     : `<span class="badge-roi-status missing"><i class="fa-solid fa-circle-exclamation"></i> Chưa có ROI</span>`;
 
                 return `
-                    <div class="roi-video-card ${isActive}" id="vid-card-${idx}" onclick="selectVideoByIndex(${idx})">
+                    <button class="roi-video-card ${isActive}" data-video="${escapeHtml(v.filename)}" onclick="selectVideo(this.dataset.video)">
                         <div class="roi-video-card-top">
                             <div class="roi-video-filename">
-                                <i class="fa-solid fa-video"></i> ${v.filename}
+                                <i class="fa-solid fa-video"></i> ${escapeHtml(v.filename)}
                             </div>
                         </div>
                         <div>${statusBadge}</div>
@@ -3712,7 +2490,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                             <span><i class="fa-solid fa-gauge"></i> ${v.fps} FPS</span>
                             <span><i class="fa-solid fa-hard-drive"></i> ${v.size_mb} MB</span>
                         </div>
-                    </div>
+                    </button>
                 `;
             }).join('');
         }
@@ -3723,23 +2501,21 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             renderRoiVideoList(filtered);
         }
 
-        function selectVideoByIndex(idx) {
-            if (idx >= 0 && idx < allVideosList.length) {
-                selectVideo(allVideosList[idx].filename);
-            }
-        }
+        let roiRequestId = 0;
 
         async function selectVideo(fname) {
             const vid = allVideosList.find(v => v.filename === fname);
             if (!vid) return;
 
+            const requestId = ++roiRequestId;
             currentVideo = vid;
-
-            // Highlight card
-            document.querySelectorAll('.roi-video-card').forEach(c => c.classList.remove('active'));
-            const idx = allVideosList.findIndex(v => v.filename === fname);
-            const activeEl = document.getElementById(`vid-card-${idx}`);
-            if (activeEl) activeEl.classList.add('active');
+            currentImage = null;
+            canvas.style.display = 'none';
+            byId('roi-current-video-title').textContent = fname;
+            byId('roi-current-meta').textContent = 'Đang tải…';
+            document.querySelectorAll('.roi-video-card').forEach(card => {
+                card.classList.toggle('active', card.dataset.video === fname);
+            });
 
             // Show loader
             const loader = document.getElementById('roi-canvas-loader');
@@ -3747,10 +2523,13 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
             activePolygon = [];
             completedPolygons = [];
-
+            updateRegionsSummary();
             try {
                 const [configRes, imgRes] = await Promise.all([
-                    fetch(`/api/roi/config?video=${encodeURIComponent(fname)}`).then(r => r.json()),
+                    fetch(`/api/roi/config?video=${encodeURIComponent(fname)}`).then(r => {
+                        if (!r.ok) throw new Error('Không tải được cấu hình ROI');
+                        return r.json();
+                    }),
                     fetch(`/api/roi/frame?video=${encodeURIComponent(fname)}`)
                 ]);
 
@@ -3760,31 +2539,28 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 const imgUrl = URL.createObjectURL(blob);
                 const img = new Image();
 
-                img.onload = () => {
-                    currentImage = img;
-                    canvas.width = img.naturalWidth || vid.width || 1280;
-                    canvas.height = img.naturalHeight || vid.height || 720;
-
-                    if (configRes && configRes.polygons && configRes.polygons.length > 0) {
-                        completedPolygons = JSON.parse(JSON.stringify(configRes.polygons));
-                    }
-
-                    // Cập nhật toolbar
-                    document.getElementById('roi-current-video-title').innerHTML = `<i class="fa-solid fa-video"></i> ${vid.filename}`;
-                    document.getElementById('roi-current-meta').innerText = `${canvas.width} × ${canvas.height} px (${vid.fps} FPS)`;
-
-                    document.getElementById('roi-canvas-placeholder').style.display = 'none';
-                    canvas.style.display = 'block';
-                    if (loader) loader.style.display = 'none';
-
-                    updateRegionsSummary();
-                    redrawCanvas();
-                };
-                img.src = imgUrl;
+                try {
+                    img.src = imgUrl;
+                    await img.decode();
+                } finally {
+                    URL.revokeObjectURL(imgUrl);
+                }
+                if (requestId !== roiRequestId) return;
+                currentImage = img;
+                canvas.width = img.naturalWidth || vid.width || 1280;
+                canvas.height = img.naturalHeight || vid.height || 720;
+                completedPolygons = configRes?.polygons || [];
+                byId('roi-current-meta').innerText = `${canvas.width} × ${canvas.height} px (${vid.fps} FPS)`;
+                byId('roi-canvas-placeholder').style.display = 'none';
+                canvas.style.display = 'block';
+                updateRegionsSummary();
+                redrawCanvas();
             } catch (err) {
-                console.error('Lỗi selectVideo:', err);
-                if (loader) loader.style.display = 'none';
-                alert('Không thể mở video: ' + err.message);
+                if (requestId !== roiRequestId) return;
+                byId('roi-current-meta').textContent = 'Lỗi tải video';
+                showToast('Không thể mở video. Hãy chọn lại tệp.', true);
+            } finally {
+                if (loader && requestId === roiRequestId) loader.style.display = 'none';
             }
         }
 
@@ -3964,8 +2740,13 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         }
 
         async function saveRoiConfigToServer() {
-            if (!currentVideo) {
-                alert('Vui lòng chọn 1 video trước khi lưu!');
+            if (currentUser?.role !== 'admin') {
+                showToast('Chỉ quản trị viên được lưu cấu hình ROI.', true);
+                return;
+            }
+            const video = currentVideo;
+            if (!video || !currentImage) {
+                showToast('Chờ tải xong khung hình trước khi lưu.', true);
                 return;
             }
 
@@ -3997,7 +2778,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
                 if (res.status === 401) {
                     sessionStorage.removeItem('dashboard_officer_pin');
-                    alert('Mã PIN cán bộ không đúng hoặc chưa được cung cấp!');
+                    alert('Phiên đã hết hạn. Hãy đăng nhập lại.');
                     return;
                 }
                 const data = await res.json();
@@ -4005,11 +2786,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     showToast(`Đã lưu thành công ${data.total_regions} vùng vào ${data.config_filename}!`);
 
                     // Cập nhật trạng thái trong video list
-                    currentVideo.has_roi = true;
-                    currentVideo.regions_count = data.total_regions;
-                    currentVideo.points_count = data.total_points;
+                    video.has_roi = true;
+                    video.regions_count = data.total_regions;
+                    video.points_count = data.total_points;
 
-                    renderRoiVideoList(allVideosList);
+                    filterRoiVideoList();
                     const configured = allVideosList.filter(v => v.has_roi).length;
                     document.getElementById('roi-configured-count-badge').innerText = configured;
 
@@ -4028,7 +2809,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             const toast = document.getElementById('roi-toast');
             if (!toast) return;
             toast.style.background = isWarn ? '#f59e0b' : '#10b981';
-            toast.innerHTML = `<i class="fa-solid ${isWarn ? 'fa-triangle-exclamation' : 'fa-circle-check'}"></i> ${msg}`;
+            toast.textContent = msg;
             toast.style.display = 'flex';
             clearTimeout(toast._timer);
             toast._timer = setTimeout(() => {
@@ -4075,7 +2856,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         window.addEventListener('keydown', (e) => {
             const tabRoi = document.getElementById('tab-view-roi');
             if (!tabRoi || tabRoi.style.display === 'none') return;
-
+            if (e.target.closest('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]')) return;
             if (e.key === 'n' || e.key === 'N') {
                 finishCurrentPolygon();
             } else if (e.key === 's' || e.key === 'S') {
@@ -4123,14 +2904,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             try {
                 const res = await fetch('/api/roi/videos');
                 allPlayerVideos = await res.json();
-                renderPlayerVideoList(allPlayerVideos);
-
-                // Nếu chưa có video nào được chọn, phát video đầu tiên
-                if (!currentStreamVideo && allPlayerVideos.length > 0) {
-                    selectAndPlayVideo(allPlayerVideos[0].filename);
-                }
+                filterPlayerVideoList();
             } catch (e) {
-                console.error('Lỗi tải danh sách video:', e);
+                byId('player-video-list').textContent = 'Không tải được danh sách. Hãy quét lại thư mục video.';
             }
         }
 
@@ -4139,35 +2915,35 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             if (!container) return;
 
             if (!videos || videos.length === 0) {
-                container.innerHTML = `<div style="text-align: center; color: var(--text-dim); padding: 2rem 1rem;">Không có video nào trong data/videos/</div>`;
+                container.innerHTML = `<div style="text-align: center; color: var(--text-dim); padding: 2rem 1rem;">Không tìm thấy video phù hợp</div>`;
                 return;
             }
 
             container.innerHTML = videos.map(v => {
-                const isActive = (currentStreamVideo === v.filename);
+                const isActive = (currentStreamToken && currentStreamVideo === v.filename);
                 const roiBadge = v.has_roi
                     ? `<span class="pvc-badge-roi has-roi"><i class="fa-solid fa-check"></i> Đã có ROI</span>`
                     : `<span class="pvc-badge-roi no-roi"><i class="fa-solid fa-circle-question"></i> Chưa có ROI</span>`;
 
                 return `
-                    <div class="player-video-card ${isActive ? 'active' : ''}" data-video="${v.filename}" onclick="selectAndPlayVideo('${v.filename}')">
+                    <button class="player-video-card ${isActive ? 'active' : ''}" data-video="${escapeHtml(v.filename)}" onclick="selectAndPlayVideo(this.dataset.video)">
                         <div class="pvc-thumb-box">
-                            <img src="/api/roi/frame?video=${encodeURIComponent(v.filename)}" class="pvc-thumb-img" alt="${v.filename}">
+                            <img src="/api/roi/frame?video=${encodeURIComponent(v.filename)}" class="pvc-thumb-img" alt="${escapeHtml(v.filename)}">
                             <div class="pvc-play-overlay">
                                 <i class="fa-solid fa-play"></i>
                             </div>
                         </div>
                         <div class="pvc-info">
-                            <div class="pvc-title" title="${v.filename}">${v.filename}</div>
+                            <div class="pvc-title" title="${escapeHtml(v.filename)}">${escapeHtml(v.filename)}</div>
                             <div class="pvc-meta-row">
                                 ${roiBadge}
-                                <span style="font-size: 0.72rem; color: var(--text-muted);">${v.resolution ? v.resolution.width + 'x' + v.resolution.height : '720p'}</span>
+                                <span style="font-size: 0.72rem; color: var(--text-muted);">${v.width && v.height ? v.width + ' × ' + v.height : '–'}</span>
                             </div>
                             <div class="pvc-playing-tag">
                                 <i class="fa-solid fa-circle-play"></i> Đang phát
                             </div>
                         </div>
-                    </div>
+                    </button>
                 `;
             }).join('');
         }
@@ -4181,7 +2957,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         function selectAndPlayVideo(videoName) {
             currentStreamVideo = videoName;
             currentStreamToken = Date.now();
-
+            byId('player-violation-alert').style.display = 'none';
+            byId('player-live-chips').textContent = currentPlayerMode === 'ai' ? 'Đang tải mô hình…' : 'Đang xem video gốc';
+            byId('player-stat-fps').textContent = '– FPS';
+            byId('player-stat-frame').textContent = 'Khung –';
+            byId('player-stat-viol').textContent = '– cảnh báo';
             // Cập nhật giao diện thẻ được chọn
             document.querySelectorAll('.player-video-card').forEach(c => {
                 if (c.getAttribute('data-video') === videoName) {
@@ -4201,13 +2981,13 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             const activePill = document.getElementById('player-active-video-name');
             if (activePill) activePill.textContent = videoName;
             const statusText = document.getElementById('player-status-text');
-            if (statusText) statusText.textContent = 'Đang Phát Trực Tiếp';
+            if (statusText) statusText.textContent = 'Đang phát';
 
             updatePlayerSource();
 
             // Bắt đầu telemetry polling
             if (streamTelemetryInterval) clearInterval(streamTelemetryInterval);
-            streamTelemetryInterval = setInterval(pollStreamTelemetry, 500);
+            if (currentPlayerMode === 'ai') streamTelemetryInterval = setInterval(pollStreamTelemetry, 500);
         }
 
         function updatePlayerSource() {
@@ -4230,7 +3010,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             } else {
                 if (imgPlayer) {
                     imgPlayer.style.display = 'none';
-                    imgPlayer.src = '';
+                    imgPlayer.removeAttribute('src');
                 }
                 if (rawPlayer) {
                     rawPlayer.style.display = 'block';
@@ -4240,45 +3020,42 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             }
         }
 
+        // MJPEG không có thao tác tạm dừng/tiếp tục tại cùng khung hình.
         function pauseLiveStream() {
-            const rawPlayer = document.getElementById('raw-video-player');
-            if (currentPlayerMode === 'raw' && rawPlayer) {
-                rawPlayer.pause();
-            } else {
-                currentStreamToken = 0;
-            }
-            const statusText = document.getElementById('player-status-text');
-            if (statusText) statusText.textContent = 'Tạm Dừng';
+            if (!currentStreamToken || currentPlayerMode !== 'raw') return;
+            byId('raw-video-player').pause();
         }
 
         function resumeLiveStream() {
-            if (!currentStreamVideo) {
-                if (allPlayerVideos.length > 0) selectAndPlayVideo(allPlayerVideos[0].filename);
-                return;
+            if (currentStreamToken && currentPlayerMode === 'raw') {
+                byId('raw-video-player').play().catch(() => showToast('Không phát được video gốc.', true));
+            } else if (!currentStreamToken && currentStreamVideo) {
+                selectAndPlayVideo(currentStreamVideo);
+            } else if (!currentStreamVideo) {
+                showToast('Chọn một video trong danh sách để phát.', true);
             }
-            currentStreamToken = Date.now();
-            updatePlayerSource();
-            const statusText = document.getElementById('player-status-text');
-            if (statusText) statusText.textContent = 'Đang Phát Trực Tiếp';
         }
 
         function restartLiveStream() {
-            if (!currentStreamVideo) return;
-            currentStreamToken = Date.now();
-            const rawPlayer = document.getElementById('raw-video-player');
-            if (currentPlayerMode === 'raw' && rawPlayer) {
-                rawPlayer.currentTime = 0;
-                rawPlayer.play().catch(e => {});
-            } else {
-                updatePlayerSource();
-            }
+            if (currentStreamVideo) selectAndPlayVideo(currentStreamVideo);
         }
+
+        const rawVideo = byId('raw-video-player');
+        rawVideo.onpause = () => {
+            if (currentStreamToken && currentPlayerMode === 'raw') byId('player-status-text').textContent = 'Tạm dừng';
+        };
+        rawVideo.onplay = () => { byId('player-status-text').textContent = 'Đang phát'; };
+        rawVideo.onended = () => stopLiveStream();
+
 
         function stopLiveStream() {
             currentStreamToken = 0;
+            document.querySelectorAll('.player-video-card.active').forEach(card => card.classList.remove('active'));
+            byId('player-violation-alert').style.display = 'none';
+            byId('player-live-chips').textContent = 'Chưa phát video AI';
             const imgPlayer = document.getElementById('ai-live-stream-player');
             if (imgPlayer) {
-                imgPlayer.src = '';
+                imgPlayer.removeAttribute('src');
                 imgPlayer.style.display = 'none';
             }
             const rawPlayer = document.getElementById('raw-video-player');
@@ -4302,7 +3079,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             const btnRaw = document.getElementById('mode-btn-raw');
             if (btnAi) btnAi.classList.toggle('active', mode === 'ai');
             if (btnRaw) btnRaw.classList.toggle('active', mode === 'raw');
-            updatePlayerSource();
+            byId('btn-player-pause').hidden = mode !== 'raw';
+            byId('player-hud-top').hidden = mode !== 'ai';
+            if (currentStreamToken) selectAndPlayVideo(currentStreamVideo);
         }
 
         function onPlayerSkipChange() {
@@ -4310,7 +3089,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             if (select) {
                 const val = parseInt(select.value, 10);
                 if (Number.isInteger(val)) currentFrameSkip = val;
-                if (currentStreamVideo && currentPlayerMode === 'ai') {
+                if (currentStreamToken && currentStreamVideo && currentPlayerMode === 'ai') {
                     currentStreamToken = Date.now();
                     updatePlayerSource();
                 }
@@ -4322,19 +3101,26 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             const imgszSelect = document.getElementById('player-imgsz-select');
             if (confSelect) currentConfidence = Number(confSelect.value);
             if (imgszSelect) currentImgsz = Number(imgszSelect.value);
-            if (currentStreamVideo && currentPlayerMode === 'ai') {
+            if (currentStreamToken && currentStreamVideo && currentPlayerMode === 'ai') {
                 currentStreamToken = Date.now();
                 updatePlayerSource();
             }
         }
 
         async function pollStreamTelemetry() {
-            if (!currentStreamVideo || currentPlayerMode !== 'ai') return;
+            const token = currentStreamToken;
+            if (!token || !currentStreamVideo || currentPlayerMode !== 'ai') return;
             try {
                 const res = await fetch(`/api/stream/telemetry?video=${encodeURIComponent(currentStreamVideo)}`);
                 if (!res.ok) return;
                 const data = await res.json();
-                if (!data || data.status !== 'streaming') return;
+                if (!data || token !== currentStreamToken || data.token !== token) return;
+                if (data.status === 'stopped') {
+                    clearInterval(streamTelemetryInterval);
+                    currentStreamToken = 0;
+                    byId('player-status-text').textContent = 'Đã dừng';
+                    document.querySelectorAll('.player-video-card.active').forEach(card => card.classList.remove('active'));
+                }
 
                 const fpsStat = document.getElementById('player-stat-fps');
                 if (fpsStat) fpsStat.textContent = `${data.fps || 0.0} FPS`;
@@ -4343,7 +3129,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 if (frameStat) frameStat.textContent = `Khung ${data.current_frame || 0}/${data.total_frames || 0}`;
 
                 const violStat = document.getElementById('player-stat-viol');
-                if (violStat) violStat.textContent = `${data.violations_count || 0} Vi Phạm`;
+                if (violStat) violStat.textContent = `${data.violations_count || 0} cảnh báo`;
 
                 const violAlert = document.getElementById('player-violation-alert');
                 const violAlertText = document.getElementById('player-viol-alert-text');
@@ -4352,13 +3138,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     if (violAlertText) {
                         const savedCnt = data.saved_new_count || 0;
                         const dupCnt = data.dup_skipped_count || 0;
-                        if (savedCnt > 0) {
-                            violAlertText.innerHTML = `AI phát hiện <strong>${data.violations_count} vi phạm</strong> &mdash; đã lưu <strong>${savedCnt} hồ sơ mới</strong> (kèm Ảnh gốc Raw + SHA-256) sang hàng chờ duyệt!`;
-                        } else if (dupCnt > 0) {
-                            violAlertText.innerHTML = `AI phát hiện <strong>${data.violations_count} vi phạm</strong> (bỏ qua ${dupCnt} vị trí vì đã có hồ sơ chờ duyệt cũ &mdash; tích <strong>Ghi nhận lại</strong> nếu muốn lưu thêm).`;
-                        } else {
-                            violAlertText.innerHTML = `AI đã phát hiện <strong>${data.violations_count} vi phạm</strong> trong video!`;
-                        }
+                        violAlertText.textContent = `AI ghi nhận ${data.violations_count} cảnh báo · Lưu mới ${savedCnt} hồ sơ · Bỏ qua ${dupCnt} lượt trùng`;
                         if (data.save_error_count > 0) {
                             violAlertText.append(` · ${data.save_error_count} lượt lưu thất bại`);
                         }
@@ -4372,11 +3152,14 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     chipsContainer.innerHTML = data.events.map(ev => {
                         let badgeClass = 'chip-normal';
                         let icon = 'fa-check';
-                        let statusLabel = 'Hợp lệ';
-                        if (ev.status === 'CONFIRMED') {
+                        let statusLabel = 'Chưa cảnh báo';
+                        if (ev.status === 'MOVING') {
+                            statusLabel = 'Đang di chuyển';
+                            icon = 'fa-arrow-right';
+                        } else if (ev.status === 'CONFIRMED') {
                             badgeClass = 'chip-confirmed';
                             icon = 'fa-triangle-exclamation';
-                            statusLabel = 'VI PHẠM';
+                            statusLabel = 'Cảnh báo AI';
                         } else if (ev.status === 'SUSPECTED') {
                             badgeClass = 'chip-suspected';
                             icon = 'fa-clock';
@@ -4387,7 +3170,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                                 <i class="fa-solid ${icon}"></i>
                                 <span>Track #${ev.track_id}</span>
                                 <span style="font-weight: 700;">${statusLabel}</span>
-                                <span style="opacity: 0.8; font-size: 0.72rem;">(${Math.round(ev.overlap)}% đè vỉa hè)</span>
+                                <span style="opacity: 0.8; font-size: 0.72rem;">(${Math.round(ev.overlap)}% giao ROI)</span>
                             </div>
                         `;
                     }).join('');
@@ -4410,13 +3193,13 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         }
 
         function testCurrentVideoFromRoi() {
-            if (!currentVideo) {
+            if (!currentVideo || !currentImage) {
                 showToast('Chưa chọn video nào trong ROI Studio để test!', true);
                 return;
             }
             switchMainTab('eval');
             selectAndPlayVideo(currentVideo.filename);
-            showToast(`Đang phát video: ${currentVideo.filename} với cấu hình ROI hiện tại!`);
+            showToast(`Đang phát video: ${currentVideo.filename} với cấu hình ROI đã lưu.`);
         }
 
         async function startEvaluation(explicitMode = null, explicitVideo = null) {
@@ -4548,7 +3331,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             } else {
                 if (btnStart) btnStart.disabled = false;
                 if (iconStart) iconStart.className = 'fa-solid fa-play';
-                if (textStart) textStart.textContent = 'Bắt Đầu Chạy Kiểm Thử';
+                if (textStart) textStart.textContent = 'Chạy đánh giá';
                 if (dot) dot.style.opacity = '0.4';
             }
         }
@@ -4614,7 +3397,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
             const kpiGrid = document.getElementById('eval-kpi-grid');
             const tbody = document.getElementById('eval-gt-tbody');
-
+            if (tbody) tbody.replaceChildren();
             function addResult(item, video) {
                 const tr = document.createElement('tr');
                 const tid = item.matched_track_id;
@@ -4720,14 +3503,14 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         <div class="stat-card">
                             <div class="stat-icon" style="background: rgba(59, 130, 246, 0.15); color: var(--primary);"><i class="fa-solid fa-video"></i></div>
                             <div class="stat-label">Video Kiểm Thử</div>
-                            <div class="stat-value" style="font-size: 1.25rem; color: #38bdf8;">${data.video || 'Single'}</div>
+                            <div class="stat-value" style="font-size: 1.25rem; color: #38bdf8;">${escapeHtml(data.video || 'Một video')}</div>
                             <div class="stat-sub">${r.total_frames || 0} frames (${(r.duration_sec || 0).toFixed(1)}s)</div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon" style="background: rgba(239, 68, 68, 0.15); color: var(--danger);"><i class="fa-solid fa-triangle-exclamation"></i></div>
-                            <div class="stat-label">Số Vi Phạm Bắt Được</div>
+                            <div class="stat-label">Cảnh báo từ AI</div>
                             <div class="stat-value" style="color: var(--danger);">${r.confirmed_count || 0}</div>
-                            <div class="stat-sub">Nghi vấn: ${r.suspected_count || 0} | Hợp lệ: ${r.normal_count || 0}</div>
+                            <div class="stat-sub">Nghi vấn: ${r.suspected_count || 0} | Bình thường: ${r.normal_count || 0}</div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon" style="background: rgba(245, 158, 11, 0.15); color: var(--warning);"><i class="fa-solid fa-bolt"></i></div>
@@ -4754,7 +3537,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         // Khởi động trang web dựa theo tham số URL (?tab=roi hoặc ?tab=eval)
         async function initAppOnLoad() {
             await fetchCurrentUser();
-            await loadDatesList();
             const urlParams = new URLSearchParams(window.location.search);
             const tabParam = urlParams.get('tab');
             if (tabParam === 'roi') {
@@ -4778,6 +3560,13 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 </body>
 </html>
 """
+
+# Nhúng tài nguyên cục bộ một lần. Dashboard vẫn hoạt động khi máy trình diễn ngoại tuyến.
+HTML_TEMPLATE = HTML_TEMPLATE.replace(
+    "__DASHBOARD_STYLE__", Path(__file__).with_name("dashboard.css").read_text(encoding="utf-8")
+).replace(
+    "__REVIEW_SCRIPT__", Path(__file__).with_name("review.js").read_text(encoding="utf-8")
+)
 
 
 # ==============================================================================
@@ -5163,7 +3952,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError, OSError):
             pass
 
-    def stream_ai_video(self, video_name, token, overlay=True, session_id=None, force_save=False, cfg=None):
+    def stream_ai_video(self, video_name, token, overlay=True, session_id=None, force_save=False, cfg=None, *, save_evidence=True):
         """Truyền phát trực tiếp luồng video AI (MJPEG Stream) kèm nhận diện YOLO & bám vết ByteTrack."""
         video_name = os.path.basename(video_name)
         video_path = os.path.abspath(os.path.join("data", "videos", video_name))
@@ -5189,6 +3978,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             _ACTIVE_STREAM_TOKENS[stream_key] = stream_stamp
             _STREAM_TELEMETRY[video_name] = {
                 "status": "streaming",
+                "token": token,
                 "video": video_name,
                 "current_frame": 0,
                 "total_frames": 0,
@@ -5243,13 +4033,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
             roi_polygons=roi_manager.polygons,
             effective_fps=effective_fps,
         )
-        evidence_saver = build_evidence_from_settings(cfg)
+        evidence_saver = build_evidence_from_settings(cfg) if save_evidence else None
 
         frame_idx = 0
         roi_validated = False
         last_results = []
         confirmed_ids = set()
-        recorder = EvidenceRecorder(db, evidence_saver, camera_clean_id, force_save=force_save)
+        recorder = EvidenceRecorder(db, evidence_saver, camera_clean_id, force_save=force_save) if save_evidence else None
 
         try:
             while True:
@@ -5303,12 +4093,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             confirmed_ids.add(tid)
                             events.append({"track_id": tid, "status": "CONFIRMED", "overlap": sp["overlap_pct"]})
 
-                            # Tự động lưu bằng chứng ảnh & ghi nhận hồ sơ vi phạm vào CSDL (phục vụ duyệt phạt nguội)
+                            # Chế độ khách chỉ phát hình, không tạo ảnh hoặc ghi hồ sơ.
                             if obj.get("is_new_alert", False):
-                                base_roi_frame = clean_frame.copy()
-                                roi_manager.draw_overlay(base_roi_frame, alpha=0.25)
-                                delivered = recorder.record(obj, clean_frame, base_roi_frame)
-                                verifier.finish_alert(tid, delivered)
+                                if recorder is None:
+                                    # Không cần thử lưu lại cảnh báo trong phiên chỉ xem.
+                                    verifier.finish_alert(tid, True)
+                                else:
+                                    base_roi_frame = clean_frame.copy()
+                                    roi_manager.draw_overlay(base_roi_frame, alpha=0.25)
+                                    delivered = recorder.record(obj, clean_frame, base_roi_frame)
+                                    verifier.finish_alert(tid, delivered)
                         elif is_mov or stat == TrackState.MOVING:
                             # Kỹ thuật 2: Đang di chuyển (xe cộ / người bê biển) -> Loại trừ khỏi vi phạm
                             reason = obj.get("suspect_reason", "DI CHUYEN")
@@ -5321,15 +4115,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     with _STREAM_LOCK:
                         _STREAM_TELEMETRY[video_name] = {
                             "status": "streaming",
+                            "token": token,
                             "video": video_name,
                             "current_frame": frame_idx,
                             "total_frames": total_frames,
                             "fps": round(curr_fps, 1),
                             "objects_count": len(last_results),
                             "violations_count": len(confirmed_ids),
-                            "saved_new_count": recorder.saved_count,
-                            "dup_skipped_count": recorder.duplicate_count,
-                            "save_error_count": recorder.failed_count,
+                            "saved_new_count": recorder.saved_count if recorder else 0,
+                            "dup_skipped_count": recorder.duplicate_count if recorder else 0,
+                            "save_error_count": recorder.failed_count if recorder else 0,
                             "events": events[:8]
                         }
 
@@ -5344,7 +4139,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         is_mov = obj.get("is_moving", False)
 
                         if stat == TrackState.CONFIRMED:
-                            lbl = f"ID #{tid} VI PHAM {ov_pct:.0f}%"
+                            lbl = f"ID #{tid} CANH BAO {ov_pct:.0f}%"
                             draw_stat = TrackState.CONFIRMED
                         elif is_mov or stat == TrackState.MOVING:
                             reason = obj.get("suspect_reason", "DI CHUYEN")
@@ -5354,13 +4149,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             lbl = f"ID #{tid} NGHI VAN {ov_pct:.0f}%"
                             draw_stat = TrackState.SUSPECTED
                         else:
-                            lbl = f"ID #{tid} HOP LE {ov_pct:.0f}%"
+                            lbl = f"ID #{tid} BINH THUONG {ov_pct:.0f}%"
                             draw_stat = TrackState.NORMAL
 
                         draw_detection(frame, box, lbl, is_violation=(stat == TrackState.CONFIRMED), track_id=tid, status=draw_stat)
 
                     draw_fps_badge(frame, curr_fps)
-                    hud_title = f"{video_name} | Khung {frame_idx}/{total_frames} | Vi pham: {len(confirmed_ids)}"
+                    hud_title = f"{video_name} | Khung {frame_idx}/{total_frames} | Canh bao: {len(confirmed_ids)}"
                     cv2.putText(frame, hud_title, (20, fh - 20), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (0, 0, 0), 4)
                     cv2.putText(frame, hud_title, (20, fh - 20), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (56, 189, 248), 2)
 
@@ -5505,8 +4300,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(b"Missing name parameter")
                 return
-            self.stream_ai_video(video_name, token, overlay=overlay, session_id=session_id,
-                                 force_save=force_save, cfg=selected)
+            save_evidence = self._get_current_user() is not None
+            self.stream_ai_video(
+                video_name, token, overlay=overlay, session_id=session_id, cfg=selected,
+                force_save=force_save and save_evidence, save_evidence=save_evidence,
+            )
 
         elif path == "/api/stream/telemetry":
             query_params = urllib.parse.parse_qs(parsed.query)
@@ -5937,12 +4735,24 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 raw_reason = data.get('dismiss_reason', None)
                 dismiss_reason = str(raw_reason).strip()[:300] if raw_reason is not None else None
 
-                success = db.update_violation_status(
+                # Chống ghi đè quyết định từ màn hình cũ, kể cả khi có ghi đồng thời.
+                expected = data.get("expected_status", old_status)
+                success = expected == old_status and db.update_violation_status(
                     violation_id=violation_id,
                     new_status=new_status,
                     reviewed_by=reviewed_by,
-                    dismiss_reason=dismiss_reason
+                    dismiss_reason=dismiss_reason,
+                    expected_status=old_status,
                 )
+                if not success and new_status in ("pending", "confirmed", "dismissed", "resolved"):
+                    self.send_response(409)
+                    self.send_header("Content-Type", "application/json; charset=utf-8")
+                    self.end_headers()
+                    self.wfile.write(json.dumps({
+                        "ok": False,
+                        "error": "Hồ sơ đã thay đổi. Hãy hủy thao tác và làm mới danh sách.",
+                    }, ensure_ascii=False).encode("utf-8"))
+                    return
                 if success:
                     db.log_audit(
                         actor["username"],
