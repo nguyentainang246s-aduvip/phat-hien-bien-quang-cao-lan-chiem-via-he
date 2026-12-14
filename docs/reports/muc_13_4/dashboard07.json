@@ -1,0 +1,12 @@
+{
+  "scene": 7,
+  "mode": "MJPEG, read only, in-memory handler",
+  "frames": 192,
+  "render": [
+    960,
+    540
+  ],
+  "cropped": 64,
+  "confirmed": 4,
+  "saved": 0
+}

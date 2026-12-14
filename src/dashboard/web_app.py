@@ -66,7 +66,8 @@ def player_html(cfg):
         "IMGSZ": (det["imgsz"], (640, 960, 1280), "Độ nét", "px"),
         "SKIP": (cfg["performance"]["frame_skip"], (0, 1, 2, 3, 5, 11), "Bỏ qua", " khung"),
     }
-    html = HTML_TEMPLATE
+    crop_checked = "checked" if cfg["enhancements"]["roi_crop"]["enabled"] else ""
+    html = HTML_TEMPLATE.replace("__ROI_CROP_CHECKED__", crop_checked)
     for key, (default, choices, label, unit) in defaults.items():
         options = []
         for value in dict.fromkeys((default, *choices)):
@@ -85,12 +86,19 @@ def player_settings(cfg, query):
     def number(name, cast):
         return cast(query[name][0]) if name in query else None
 
+    roi_crop = None
+    if "roi_crop" in query:
+        values = query["roi_crop"]
+        if values not in (["0"], ["1"]):
+            raise ValueError("roi_crop phải là 0 hoặc 1")
+        roi_crop = values[0] == "1"
+
     # Trình phát luôn gửi cả tùy chọn mặc định. Khi đó giữ ngưỡng kích hoạt của YAML.
     conf = number("conf", float)
     if conf == cfg["detector"]["conf_threshold"]:
         conf = None
     return with_overrides(cfg, skip_frames=number("skip", int),
-                          conf=conf, imgsz=number("imgsz", int))
+                          conf=conf, imgsz=number("imgsz", int), roi_crop=roi_crop)
 
 
 def evidence_url(path, base_dir):
@@ -1817,6 +1825,19 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                             </button>
                         </div>
 
+                        <div class="player-crop-control">
+                            <label class="player-crop-switch">
+                                <input id="player-roi-crop" type="checkbox" role="switch" autocomplete="off"
+                                       aria-describedby="player-crop-status player-crop-hint"
+                                       onchange="onPlayerCropChange()" __ROI_CROP_CHECKED__>
+                                Cắt ROI
+                            </label>
+                            <div class="player-crop-info">
+                                <span id="player-crop-status" role="status"></span>
+                                <span id="player-crop-hint">Đổi chế độ sẽ phát lại từ đầu.</span>
+                            </div>
+                        </div>
+
                         <div class="player-options-group">
                             <!-- Chuyển đổi chế độ: AI vs Video Gốc -->
                             <div class="player-mode-switch">
@@ -2885,6 +2906,30 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         let currentImgsz = Number(document.getElementById('player-imgsz-select').value);
         let currentPlayerMode = 'ai'; // 'ai' or 'raw'
         let allPlayerVideos = [];
+        const cropSwitch = byId('player-roi-crop');
+        updatePlayerCropStatus();
+
+        function updatePlayerCropStatus(active = null) {
+            const status = byId('player-crop-status');
+            const raw = currentPlayerMode === 'raw';
+            cropSwitch.disabled = raw;
+            byId('player-crop-hint').hidden = raw;
+            const fallback = !raw && cropSwitch.checked && active === false;
+            status.classList.toggle('crop-fallback', fallback);
+            let text = 'Toàn khung';
+            if (raw) text = 'Chỉ dùng với lớp phủ AI';
+            else if (fallback) text = 'Đang dùng toàn khung · Kiểm tra ROI';
+            else if (cropSwitch.checked) text = active ? 'Đang cắt ROI · Ưu tiên biển nhỏ' : 'Ưu tiên biển nhỏ';
+            if (status.textContent !== text) status.textContent = text;
+        }
+
+        function onPlayerCropChange() {
+            if (currentStreamToken && currentPlayerMode === 'ai') {
+                selectAndPlayVideo(currentStreamVideo);
+            } else {
+                updatePlayerCropStatus();
+            }
+        }
 
         let evalPollInterval = null;
         let evalLogOffset = 0;
@@ -2992,6 +3037,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
         function updatePlayerSource() {
             if (!currentStreamVideo) return;
+            updatePlayerCropStatus();
             const imgPlayer = document.getElementById('ai-live-stream-player');
             const rawPlayer = document.getElementById('raw-video-player');
 
@@ -3005,7 +3051,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     const forceSaveEl = document.getElementById('player-force-save');
                     const forceSaveFlag = (forceSaveEl && forceSaveEl.checked) ? 1 : 0;
                     imgPlayer.style.display = 'block';
-                    imgPlayer.src = `/api/stream/video?name=${encodeURIComponent(currentStreamVideo)}&token=${currentStreamToken}&sid=${encodeURIComponent(tabSid)}&skip=${currentFrameSkip}&overlay=1&conf=${currentConfidence}&imgsz=${currentImgsz}&force_save=${forceSaveFlag}`;
+                    imgPlayer.src = `/api/stream/video?name=${encodeURIComponent(currentStreamVideo)}&token=${currentStreamToken}&sid=${encodeURIComponent(tabSid)}&skip=${currentFrameSkip}&overlay=1&conf=${currentConfidence}&imgsz=${currentImgsz}&roi_crop=${cropSwitch.checked ? 1 : 0}&force_save=${forceSaveFlag}`;
                 }
             } else {
                 if (imgPlayer) {
@@ -3050,6 +3096,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
         function stopLiveStream() {
             currentStreamToken = 0;
+            updatePlayerCropStatus();
             document.querySelectorAll('.player-video-card.active').forEach(card => card.classList.remove('active'));
             byId('player-violation-alert').style.display = 'none';
             byId('player-live-chips').textContent = 'Chưa phát video AI';
@@ -3082,6 +3129,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             byId('btn-player-pause').hidden = mode !== 'raw';
             byId('player-hud-top').hidden = mode !== 'ai';
             if (currentStreamToken) selectAndPlayVideo(currentStreamVideo);
+            else updatePlayerCropStatus();
         }
 
         function onPlayerSkipChange() {
@@ -3111,10 +3159,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             const token = currentStreamToken;
             if (!token || !currentStreamVideo || currentPlayerMode !== 'ai') return;
             try {
-                const res = await fetch(`/api/stream/telemetry?video=${encodeURIComponent(currentStreamVideo)}`);
+                const res = await fetch(`/api/stream/telemetry?video=${encodeURIComponent(currentStreamVideo)}&sid=${encodeURIComponent(window.__playerTabSid)}`);
                 if (!res.ok) return;
                 const data = await res.json();
                 if (!data || token !== currentStreamToken || data.token !== token) return;
+                updatePlayerCropStatus(data.status === 'stopped' ? null : data.roi_crop_active);
                 if (data.status === 'stopped') {
                     clearInterval(streamTelemetryInterval);
                     currentStreamToken = 0;
@@ -3894,6 +3943,12 @@ _STREAM_LOCK = threading.Lock()
 _ACTIVE_STREAM_TOKENS = {}
 _STREAM_TELEMETRY = {}
 
+
+def _player_tab_key(session_id):
+    sid = re.sub(r"[^a-zA-Z0-9_-]", "", str(session_id or ""))[:32]
+    return f"sid:{sid}" if sid else None
+
+
 class DashboardHandler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         # Giảm thiểu log rác ra console
@@ -3970,12 +4025,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
         except ConfigError:
             self.send_error(503, "Configured model unavailable")
             return
-        clean_sid = re.sub(r"[^a-zA-Z0-9_-]", "", str(session_id or ""))[:32]
-        stream_key = f"sid:{clean_sid}" if clean_sid else f"vid:{video_name}:{token}"
+        tab_key = _player_tab_key(session_id)
+        stream_key = tab_key or f"vid:{video_name}:{token}"
         stream_stamp = (video_name, token)
 
         with _STREAM_LOCK:
             _ACTIVE_STREAM_TOKENS[stream_key] = stream_stamp
+            if tab_key:
+                _STREAM_TELEMETRY.pop(tab_key, None)
             _STREAM_TELEMETRY[video_name] = {
                 "status": "streaming",
                 "token": token,
@@ -4031,6 +4088,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             cfg,
             model_path=stream_model,
             roi_polygons=roi_manager.polygons,
+            allow_roi_crop=bool(roi_info.get("has_existing")) and roi_manager.has_resolution,
             effective_fps=effective_fps,
         )
         evidence_saver = build_evidence_from_settings(cfg) if save_evidence else None
@@ -4113,12 +4171,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             events.append({"track_id": tid, "status": "NORMAL", "overlap": sp["overlap_pct"]})
 
                     with _STREAM_LOCK:
+                        if _ACTIVE_STREAM_TOKENS.get(stream_key) != stream_stamp:
+                            break
                         _STREAM_TELEMETRY[video_name] = {
                             "status": "streaming",
                             "token": token,
                             "video": video_name,
                             "current_frame": frame_idx,
                             "total_frames": total_frames,
+                            "roi_crop_active": tracker.last_roi_crop is not None,
                             "fps": round(curr_fps, 1),
                             "objects_count": len(last_results),
                             "violations_count": len(confirmed_ids),
@@ -4127,6 +4188,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             "save_error_count": recorder.failed_count if recorder else 0,
                             "events": events[:8]
                         }
+                        # Hai tab có thể so sánh cùng video với hai lựa chọn cắt khác nhau.
+                        if tab_key:
+                            _STREAM_TELEMETRY[tab_key] = _STREAM_TELEMETRY[video_name]
 
                 if overlay:
                     roi_manager.draw_overlay(frame, alpha=0.25)
@@ -4191,6 +4255,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             with _STREAM_LOCK:
                 if _ACTIVE_STREAM_TOKENS.get(stream_key) == stream_stamp:
                     _ACTIVE_STREAM_TOKENS.pop(stream_key, None)
+                    if tab_key:
+                        _STREAM_TELEMETRY.pop(tab_key, None)
                 still_streaming = any(v[0] == video_name for v in _ACTIVE_STREAM_TOKENS.values())
                 if not still_streaming and video_name in _STREAM_TELEMETRY:
                     _STREAM_TELEMETRY[video_name]["status"] = "stopped"
@@ -4281,7 +4347,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.wfile.write(json.dumps(cfg_data, ensure_ascii=False).encode("utf-8"))
 
         elif path == "/api/stream/video":
-            query_params = urllib.parse.parse_qs(parsed.query)
+            query_params = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
             video_name = query_params.get("name", [None])[0]
             try:
                 token = int(query_params.get("token", [0])[0])
@@ -4309,11 +4375,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
         elif path == "/api/stream/telemetry":
             query_params = urllib.parse.parse_qs(parsed.query)
             video_name = query_params.get("video", [None])[0]
+            tab_key = _player_tab_key(query_params.get("sid", [None])[0])
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.end_headers()
             with _STREAM_LOCK:
-                tdata = _STREAM_TELEMETRY.get(video_name, {
+                tdata = _STREAM_TELEMETRY.get(tab_key)
+                if not tdata or tdata["video"] != video_name:
+                    tdata = _STREAM_TELEMETRY.get(video_name)
+            if not tdata:
+                tdata = {
                     "status": "idle",
                     "video": video_name or "",
                     "current_frame": 0,
@@ -4322,7 +4393,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     "objects_count": 0,
                     "violations_count": 0,
                     "events": []
-                })
+                }
             self.wfile.write(json.dumps(tdata, ensure_ascii=False).encode("utf-8"))
 
         elif path.startswith("/videos/"):

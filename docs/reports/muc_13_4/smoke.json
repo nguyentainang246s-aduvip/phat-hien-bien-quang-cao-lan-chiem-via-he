@@ -1,0 +1,63 @@
+{
+  "scene": 7,
+  "video": "data/videos/5fd65760-ce17-4e81-90e9-d14a45b1e021-1080p.mp4",
+  "frame": 73,
+  "raw_and_records_resolution": [
+    1920,
+    1080
+  ],
+  "verified": [
+    {
+      "id": 2,
+      "box": [
+        1261,
+        192,
+        1333,
+        310
+      ],
+      "status": "pending",
+      "raw_matches_frame": true,
+      "crop_matches_box": true,
+      "records_sha256": "7cb7f8ae797c8d1800a5d598e7348efff57ef53558e8e3407bc9e4b0a3d0af02"
+    },
+    {
+      "id": 4,
+      "box": [
+        1301,
+        347,
+        1392,
+        495
+      ],
+      "status": "pending",
+      "raw_matches_frame": true,
+      "crop_matches_box": true,
+      "records_sha256": "6d59b5b3d234255fbf6f903efe388edad08295d31b490a00f0b43bff70d9ea84"
+    },
+    {
+      "id": 3,
+      "box": [
+        1156,
+        75,
+        1203,
+        159
+      ],
+      "status": "pending",
+      "raw_matches_frame": true,
+      "crop_matches_box": true,
+      "records_sha256": "35bf1230f22b14e80a5ab8d4174b78aec49d852f3da260556b394a9e01fcedc9"
+    },
+    {
+      "id": 1,
+      "box": [
+        1439,
+        603,
+        1560,
+        811
+      ],
+      "status": "pending",
+      "raw_matches_frame": true,
+      "crop_matches_box": true,
+      "records_sha256": "4a12db6c732b4c280836272c2ab43b9cbff9206b76fe533928c5bfb2f4bf5287"
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "source_type": "AI_GENERATED",
+  "cases": [
+    {
+      "scene": 1,
+      "video": "data/videos/gemini_generated_video_144e1ad8.mp4",
+      "sha": "203327b6b1eb82223e71c76fccc6f474db3dad7167ecf170eaa5c00fda229bf9",
+      "roi": "configs/roi_gemini_generated_video_144e1ad8.json",
+      "roi_sha": "55925be1a320dab81321cd7b3bd5114ba66f76e3e8ca23bf8e11d27fe9fb080c",
+      "width": 1280,
+      "height": 720,
+      "frames": 240,
+      "fps": 24.0
+    },
+    {
+      "scene": 2,
+      "video": "data/videos/gemini_generated_video_1b48ceb7.mp4",
+      "sha": "9cc63be29474ef4cee33f59f9f3e7d2ef918dc74350adb39da3164b254959f94",
+      "roi": "configs/roi_gemini_generated_video_1b48ceb7.json",
+      "roi_sha": "5701b0295d0dac28d1563271db03b5dba2d3b941a1c8ff2a3ff00b97b056878f",
+      "width": 1280,
+      "height": 720,
+      "frames": 240,
+      "fps": 24.0
+    },
+    {
+      "scene": 3,
+      "video": "data/videos/gemini_generated_video_bb75d25e.mp4",
+      "sha": "0ee3d94c5fff667c014a5e51807e18e6443c73f631a3b5cbb26ed1774abd35ce",
+      "roi": "configs/roi_gemini_generated_video_bb75d25e.json",
+      "roi_sha": "0757f45fdbce441d54d05f2f127404bd545e4de12e8d0a4e8b412c51ee91273d",
+      "width": 1280,
+      "height": 720,
+      "frames": 240,
+      "fps": 24.0
+    },
+    {
+      "scene": 4,
+      "video": "data/videos/gemini_generated_video_77101ae7.mp4",
+      "sha": "40e755d42090799e668968144089b9c45b69fa2613e95c68a0940f875b41e182",
+      "roi": "configs/roi_gemini_generated_video_77101ae7.json",
+      "roi_sha": "c79f908499bd6360bfac708535bb36f8ceffa7a88b89df398b8cb5b3069866ef",
+      "width": 1280,
+      "height": 720,
+      "frames": 240,
+      "fps": 24.0
+    },
+    {
+      "scene": 5,
+      "video": "data/videos/gemini_generated_video_60106543.mp4",
+      "sha": "b7f899f49b8c390ee8798a11025862b3d37398b878525037ab0f3fce58726f14",
+      "roi": "configs/roi_gemini_generated_video_60106543.json",
+      "roi_sha": "140602821fb8b4f74eca77c20cb489302b057cb566376fac76cb70ae2d892f4c",
+      "width": 1280,
+      "height": 720,
+      "frames": 240,
+      "fps": 24.0
+    },
+    {
+      "scene": 6,
+      "video": "data/videos/gemini_generated_video_50ff49cc.mp4",
+      "sha": "3850a0f8d9d979b6d4fa56182ff021b7c544a7ad78fb99fe7c3f7fd3719baf8b",
+      "roi": "configs/roi_gemini_generated_video_50ff49cc.json",
+      "roi_sha": "788814ed7124dd0fc40cf6ea9d3f75455310460a4aae39917b32904507578997",
+      "width": 1280,
+      "height": 720,
+      "frames": 240,
+      "fps": 24.0
+    },
+    {
+      "scene": 7,
+      "video": "data/videos/5fd65760-ce17-4e81-90e9-d14a45b1e021-1080p.mp4",
+      "sha": "546075167e94ac97648bc6feb182099ca60e41c766229e365cea49dbd0f66734",
+      "roi": "configs/roi_5fd65760_ce17_4e81_90e9_d14a45b1e021_1080p.json",
+      "roi_sha": "e94553c045afd0c86d915ed11a098c4506b5f9c72e99df937da1a630cf2ff26d",
+      "width": 1920,
+      "height": 1080,
+      "frames": 192,
+      "fps": 24.0
+    }
+  ],
+  "hashes": {
+    "models/best.onnx": "8c3b397d354b47a26cbb63239180bfaec616013ac0dd1e4ac58daf5f9f7ec958",
+    "configs/settings.yaml": "7344cf0e65245453553ebc3b16892c08a8161da00a02820fc146723776b6e8a2",
+    "configs/bytetrack_custom.yaml": "1c25c9903e64d62b5c77f49de3d62c2eca6c86b3ab4d6d07ebc9334524cc299a",
+    "src/tracking/tracker.py": "4c7e15ea99f9a3d2c5beaa8637e5d9e3a4c2f4db69f5ee2c5476c082cc2de5a8",
+    "src/tracking/verifier.py": "9522150ecd58bb0b528c78cd429bdd609c68e8aa9381707f06f13fead0c901ea",
+    "src/tracking/session_bytetrack.py": "71e7366513cf678b9d94c5ac251f31c6e0b7621aa26faf8d1e6cdf4c69550c42",
+    "src/utils/config_loader.py": "0c53855175a9abb704f043f50182b13c1555e1805ab7c4fcb9e4ab1a958061f6",
+    "src/roi/geometry.py": "077a5652437953ce07ae3e0808f378a9d53d8719d7e19c5a10f88a2a01ad4a9b",
+    "src/violation/checker.py": "db8faf380fdecb4e3b42a64aa11d0db659762567963efe58057097022d025fd8",
+    "src/tracking/motion_filter.py": "a17d091849b8416386da5704c410518275ef5ccd325bba3222399024b90d2313"
+  }
+}

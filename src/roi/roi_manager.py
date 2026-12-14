@@ -21,6 +21,12 @@ class ROIManager:
         self.load_config()
 
     @property
+    def has_resolution(self) -> bool:
+        """Chỉ cắt ảnh khi biết hệ tọa độ dùng lúc vẽ ROI."""
+        return all(type(n) in (int, float) and 0 < n < float("inf")
+                   for n in (self.orig_width, self.orig_height))
+
+    @property
     def points(self):
         """Tương thích ngược: trả về đa giác đầu tiên nếu có"""
         return self.polygons[0] if self.polygons else []
@@ -82,7 +88,7 @@ class ROIManager:
             True nếu ROI đã sẵn sàng sử dụng (khớp hoặc đã scale thành công).
             False nếu không thể validate (thiếu thông tin resolution trong config).
         """
-        if not self.orig_width or not self.orig_height:
+        if not self.has_resolution:
             print(f"[ROI WARNING] Config '{self.config_path}' KHONG CO truong 'resolution'. "
                   f"Khong the xac minh polygon co khop frame {frame_width}x{frame_height}. "
                   f"Su dung toa do goc — KET QUA CO THE SAI neu resolution lech!")
@@ -101,7 +107,7 @@ class ROIManager:
         Tự động co giãn (scale) tọa độ các đỉnh ROI khi độ phân giải khung hình
         thực tế khác với độ phân giải lúc vẽ ROI.
         """
-        if not self.orig_width or not self.orig_height or target_width <= 0 or target_height <= 0:
+        if not self.has_resolution or target_width <= 0 or target_height <= 0:
             return False
 
         if target_width == self.current_width and target_height == self.current_height:

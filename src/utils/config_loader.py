@@ -71,6 +71,7 @@ def _validate_settings(cfg):
     if not temporal["max_observation_gap_seconds"] or not temporal["min_observation_ratio"]:
         raise ConfigError("max_observation_gap_seconds và min_observation_ratio phải lớn hơn 0")
     enh = _section(cfg, "enhancements")
+    _check(_section(enh, "roi_crop"), enabled=False, padding_ratio=(0.08, 0, 1))
     motion = _section(enh, "motion_filter")
     # Tương thích YAML cũ. Giá trị trong motion_filter luôn có ưu tiên cao hơn.
     for name, legacy in (("enabled", "require_stationary"), ("max_displacement_pixels", "max_displacement_pixels"),
@@ -117,7 +118,7 @@ def load_settings(path: str = "configs/settings.yaml") -> dict:
 def with_overrides(cfg, *, conf=None, imgsz=None, skip_frames=None, target_fps=None,
                    sync_playback=None, overlap=None, confirm_frames=None, confirm_seconds=None,
                    cooldown=None, min_avg_conf=None, require_stationary=None, max_displacement=None,
-                   db=None, evidence_dir=None):
+                   db=None, evidence_dir=None, roi_crop=None):
     """Tạo cấu hình cho một lần chạy. Chỉ None mang nghĩa chưa chỉ định."""
     out = deepcopy(cfg)
     enh = out["enhancements"]
@@ -134,6 +135,7 @@ def with_overrides(cfg, *, conf=None, imgsz=None, skip_frames=None, target_fps=N
         (out["temporal"], dict(confirm_frames=confirm_frames, confirm_seconds=confirm_seconds,
                                cooldown_seconds=cooldown, min_avg_confidence=min_avg_conf)),
         (enh["motion_filter"], dict(enabled=require_stationary, max_displacement_pixels=max_displacement)),
+        (enh["roi_crop"], dict(enabled=roi_crop)),
         (out["database"], dict(db_path=db)),
         (out["evidence"], dict(base_dir=evidence_dir)),
     ]
@@ -189,6 +191,7 @@ def pipeline_metadata(tracker, checker, verifier, frame_skip):
         "spatial_adaptive_enabled": tracker.spatial_adaptive,
         "hysteresis_coasting_enabled": tracker.enable_coasting,
         "confirm_imgsz": tracker.confirm_imgsz, "enable_multiscale_confirm": tracker.enable_multiscale_confirm,
+        "roi_crop_enabled": tracker.enable_roi_crop, "roi_crop_padding_ratio": tracker.roi_crop_padding_ratio,
     }
 
 
@@ -206,6 +209,7 @@ def build_tracker_from_settings(
     imgsz: int = None,
     roi_polygons: list = None,
     effective_fps: float = None,
+    allow_roi_crop: bool = True,
 ):
     """Khởi tạo tracker từ cấu hình đã nạp, không thay đổi cấu hình dùng chung."""
     from tracking.tracker import ObjectTracker
@@ -226,6 +230,8 @@ def build_tracker_from_settings(
         retention_conf=hyst["retention_conf"] if hyst["enabled"] else det["conf_threshold"],
         spatial_adaptive=sa["enabled"], conf_inside_roi=sa["conf_inside_roi"],
         conf_outside_roi=sa["conf_outside_roi"], roi_polygons=roi_polygons,
+        enable_roi_crop=enh["roi_crop"]["enabled"] and allow_roi_crop,
+        roi_crop_padding_ratio=enh["roi_crop"]["padding_ratio"],
         base_margin=cfg["spatial"]["base_margin"],
         enable_coasting=hyst["enable_coasting"], max_coast_frames=hyst["max_coast_frames"],
         enable_stitching=hyst["enable_stitching"], stitch_memory_frames=hyst["stitch_memory_frames"],

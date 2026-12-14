@@ -1,0 +1,7 @@
+# v13_2b_filtered | 78 images excluded from v13_2b_review | test unchanged
+train: train/images
+val: valid/images
+test: test/images
+nc: 1
+names:
+  0: bien-quang-cao

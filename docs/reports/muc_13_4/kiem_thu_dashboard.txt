@@ -1,0 +1,17 @@
+pytest tests/
+........................................................................ [ 26%]
+........................................................................ [ 52%]
+........................................................................ [ 78%]
+............................................................             [100%]
+276 passed in 75.15s (0:01:15)
+
+Edge · Dashboard · video 07 · local HTTP · ONNX CPU
+video07 0 confirmed 3 active false frame 73
+video07 1 confirmed 4 active true frame 73
+raw disabled, returned to AI, stopped, keyboard, 390px all OK
+No DB writes to violations, no JPEG, streams and tab telemetry released, defaults preserved
+
+Edge · two tabs · simulated missing ROI on video 01
+Two tabs same video: 3 alerts full frame / 4 alerts ROI
+Simulated missing ROI: fallback shown. Reload: default off.
+No DB writes to violations, no JPEG, streams and tab telemetry released, defaults preserved

@@ -76,7 +76,7 @@ def settings_for_cli(args):
         target_fps=args.target_fps, sync_playback=sync, overlap=args.overlap,
         confirm_frames=args.confirm_frames, cooldown=args.cooldown, min_avg_conf=args.min_avg_conf,
         require_stationary=False if args.allow_moving else None, max_displacement=args.max_displacement,
-        db=args.db, evidence_dir=args.evidence_dir,
+        db=args.db, evidence_dir=args.evidence_dir, roi_crop=args.roi_crop,
     )
     if args.onnx or args.edge:
         cfg["performance"]["use_onnx"] = True
@@ -138,6 +138,7 @@ def run_monitor_mode(args):
 
     # 2. Quản lý cấu hình ROI vỉa hè
     config_path = args.config
+    fallback_roi = False
     if config_path is None:
         source_name = os.path.basename(str(source)).lower()
         base_no_ext = source_name.rsplit('.', 1)[0]
@@ -154,6 +155,7 @@ def run_monitor_mode(args):
             return False
         elif os.path.exists("configs/roi_camera1.json"):
             config_path = "configs/roi_camera1.json"
+            fallback_roi = True
         else:
             print(f"[LỖI CẤU HÌNH] Không tìm thấy tệp cấu hình ROI vỉa hè cho '{mask_source_url(source)}'. Vui lòng dùng tham số --config.")
             return False
@@ -169,7 +171,10 @@ def run_monitor_mode(args):
     frame_skip = perf["frame_skip"]
     sync_playback = perf["sync_playback"] and not is_live_stream
     target_fps = perf["target_fps"]
-    tracker = build_tracker_from_settings(cfg, roi_polygons=roi_manager.polygons)
+    tracker = build_tracker_from_settings(
+        cfg, roi_polygons=roi_manager.polygons,
+        allow_roi_crop=not fallback_roi and roi_manager.has_resolution,
+    )
     checker = build_checker_from_settings(cfg)
     verifier = build_verifier_from_settings(cfg)
     evidence_saver = build_evidence_from_settings(cfg)
@@ -180,6 +185,11 @@ def run_monitor_mode(args):
     print(f"[*] Nguồn cấp dữ liệu : {mask_source_url(source)}")
     print(f"[*] Cấu hình Vỉa hè   : {config_path} ({len(roi_manager.polygons)} vùng vỉa hè, {total_pts} đỉnh)")
     print(f"[*] Model AI Detector : {tracker.model_path} (Imgsz: {tracker.imgsz})")
+    if cfg["enhancements"]["roi_crop"]["enabled"]:
+        if tracker.enable_roi_crop:
+            print(f"[*] Cắt ảnh theo ROI khi phù hợp, đệm {tracker.roi_crop_padding_ratio:.1%} mỗi bên")
+        else:
+            print("[*] Dùng toàn cảnh do thiếu ROI đúng nguồn, độ phân giải hoặc callback")
     print(f"[*] Cấu hình Edge AI  : {model_runtime(tracker.model_path)} | {tracker.device} | Frame Skip: {frame_skip} | Playback: {sync_str}")
     print(f"[*] Ngưỡng tin cậy AI : {tracker.conf_threshold:.1%} (Kích hoạt: {tracker.activation_conf:.1%}, Duy trì: {tracker.retention_conf:.1%})")
     if tracker.spatial_adaptive:
@@ -541,6 +551,8 @@ Ví dụ sử dụng:
                         help="Ưu tiên detector.onnx_path khi có tệp ONNX")
     parser.add_argument("--imgsz", type=int, default=None,
                         help="Ghi đè detector.imgsz")
+    parser.add_argument("--roi-crop", action=argparse.BooleanOptionalAction, default=None,
+                        help="Bật/tắt cắt vùng vỉa hè trước suy luận cho phiên này")
     parser.add_argument("--skip-frames", type=int, default=None,
                         help="Ghi đè performance.frame_skip. Benchmark luôn đo từng khung (0)")
     parser.add_argument("--sync-fps", action="store_true",

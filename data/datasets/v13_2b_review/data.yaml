@@ -1,0 +1,7 @@
+# 13.2B - candidate / val labels reviewed / original test frozen
+train: train/images
+val: valid/images
+test: test/images
+nc: 1
+names:
+  0: bien-quang-cao

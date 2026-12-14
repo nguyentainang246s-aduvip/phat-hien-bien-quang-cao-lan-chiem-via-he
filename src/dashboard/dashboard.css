@@ -110,6 +110,23 @@ dialog::backdrop { background:#030917ce }
 .roi-toast { max-width:92vw; white-space:normal; overflow-wrap:anywhere }
 .player-video-card { width:100%; text-align:left; flex-shrink:0 }
 .player-hud-top { pointer-events:none }
+.player-crop-control, .player-crop-switch { display:flex; align-items:center; gap:10px }
+.player-crop-switch { cursor:pointer; font-size:.86rem; font-weight:600; white-space:nowrap; min-height:36px }
+.player-crop-switch input {
+    appearance:none; position:relative; margin:0; width:38px; height:22px;
+    background:#475569; border:1px solid #94a3b8; border-radius:12px; cursor:pointer;
+}
+.player-crop-switch input::after {
+    content:""; position:absolute; top:3px; left:3px; width:14px; height:14px;
+    border-radius:50%; background:#fff;
+}
+.player-crop-switch input:checked { background:var(--accent); border-color:var(--accent) }
+.player-crop-switch input:checked::after { transform:translateX(16px); background:var(--bg-dark) }
+.player-crop-switch:has(input:disabled), .player-crop-switch input:disabled { cursor:default; opacity:.65 }
+.player-crop-info { display:grid; line-height:1.45; font-size:.8rem; color:#dbeafe }
+#player-crop-hint { color:var(--muted); font-size:.75rem }
+.player-crop-info .crop-fallback { color:#facc75 }
+.player-options-group { flex-basis:100% }
 .player-options-group, .player-btn-group, .roi-toolbar-actions, .roi-toolbar-left, .roi-header-stats, .player-viol-banner { flex-wrap:wrap }
 .player-studio-grid > *, .roi-studio-grid > *, .audit-grid > *, .eval-dashboard-grid > * { min-width:0 }
 .audit-card, .eval-card-body { overflow-x:auto }

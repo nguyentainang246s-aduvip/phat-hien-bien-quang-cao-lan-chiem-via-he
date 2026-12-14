@@ -55,6 +55,11 @@ temporal:
 # CÁC KỸ THUẬT HẬU XỬ LÝ KHÔNG CẦN HUẤN LUYỆN LẠI
 # ==============================================================================
 enhancements:
+  # Cắt ảnh trước khi chạy YOLO. Giữ nguyên đa giác xét vi phạm và ảnh bằng chứng.
+  roi_crop:
+    enabled: false          # Bật riêng khi camera có ROI đúng nguồn, hoặc dùng --roi-crop.
+    padding_ratio: 0.08     # Đệm mỗi bên theo chiều rộng/cao ảnh gốc.
+
   # Kỹ thuật 1: Hysteresis Thresholding (Ngưỡng trễ kép kích hoạt & duy trì ByteTrack)
   hysteresis_tracking:
     enabled: true

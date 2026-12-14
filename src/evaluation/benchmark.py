@@ -75,12 +75,14 @@ class SystemBenchmark:
             self.source = source
 
         # 2. Auto-match ROI config theo tên video (đồng bộ quy tắc với main.py)
+        self.allow_roi_crop = True
         if config_path is None:
             source_name = os.path.basename(str(self.source)).lower()
             base_no_ext = os.path.splitext(source_name)[0]
             clean_no_ext = base_no_ext.replace(" ", "_").replace(",", "").replace("-", "_")
             cand_1 = os.path.join("configs", f"roi_{clean_no_ext}.json")
             cand_2 = os.path.join("configs", f"roi_{base_no_ext}.json")
+            self.allow_roi_crop = os.path.exists(cand_1) or os.path.exists(cand_2)
             if os.path.exists(cand_1):
                 self.config_path = cand_1
             elif os.path.exists(cand_2):
@@ -209,11 +211,12 @@ class SystemBenchmark:
                     return ok, image
 
         roi_mgr = ROIManager(self.config_path)
-        roi_mgr.validate_resolution(reader.width, reader.height)
+        roi_ready = roi_mgr.validate_resolution(reader.width, reader.height)
         tracker = build_tracker_from_settings(
             cfg,
             model_path=self.model_path,
             roi_polygons=roi_mgr.polygons,
+            allow_roi_crop=self.allow_roi_crop and roi_ready,
             effective_fps=reader.fps,
         )
         checker = build_checker_from_settings(cfg)

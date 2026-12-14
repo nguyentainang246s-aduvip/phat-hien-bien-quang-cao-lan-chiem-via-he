@@ -16,9 +16,10 @@ import math
 from ultralytics import YOLO
 
 if __package__ == "src.tracking":
-    from ..roi.geometry import normalized_box, touches_any_region
+    from ..roi.geometry import inference_crop, normalized_box, touches_any_region
 else:
-    from roi.geometry import normalized_box, touches_any_region
+    from roi.geometry import inference_crop, normalized_box, touches_any_region
+from .roi_crop import RoiCrop
 from .session_bytetrack import start_session_tracker
 
 
@@ -59,6 +60,8 @@ class ObjectTracker:
         multiscale_interval: int = 16,
         multiscale_low_conf: float = 0.42,
         base_margin: float = 15.0,
+        enable_roi_crop: bool = False,
+        roi_crop_padding_ratio: float = 0.08,
     ):
         self.model_path = model_path
         self.conf_threshold = conf_threshold
@@ -69,6 +72,8 @@ class ObjectTracker:
         self.conf_inside_roi = conf_inside_roi
         self.conf_outside_roi = conf_outside_roi
         self.base_margin = base_margin
+        self.roi_crop_padding_ratio = roi_crop_padding_ratio
+        self.last_roi_crop = None
         self.set_roi_polygons(roi_polygons)
 
         # Cơ chế chống chớp tắt & hàn gắn ID
@@ -124,6 +129,8 @@ class ObjectTracker:
         self.class_names = self.model.names
         if hasattr(self.model, "add_callback"):
             self.model.add_callback("on_predict_start", start_session_tracker)
+        self.enable_roi_crop = enable_roi_crop and hasattr(self.model, "add_callback")
+        self._roi_crop = RoiCrop(self.model) if self.enable_roi_crop else None
 
     def set_roi_polygons(self, polygons: list):
         """Cập nhật danh sách đa giác ROI vỉa hè phục vụ Spatial Adaptive Thresholding."""
@@ -281,6 +288,11 @@ class ObjectTracker:
                 self._last_id = max(self._last_id + 1, d["raw_id"])
                 d["matched"] = self._last_id
 
+    def _track_view(self, **kwargs):
+        if self.last_roi_crop is not None:
+            return self._roi_crop.track(self.model, self.last_roi_crop, **kwargs)
+        return self.model.track(**kwargs)
+
     def track(self, frame, conf: float = None, imgsz: int = None, roi_polygons: list = None) -> list:
         """
         Thực hiện phát hiện và bám vết đối tượng kết hợp đầy đủ:
@@ -297,6 +309,9 @@ class ObjectTracker:
         self.last_infer_imgsz = target_imgsz
         effective_polygons = roi_polygons if roi_polygons is not None else self.roi_polygons
         infer_frame = self.preprocess_lowlight(frame)
+        if self.enable_roi_crop:
+            height, width = infer_frame.shape[:2]
+            self.last_roi_crop = inference_crop(effective_polygons, width, height, self.roi_crop_padding_ratio)
 
         # Hạ infer_conf xuống mức thấp nhất để ByteTrack nhận đủ box vòng 2
         lowest_thresh = min(target_conf, self.retention_conf)
@@ -316,14 +331,14 @@ class ObjectTracker:
             track_kwargs["classes"] = self.allowed_classes
 
         try:
-            results = self.model.track(**track_kwargs)
+            results = self._track_view(**track_kwargs)
         except Exception:
             if target_imgsz != base_imgsz:
                 # Fallback an toàn nếu trọng số ONNX xuất fixed-shape không hỗ trợ đổi imgsz động
                 self.enable_multiscale_confirm = False
                 track_kwargs["imgsz"] = base_imgsz
                 self.last_infer_imgsz = base_imgsz
-                results = self.model.track(**track_kwargs)
+                results = self._track_view(**track_kwargs)
             else:
                 raise
 
@@ -429,6 +444,7 @@ class ObjectTracker:
         """Reset toàn bộ bộ nhớ trạng thái tracker."""
         self.track_memory.clear()
         self.id_mapping.clear()
+        self.last_roi_crop = None
         self.frame_idx = 0
         self._last_id = 0
         predictor = getattr(self.model, "predictor", None)

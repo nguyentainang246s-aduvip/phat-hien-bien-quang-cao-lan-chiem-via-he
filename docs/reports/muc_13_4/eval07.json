@@ -1,0 +1,22 @@
+{
+  "A": {
+    "inference_count": 64,
+    "roi_crop_count": 0,
+    "tracker_imgsz_counts": {
+      "640": 62,
+      "960": 2
+    },
+    "clahe_count": 0,
+    "alerts": 3
+  },
+  "B": {
+    "inference_count": 64,
+    "roi_crop_count": 64,
+    "tracker_imgsz_counts": {
+      "640": 62,
+      "960": 2
+    },
+    "clahe_count": 0,
+    "alerts": 4
+  }
+}

@@ -4,7 +4,7 @@
 
 Hệ thống hỗ trợ cán bộ xem xét biển hiệu và biển quảng cáo từ một góc camera cố định. AI đề xuất hồ sơ `pending`. Người có thẩm quyền trong ứng dụng xem ảnh, đối chiếu hoàn cảnh và ghi quyết định. Hệ thống không tự xử phạt.
 
-**Phạm vi đã thử** · Sáu clip do AI tạo từ ảnh theo khai báo của tác giả. Ba clip có nhãn, tổng cộng 30 giây. Ba clip còn lại dùng để thử tải. Chưa đo camera ngoài đường hoặc Raspberry Pi 4. Ảnh lưu không tự che mặt hay biển số. Chỉ trình diễn cục bộ bằng dữ liệu mô phỏng.
+**Phạm vi đã thử** · Mục 12 dùng sáu clip do AI tạo từ ảnh theo khai báo của tác giả. Ba clip có nhãn, tổng cộng 30 giây. Ba clip còn lại dùng để thử tải. [Mục 13.4](docs/reports/muc_13_4/bao_cao.md) so sánh riêng hai cách suy luận trên bảy video AI, chưa có nhãn độc lập theo từng khung. Chưa đo camera ngoài đường hoặc Raspberry Pi 4. Ảnh lưu không tự che mặt hay biển số. Chỉ trình diễn cục bộ bằng dữ liệu mô phỏng.
 
 [Biên bản mục 12](docs/reports/muc_12_6f5cbfe/bao_cao.md) · [Kịch bản bảo vệ](docs/reports/muc_12_6f5cbfe/bao_ve.md) · [Demo dự phòng ngoại tuyến](docs/reports/muc_12_6f5cbfe/demo_du_phong.html) · [Giới hạn](docs/overview/known_limitations.md)
 
@@ -87,6 +87,20 @@ Với clip 24 FPS, cấu hình mặc định `frame_skip=2` xử lý 8 mẫu/gi�
 python main.py --mode monitor --source data/videos/videotesst2.mp4 --config configs/roi_videotesst2.json --onnx --imgsz 640 --skip-frames 3 --sync-fps --headless --db artifacts/demo09.db --evidence-dir artifacts/demo09_evidence
 ```
 
+#### Thử phát hiện biển nhỏ bằng cách cắt theo ROI
+
+Trong **Video AI → Lớp Phủ AI**, chọn một video rồi dùng công tắc **Cắt ROI** ngay dưới khung hình. Tắt để xem kết quả trên toàn khung. Bật để ưu tiên biển nhỏ. Khi đổi chế độ trong lúc phát, video chạy lại từ đầu và AI bắt đầu bám vết lại. Chọn **Chỉ xem** khi so sánh để tránh ghi thêm hồ sơ.
+
+Khi có dòng **Đang cắt ROI**, AI thực sự đang dùng phần ảnh cắt. Nếu hiện **Đang dùng toàn khung · Kiểm tra ROI**, hãy kiểm tra đa giác và độ phân giải trong cấu hình của video. Công tắc bị khóa khi xem **Video Gốc (MP4)**. Lựa chọn chỉ có hiệu lực trong tab đang mở. Tải lại trang sẽ lấy lại mặc định của máy chủ.
+
+Mặc định `enhancements.roi_crop.enabled` trong `configs/settings.yaml` là `false`. Cả `monitor`, `dashboard` và `benchmark` đều nhận `--roi-crop` để bật hoặc `--no-roi-crop` để tắt cho lần chạy hiện tại. Ví dụ, `python main.py --mode dashboard --roi-crop` khởi động với công tắc bật sẵn.
+
+Khi cần xử lý thiếu sáng, hệ thống áp dụng CLAHE trên toàn khung trước khi cắt. YOLO dùng một hình chữ nhật bao mọi ROI, đệm mỗi phía theo `padding_ratio` (mặc định 8% chiều rộng hoặc chiều cao ảnh gốc). Hộp được đưa về tọa độ gốc trước ByteTrack. Vùng xét vi phạm và cách lưu ảnh giữ nguyên.
+
+Tracker dùng toàn khung nếu vùng cắt không hợp lệ, vượt biên hoặc phủ toàn ảnh. Thiếu độ phân giải gốc cũng vô hiệu hóa việc cắt khi nạp ROI. Chế độ `monitor` vẫn cần đa giác để xét vi phạm. Biển ngoài phần ảnh cắt có thể mất dấu. Xem [kết quả thử 7 video mô phỏng và chi phí CPU](docs/reports/muc_13_4/bao_cao.md) trước khi bật thường xuyên.
+
+#### Raspberry Pi 4
+
 [Bộ triển khai Pi 4](deploy/pi4/README_PI4.md) lấy kích thước cơ sở và mức bỏ khung từ `detector.imgsz` và `performance.pi4_frame_skip` trong YAML. Mặc định là 640 px, skip 11, tương ứng 2 lượt AI/giây ở nguồn 24 FPS. Tracker có thể tăng lên 960 px. Cấu hình 960 px cố định được đo riêng.
 
 ```bash
@@ -106,7 +120,8 @@ Chế độ thời lượng tự lặp clip tại cuối tệp. Để tạo vide
 | Thử tải nhiều ROI | 26 track xác nhận, 26 cảnh báo mới | 3 clip khác, không có nhãn |
 | CLI và Dashboard | Mỗi đường chạy tạo 15 hồ sơ, 45 JPEG. Kiểm tra được cả 15 ảnh có lớp phủ | Đã đăng nhập khi phát AI, hai CSDL thử riêng |
 | Benchmark CPU | PyTorch 20,5 FPS · ONNX 26,8 FPS | 100 khung của clip đầu, skip 0, kích thước cơ sở 640. Không gồm ghi hồ sơ hoặc truyền MJPEG |
-| Hồi quy | 247 đạt, 0 bỏ qua | Lượt cuối trong bản sao cô lập ngày 13/12/2026 |
+| Hồi quy mục 12 | 247 đạt, 0 bỏ qua | Bản sao cô lập ngày 13/12/2026 |
+| Hồi quy mục 13.4 | [276 đạt](docs/reports/muc_13_4/kiem_thu_dashboard.txt) | Gồm 9 trường hợp bổ sung cho công tắc Cắt ROI trên Dashboard |
 
 [SỐ LIỆU THỰC NGHIỆM: [kết quả video](docs/reports/muc_12_6f5cbfe/ket_qua_video.json), [CLI và Dashboard](docs/reports/muc_12_6f5cbfe/cli_dashboard.json), [kiểm chứng](docs/reports/muc_12_6f5cbfe/kiem_chung.json)]
 

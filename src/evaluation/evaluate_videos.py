@@ -166,13 +166,13 @@ def evaluate_single_video(
     width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
     height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
 
-    if width > 0 and height > 0:
-        roi_manager.validate_resolution(width, height)
+    roi_ready = width > 0 and height > 0 and roi_manager.validate_resolution(width, height)
 
     tracker = build_tracker_from_settings(
         cfg,
         model_path=model_path,
         roi_polygons=roi_manager.polygons,
+        allow_roi_crop=roi_ready,
         effective_fps=effective_fps,
     )
     checker = build_checker_from_settings(cfg)
@@ -186,6 +186,7 @@ def evaluate_single_video(
     if diagnostics is not None:
         scale_counts, first_confirmed, alerts = {}, {}, []
         clahe_count = 0
+        roi_crop_count = 0
 
     tracks_summary = {}
     track_latencies = []       # tracker.track time (ms)
@@ -224,6 +225,7 @@ def evaluate_single_video(
                 size = str(tracker.last_infer_imgsz)
                 scale_counts[size] = scale_counts.get(size, 0) + 1
                 clahe_count += int(tracker.last_lowlight_applied)
+                roi_crop_count += int(tracker.last_roi_crop is not None)
 
             # 2. Timer cho Temporal Verifier & Spatial Check
             simulated_ts = frame_idx / fps
@@ -333,6 +335,7 @@ def evaluate_single_video(
             process_cpu_sec=time.process_time() - cpu_start, wall_sec=total_time,
             inference_count=len(track_latencies), tracker_imgsz_counts=scale_counts,
             multiscale_active_at_end=tracker.enable_multiscale_confirm,
+            roi_crop_count=roi_crop_count,
             clahe_count=clahe_count, first_confirmed_frame=first_confirmed, alerts=alerts,
         )
     avg_fps = frame_idx / total_time if total_time > 0 else 0

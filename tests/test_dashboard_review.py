@@ -37,6 +37,35 @@ def test_local_dashboard_assets():
     assert {"case-statuses", "reviewDialog", "case-search", "loginOverlay"} <= set(page.ids)
 
 
+@pytest.mark.parametrize("default", [False, True])
+def test_player_crop_switch_overrides_only_this_request(default, monkeypatch):
+    cfg = web.with_overrides(web.load_settings(), roi_crop=default)
+    monkeypatch.setattr(web, "_dashboard_cfg", cfg)
+    html = web.player_html(cfg)
+    switch = html.split('id="player-roi-crop"', 1)[1].split(">", 1)[0]
+    assert 'role="switch"' in switch and ("checked" in switch) is default
+    assert "__ROI_CROP_CHECKED__" not in html
+    assert web.player_settings(cfg, {}) == cfg
+    for value in (not default, default):
+        handler = Mock(path=f"/api/stream/video?name=clip.mp4&roi_crop={int(value)}&skip=3&force_save=1")
+        handler._get_current_user.return_value = None
+        web.DashboardHandler.do_GET(handler)
+        options = handler.stream_ai_video.call_args.kwargs
+        assert options["cfg"]["enhancements"]["roi_crop"]["enabled"] is value
+        assert options["cfg"]["performance"]["frame_skip"] == 3
+        assert not options["force_save"] and not options["save_evidence"]
+        assert cfg["enhancements"]["roi_crop"]["enabled"] is default
+
+
+@pytest.mark.parametrize("value", ["", "true", "2", "0&roi_crop=1"])
+def test_player_rejects_invalid_or_duplicate_crop_query(value, monkeypatch):
+    monkeypatch.setattr(web, "_dashboard_cfg", web.load_settings())
+    handler = Mock(path=f"/api/stream/video?name=clip.mp4&roi_crop={value}")
+    web.DashboardHandler.do_GET(handler)
+    handler.send_error.assert_called_once_with(400, "Invalid player parameters")
+    handler.stream_ai_video.assert_not_called()
+
+
 @pytest.mark.parametrize("skip", (3, 5, 11))
 def test_player_accepts_demo_skip_without_changing_default(skip):
     cfg = web.load_settings()

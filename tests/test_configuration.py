@@ -68,6 +68,10 @@ def test_model_selection_and_local_fallback(tmp_path):
     "temporal: {confirm_seconds: .nan}", "detector: {imgsz: 0}", "spatial: {overlap_threshold: 1.1}",
     "detector: {conf_threshold: true}", "database: {db_path: ''}",
     "enhancements: {zero_retraining: {multiscale_interval: 0}}",
+    "enhancements: {roi_crop: {enabled: 'false'}}",
+    "enhancements: {roi_crop: {padding_ratio: -0.01}}",
+    "enhancements: {roi_crop: {padding_ratio: 1.1}}",
+    "enhancements: {roi_crop: {padding_ratio: .nan}}",
 ])
 def test_bad_settings_fail_before_opening_camera(tmp_path, content):
     path = tmp_path / "bad.yaml"
@@ -139,7 +143,8 @@ def test_dashboard_uses_config_for_player_and_paths(tmp_path, monkeypatch):
     assert web.evidence_url(root / "raw" / "a b.jpg", root) == "/configured-evidence/raw/a%20b.jpg"
 
 
-def test_pi_profiles_and_seed_wrapper(monkeypatch, tmp_path):
+@pytest.mark.parametrize("available", [3, 2])
+def test_pi_profiles_and_seed_wrapper(monkeypatch, tmp_path, available):
     cfg = with_overrides(load_settings(), imgsz=512, skip_frames=4)
     cfg["performance"]["pi4_frame_skip"] = 7
     profiles = runpy.run_path("deploy/pi4/benchmark_pi4.py")["profile_specs"](cfg)
@@ -148,13 +153,22 @@ def test_pi_profiles_and_seed_wrapper(monkeypatch, tmp_path):
     monkeypatch.setattr(main, "main", entry)
     seed = runpy.run_path("scripts/seed_today_violations.py")
     entry.assert_not_called()
+    # Kiểm tra wrapper độc lập với bộ MP4 tùy chọn trên máy. Monitor đã được mock.
+    project = Path.cwd()
+    monkeypatch.chdir(tmp_path)
+    video_dir = Path("data/videos")
+    video_dir.mkdir(parents=True)
+    names = ["video test.mp4", "videotesst2.mp4", "video test3.mp4"][:available]
+    for name in names:
+        (video_dir / name).touch()
     seed["main"](["--db", str(tmp_path / "demo.db"), "--evidence-dir", str(tmp_path / "demo")])
-    assert entry.call_count == 3
-    for call in entry.call_args_list:
+    assert entry.call_count == available
+    for name, call in zip(names, entry.call_args_list):
         args = call.args[0]
+        assert Path(args[args.index("--source")+1]) == video_dir / name
         assert args[args.index("--db")+1] == str(tmp_path / "demo.db")
         assert args[args.index("--evidence-dir")+1] == str(tmp_path / "demo")
-        assert Path(args[args.index("--config")+1]).is_file()
+        assert (project / args[args.index("--config")+1]).is_file()
 
 
 def test_web_request_forwards_validated_config(monkeypatch, tmp_path):
