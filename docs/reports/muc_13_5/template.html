@@ -1,0 +1,119 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đối chiếu từng biển · Mục 13.5</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f6;color:#162e37;font:15px/1.45 'Segoe UI',Arial,sans-serif}header{background:#102e39;color:white}
+main,header>div{max-width:1400px;margin:auto;padding:18px 26px}header>div,.flex{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+h1,h2,h3,p{margin:0}h1{font-size:26px;letter-spacing:-.6px}h2{font-size:21px}h3{font-size:16px}small,.muted{color:#506672;font-size:13px}
+header small{color:#83e2cd;letter-spacing:1.6px;font-weight:700}header b{color:#8ef4d8;font-size:22px;margin-right:4px}
+section,aside,button,select{background:white;border:1px solid #d3dfe2;border-radius:10px}button,select{font:inherit;color:inherit;padding:8px 12px;cursor:pointer}
+button:hover{border-color:#008675;background:#f0fbf8}button[aria-pressed=true]{background:#08695e;border-color:#08695e;color:white}
+nav,#targets{display:flex;gap:6px;flex-wrap:wrap}nav button{flex:1 0 auto;font-weight:600}#targets{margin:12px 0}#targets button{font-size:14px;padding:6px 10px;border-radius:20px}
+.grid{display:grid;grid-template-columns:minmax(0,1.72fr) minmax(391px,1fr);gap:14px}section,aside{padding:16px;min-width:0}
+canvas{width:100%;display:block;border-radius:6px;background:#102e39}#scene{aspect-ratio:16/9;margin:12px 0 10px}#detail{aspect-ratio:2.7;margin:9px 0}
+#legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}label{cursor:pointer}input{accent-color:#006e60;vertical-align:middle}i{display:inline-block;width:14px;height:4px;vertical-align:middle;background:var(--c);margin-right:4px;border-radius:1px;box-shadow:0 0 0 1px #3455}
+#stamp{margin:6px 0;color:#284451;font-variant-numeric:tabular-nums}#group{background:#fff3dc;color:#81470a;border-radius:6px;padding:4px 8px;font-size:13px;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid #e4ebee;padding:4px 3px;text-align:right}th:first-child,td:first-child{text-align:left}
+th{color:#536770}th:last-child,td:last-child{color:#006556}tr:last-child td{border:0}#note{margin-top:10px;background:#ecf6f3;border-left:3px solid #20897d;border-radius:3px;padding:9px 12px;font-size:14px}
+#events{margin-top:12px;word-break:normal}#events div{margin:6px 0}#events button{font-size:13px;padding:4px 8px;margin:3px;border-radius:5px}#events b{display:inline-block;min-width:24px}
+footer{font-size:14px;margin:16px 0;display:grid;gap:6px;color:#4d636e}#guide{margin:12px 0;color:#415c67}strong{color:#075b51}
+@media(max-width:970px){.grid{grid-template-columns:1fr}main,header>div{padding:12px}h1{font-size:22px}section,aside{padding:11px}nav button{font-size:14px;padding:6px}#legend{gap:8px}#guide{font-size:14px}}
+</style></head><body>
+<header><div><div><small>DATN20224083　/　MỤC 13.5</small><h1>Đối chiếu biển và cảnh báo</h1></div><div class="flex"><span><b>7</b>video AI</span> · <span><b>29</b>vị trí</span> · <span><b>15 → 16</b>cảnh báo</span></div></div></header>
+<main>
+<nav id="tabs" aria-label="Chọn video"></nav>
+<p id="guide">Chọn một vị trí để xem ảnh và số liệu. <strong>A</strong> xử lý toàn khung. <strong>B</strong> cắt ảnh quanh vùng vỉa hè (ROI). Cùng một mô hình và đa giác kiểm tra.</p>
+<div id="targets" aria-label="Chọn vị trí"></div>
+<div class="grid"><section>
+<div class="flex"><h3 id="imgtitle"></h3><select aria-label="Khung ảnh trích từ video" id="frames"></select></div>
+<canvas id="scene" aria-label="Toàn cảnh và đường biên ROI"></canvas>
+<div id="legend"><label><input type="checkbox" id="roi" checked><i style="--c:#ffe864"></i>ROI</label><label><input type="checkbox" id="ref" checked><i style="--c:white"></i>Tham chiếu</label><label><input type="checkbox" id="a" checked><i style="--c:#ff7098"></i>A</label><label><input type="checkbox" id="b" checked><i style="--c:#25ffdd"></i>B</label></div>
+<p id="stamp"></p><p class="muted">Chỉ vẽ vết bám thật khớp vị trí đang chọn. Tắt từng lớp khi hai hộp chồng nhau. Hộp tham chiếu tĩnh vẫn hiện khi xe đi ngang che biển.</p>
+<div id="events"></div>
+</section>
+<aside><div class="flex"><h2 id="title"></h2><span id="group"></span></div>
+<canvas id="detail" aria-label="Chi tiết phóng lớn vị trí đã chọn"></canvas>
+<p class="muted" id="period"></p><table><thead><tr><th>Trong cả đoạn xét</th><th>A</th><th>B</th></tr></thead><tbody id="stats"></tbody></table>
+<p id="note"></p></aside></div>
+<footer><p><strong>Phạm vi kết luận</strong> · 16 biển tĩnh rõ trong vùng, 7 vị trí ngoài vùng hoặc dưới ngưỡng, 1 biển di chuyển và 5 vị trí cần xem thêm. Các mốc được rà thủ công sau khi xem kết quả. Chưa thể suy ra độ chính xác ngoài thực địa.</p>
+<p>Ảnh lấy ở một số thời điểm. Bảng tính trên toàn bộ lượt xét, lấy 1 trong 3 khung ở 24 FPS. Ghép hộp theo IoU từ 0,30. Một lượt chỉ đếm một lần cho mỗi tầng và vị trí. ID có thể khác giữa hai lần chạy.</p>
+<p>Nguồn số liệu · run_summary.json, ket_qua.json, canh_bao.csv. Bảng chỉ hiển thị cảnh báo thực tế của hai lượt chạy. Xem báo cáo mục 13.5 để đọc hai phép thử giả định.</p></footer>
+</main>
+<script>
+const data=__CONTENT__;
+const $=id=>document.getElementById(id),fmt=v=>Number(v).toLocaleString('vi-VN',{maximumFractionDigits:3});
+const tags={inside:'Trong vùng',outside:'Ngoài / dưới ngưỡng',review:'Cần xem thêm',moving:'Đang mang'};
+const modes=['A','B'];
+let vid,sign,shot,im,ticket=0;
+function button(label,fn,pressed){
+ const b=document.createElement('button');b.textContent=label;b.onclick=fn;
+ if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed));return b
+}
+function openScene(idx){
+ vid=data[idx];
+ $('tabs').replaceChildren(...data.map((v,i)=>button(v.no+' · '+v.title,()=>openScene(i),i===idx)));
+ $('frames').replaceChildren(...vid.frames.map(f=>new Option(fmt(f.sec)+' s  ·  Khung '+f.f,f.f)));
+ $('imgtitle').textContent='Video '+vid.no+'  /  '+vid.title;
+ $('events').replaceChildren();
+ const h=document.createElement('h3');h.textContent='Cảnh báo trong video '+vid.no+' · Chọn để đến đúng khung';$('events').append(h);
+ for(const m of modes){
+   const div=document.createElement('div'),l=document.createElement('b');l.textContent=m;div.append(l);
+   const events=vid.events.filter(e=>e.mode===m);
+   if(!events.length)div.append('Không có cảnh báo');
+   for(const e of events)div.append(button(e.ref+' · ID '+e.track+' · '+fmt(e.time)+' s',()=>pick(e.ref,e.frame)));
+   $('events').append(div)
+ }
+ pick((vid.ts.find(t=>t.key==='02.M')||vid.ts[0]).key);
+}
+function pick(k,n){
+ sign=vid.ts.find(t=>t.key===k);
+ $('targets').replaceChildren(...vid.ts.map(t=>button(t.key+' · '+t.name,()=>pick(t.key),t===sign)));
+ $('title').textContent=sign.name;$('group').textContent=tags[sign.group];
+ $('period').textContent=sign.A.steps+' lượt xét'+(sign.path?' · Đến khung 130':' · ROI của hộp tham chiếu '+fmt(sign.ref_pct)+'%');
+ const rows=[
+ ['YOLO thấy (lượt)',d=>d.raw],['ByteTrack (lượt)',d=>d.byte],['Bám thật (lượt)',d=>d.live],['Chỉ giữ vết tạm (lượt)',d=>d.coast],['ID bám thật',d=>Object.keys(d.ids).join(', ')||'—'],['Số lần đổi ID',d=>d.switches],['Đạt điều kiện vị trí (lượt)',d=>d.spatial],['Đang di chuyển (lượt)',d=>d.moving],['Giao ROI lớn nhất',d=>d.max_overlap==null?'—':fmt(d.max_overlap)+'%'],['Tích lũy cao nhất',d=>fmt(d.max_sec)+' s'],['Cảnh báo lúc',d=>d.alerts.map(f=>fmt((f-1)/24)+' s').join(', ')||'—']];
+ $('stats').replaceChildren(...rows.map(([label,fn])=>{let tr=document.createElement('tr');for(const v of [label,fn(sign.A),fn(sign.B)])tr.insertCell().textContent=v;return tr}));
+ $('note').textContent=sign.note;
+ frame(n||({'01.1':121,'01.X1':25,'03.1':97}[k]||73))
+}
+function frame(n){
+ shot=vid.frames.find(f=>f.f===n);$('frames').value=n;
+ const token=++ticket,pic=new Image();im=null;
+ pic.onload=()=>{if(ticket===token){im=pic;draw()}};
+ pic.src=shot.src;
+}
+function draw(){
+ if(!im)return;
+ const k=sign.key,r=shot.boxes[k];
+ $('stamp').textContent=!r?'Đã ra khỏi quỹ đạo đánh dấu ở khung này.':modes.map(m=>m+' · '+(shot[m][k]?'ID '+shot[m][k].id+(shot[m][k].alert?' • phát cảnh báo':''):'không có vết bám thật khớp')).join('　|　');
+ for(const zoom of [false,true]){
+   const c=$(zoom?'detail':'scene'),ctx=c.getContext('2d');
+   c.width=zoom?1080:im.width;c.height=zoom?400:im.height;
+   ctx.fillStyle='#102e39';ctx.fillRect(0,0,c.width,c.height);
+   if(zoom&&!r){ctx.fillStyle='white';ctx.font='34px Arial';ctx.textAlign='center';ctx.fillText('Ngoài quỹ đạo đã đánh dấu',540,210);continue}
+   let scale=1;
+   if(zoom){
+     scale=Math.min(400/(r[3]-r[1])/1.65,1080/(r[2]-r[0])/1.7);
+     ctx.translate(540,200);ctx.scale(scale,scale);ctx.translate(-(r[0]+r[2])/2,-(r[1]+r[3])/2)
+   }
+   ctx.drawImage(im,0,0);
+   let w=(zoom?4:im.width/500)/scale;
+   function stroke(color,pattern=[]){
+     ctx.setLineDash(pattern);ctx.strokeStyle='rgba(0,0,0,.65)';ctx.lineWidth=1.75*w;ctx.stroke();
+     ctx.strokeStyle=color;ctx.lineWidth=w;ctx.stroke()
+   }
+   if($('roi').checked)for(const poly of vid.roi){
+     ctx.beginPath();poly.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();stroke('#ffe864')
+   }
+   function box(p,color,dash){
+     ctx.beginPath();ctx.rect(p[0],p[1],p[2]-p[0],p[3]-p[1]);stroke(color,dash)
+   }
+   if(r&&$('ref').checked)box(r,'white',[2*w,2*w]);
+   if(shot.A[k]&&$('a').checked)box(shot.A[k].box,'#ff7098');
+   if(shot.B[k]&&$('b').checked)box(shot.B[k].box,'#25ffdd',shot.A[k]&&$('a').checked?[4*w,2*w]:[]);
+ }
+}
+$('frames').onchange=e=>frame(Number(e.target.value));
+for(const el of document.querySelectorAll('input'))el.onchange=draw;
+openScene(0);
+</script></body></html>

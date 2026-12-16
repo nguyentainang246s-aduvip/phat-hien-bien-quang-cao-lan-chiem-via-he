@@ -1,0 +1,35 @@
+{
+  "ultralytics": "8.4.152",
+  "names": {
+    "0": "bien-quang-cao"
+  },
+  "splits": {
+    "train": {
+      "images": 2042,
+      "found": 2042,
+      "boxes": 6254,
+      "empty": 161,
+      "missing": 0,
+      "corrupt": 0
+    },
+    "valid": {
+      "images": 257,
+      "found": 257,
+      "boxes": 704,
+      "empty": 17,
+      "missing": 0,
+      "corrupt": 0
+    },
+    "test": {
+      "images": 267,
+      "found": 267,
+      "boxes": 718,
+      "empty": 20,
+      "missing": 0,
+      "corrupt": 0
+    }
+  },
+  "warnings": [],
+  "identical_image_sha256_across_splits": 0,
+  "project_validator": true
+}

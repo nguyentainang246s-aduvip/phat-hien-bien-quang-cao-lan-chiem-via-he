@@ -4,6 +4,12 @@
 
 ## Các giới hạn đã thấy trong dữ liệu
 
+[SỐ LIỆU THỰC NGHIỆM: [29 vị trí mục 18](../reports/muc_18/signs.csv), [kết quả chấm](../reports/muc_18/evaluation.json), [đo bền](../reports/muc_18/skip11/summary.json)]
+
+- Trên bảy clip đã dùng để điều chỉnh hệ thống, 16/16 vị trí dự kiến có ít nhất một cảnh báo. Từ giây 3, biển Sửa xe `03.1` chỉ có 4/14 lượt xác nhận thật, biển Bún riêu `05.2` có 10/14. Năm vị trí chưa rõ nhãn được tách riêng. Không dùng kết quả hồi quy này làm độ chính xác trên dữ liệu mới.
+- Ba clip có nhãn dùng toàn khung và skip 2. F1 89,66% chỉ áp dụng cho cấu hình đó với ROI B. Chưa có F1 độc lập cho `--edge-roi`.
+- 14.400 khung của một cảnh ban ngày lặp lại mất 623,33 giây, chậm 23,33 giây so với thời lượng tệp. Có 0 lượt CLAHE trong phép thử bền này. Chưa kiểm tra tải kéo dài của nhánh tìm lại trong cảnh tối.
+
 [SỐ LIỆU THỰC NGHIỆM: [kết quả từng đối tượng](../reports/muc_12_6f5cbfe/ket_qua_video.json), [nguồn clip](nguon_video.md), [kiểm toán nhãn](../reports/muc_08_ec61cf0/bao_cao.md)]
 
 | Quan sát | Điều không thể kết luận |

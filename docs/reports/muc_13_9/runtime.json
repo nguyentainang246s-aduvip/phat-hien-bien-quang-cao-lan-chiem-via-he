@@ -1,0 +1,117 @@
+{
+  "manifest": {
+    "valid_sha256": "755bc6e379352a61d4e78bc106636d9739a93910217990a9f19ca2f9cb061464",
+    "models": {
+      "pt": "76f8787dd4c76690b45a8fa66d88b1d213d0ef03e437cfab3ddf6ee926487a12",
+      "pt_e2e": "76f8787dd4c76690b45a8fa66d88b1d213d0ef03e437cfab3ddf6ee926487a12",
+      "onnx": "8c3b397d354b47a26cbb63239180bfaec616013ac0dd1e4ac58daf5f9f7ec958"
+    },
+    "yaml": "8aeb66f367ffb24abb02325f685cabb31c74e7f1385d78854a41656e296affa6",
+    "settings": "aa7ad8d9d81f022f3ca4876fb693a95f4ee59eef550274814c7a86db553bea66"
+  },
+  "cpu": "Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz",
+  "logical_cpus": 8,
+  "warmup": 5,
+  "conf": 0.08,
+  "iou": 0.5,
+  "results": {
+    "640": {
+      "shapes": {
+        "384x640": 229,
+        "640x640": 8,
+        "416x640": 1,
+        "512x640": 2,
+        "640x544": 4,
+        "640x512": 2,
+        "544x640": 1,
+        "640x480": 2,
+        "640x608": 2,
+        "640x448": 2,
+        "608x640": 2,
+        "640x576": 2
+      },
+      "clahe": 38,
+      "inputs_sha256": "7bbd92f384e5d4cf7ddc3391bc2f6bfbde5f030056ea4959a58bca68e8d7b078",
+      "speed": {
+        "pt": {
+          "n": 257,
+          "mean_ms": 56.47679299192235,
+          "p50_ms": 53.41340019367635,
+          "p95_ms": 88.58583997935057,
+          "images_per_second": 17.706387828059324
+        },
+        "pt_e2e": {
+          "n": 257,
+          "mean_ms": 50.97093852418058,
+          "p50_ms": 45.807900140061975,
+          "p95_ms": 79.33942000381647,
+          "images_per_second": 19.61902270105544
+        },
+        "onnx": {
+          "n": 257,
+          "mean_ms": 24.771466148212728,
+          "p50_ms": 23.765600053593516,
+          "p95_ms": 36.90372002311051,
+          "images_per_second": 40.369027574581025
+        }
+      },
+      "files": {
+        "pt": "bd59fa987f59d90474740b1afe0914c99a6bf10c1a54c9985ac3b6aef1db83b3",
+        "pt_e2e": "b8b21a0803d5e25fc739fe59b221d98a42f5bb6935e009655b1e7bda905a99bc",
+        "onnx": "d992ecea3277c6c5c002b00c77235996ca562e7631cae8b9424a18e3d530edb8"
+      }
+    },
+    "960": {
+      "shapes": {
+        "544x960": 229,
+        "960x960": 8,
+        "608x960": 1,
+        "768x960": 2,
+        "960x800": 4,
+        "960x736": 2,
+        "832x960": 1,
+        "960x704": 2,
+        "960x896": 2,
+        "960x672": 2,
+        "896x960": 2,
+        "960x864": 2
+      },
+      "clahe": 38,
+      "inputs_sha256": "98b07f355a1877221e41e11248b4e7ef2bdfaa8e728331054acc817a0196c13f",
+      "speed": {
+        "pt": {
+          "n": 257,
+          "mean_ms": 91.42863851290646,
+          "p50_ms": 86.38840005733073,
+          "p95_ms": 130.36786010488862,
+          "images_per_second": 10.937491974780261
+        },
+        "pt_e2e": {
+          "n": 257,
+          "mean_ms": 82.55168754545834,
+          "p50_ms": 78.85199994780123,
+          "p95_ms": 123.451380059123,
+          "images_per_second": 12.113622746347067
+        },
+        "onnx": {
+          "n": 257,
+          "mean_ms": 58.53445020029575,
+          "p50_ms": 53.45269991084933,
+          "p95_ms": 86.96036008186638,
+          "images_per_second": 17.083956483372717
+        }
+      },
+      "files": {
+        "pt": "2ee6963c9546ad7f801ab1978c8a3c9ea6eb2b0be0187f815f6ebedf74572eb6",
+        "pt_e2e": "aed3f3f9aa608a40211d542e394b75d6d66ce54bec6de87bf945680995e0dc02",
+        "onnx": "4f71a769f00f48c39f2d782aefe4635344b895fecd62049b26c48edf382ca9af"
+      }
+    }
+  },
+  "torch_threads": 7,
+  "ort_providers": [
+    "CPUExecutionProvider"
+  ],
+  "ort_intra_threads": 0,
+  "ort_inter_threads": 0
+}

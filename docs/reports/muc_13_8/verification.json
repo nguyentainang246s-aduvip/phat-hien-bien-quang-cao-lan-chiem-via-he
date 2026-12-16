@@ -1,0 +1,22 @@
+{
+  "files_sha256": {
+    "validation.json": "00f20f3f78d955c77d61950f28841036acf05c2b975157655a9666593a9cc532",
+    "preds_640.json": "951f4a45440471d1bfb861f1acfa4377e695da259c2fe350a56b809ec303f248",
+    "preds_960.json": "1668a8a45ce8d886cc4f46e13a6357c4ce7915fc36fb9e110021f15d9549c580",
+    "analysis.json": "1c959f9d67f4277b19ca62f34b5326c1cd2e95da52e9fcb9295b392e3cde9553",
+    "targets.csv": "f116bfa8b2cf7905fc923920d90345daa06ac43d9db57ff22cb82963cc4e120e",
+    "unmatched.csv": "df794621db6b7941ee843ecb926d664225a28ffd70902f8be60dc1fa6bd47066",
+    "small_misses.csv": "345e9c1ac72ab77b553b54ad3a69ff1323cd5a8e8671bc546279e736ab0e6072",
+    "feet.csv": "784bd7629ee6ac1c904afe5b8ab605b292f57a27233036aefddeefeafcb85922"
+  },
+  "repeat_identical": true,
+  "checked_target_rows": 1408,
+  "checked_thresholds": [
+    "0.001",
+    "0.08",
+    "0.22",
+    "0.25",
+    "0.45"
+  ],
+  "iou_function": "src/evaluation/scoring.py::compute_box_iou"
+}

@@ -1,0 +1,8 @@
+{
+  "changed_sources": [
+    "main.py"
+  ],
+  "equal_traces": 7,
+  "alerts": 16,
+  "images": 48
+}

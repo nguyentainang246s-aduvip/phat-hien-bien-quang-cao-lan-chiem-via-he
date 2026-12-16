@@ -1,0 +1,30 @@
+﻿scene,ref,name,group,mode,short_px,small,steps,raw,live,coast,switches,alerts,first_s,eligible,confirmed,absent,drops
+01,01.1,Trắng sát cửa,review,edge,42,False,20,14,12,0,0,[],,14,0,2,0
+01,01.2,Vàng cạnh xe,outside,edge,34,False,20,0,0,0,0,[],,14,0,14,0
+01,01.3,Bảng phía sau,outside,edge,33,False,20,0,0,0,0,[],,14,0,14,0
+01,01.4,Cơm nhà,inside,edge,88,False,20,20,20,0,0,[73],3.0,14,14,0,0
+01,01.5,Vàng ở giữa,inside,edge,35,False,20,20,20,0,0,[73],3.0,14,14,0,0
+01,01.6,Vàng phía xa,inside,edge,29,True,20,20,20,0,0,[73],3.0,14,14,0,0
+01,01.7,Đỏ phía xa,inside,edge,19,True,20,20,20,0,0,[73],3.0,14,14,0,0
+01,01.X1,Bảng xa sau biển đỏ,review,edge,14,False,20,5,2,4,0,[],,14,0,14,0
+02,02.1,Bánh mì,inside,edge,46,False,20,20,20,0,0,[73],3.0,14,14,0,0
+02,02.M,Trà sữa,moving,edge,,False,11,11,11,0,0,[],,5,0,0,0
+02,02.X1,Vàng sau thân cây,review,edge,26,False,20,0,0,0,0,[],,14,0,14,0
+02,02.X2,Bảng hình bánh,outside,edge,59,False,20,0,0,0,0,[],,14,0,14,0
+03,03.1,Sửa xe,inside,edge,80,False,20,16,16,2,0,[73],3.0,14,4,4,1
+03,03.2,Rửa xe,inside,edge,55,False,20,20,20,0,0,[73],3.0,14,14,0,0
+03,03.3,Biển vàng,inside,edge,40,False,20,20,20,0,0,[73],3.0,14,14,0,0
+03,03.4,Biển trắng xa,inside,edge,28,True,20,20,20,0,0,[73],3.0,14,14,0,0
+04,04.1,Giày dép,outside,edge,54,False,20,20,13,6,0,[],,14,0,6,0
+04,04.2,Thời trang,outside,edge,80,False,20,20,20,0,0,[],,14,0,0,0
+04,04.X1,Biển bên kia đường,outside,edge,19,False,20,0,0,0,0,[],,14,0,14,0
+05,05.1,Cháo đêm,outside,edge,43,False,20,12,10,4,0,[],,14,0,8,0
+05,05.2,Bún riêu,inside,edge,71,False,20,18,18,2,0,[73],3.0,14,10,2,2
+05,05.X1,Vật sáng dưới gốc cây,review,edge,23,False,20,0,0,0,0,[],,14,0,14,0
+06,06.1,Cà phê,inside,edge,114,False,20,20,20,0,0,[73],3.0,14,14,0,0
+06,06.2,Nước mía,inside,edge,55,False,20,20,20,0,0,[73],3.0,14,14,0,0
+07,07.1,Ép kính,inside,edge,93,False,16,16,16,0,0,[73],3.0,10,10,0,0
+07,07.2,Phụ kiện,inside,edge,131,False,16,16,16,0,0,[73],3.0,10,10,0,0
+07,07.3,Cơm tấm,inside,edge,77,False,16,16,16,0,0,[73],3.0,10,10,0,0
+07,07.4,Đỏ phía xa,inside,edge,51,False,16,16,16,0,0,[73],3.0,10,10,0,0
+07,07.X1,Cụm bảng và giá treo,review,edge,180,False,16,7,3,0,0,[],,10,0,7,0

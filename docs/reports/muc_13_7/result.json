@@ -1,0 +1,31 @@
+{
+  "source_sha256": "860015ed4e200223f416a3a5c7e757e4be49bbad7d1e78242e66ce0efddae1d0",
+  "dataset_sha256": "382d517f7e1e17333a315fc539fca604ac86bc569361caeb31295235fe54a4cd",
+  "test_sha256_both": "985f947b36cf123d49d13e40a07f524355545d6e677489eb88b2361a76715900",
+  "zip_sha256": "1abd9d651bc0fe0af4af3e0c0253326b7d741120f8f748dc5def09f274fb85b0",
+  "files": 5133,
+  "bytes_zip": 513669448,
+  "splits": {
+    "train": {
+      "images": 2042,
+      "empty": 161,
+      "boxes": 6254,
+      "edited_lines": 18,
+      "edited_files": 18
+    },
+    "valid": {
+      "images": 257,
+      "empty": 17,
+      "boxes": 704,
+      "edited_lines": 8,
+      "edited_files": 8
+    },
+    "test": {
+      "images": 267,
+      "empty": 20,
+      "boxes": 718,
+      "edited_lines": 0,
+      "edited_files": 0
+    }
+  }
+}

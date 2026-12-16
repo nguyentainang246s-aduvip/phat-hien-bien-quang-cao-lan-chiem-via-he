@@ -1,0 +1,20 @@
+{
+  "commit": "c2eb662d78de84960d271ce85c246b013ee525aa",
+  "files": [
+    {
+      "video_path": "data/videos/video test3.mp4",
+      "sha256": "0375333d414cc16354f8eb66aa4742b852f72b790d8e720b764a71404900a755",
+      "bytes": 9801011
+    },
+    {
+      "video_path": "data/videos/videotest5.mp4",
+      "sha256": "901a3af1c6a73e008b6e5e48cf592ade7f34510ef509953618bdaf5883b6dd99",
+      "bytes": 8149265
+    },
+    {
+      "video_path": "data/videos/videotest6.mp4",
+      "sha256": "3188aa577f963cbc9bc023ce00edab93082dcc36713e8f01c29fc516063cd6b2",
+      "bytes": 6442752
+    }
+  ]
+}

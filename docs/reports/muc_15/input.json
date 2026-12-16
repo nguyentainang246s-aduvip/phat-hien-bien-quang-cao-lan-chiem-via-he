@@ -1,0 +1,66 @@
+{
+  "source": {
+    "scene": 1,
+    "video": "data/videos/gemini_generated_video_144e1ad8.mp4",
+    "sha": "203327b6b1eb82223e71c76fccc6f474db3dad7167ecf170eaa5c00fda229bf9",
+    "roi": "configs/roi_gemini_generated_video_144e1ad8.json",
+    "roi_sha": "55925be1a320dab81321cd7b3bd5114ba66f76e3e8ca23bf8e11d27fe9fb080c",
+    "width": 1280,
+    "height": 720,
+    "frames": 240,
+    "fps": 24.0,
+    "camera": "gemini_generated_video_144e1ad8",
+    "polygons": [
+      [
+        [
+          665,
+          66
+        ],
+        [
+          801,
+          719
+        ],
+        [
+          1255,
+          715
+        ],
+        [
+          719,
+          61
+        ]
+      ]
+    ]
+  },
+  "source_type": "AI_GENERATED_LOOP",
+  "ffmpeg": "ffmpeg version 7.1-essentials_build-www.gyan.dev Copyright (c) 2000-2024 the FFmpeg developers",
+  "args": [
+    "-nostdin",
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-n",
+    "-f",
+    "concat",
+    "-safe",
+    "0",
+    "-i",
+    "segments.ffconcat",
+    "-map",
+    "0:v:0",
+    "-an",
+    "-c:v",
+    "copy",
+    "-frames:v",
+    "14400",
+    "08_thu_ben_cpu_10_phut.mp4"
+  ],
+  "file": "08_thu_ben_cpu_10_phut.mp4",
+  "bytes": 534279705,
+  "sha256": "87074c5329cd7f3279369414f76ff15975f08f7a4c438f77f1720dd98030b544",
+  "copies": 60,
+  "fps": 24,
+  "frames": 14400,
+  "duration_s": 600,
+  "bgr_sha256_matches": 14400,
+  "original_frame_hashes_sha256": "257f31862836c6676c69b0e84420c10b64918f8e7cfb407e80597316d2853e4e"
+}

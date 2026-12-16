@@ -1,2 +1,37 @@
 *.sh text eol=lf
 *.service text eol=lf
+
+# Keep the working-tree bytes used by the v2.0 measurement and release hashes.
+/main.py text eol=lf
+/requirements.txt text eol=lf
+/deploy/pi4/*.py text eol=lf
+/deploy/pi4/requirements-pi4.txt text eol=lf
+/deploy/pi4/README_PI4.md text eol=lf
+/scripts/check_video_catalog.py text eol=crlf
+/configs/*.yaml text eol=lf
+/configs/*.json text eol=crlf
+/configs/roi_camera1.json text eol=lf
+/configs/roi_pho_bang.json text eol=lf
+/configs/roi_video_test_version_[ac].json text eol=lf
+/src/**/*.py text eol=lf
+/src/roi_drawer.py text eol=crlf
+/src/video_catalog.py text eol=crlf
+/src/dashboard/web_app.py text eol=crlf
+/src/dashboard/dashboard.css text eol=crlf
+/src/dashboard/review.js text eol=crlf
+/src/database/db.py text eol=crlf
+/src/evaluation/*.py text eol=crlf
+/src/evaluation/__init__.py text eol=lf
+/src/utils/visualizer.py text eol=crlf
+/docs/reports/muc_13_4/anchors.json text eol=lf
+/docs/reports/muc_13_5/references.json text eol=lf
+/docs/reports/muc_13_6/canh_bao.csv text eol=crlf
+/docs/reports/muc_1[56]/skip*/events.jsonl text eol=crlf
+/docs/reports/muc_1[56]/skip*/samples.csv text eol=lf
+/docs/reports/muc_18/*.md text eol=lf
+/docs/reports/muc_18/**/*.csv text eol=lf
+/docs/reports/muc_18/so_lieu.csv text eol=crlf
+/docs/reports/muc_18/**/*.json text eol=crlf
+/docs/reports/muc_18/skip11/events.jsonl text eol=crlf
+/docs/reports/muc_18/report.html text eol=crlf
+/docs/reports/muc_18/pytest*.txt text eol=crlf

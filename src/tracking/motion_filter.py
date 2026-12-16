@@ -14,6 +14,15 @@ from collections import deque
 from itertools import combinations
 
 
+def exceeds_gap(now: float, previous: float, limit: float) -> bool:
+    """Chỉ bỏ qua sai số biểu diễn tại biên, ví dụ 109/24 - 73/24."""
+    gap = now - previous
+    if gap <= limit:
+        return False
+    # Một bước biểu diễn số thực tại mốc thời gian có độ chính xác thấp nhất.
+    return not math.isfinite(gap) or gap - limit > max(math.ulp(now), math.ulp(previous), math.ulp(limit))
+
+
 class MotionFilter:
     """
     Bộ lọc chuyển động dựa trên phân tích quỹ đạo không gian và vận tốc tức thời.
@@ -79,7 +88,7 @@ class MotionFilter:
         dt = timestamp - rec["last_timestamp"] if rec else 0.0
         if rec and dt == 0:
             return self.estimate_motion(track_id, timestamp)
-        if rec is None or dt < 0 or dt > self.max_observation_gap_seconds:
+        if rec is None or dt < 0 or exceeds_gap(timestamp, rec["last_timestamp"], self.max_observation_gap_seconds):
             rec = self.tracks[track_id] = {
                 "pos_window": deque(maxlen=self.max_history_len),
                 "stationary_duration": 0.0,
@@ -153,7 +162,8 @@ class MotionFilter:
         rec = self.tracks.get(track_id)
         if rec is None or "result" not in rec:
             return self._unknown(track_id)
-        if timestamp is not None and not 0 <= timestamp - rec["last_timestamp"] <= self.max_observation_gap_seconds:
+        if timestamp is not None and (timestamp < rec["last_timestamp"] or
+                                      exceeds_gap(timestamp, rec["last_timestamp"], self.max_observation_gap_seconds)):
             return self._unknown(track_id)
         return rec["result"].copy()
 

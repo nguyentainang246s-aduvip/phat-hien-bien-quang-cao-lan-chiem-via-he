@@ -1,0 +1,80 @@
+{
+  "default": {
+    "groups": {
+      "review": 5,
+      "outside": 7,
+      "inside": 16,
+      "moving": 1
+    },
+    "alerts": 16,
+    "images": 48,
+    "small": [
+      "01.6",
+      "01.7",
+      "03.4"
+    ],
+    "tp": 16,
+    "missed": [],
+    "fp": 0,
+    "repeats": 0,
+    "review": 0,
+    "unmatched": 0,
+    "confirmed": 127,
+    "eligible": 168,
+    "absent": 2,
+    "drops": 2
+  },
+  "full11": {
+    "groups": {
+      "review": 5,
+      "outside": 7,
+      "inside": 16,
+      "moving": 1
+    },
+    "alerts": 15,
+    "images": 45,
+    "small": [
+      "01.6",
+      "01.7",
+      "03.4"
+    ],
+    "tp": 15,
+    "missed": [
+      "01.7"
+    ],
+    "fp": 0,
+    "repeats": 0,
+    "review": 0,
+    "unmatched": 0,
+    "confirmed": 28,
+    "eligible": 42,
+    "absent": 0,
+    "drops": 0
+  },
+  "edge": {
+    "groups": {
+      "review": 5,
+      "outside": 7,
+      "inside": 16,
+      "moving": 1
+    },
+    "alerts": 16,
+    "images": 48,
+    "small": [
+      "01.6",
+      "01.7",
+      "03.4"
+    ],
+    "tp": 16,
+    "missed": [],
+    "fp": 0,
+    "repeats": 0,
+    "review": 0,
+    "unmatched": 0,
+    "confirmed": 42,
+    "eligible": 42,
+    "absent": 0,
+    "drops": 0
+  },
+  "same_default_alerts": true
+}

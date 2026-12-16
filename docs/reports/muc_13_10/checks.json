@@ -1,0 +1,7 @@
+{
+  "settings": 8,
+  "labels_per_setting": 704,
+  "baseline960_reproduced": true,
+  "box_cases": 39,
+  "iou": "src/evaluation/scoring.py::compute_box_iou"
+}

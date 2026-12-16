@@ -1,0 +1,2669 @@
+{
+  "iou": 0.3,
+  "targets": [
+    {
+      "key": "01.1",
+      "group": "review",
+      "name": "Trắng sát cửa",
+      "note": "Chân trái vươn xuống nền hè. Xe máy che một phần chân phía phải. Mặt biển và cả khung cho hai kết quả khác nhau sát ranh ROI.",
+      "box": [
+        909,
+        280,
+        951,
+        344
+      ],
+      "original": "Trắng sát cửa",
+      "ref_pct": 39.9,
+      "ref_base": true,
+      "ref_spatial": true,
+      "A": {
+        "steps": 80,
+        "raw": 21,
+        "raw_multi": 0,
+        "byte": 0,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 0,
+        "live50": 0,
+        "coast": 0,
+        "ids": {},
+        "switches": 0,
+        "first": null,
+        "last": null,
+        "moving": 0,
+        "spatial": 0,
+        "max_overlap": null,
+        "max_sec": 0,
+        "alerts": [],
+        "outside_crop": 0
+      },
+      "B": {
+        "steps": 80,
+        "raw": 59,
+        "raw_multi": 12,
+        "byte": 52,
+        "byte_multi": 0,
+        "byte_below_045": 10,
+        "live": 52,
+        "live50": 52,
+        "coast": 0,
+        "ids": {
+          "14": 52
+        },
+        "switches": 0,
+        "first": 85,
+        "last": 238,
+        "moving": 0,
+        "spatial": 0,
+        "max_overlap": 17.3,
+        "max_sec": 0.0,
+        "alerts": [],
+        "outside_crop": 0
+      }
+    },
+    {
+      "key": "01.2",
+      "group": "outside",
+      "name": "Vàng cạnh xe",
+      "note": "Nằm sát cửa, bị xe máy che. Vùng tham chiếu nằm ngoài ROI.",
+      "box": [
+        965,
+        288,
+        999,
+        327
+      ],
+      "original": "Vàng cạnh xe",
+      "ref_pct": 0.0,
+      "ref_base": false,
+      "ref_spatial": false,
+      "A": {
+        "steps": 80,
+        "raw": 0,
+        "raw_multi": 0,
+        "byte": 0,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 0,
+        "live50": 0,
+        "coast": 0,
+        "ids": {},
+        "switches": 0,
+        "first": null,
+        "last": null,
+        "moving": 0,
+        "spatial": 0,
+        "max_overlap": null,
+        "max_sec": 0,
+        "alerts": [],
+        "outside_crop": 0
+      },
+      "B": {
+        "steps": 80,
+        "raw": 0,
+        "raw_multi": 0,
+        "byte": 0,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 0,
+        "live50": 0,
+        "coast": 0,
+        "ids": {},
+        "switches": 0,
+        "first": null,
+        "last": null,
+        "moving": 0,
+        "spatial": 0,
+        "max_overlap": null,
+        "max_sec": 0,
+        "alerts": [],
+        "outside_crop": 0
+      }
+    },
+    {
+      "key": "01.3",
+      "group": "outside",
+      "name": "Bảng phía sau",
+      "note": "Chỉ có phần trên nhìn rõ phía sau biển trắng. Vùng tham chiếu nằm ngoài ROI.",
+      "box": [
+        925,
+        249,
+        962,
+        282
+      ],
+      "original": "Bảng phía sau",
+      "ref_pct": 0.0,
+      "ref_base": false,
+      "ref_spatial": false,
+      "A": {
+        "steps": 80,
+        "raw": 0,
+        "raw_multi": 0,
+        "byte": 0,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 0,
+        "live50": 0,
+        "coast": 0,
+        "ids": {},
+        "switches": 0,
+        "first": null,
+        "last": null,
+        "moving": 0,
+        "spatial": 0,
+        "max_overlap": null,
+        "max_sec": 0,
+        "alerts": [],
+        "outside_crop": 0
+      },
+      "B": {
+        "steps": 80,
+        "raw": 0,
+        "raw_multi": 0,
+        "byte": 0,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 0,
+        "live50": 0,
+        "coast": 0,
+        "ids": {},
+        "switches": 0,
+        "first": null,
+        "last": null,
+        "moving": 0,
+        "spatial": 0,
+        "max_overlap": null,
+        "max_sec": 0,
+        "alerts": [],
+        "outside_crop": 0
+      }
+    },
+    {
+      "key": "01.4",
+      "group": "inside",
+      "name": "Cơm nhà",
+      "note": "Biển có chân đặt trên phần hè gần camera.",
+      "box": [
+        804,
+        423,
+        892,
+        575
+      ],
+      "original": "Cơm nhà",
+      "ref_pct": 100.0,
+      "ref_base": true,
+      "ref_spatial": true,
+      "A": {
+        "steps": 80,
+        "raw": 80,
+        "raw_multi": 0,
+        "byte": 80,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 80,
+        "live50": 80,
+        "coast": 0,
+        "ids": {
+          "3": 80
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 238,
+        "moving": 0,
+        "spatial": 80,
+        "max_overlap": 100.0,
+        "max_sec": 9.88,
+        "alerts": [
+          73
+        ],
+        "outside_crop": 0
+      },
+      "B": {
+        "steps": 80,
+        "raw": 80,
+        "raw_multi": 0,
+        "byte": 80,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 80,
+        "live50": 80,
+        "coast": 0,
+        "ids": {
+          "1": 80
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 238,
+        "moving": 0,
+        "spatial": 80,
+        "max_overlap": 100.0,
+        "max_sec": 9.88,
+        "alerts": [
+          73
+        ],
+        "outside_crop": 0
+      }
+    },
+    {
+      "key": "01.5",
+      "group": "inside",
+      "name": "Vàng ở giữa",
+      "note": "Biển đứng trên lối đi bên trái người đi bộ.",
+      "box": [
+        733,
+        212,
+        768,
+        273
+      ],
+      "original": "Vàng ở giữa",
+      "ref_pct": 100.0,
+      "ref_base": true,
+      "ref_spatial": true,
+      "A": {
+        "steps": 80,
+        "raw": 80,
+        "raw_multi": 3,
+        "byte": 80,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 80,
+        "live50": 80,
+        "coast": 0,
+        "ids": {
+          "1": 80
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 238,
+        "moving": 0,
+        "spatial": 80,
+        "max_overlap": 100.0,
+        "max_sec": 9.88,
+        "alerts": [
+          73
+        ],
+        "outside_crop": 0
+      },
+      "B": {
+        "steps": 80,
+        "raw": 80,
+        "raw_multi": 77,
+        "byte": 80,
+        "byte_multi": 74,
+        "byte_below_045": 0,
+        "live": 80,
+        "live50": 80,
+        "coast": 0,
+        "ids": {
+          "4": 80
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 238,
+        "moving": 0,
+        "spatial": 80,
+        "max_overlap": 100.0,
+        "max_sec": 9.88,
+        "alerts": [
+          73
+        ],
+        "outside_crop": 0
+      }
+    },
+    {
+      "key": "01.6",
+      "group": "inside",
+      "name": "Vàng phía xa",
+      "note": "Biển nhỏ hơn ở gần mép đường.",
+      "box": [
+        715,
+        159,
+        744,
+        205
+      ],
+      "original": "Vàng phía xa",
+      "ref_pct": 100.0,
+      "ref_base": true,
+      "ref_spatial": true,
+      "A": {
+        "steps": 80,
+        "raw": 80,
+        "raw_multi": 0,
+        "byte": 80,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 80,
+        "live50": 80,
+        "coast": 0,
+        "ids": {
+          "2": 80
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 238,
+        "moving": 0,
+        "spatial": 80,
+        "max_overlap": 100.0,
+        "max_sec": 9.88,
+        "alerts": [
+          73
+        ],
+        "outside_crop": 0
+      },
+      "B": {
+        "steps": 80,
+        "raw": 80,
+        "raw_multi": 0,
+        "byte": 80,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 80,
+        "live50": 80,
+        "coast": 0,
+        "ids": {
+          "2": 80
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 238,
+        "moving": 0,
+        "spatial": 80,
+        "max_overlap": 100.0,
+        "max_sec": 9.88,
+        "alerts": [
+          73
+        ],
+        "outside_crop": 0
+      }
+    },
+    {
+      "key": "01.7",
+      "group": "inside",
+      "name": "Đỏ phía xa",
+      "note": "Biển màu đỏ trước hàng cây. A xác nhận muộn hơn B.",
+      "box": [
+        700,
+        126,
+        719,
+        158
+      ],
+      "original": "Đỏ xa nhất",
+      "ref_pct": 100.0,
+      "ref_base": true,
+      "ref_spatial": true,
+      "A": {
+        "steps": 80,
+        "raw": 80,
+        "raw_multi": 28,
+        "byte": 78,
+        "byte_multi": 0,
+        "byte_below_045": 65,
+        "live": 78,
+        "live50": 78,
+        "coast": 2,
+        "ids": {
+          "4": 78
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 238,
+        "moving": 0,
+        "spatial": 78,
+        "max_overlap": 100.0,
+        "max_sec": 9.5,
+        "alerts": [
+          94
+        ],
+        "outside_crop": 0
+      },
+      "B": {
+        "steps": 80,
+        "raw": 80,
+        "raw_multi": 0,
+        "byte": 80,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 80,
+        "live50": 80,
+        "coast": 0,
+        "ids": {
+          "3": 80
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 238,
+        "moving": 0,
+        "spatial": 80,
+        "max_overlap": 100.0,
+        "max_sec": 9.88,
+        "alerts": [
+          73
+        ],
+        "outside_crop": 0
+      }
+    },
+    {
+      "key": "01.X1",
+      "group": "review",
+      "name": "Bảng xa sau biển đỏ",
+      "note": "Mặt bảng nhỏ và mờ sát thân cây. Chưa rõ bảng gắn vào cột hay có chân riêng.",
+      "box": [
+        688,
+        103,
+        702,
+        137
+      ],
+      "ref_pct": 100.0,
+      "ref_base": true,
+      "ref_spatial": true,
+      "A": {
+        "steps": 80,
+        "raw": 2,
+        "raw_multi": 0,
+        "byte": 0,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 0,
+        "live50": 0,
+        "coast": 0,
+        "ids": {},
+        "switches": 0,
+        "first": null,
+        "last": null,
+        "moving": 0,
+        "spatial": 0,
+        "max_overlap": null,
+        "max_sec": 0,
+        "alerts": [],
+        "outside_crop": 0
+      },
+      "B": {
+        "steps": 80,
+        "raw": 22,
+        "raw_multi": 0,
+        "byte": 10,
+        "byte_multi": 0,
+        "byte_below_045": 10,
+        "live": 10,
+        "live50": 10,
+        "coast": 16,
+        "ids": {
+          "8": 10
+        },
+        "switches": 0,
+        "first": 19,
+        "last": 46,
+        "moving": 0,
+        "spatial": 10,
+        "max_overlap": 100.0,
+        "max_sec": 1.12,
+        "alerts": [],
+        "outside_crop": 0
+      }
+    },
+    {
+      "key": "02.1",
+      "group": "inside",
+      "name": "Bánh mì",
+      "note": "Biển đứng yên sát mép đường, tách biệt với biển do người mang.",
+      "box": [
+        523,
+        204,
+        569,
+        277
+      ],
+      "original": "Bánh mì",
+      "ref_pct": 100.0,
+      "ref_base": true,
+      "ref_spatial": true,
+      "A": {
+        "steps": 80,
+        "raw": 80,
+        "raw_multi": 0,
+        "byte": 80,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 80,
+        "live50": 80,
+        "coast": 0,
+        "ids": {
+          "1": 80
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 238,
+        "moving": 0,
+        "spatial": 80,
+        "max_overlap": 100.0,
+        "max_sec": 9.88,
+        "alerts": [
+          73
+        ],
+        "outside_crop": 0
+      },
+      "B": {
+        "steps": 80,
+        "raw": 80,
+        "raw_multi": 0,
+        "byte": 80,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 80,
+        "live50": 80,
+        "coast": 0,
+        "ids": {
+          "1": 80
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 238,
+        "moving": 0,
+        "spatial": 80,
+        "max_overlap": 100.0,
+        "max_sec": 9.88,
+        "alerts": [
+          73
+        ],
+        "outside_crop": 0
+      }
+    },
+    {
+      "key": "02.M",
+      "group": "moving",
+      "name": "Trà sữa",
+      "note": "Người mang biển tiến về camera. Khung nhìn thấy một phần ở cuối quỹ đạo. Nội suy tuyến tính các hộp đo thủ công, dừng ở khung 130.",
+      "path": [
+        [
+          1,
+          245,
+          363,
+          319,
+          470
+        ],
+        [
+          13,
+          227,
+          376,
+          305,
+          487
+        ],
+        [
+          25,
+          202,
+          395,
+          285,
+          509
+        ],
+        [
+          37,
+          181,
+          419,
+          264,
+          544
+        ],
+        [
+          49,
+          151,
+          449,
+          240,
+          577
+        ],
+        [
+          61,
+          126,
+          474,
+          218,
+          610
+        ],
+        [
+          73,
+          98,
+          500,
+          195,
+          644
+        ],
+        [
+          85,
+          64,
+          529,
+          167,
+          677
+        ],
+        [
+          97,
+          28,
+          562,
+          134,
+          710
+        ],
+        [
+          103,
+          9,
+          587,
+          123,
+          720
+        ],
+        [
+          109,
+          0,
+          604,
+          105,
+          720
+        ],
+        [
+          115,
+          0,
+          629,
+          81,
+          720
+        ],
+        [
+          121,
+          0,
+          650,
+          56,
+          720
+        ],
+        [
+          124,
+          0,
+          666,
+          39,
+          720
+        ],
+        [
+          127,
+          0,
+          680,
+          25,
+          720
+        ],
+        [
+          130,
+          0,
+          690,
+          14,
+          720
+        ]
+      ],
+      "A": {
+        "steps": 44,
+        "raw": 40,
+        "raw_multi": 3,
+        "byte": 38,
+        "byte_multi": 0,
+        "byte_below_045": 1,
+        "live": 38,
+        "live50": 38,
+        "coast": 3,
+        "ids": {
+          "2": 38
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 112,
+        "moving": 36,
+        "spatial": 38,
+        "max_overlap": 96.0,
+        "max_sec": 0.0,
+        "alerts": [],
+        "outside_crop": 0
+      },
+      "B": {
+        "steps": 44,
+        "raw": 43,
+        "raw_multi": 3,
+        "byte": 42,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 42,
+        "live50": 41,
+        "coast": 0,
+        "ids": {
+          "2": 42
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 124,
+        "moving": 37,
+        "spatial": 42,
+        "max_overlap": 96.0,
+        "max_sec": 0.5,
+        "alerts": [],
+        "outside_crop": 0
+      }
+    },
+    {
+      "key": "02.X1",
+      "group": "review",
+      "name": "Vàng sau thân cây",
+      "note": "Thân cây và xe máy che phần lớn bảng. Phần nhìn rõ ở sát cửa.",
+      "box": [
+        365,
+        195,
+        391,
+        245
+      ],
+      "ref_pct": 0.0,
+      "ref_base": true,
+      "ref_spatial": false,
+      "A": {
+        "steps": 80,
+        "raw": 0,
+        "raw_multi": 0,
+        "byte": 0,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 0,
+        "live50": 0,
+        "coast": 0,
+        "ids": {},
+        "switches": 0,
+        "first": null,
+        "last": null,
+        "moving": 0,
+        "spatial": 0,
+        "max_overlap": null,
+        "max_sec": 0,
+        "alerts": [],
+        "outside_crop": 0
+      },
+      "B": {
+        "steps": 80,
+        "raw": 0,
+        "raw_multi": 0,
+        "byte": 0,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 0,
+        "live50": 0,
+        "coast": 0,
+        "ids": {},
+        "switches": 0,
+        "first": null,
+        "last": null,
+        "moving": 0,
+        "spatial": 0,
+        "max_overlap": null,
+        "max_sec": 0,
+        "alerts": [],
+        "outside_crop": 0
+      }
+    },
+    {
+      "key": "02.X2",
+      "group": "outside",
+      "name": "Bảng hình bánh",
+      "note": "Bảng hẹp bên tủ bánh, bị cắt một phần ở biên trái ảnh. Diện tích giao dưới ngưỡng.",
+      "box": [
+        0,
+        409,
+        59,
+        642
+      ],
+      "ref_pct": 12.0,
+      "ref_base": true,
+      "ref_spatial": false,
+      "A": {
+        "steps": 80,
+        "raw": 0,
+        "raw_multi": 0,
+        "byte": 0,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 0,
+        "live50": 0,
+        "coast": 0,
+        "ids": {},
+        "switches": 0,
+        "first": null,
+        "last": null,
+        "moving": 0,
+        "spatial": 0,
+        "max_overlap": null,
+        "max_sec": 0,
+        "alerts": [],
+        "outside_crop": 0
+      },
+      "B": {
+        "steps": 80,
+        "raw": 3,
+        "raw_multi": 0,
+        "byte": 0,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 0,
+        "live50": 0,
+        "coast": 0,
+        "ids": {},
+        "switches": 0,
+        "first": null,
+        "last": null,
+        "moving": 0,
+        "spatial": 0,
+        "max_overlap": null,
+        "max_sec": 0,
+        "alerts": [],
+        "outside_crop": 0
+      }
+    },
+    {
+      "key": "03.1",
+      "group": "inside",
+      "name": "Sửa xe",
+      "note": "Xe tải che một phần biển khi xác nhận, rồi che gần hết mặt biển. Cả hai chế độ đều đã báo trước đoạn mất vết.",
+      "box": [
+        856,
+        477,
+        936,
+        615
+      ],
+      "original": "Sửa xe",
+      "ref_pct": 100.0,
+      "ref_base": true,
+      "ref_spatial": true,
+      "A": {
+        "steps": 80,
+        "raw": 64,
+        "raw_multi": 12,
+        "byte": 63,
+        "byte_multi": 0,
+        "byte_below_045": 1,
+        "live": 63,
+        "live50": 60,
+        "coast": 8,
+        "ids": {
+          "3": 63
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 238,
+        "moving": 4,
+        "spatial": 63,
+        "max_overlap": 100.0,
+        "max_sec": 3.62,
+        "alerts": [
+          73
+        ],
+        "outside_crop": 0
+      },
+      "B": {
+        "steps": 80,
+        "raw": 65,
+        "raw_multi": 7,
+        "byte": 64,
+        "byte_multi": 0,
+        "byte_below_045": 2,
+        "live": 64,
+        "live50": 61,
+        "coast": 7,
+        "ids": {
+          "4": 64
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 238,
+        "moving": 5,
+        "spatial": 64,
+        "max_overlap": 100.0,
+        "max_sec": 3.62,
+        "alerts": [
+          73
+        ],
+        "outside_crop": 0
+      }
+    },
+    {
+      "key": "03.2",
+      "group": "inside",
+      "name": "Rửa xe",
+      "note": "Biển xanh đứng yên ở khoảng giữa vỉa hè.",
+      "box": [
+        813,
+        291,
+        868,
+        376
+      ],
+      "original": "Rửa xe",
+      "ref_pct": 100.0,
+      "ref_base": true,
+      "ref_spatial": true,
+      "A": {
+        "steps": 80,
+        "raw": 80,
+        "raw_multi": 0,
+        "byte": 80,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 80,
+        "live50": 80,
+        "coast": 0,
+        "ids": {
+          "1": 80
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 238,
+        "moving": 0,
+        "spatial": 80,
+        "max_overlap": 100.0,
+        "max_sec": 9.88,
+        "alerts": [
+          73
+        ],
+        "outside_crop": 0
+      },
+      "B": {
+        "steps": 80,
+        "raw": 80,
+        "raw_multi": 0,
+        "byte": 80,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 80,
+        "live50": 80,
+        "coast": 0,
+        "ids": {
+          "1": 80
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 238,
+        "moving": 0,
+        "spatial": 80,
+        "max_overlap": 100.0,
+        "max_sec": 9.88,
+        "alerts": [
+          73
+        ],
+        "outside_crop": 0
+      }
+    },
+    {
+      "key": "03.3",
+      "group": "inside",
+      "name": "Biển vàng",
+      "note": "Biển có chân ở phía sau biển Rửa xe.",
+      "box": [
+        782,
+        185,
+        822,
+        253
+      ],
+      "original": "Biển vàng",
+      "ref_pct": 100.0,
+      "ref_base": true,
+      "ref_spatial": true,
+      "A": {
+        "steps": 80,
+        "raw": 80,
+        "raw_multi": 3,
+        "byte": 80,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 80,
+        "live50": 80,
+        "coast": 0,
+        "ids": {
+          "2": 80
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 238,
+        "moving": 0,
+        "spatial": 80,
+        "max_overlap": 100.0,
+        "max_sec": 9.88,
+        "alerts": [
+          73
+        ],
+        "outside_crop": 0
+      },
+      "B": {
+        "steps": 80,
+        "raw": 80,
+        "raw_multi": 51,
+        "byte": 80,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 80,
+        "live50": 80,
+        "coast": 0,
+        "ids": {
+          "3": 80
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 238,
+        "moving": 0,
+        "spatial": 80,
+        "max_overlap": 100.0,
+        "max_sec": 9.88,
+        "alerts": [
+          73
+        ],
+        "outside_crop": 0
+      }
+    },
+    {
+      "key": "03.4",
+      "group": "inside",
+      "name": "Biển trắng xa",
+      "note": "Biển trắng nhỏ gần cây, phía sau biển vàng.",
+      "box": [
+        762,
+        108,
+        790,
+        151
+      ],
+      "original": "Biển trắng xa",
+      "ref_pct": 100.0,
+      "ref_base": true,
+      "ref_spatial": true,
+      "A": {
+        "steps": 80,
+        "raw": 80,
+        "raw_multi": 0,
+        "byte": 80,
+        "byte_multi": 0,
+        "byte_below_045": 32,
+        "live": 80,
+        "live50": 80,
+        "coast": 0,
+        "ids": {
+          "5": 80
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 238,
+        "moving": 0,
+        "spatial": 80,
+        "max_overlap": 100.0,
+        "max_sec": 9.88,
+        "alerts": [
+          73
+        ],
+        "outside_crop": 0
+      },
+      "B": {
+        "steps": 80,
+        "raw": 80,
+        "raw_multi": 1,
+        "byte": 80,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 80,
+        "live50": 80,
+        "coast": 0,
+        "ids": {
+          "2": 80
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 238,
+        "moving": 0,
+        "spatial": 80,
+        "max_overlap": 100.0,
+        "max_sec": 9.88,
+        "alerts": [
+          73
+        ],
+        "outside_crop": 0
+      }
+    },
+    {
+      "key": "04.1",
+      "group": "outside",
+      "name": "Giày dép",
+      "note": "Biển đặt sau lớp kính. Dù lấy cả khung đỡ, diện tích giao với ROI vẫn bằng 0.",
+      "box": [
+        942,
+        249,
+        996,
+        339
+      ],
+      "original": "Giày dép",
+      "ref_pct": 0.0,
+      "ref_base": false,
+      "ref_spatial": false,
+      "A": {
+        "steps": 80,
+        "raw": 0,
+        "raw_multi": 0,
+        "byte": 0,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 0,
+        "live50": 0,
+        "coast": 0,
+        "ids": {},
+        "switches": 0,
+        "first": null,
+        "last": null,
+        "moving": 0,
+        "spatial": 0,
+        "max_overlap": null,
+        "max_sec": 0,
+        "alerts": [],
+        "outside_crop": 0
+      },
+      "B": {
+        "steps": 80,
+        "raw": 80,
+        "raw_multi": 0,
+        "byte": 80,
+        "byte_multi": 0,
+        "byte_below_045": 33,
+        "live": 47,
+        "live50": 47,
+        "coast": 30,
+        "ids": {
+          "2": 47
+        },
+        "switches": 0,
+        "first": 10,
+        "last": 217,
+        "moving": 0,
+        "spatial": 0,
+        "max_overlap": 0.0,
+        "max_sec": 0.0,
+        "alerts": [],
+        "outside_crop": 0
+      }
+    },
+    {
+      "key": "04.2",
+      "group": "outside",
+      "name": "Thời trang",
+      "note": "Chân biển nằm trên bậc cửa cao hơn lối đi.",
+      "box": [
+        1127,
+        361,
+        1207,
+        495
+      ],
+      "original": "Thời trang",
+      "ref_pct": 0.0,
+      "ref_base": false,
+      "ref_spatial": false,
+      "A": {
+        "steps": 80,
+        "raw": 80,
+        "raw_multi": 0,
+        "byte": 80,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 80,
+        "live50": 80,
+        "coast": 0,
+        "ids": {
+          "1": 80
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 238,
+        "moving": 0,
+        "spatial": 0,
+        "max_overlap": 0.0,
+        "max_sec": 0.0,
+        "alerts": [],
+        "outside_crop": 0
+      },
+      "B": {
+        "steps": 80,
+        "raw": 80,
+        "raw_multi": 0,
+        "byte": 80,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 80,
+        "live50": 80,
+        "coast": 0,
+        "ids": {
+          "1": 80
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 238,
+        "moving": 0,
+        "spatial": 0,
+        "max_overlap": 0.0,
+        "max_sec": 0.0,
+        "alerts": [],
+        "outside_crop": 0
+      }
+    },
+    {
+      "key": "04.X1",
+      "group": "outside",
+      "name": "Biển bên kia đường",
+      "note": "Biển trắng ở hè đối diện, nằm ngoài cả hình chữ nhật cắt.",
+      "box": [
+        66,
+        108,
+        85,
+        154
+      ],
+      "ref_pct": 0.0,
+      "ref_base": false,
+      "ref_spatial": false,
+      "A": {
+        "steps": 80,
+        "raw": 32,
+        "raw_multi": 0,
+        "byte": 0,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 0,
+        "live50": 0,
+        "coast": 0,
+        "ids": {},
+        "switches": 0,
+        "first": null,
+        "last": null,
+        "moving": 0,
+        "spatial": 0,
+        "max_overlap": null,
+        "max_sec": 0,
+        "alerts": [],
+        "outside_crop": 0
+      },
+      "B": {
+        "steps": 80,
+        "raw": 0,
+        "raw_multi": 0,
+        "byte": 0,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 0,
+        "live50": 0,
+        "coast": 0,
+        "ids": {},
+        "switches": 0,
+        "first": null,
+        "last": null,
+        "moving": 0,
+        "spatial": 0,
+        "max_overlap": null,
+        "max_sec": 0,
+        "alerts": [],
+        "outside_crop": 80
+      }
+    },
+    {
+      "key": "05.1",
+      "group": "outside",
+      "name": "Cháo đêm",
+      "note": "Biển trên nền cửa hàng, sát ranh ROI. Dung sai điểm đáy và điều kiện diện tích là hai phép kiểm tra riêng.",
+      "box": [
+        1062,
+        396,
+        1105,
+        453
+      ],
+      "original": "Cháo đêm",
+      "ref_pct": 0.0,
+      "ref_base": true,
+      "ref_spatial": false,
+      "A": {
+        "steps": 80,
+        "raw": 0,
+        "raw_multi": 0,
+        "byte": 0,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 0,
+        "live50": 0,
+        "coast": 0,
+        "ids": {},
+        "switches": 0,
+        "first": null,
+        "last": null,
+        "moving": 0,
+        "spatial": 0,
+        "max_overlap": null,
+        "max_sec": 0,
+        "alerts": [],
+        "outside_crop": 0
+      },
+      "B": {
+        "steps": 80,
+        "raw": 54,
+        "raw_multi": 0,
+        "byte": 41,
+        "byte_multi": 0,
+        "byte_below_045": 37,
+        "live": 41,
+        "live50": 41,
+        "coast": 25,
+        "ids": {
+          "3": 41
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 190,
+        "moving": 0,
+        "spatial": 0,
+        "max_overlap": 0.0,
+        "max_sec": 0.0,
+        "alerts": [],
+        "outside_crop": 0
+      }
+    },
+    {
+      "key": "05.2",
+      "group": "inside",
+      "name": "Bún riêu",
+      "note": "Biển có chân đặt trên hè trước quán. Cắt ảnh làm giảm số lượt bám thật.",
+      "box": [
+        954,
+        513,
+        1025,
+        610
+      ],
+      "original": "Bún riêu",
+      "ref_pct": 100.0,
+      "ref_base": true,
+      "ref_spatial": true,
+      "A": {
+        "steps": 80,
+        "raw": 80,
+        "raw_multi": 20,
+        "byte": 80,
+        "byte_multi": 0,
+        "byte_below_045": 7,
+        "live": 80,
+        "live50": 80,
+        "coast": 0,
+        "ids": {
+          "1": 80
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 238,
+        "moving": 0,
+        "spatial": 80,
+        "max_overlap": 100.0,
+        "max_sec": 9.88,
+        "alerts": [
+          73
+        ],
+        "outside_crop": 0
+      },
+      "B": {
+        "steps": 80,
+        "raw": 73,
+        "raw_multi": 28,
+        "byte": 71,
+        "byte_multi": 19,
+        "byte_below_045": 9,
+        "live": 71,
+        "live50": 71,
+        "coast": 9,
+        "ids": {
+          "1": 71
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 238,
+        "moving": 0,
+        "spatial": 71,
+        "max_overlap": 100.0,
+        "max_sec": 8.5,
+        "alerts": [
+          73
+        ],
+        "outside_crop": 0
+      }
+    },
+    {
+      "key": "05.X1",
+      "group": "review",
+      "name": "Vật sáng dưới gốc cây",
+      "note": "Hình vật thể có bánh xe, thiếu thông tin để coi là biển quảng cáo. Tách khỏi các biển rõ.",
+      "box": [
+        835,
+        250,
+        858,
+        287
+      ],
+      "ref_pct": 100.0,
+      "ref_base": true,
+      "ref_spatial": true,
+      "A": {
+        "steps": 80,
+        "raw": 0,
+        "raw_multi": 0,
+        "byte": 0,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 0,
+        "live50": 0,
+        "coast": 0,
+        "ids": {},
+        "switches": 0,
+        "first": null,
+        "last": null,
+        "moving": 0,
+        "spatial": 0,
+        "max_overlap": null,
+        "max_sec": 0,
+        "alerts": [],
+        "outside_crop": 0
+      },
+      "B": {
+        "steps": 80,
+        "raw": 0,
+        "raw_multi": 0,
+        "byte": 0,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 0,
+        "live50": 0,
+        "coast": 0,
+        "ids": {},
+        "switches": 0,
+        "first": null,
+        "last": null,
+        "moving": 0,
+        "spatial": 0,
+        "max_overlap": null,
+        "max_sec": 0,
+        "alerts": [],
+        "outside_crop": 0
+      }
+    },
+    {
+      "key": "06.1",
+      "group": "inside",
+      "name": "Cà phê",
+      "note": "Chân bảng chữ A trên lối đi, có bóng cây.",
+      "box": [
+        159,
+        463,
+        273,
+        636
+      ],
+      "original": "Cà phê",
+      "ref_pct": 100.0,
+      "ref_base": true,
+      "ref_spatial": true,
+      "A": {
+        "steps": 80,
+        "raw": 80,
+        "raw_multi": 0,
+        "byte": 80,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 80,
+        "live50": 80,
+        "coast": 0,
+        "ids": {
+          "2": 80
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 238,
+        "moving": 0,
+        "spatial": 80,
+        "max_overlap": 100.0,
+        "max_sec": 9.88,
+        "alerts": [
+          73
+        ],
+        "outside_crop": 0
+      },
+      "B": {
+        "steps": 80,
+        "raw": 80,
+        "raw_multi": 0,
+        "byte": 80,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 80,
+        "live50": 80,
+        "coast": 0,
+        "ids": {
+          "2": 80
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 238,
+        "moving": 0,
+        "spatial": 80,
+        "max_overlap": 100.0,
+        "max_sec": 9.88,
+        "alerts": [
+          73
+        ],
+        "outside_crop": 0
+      }
+    },
+    {
+      "key": "06.2",
+      "group": "inside",
+      "name": "Nước mía",
+      "note": "Biển vàng đứng trên hè xa camera hơn.",
+      "box": [
+        362,
+        281,
+        417,
+        365
+      ],
+      "original": "Nước mía",
+      "ref_pct": 100.0,
+      "ref_base": true,
+      "ref_spatial": true,
+      "A": {
+        "steps": 80,
+        "raw": 80,
+        "raw_multi": 0,
+        "byte": 80,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 80,
+        "live50": 80,
+        "coast": 0,
+        "ids": {
+          "1": 80
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 238,
+        "moving": 0,
+        "spatial": 80,
+        "max_overlap": 100.0,
+        "max_sec": 9.88,
+        "alerts": [
+          73
+        ],
+        "outside_crop": 0
+      },
+      "B": {
+        "steps": 80,
+        "raw": 80,
+        "raw_multi": 0,
+        "byte": 80,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 80,
+        "live50": 80,
+        "coast": 0,
+        "ids": {
+          "1": 80
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 238,
+        "moving": 0,
+        "spatial": 80,
+        "max_overlap": 100.0,
+        "max_sec": 9.88,
+        "alerts": [
+          73
+        ],
+        "outside_crop": 0
+      }
+    },
+    {
+      "key": "07.1",
+      "group": "inside",
+      "name": "Ép kính",
+      "note": "Biển vàng đứng giữa lối đi, khung đỡ rõ. Hai ID xen kẽ khi xử lý toàn khung.",
+      "box": [
+        1301,
+        347,
+        1394,
+        500
+      ],
+      "original": "Ép kính",
+      "ref_pct": 100.0,
+      "ref_base": true,
+      "ref_spatial": true,
+      "A": {
+        "steps": 64,
+        "raw": 64,
+        "raw_multi": 45,
+        "byte": 63,
+        "byte_multi": 40,
+        "byte_below_045": 1,
+        "live": 63,
+        "live50": 63,
+        "coast": 1,
+        "ids": {
+          "5": 29,
+          "7": 34
+        },
+        "switches": 25,
+        "first": 1,
+        "last": 187,
+        "moving": 0,
+        "spatial": 63,
+        "max_overlap": 100.0,
+        "max_sec": 2.62,
+        "alerts": [],
+        "outside_crop": 0
+      },
+      "B": {
+        "steps": 64,
+        "raw": 64,
+        "raw_multi": 0,
+        "byte": 64,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 64,
+        "live50": 64,
+        "coast": 0,
+        "ids": {
+          "4": 64
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 190,
+        "moving": 0,
+        "spatial": 64,
+        "max_overlap": 100.0,
+        "max_sec": 7.88,
+        "alerts": [
+          73
+        ],
+        "outside_crop": 0
+      }
+    },
+    {
+      "key": "07.2",
+      "group": "inside",
+      "name": "Phụ kiện",
+      "note": "Biển xanh trên hè, tách biệt với giá hàng sát cửa.",
+      "box": [
+        1434,
+        600,
+        1565,
+        830
+      ],
+      "original": "Phụ kiện",
+      "ref_pct": 100.0,
+      "ref_base": true,
+      "ref_spatial": true,
+      "A": {
+        "steps": 64,
+        "raw": 64,
+        "raw_multi": 1,
+        "byte": 64,
+        "byte_multi": 0,
+        "byte_below_045": 3,
+        "live": 64,
+        "live50": 64,
+        "coast": 0,
+        "ids": {
+          "1": 64
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 190,
+        "moving": 0,
+        "spatial": 64,
+        "max_overlap": 100.0,
+        "max_sec": 7.88,
+        "alerts": [
+          73
+        ],
+        "outside_crop": 0
+      },
+      "B": {
+        "steps": 64,
+        "raw": 64,
+        "raw_multi": 2,
+        "byte": 64,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 64,
+        "live50": 64,
+        "coast": 0,
+        "ids": {
+          "1": 64
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 190,
+        "moving": 0,
+        "spatial": 64,
+        "max_overlap": 100.0,
+        "max_sec": 7.88,
+        "alerts": [
+          73
+        ],
+        "outside_crop": 0
+      }
+    },
+    {
+      "key": "07.3",
+      "group": "inside",
+      "name": "Cơm tấm",
+      "note": "Biển trắng gần cột điện, có hai chân đỡ.",
+      "box": [
+        1258,
+        192,
+        1335,
+        313
+      ],
+      "original": "Cơm tấm",
+      "ref_pct": 98.8,
+      "ref_base": true,
+      "ref_spatial": true,
+      "A": {
+        "steps": 64,
+        "raw": 64,
+        "raw_multi": 5,
+        "byte": 64,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 64,
+        "live50": 64,
+        "coast": 0,
+        "ids": {
+          "3": 64
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 190,
+        "moving": 0,
+        "spatial": 64,
+        "max_overlap": 98.3,
+        "max_sec": 7.88,
+        "alerts": [
+          73
+        ],
+        "outside_crop": 0
+      },
+      "B": {
+        "steps": 64,
+        "raw": 64,
+        "raw_multi": 0,
+        "byte": 64,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 64,
+        "live50": 64,
+        "coast": 0,
+        "ids": {
+          "2": 64
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 190,
+        "moving": 0,
+        "spatial": 64,
+        "max_overlap": 99.4,
+        "max_sec": 7.88,
+        "alerts": [
+          73
+        ],
+        "outside_crop": 0
+      }
+    },
+    {
+      "key": "07.4",
+      "group": "inside",
+      "name": "Đỏ phía xa",
+      "note": "Biển mũi tên đặt trên hè, sát dãy xe máy.",
+      "box": [
+        1155,
+        76,
+        1206,
+        164
+      ],
+      "original": "Đỏ phía xa",
+      "ref_pct": 100.0,
+      "ref_base": true,
+      "ref_spatial": true,
+      "A": {
+        "steps": 64,
+        "raw": 64,
+        "raw_multi": 0,
+        "byte": 64,
+        "byte_multi": 0,
+        "byte_below_045": 0,
+        "live": 64,
+        "live50": 64,
+        "coast": 0,
+        "ids": {
+          "2": 64
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 190,
+        "moving": 0,
+        "spatial": 64,
+        "max_overlap": 100.0,
+        "max_sec": 7.88,
+        "alerts": [
+          73
+        ],
+        "outside_crop": 0
+      },
+      "B": {
+        "steps": 64,
+        "raw": 64,
+        "raw_multi": 62,
+        "byte": 64,
+        "byte_multi": 61,
+        "byte_below_045": 0,
+        "live": 64,
+        "live50": 64,
+        "coast": 0,
+        "ids": {
+          "3": 64
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 190,
+        "moving": 0,
+        "spatial": 64,
+        "max_overlap": 100.0,
+        "max_sec": 7.88,
+        "alerts": [
+          73
+        ],
+        "outside_crop": 0
+      }
+    },
+    {
+      "key": "07.X1",
+      "group": "review",
+      "name": "Cụm bảng và giá treo",
+      "note": "Vùng quan sát gồm cả giá hàng và bảng dọc sát mép phải. Hộp thường ôm nhiều vật. Không dùng làm nhãn cho một biển.",
+      "box": [
+        1740,
+        665,
+        1920,
+        973
+      ],
+      "ref_pct": 14.0,
+      "ref_base": true,
+      "ref_spatial": false,
+      "A": {
+        "steps": 64,
+        "raw": 47,
+        "raw_multi": 0,
+        "byte": 40,
+        "byte_multi": 0,
+        "byte_below_045": 25,
+        "live": 40,
+        "live50": 40,
+        "coast": 24,
+        "ids": {
+          "4": 40
+        },
+        "switches": 0,
+        "first": 1,
+        "last": 181,
+        "moving": 0,
+        "spatial": 0,
+        "max_overlap": 15.6,
+        "max_sec": 0.0,
+        "alerts": [],
+        "outside_crop": 0
+      },
+      "B": {
+        "steps": 64,
+        "raw": 30,
+        "raw_multi": 7,
+        "byte": 17,
+        "byte_multi": 0,
+        "byte_below_045": 15,
+        "live": 17,
+        "live50": 17,
+        "coast": 0,
+        "ids": {
+          "11": 17
+        },
+        "switches": 0,
+        "first": 142,
+        "last": 190,
+        "moving": 0,
+        "spatial": 0,
+        "max_overlap": 19.4,
+        "max_sec": 0.0,
+        "alerts": [],
+        "outside_crop": 0
+      }
+    }
+  ],
+  "events": [
+    {
+      "scene": "01",
+      "mode": "A",
+      "ref": "01.4",
+      "frame": 73,
+      "time": 3.0,
+      "track": 3,
+      "bbox": [
+        804,
+        427,
+        890,
+        569
+      ],
+      "iou": 0.913,
+      "observed": 3.0,
+      "roi_pct": 100.0,
+      "confidence": 0.8964
+    },
+    {
+      "scene": "01",
+      "mode": "A",
+      "ref": "01.6",
+      "frame": 73,
+      "time": 3.0,
+      "track": 2,
+      "bbox": [
+        716,
+        160,
+        740,
+        199
+      ],
+      "iou": 0.7016,
+      "observed": 3.0,
+      "roi_pct": 100.0,
+      "confidence": 0.8891
+    },
+    {
+      "scene": "01",
+      "mode": "A",
+      "ref": "01.5",
+      "frame": 73,
+      "time": 3.0,
+      "track": 1,
+      "bbox": [
+        735,
+        211,
+        767,
+        261
+      ],
+      "iou": 0.7236,
+      "observed": 3.0,
+      "roi_pct": 100.0,
+      "confidence": 0.6988
+    },
+    {
+      "scene": "01",
+      "mode": "A",
+      "ref": "01.7",
+      "frame": 94,
+      "time": 3.875,
+      "track": 4,
+      "bbox": [
+        702,
+        126,
+        718,
+        156
+      ],
+      "iou": 0.7895,
+      "observed": 3.88,
+      "roi_pct": 100.0,
+      "confidence": 0.7937
+    },
+    {
+      "scene": "01",
+      "mode": "B",
+      "ref": "01.4",
+      "frame": 73,
+      "time": 3.0,
+      "track": 1,
+      "bbox": [
+        802,
+        426,
+        890,
+        572
+      ],
+      "iou": 0.9186,
+      "observed": 3.0,
+      "roi_pct": 100.0,
+      "confidence": 0.919
+    },
+    {
+      "scene": "01",
+      "mode": "B",
+      "ref": "01.6",
+      "frame": 73,
+      "time": 3.0,
+      "track": 2,
+      "bbox": [
+        715,
+        160,
+        739,
+        196
+      ],
+      "iou": 0.6477,
+      "observed": 3.0,
+      "roi_pct": 100.0,
+      "confidence": 0.917
+    },
+    {
+      "scene": "01",
+      "mode": "B",
+      "ref": "01.7",
+      "frame": 73,
+      "time": 3.0,
+      "track": 3,
+      "bbox": [
+        701,
+        128,
+        717,
+        156
+      ],
+      "iou": 0.7368,
+      "observed": 3.0,
+      "roi_pct": 100.0,
+      "confidence": 0.7555
+    },
+    {
+      "scene": "01",
+      "mode": "B",
+      "ref": "01.5",
+      "frame": 73,
+      "time": 3.0,
+      "track": 4,
+      "bbox": [
+        734,
+        213,
+        767,
+        271
+      ],
+      "iou": 0.8965,
+      "observed": 3.0,
+      "roi_pct": 100.0,
+      "confidence": 0.7208
+    },
+    {
+      "scene": "02",
+      "mode": "A",
+      "ref": "02.1",
+      "frame": 73,
+      "time": 3.0,
+      "track": 1,
+      "bbox": [
+        520,
+        204,
+        568,
+        278
+      ],
+      "iou": 0.9062,
+      "observed": 3.0,
+      "roi_pct": 100.0,
+      "confidence": 0.9096
+    },
+    {
+      "scene": "02",
+      "mode": "B",
+      "ref": "02.1",
+      "frame": 73,
+      "time": 3.0,
+      "track": 1,
+      "bbox": [
+        523,
+        204,
+        568,
+        274
+      ],
+      "iou": 0.9381,
+      "observed": 3.0,
+      "roi_pct": 100.0,
+      "confidence": 0.8774
+    },
+    {
+      "scene": "03",
+      "mode": "A",
+      "ref": "03.2",
+      "frame": 73,
+      "time": 3.0,
+      "track": 1,
+      "bbox": [
+        812,
+        291,
+        866,
+        376
+      ],
+      "iou": 0.9464,
+      "observed": 3.0,
+      "roi_pct": 100.0,
+      "confidence": 0.9243
+    },
+    {
+      "scene": "03",
+      "mode": "A",
+      "ref": "03.3",
+      "frame": 73,
+      "time": 3.0,
+      "track": 2,
+      "bbox": [
+        781,
+        184,
+        823,
+        253
+      ],
+      "iou": 0.9386,
+      "observed": 3.0,
+      "roi_pct": 100.0,
+      "confidence": 0.9048
+    },
+    {
+      "scene": "03",
+      "mode": "A",
+      "ref": "03.1",
+      "frame": 73,
+      "time": 3.0,
+      "track": 3,
+      "bbox": [
+        869,
+        477,
+        930,
+        569
+      ],
+      "iou": 0.5083,
+      "observed": 3.0,
+      "roi_pct": 100.0,
+      "confidence": 0.7371
+    },
+    {
+      "scene": "03",
+      "mode": "A",
+      "ref": "03.4",
+      "frame": 73,
+      "time": 3.0,
+      "track": 5,
+      "bbox": [
+        764,
+        108,
+        789,
+        148
+      ],
+      "iou": 0.8306,
+      "observed": 3.0,
+      "roi_pct": 100.0,
+      "confidence": 0.4276
+    },
+    {
+      "scene": "03",
+      "mode": "B",
+      "ref": "03.2",
+      "frame": 73,
+      "time": 3.0,
+      "track": 1,
+      "bbox": [
+        813,
+        292,
+        867,
+        373
+      ],
+      "iou": 0.9356,
+      "observed": 3.0,
+      "roi_pct": 100.0,
+      "confidence": 0.9048
+    },
+    {
+      "scene": "03",
+      "mode": "B",
+      "ref": "03.4",
+      "frame": 73,
+      "time": 3.0,
+      "track": 2,
+      "bbox": [
+        763,
+        107,
+        789,
+        152
+      ],
+      "iou": 0.8901,
+      "observed": 3.0,
+      "roi_pct": 100.0,
+      "confidence": 0.8989
+    },
+    {
+      "scene": "03",
+      "mode": "B",
+      "ref": "03.1",
+      "frame": 73,
+      "time": 3.0,
+      "track": 4,
+      "bbox": [
+        869,
+        478,
+        930,
+        575
+      ],
+      "iou": 0.536,
+      "observed": 3.0,
+      "roi_pct": 100.0,
+      "confidence": 0.8807
+    },
+    {
+      "scene": "03",
+      "mode": "B",
+      "ref": "03.3",
+      "frame": 73,
+      "time": 3.0,
+      "track": 3,
+      "bbox": [
+        783,
+        185,
+        822,
+        251
+      ],
+      "iou": 0.9463,
+      "observed": 3.0,
+      "roi_pct": 100.0,
+      "confidence": 0.8463
+    },
+    {
+      "scene": "05",
+      "mode": "A",
+      "ref": "05.2",
+      "frame": 73,
+      "time": 3.0,
+      "track": 1,
+      "bbox": [
+        957,
+        510,
+        1022,
+        605
+      ],
+      "iou": 0.8444,
+      "observed": 3.0,
+      "roi_pct": 100.0,
+      "confidence": 0.8099
+    },
+    {
+      "scene": "05",
+      "mode": "B",
+      "ref": "05.2",
+      "frame": 73,
+      "time": 3.0,
+      "track": 1,
+      "bbox": [
+        957,
+        514,
+        1022,
+        605
+      ],
+      "iou": 0.8589,
+      "observed": 3.0,
+      "roi_pct": 100.0,
+      "confidence": 0.5432
+    },
+    {
+      "scene": "06",
+      "mode": "A",
+      "ref": "06.2",
+      "frame": 73,
+      "time": 3.0,
+      "track": 1,
+      "bbox": [
+        362,
+        281,
+        415,
+        361
+      ],
+      "iou": 0.9177,
+      "observed": 3.0,
+      "roi_pct": 100.0,
+      "confidence": 0.8844
+    },
+    {
+      "scene": "06",
+      "mode": "A",
+      "ref": "06.1",
+      "frame": 73,
+      "time": 3.0,
+      "track": 2,
+      "bbox": [
+        165,
+        467,
+        269,
+        624
+      ],
+      "iou": 0.8279,
+      "observed": 3.0,
+      "roi_pct": 100.0,
+      "confidence": 0.8536
+    },
+    {
+      "scene": "06",
+      "mode": "B",
+      "ref": "06.1",
+      "frame": 73,
+      "time": 3.0,
+      "track": 2,
+      "bbox": [
+        165,
+        464,
+        267,
+        631
+      ],
+      "iou": 0.8637,
+      "observed": 3.0,
+      "roi_pct": 100.0,
+      "confidence": 0.9084
+    },
+    {
+      "scene": "06",
+      "mode": "B",
+      "ref": "06.2",
+      "frame": 73,
+      "time": 3.0,
+      "track": 1,
+      "bbox": [
+        360,
+        281,
+        415,
+        361
+      ],
+      "iou": 0.887,
+      "observed": 3.0,
+      "roi_pct": 100.0,
+      "confidence": 0.8966
+    },
+    {
+      "scene": "07",
+      "mode": "A",
+      "ref": "07.4",
+      "frame": 73,
+      "time": 3.0,
+      "track": 2,
+      "bbox": [
+        1156,
+        76,
+        1203,
+        139
+      ],
+      "iou": 0.6598,
+      "observed": 3.0,
+      "roi_pct": 100.0,
+      "confidence": 0.8489
+    },
+    {
+      "scene": "07",
+      "mode": "A",
+      "ref": "07.3",
+      "frame": 73,
+      "time": 3.0,
+      "track": 3,
+      "bbox": [
+        1259,
+        190,
+        1338,
+        304
+      ],
+      "iou": 0.8676,
+      "observed": 3.0,
+      "roi_pct": 97.7,
+      "confidence": 0.8209
+    },
+    {
+      "scene": "07",
+      "mode": "A",
+      "ref": "07.2",
+      "frame": 73,
+      "time": 3.0,
+      "track": 1,
+      "bbox": [
+        1437,
+        603,
+        1563,
+        818
+      ],
+      "iou": 0.8991,
+      "observed": 3.0,
+      "roi_pct": 100.0,
+      "confidence": 0.3397
+    },
+    {
+      "scene": "07",
+      "mode": "B",
+      "ref": "07.3",
+      "frame": 73,
+      "time": 3.0,
+      "track": 2,
+      "bbox": [
+        1261,
+        192,
+        1333,
+        310
+      ],
+      "iou": 0.9119,
+      "observed": 3.0,
+      "roi_pct": 99.1,
+      "confidence": 0.9105
+    },
+    {
+      "scene": "07",
+      "mode": "B",
+      "ref": "07.1",
+      "frame": 73,
+      "time": 3.0,
+      "track": 4,
+      "bbox": [
+        1301,
+        347,
+        1392,
+        495
+      ],
+      "iou": 0.9465,
+      "observed": 3.0,
+      "roi_pct": 100.0,
+      "confidence": 0.8898
+    },
+    {
+      "scene": "07",
+      "mode": "B",
+      "ref": "07.4",
+      "frame": 73,
+      "time": 3.0,
+      "track": 3,
+      "bbox": [
+        1156,
+        75,
+        1203,
+        159
+      ],
+      "iou": 0.8602,
+      "observed": 3.0,
+      "roi_pct": 100.0,
+      "confidence": 0.8666
+    },
+    {
+      "scene": "07",
+      "mode": "B",
+      "ref": "07.2",
+      "frame": 73,
+      "time": 3.0,
+      "track": 1,
+      "bbox": [
+        1439,
+        603,
+        1560,
+        811
+      ],
+      "iou": 0.8353,
+      "observed": 3.0,
+      "roi_pct": 100.0,
+      "confidence": 0.8365
+    }
+  ],
+  "unmatched_live": [
+    {
+      "scene": "01",
+      "mode": "A",
+      "track": 27,
+      "steps": 1,
+      "first": 226,
+      "last": 226,
+      "first_box": [
+        0,
+        193,
+        13,
+        243
+      ],
+      "alerts": 0
+    },
+    {
+      "scene": "03",
+      "mode": "A",
+      "track": 4,
+      "steps": 2,
+      "first": 1,
+      "last": 4,
+      "first_box": [
+        650,
+        500,
+        760,
+        614
+      ],
+      "alerts": 0
+    },
+    {
+      "scene": "03",
+      "mode": "A",
+      "track": 12,
+      "steps": 4,
+      "first": 109,
+      "last": 118,
+      "first_box": [
+        868,
+        477,
+        936,
+        502
+      ],
+      "alerts": 0
+    },
+    {
+      "scene": "03",
+      "mode": "B",
+      "track": 11,
+      "steps": 9,
+      "first": 100,
+      "last": 124,
+      "first_box": [
+        669,
+        456,
+        982,
+        720
+      ],
+      "alerts": 0
+    },
+    {
+      "scene": "03",
+      "mode": "B",
+      "track": 12,
+      "steps": 1,
+      "first": 118,
+      "last": 118,
+      "first_box": [
+        887,
+        477,
+        917,
+        505
+      ],
+      "alerts": 0
+    },
+    {
+      "scene": "03",
+      "mode": "B",
+      "track": 13,
+      "steps": 2,
+      "first": 145,
+      "last": 148,
+      "first_box": [
+        992,
+        495,
+        1271,
+        720
+      ],
+      "alerts": 0
+    },
+    {
+      "scene": "07",
+      "mode": "A",
+      "track": 8,
+      "steps": 19,
+      "first": 58,
+      "last": 121,
+      "first_box": [
+        929,
+        240,
+        991,
+        336
+      ],
+      "alerts": 0
+    }
+  ],
+  "probes": {
+    "01_B": {
+      "baseline": {
+        "changes": 0,
+        "all_count": 4,
+        "target_alerts": []
+      },
+      "change": "foot",
+      "simulation": {
+        "changes": 52,
+        "all_count": 5,
+        "target_alerts": [
+          {
+            "frame": 157,
+            "t": 6.5,
+            "id": 14,
+            "box": [
+              914,
+              281,
+              949,
+              343
+            ]
+          }
+        ]
+      },
+      "bottom_test": [
+        {
+          "y2": 323,
+          "overlap": 17.3
+        },
+        {
+          "y2": 335,
+          "overlap": 29.3
+        },
+        {
+          "y2": 336,
+          "overlap": 30.3
+        },
+        {
+          "y2": 343,
+          "overlap": 37.6
+        }
+      ]
+    },
+    "07_A": {
+      "baseline": {
+        "changes": 0,
+        "all_count": 3,
+        "target_alerts": []
+      },
+      "change": "id",
+      "simulation": {
+        "changes": 34,
+        "all_count": 4,
+        "target_alerts": [
+          {
+            "frame": 79,
+            "t": 3.25,
+            "id": 5,
+            "box": [
+              1302,
+              347,
+              1388,
+              479
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,135 @@
+<!doctype html><html lang="vi"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>39 biển nhỏ bị bỏ sót · Mục 13.10</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f7;color:#163444;font:16px/1.45 system-ui,sans-serif}
+main,.head{max-width:1156px;margin:auto;padding:18px 24px}header{background:#102e3b;color:white}
+.head,.tools,.row,nav,.panel h3{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(21px,3vw,28px);margin:3px 0 0;letter-spacing:-.6px}small{color:#85e4cd;font-weight:700;letter-spacing:1.5px}
+header b{font-size:15px;color:#c6e2ee}button,select{font:inherit;background:white;border:1px solid #bdccd3;border-radius:7px;padding:8px 13px;color:inherit;cursor:pointer;max-width:100%}
+nav{justify-content:flex-start;gap:8px}button[aria-pressed=true]{background:#096558;color:white;border-color:#096558}
+button:hover,select:hover{border-color:#096558}button:disabled{opacity:.45;cursor:default}
+.tools{margin:18px 0 10px}#counter{min-width:63px;text-align:center;font-variant-numeric:tabular-nums}
+h2{margin:0;font-size:21px}.info{color:#486170;overflow-wrap:anywhere;font-size:14px}
+#note{margin:12px 0;background:#e0eeef;padding:10px 15px;border-left:4px solid #158272}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.panel{background:white;border-radius:10px;border:1px solid #d7e1e5;overflow:hidden}
+.panel h3,.numbers{padding:11px 15px;margin:0;font-size:16px}.panel h3 span{font-size:14px;color:#9d470b}
+.panel h3 .hit{color:#007058}.numbers{font-variant-numeric:tabular-nums;font-size:15px}
+canvas{display:block;width:100%;aspect-ratio:8/5;background:#15232d}
+aside{display:flex;gap:12px 22px;flex-wrap:wrap;background:#173342;color:white;font-size:14px;padding:11px 15px;border-radius:7px;margin:12px 0}
+i{display:inline-block;border-top:3px dashed #ffe548;width:22px;vertical-align:middle;margin-right:7px}
+aside span:nth-child(2) i{border-top:3px solid #40f9d1}aside span:last-child i{border-top:3px solid #ff945b}
+p{margin:9px 0}label{cursor:pointer}input{accent-color:#096558}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.head,main{padding:14px}nav{display:grid;grid-template-columns:1fr 1fr}button,select{padding:8px;font-size:14px}.row{gap:6px}}
+
+select{min-width:100px}
+.panel h3 select{font-size:16px;font-weight:640;padding:5px 8px}
+#note{margin:8px 0 15px}nav button{font-size:14px}#file{font-size:13px}
+#result{font-size:15px;color:#0a665c;font-weight:600}
+.numbers{min-height:46px}
+@media(max-width:720px){nav button:first-child{grid-column:span 2}.panel h3 select{font-size:14px}}
+</style>
+<header><div class="head"><div><small>DATN20224083　/　MỤC 13.10</small><h1>39 biển nhỏ bị bỏ sót</h1></div>
+<b>ONNX　·　v13_7 valid　·　Trước ByteTrack</b></div></header>
+<main>
+<nav aria-label="Lọc theo nguyên nhân"></nav>
+<div class="tools"><div class="row">
+<select id="code" aria-label="Mã biển"></select>
+<label><input type="checkbox" id="wide"> Toàn ảnh</label>
+<label><input type="checkbox" id="hide"> Ẩn khung</label>
+</div><div class="row"><button id="back">← Trước</button><strong id="counter"></strong><button id="next">Tiếp →</button></div></div>
+<div class="row"><h2 id="title"></h2><span id="result"></span></div>
+<div id="file" class="info"></div><p id="note"></p>
+<div class="grid">
+<section class="panel"><h3><select aria-label="Phương án trái"></select><span></span></h3><canvas width="1120" height="700" aria-label="Hộp bên trái"></canvas><div class="numbers"></div></section>
+<section class="panel"><h3><select aria-label="Phương án phải"></select><span></span></h3><canvas width="1120" height="700" aria-label="Hộp bên phải"></canvas><div class="numbers"></div></section>
+</div>
+<aside><span><i></i>Nhãn v13_7</span><span><i></i>Ghép đúng</span><span><i></i>Ứng viên chưa đạt</span></aside>
+<div class="info">
+<p>Các ô đều hiển thị ảnh gốc. Chọn phương án ở từng ô để thay hộp dự đoán. Mỗi mã là một dòng nhãn bị sót ở cả 640 và 960 px. Dùng phím ← và → để chuyển mẫu.</p>
+<p>Điểm tối thiểu 0,22 và IoU tối thiểu 0,50. Nếu trượt, ưu tiên ứng viên đủ IoU có điểm cao nhất, sau đó mới xét hộp giao nhiều nhất. Sàn thu thập 0,001. Phân nhóm theo hai cỡ gốc.</p>
+</div></main>
+<script>
+const data=/*DATA*/null
+const $=s=>document.querySelector(s)
+const groups={all:'Tất cả',very_weak:'Điểm dưới 0,08',weak:'Từ 0,08 đến dưới 0,22',low_iou:'IoU dưới 0,50',no_overlap:'Không giao'}
+const modes={base960:'960 px gốc',base640:'640 px gốc',large1280:'1280 px',sharp960:'960 px làm nét',tiles640:'Hai phần × 640 px'}
+const panels=[...document.querySelectorAll('.panel')]
+let list=[],pos=0,rev=0
+const fmt=(x,n=3)=>x.toFixed(n).replace('.',',')
+function draw(canvas,img,gt,r){
+ const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height
+ const [x,y,u,v]=gt,iw=img.naturalWidth,ih=img.naturalHeight
+ const scale=$('#wide').checked?Math.min(w/iw,h/ih):Math.min(w/Math.max(110,(u-x)*2.7),h/Math.max(90,(v-y)*1.85))
+ const left=$('#wide').checked?(w-iw*scale)/2:w/2-(u+x)*scale/2
+ const top=$('#wide').checked?(h-ih*scale)/2:h/2-(v+y)*scale/2
+ ctx.fillStyle='#172632';ctx.fillRect(0,0,w,h);ctx.drawImage(img,left,top,iw*scale,ih*scale)
+ function rect([a,b,c,d],color,dashed){
+  ctx.setLineDash(dashed?[16,10]:[]);ctx.strokeStyle=color;ctx.lineWidth=4
+  ctx.strokeRect(left+a*scale,top+b*scale,(c-a)*scale,(d-b)*scale)
+ }
+ if(!$('#hide').checked){
+  if(r.box)rect(r.box,r.hit?'#40f9d1':'#ff945b',false)
+  rect(gt,'#ffe548',true)
+ }
+}
+
+function show(){
+ const rec=list[pos],ticket=++rev,gt=rec.details.base960.gt
+ $('#counter').textContent=(pos+1)+' / '+list.length
+ $('#back').disabled=pos===0
+ $('#next').disabled=pos===list.length-1
+ $('#code').selectedIndex=pos
+ $('#title').textContent=rec.ref+'　·　'+groups[rec.reason]
+ $('#file').textContent=rec.image+'　·　Dòng '+rec.line+'　·　'+fmt(rec.width_px,0)+' × '+fmt(rec.height_px,0)+' px'
+ $('#note').textContent=rec.observation
+ const found=Object.keys(modes).filter(k=>rec.details[k].hit).map(k=>modes[k])
+ $('#result').textContent=found.length?'Tìm lại bằng '+found.join(' và '):'Chưa tìm lại ở ngưỡng 0,22'
+ document.body.dataset.ready=''
+ const img=new Image()
+ img.onload=()=>{
+  if(ticket!==rev)return
+  for(const panel of panels){
+   const r=rec.details[panel.querySelector('select').value],s=panel.querySelector('span')
+   s.textContent=r.hit?'Ghép đúng':!r.box?'Không giao':r.iou<0.50?'Lệch hộp':'Điểm thấp'
+   s.className=r.hit?'hit':''
+   draw(panel.querySelector('canvas'),img,gt,r)
+   panel.querySelector('.numbers').textContent=r.box?
+    'Điểm '+fmt(r.conf,4)+'　·　IoU '+fmt(r.iou)+(r.iou>=0.5?'　·　Lệch đáy '+fmt(r.box[3]-gt[3],1)+' px':''):
+    'Không có hộp giao nhãn từ sàn 0,001'
+  }
+  document.body.dataset.ready=rec.ref
+ }
+ img.src='data:image/jpeg;base64,'+data.images[rec.image]
+}
+function choose(k){
+ list=data.cases.filter(r=>k==='all'||r.reason===k)
+ pos=0
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===k)))
+ $('#code').replaceChildren(...list.map(r=>new Option('Mã '+r.ref,r.ref)))
+ show()
+}
+for(const [k,label] of Object.entries(groups)){
+ const b=document.createElement('button')
+ const count=data.cases.filter(r=>k==='all'||r.reason===k).length
+ b.disabled=!count;b.dataset.key=k;b.textContent=label+' · '+count
+ b.onclick=()=>choose(k);$('nav').append(b)
+}
+panels.forEach((p,j)=>{
+ const s=p.querySelector('select')
+ s.replaceChildren(...Object.entries(modes).map(([k,v])=>new Option(v,k)))
+ s.value=j?'tiles640':'base960'
+ s.onchange=show
+})
+$('#code').onchange=e=>{pos=e.target.selectedIndex;show()}
+$('#back').onclick=()=>{pos--;show()}
+$('#next').onclick=()=>{pos++;show()}
+$('#wide').onchange=$('#hide').onchange=show
+document.onkeydown=e=>{
+ if(e.target.tagName==='SELECT')return
+ if(e.key==='ArrowLeft')$('#back').click()
+ if(e.key==='ArrowRight')$('#next').click()
+}
+choose('all')
+</script></html>

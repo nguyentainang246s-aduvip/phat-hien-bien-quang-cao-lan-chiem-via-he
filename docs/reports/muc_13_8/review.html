@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đối chiếu biển nhỏ và chân biển · 13.8</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f7;color:#163444;font:16px/1.45 system-ui,sans-serif}
+main,.head{max-width:1156px;margin:auto;padding:18px 24px}header{background:#102e3b;color:white}
+.head,.tools,.row,nav,.panel h3{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(21px,3vw,28px);margin:3px 0 0;letter-spacing:-.6px}small{color:#85e4cd;font-weight:700;letter-spacing:1.5px}
+header b{font-size:15px;color:#c6e2ee}button,select{font:inherit;background:white;border:1px solid #bdccd3;border-radius:7px;padding:8px 13px;color:inherit;cursor:pointer;max-width:100%}
+nav{justify-content:flex-start;gap:8px}button[aria-pressed=true]{background:#096558;color:white;border-color:#096558}
+button:hover,select:hover{border-color:#096558}button:disabled{opacity:.45;cursor:default}
+.tools{margin:18px 0 10px}#counter{min-width:63px;text-align:center;font-variant-numeric:tabular-nums}
+h2{margin:0;font-size:21px}.info{color:#486170;overflow-wrap:anywhere;font-size:14px}
+#note{margin:12px 0;background:#e0eeef;padding:10px 15px;border-left:4px solid #158272}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.panel{background:white;border-radius:10px;border:1px solid #d7e1e5;overflow:hidden}
+.panel h3,.numbers{padding:11px 15px;margin:0;font-size:16px}.panel h3 span{font-size:14px;color:#9d470b}
+.panel h3 .hit{color:#007058}.numbers{font-variant-numeric:tabular-nums;font-size:15px}
+canvas{display:block;width:100%;aspect-ratio:8/5;background:#15232d}
+aside{display:flex;gap:12px 22px;flex-wrap:wrap;background:#173342;color:white;font-size:14px;padding:11px 15px;border-radius:7px;margin:12px 0}
+i{display:inline-block;border-top:3px dashed #ffe548;width:22px;vertical-align:middle;margin-right:7px}
+aside span:nth-child(2) i{border-top:3px solid #40f9d1}aside span:last-child i{border-top:3px solid #ff945b}
+p{margin:9px 0}label{cursor:pointer}input{accent-color:#096558}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.head,main{padding:14px}nav{display:grid;grid-template-columns:1fr 1fr}button,select{padding:8px;font-size:14px}.row{gap:6px}}
+</style>
+<header><div class="head"><div><small>DATN20224083　/　MỤC 13.8</small><h1>Đối chiếu biển nhỏ và chân biển</h1></div><b>best.pt　·　v13_7 valid　·　CPU</b></div></header>
+<main>
+<nav aria-label="Nhóm kiểm tra"></nav>
+<div class="tools"><div class="row"><select aria-label="Chọn mã"></select><label><input id="wide" type="checkbox"> Toàn ảnh</label><label><input id="hide" type="checkbox"> Ẩn khung</label></div>
+<div class="row"><button id="back">← Trước</button><strong id="counter"></strong><button id="next">Tiếp →</button></div></div>
+<h2 id="title"></h2><div id="file" class="info"></div><p id="note"></p>
+<div class="grid">
+<div class="panel"><h3>640 px <span></span></h3><canvas width="1120" height="700" aria-label="Ảnh và hộp tại 640 px"></canvas><div class="numbers"></div></div>
+<div class="panel"><h3>960 px <span></span></h3><canvas width="1120" height="700" aria-label="Ảnh và hộp tại 960 px"></canvas><div class="numbers"></div></div>
+</div>
+<aside><span><i></i>Nhãn gốc v13_7</span><span><i></i>Hộp ghép đúng</span><span><i></i>Ứng viên chưa đạt</span></aside>
+<div class="info"><p>Ghép một–một khi điểm tin cậy ≥ 0,22 và IoU ≥ 0,50. Khi trượt, màu cam chỉ hộp có IoU lớn nhất với nhãn, kể cả dưới ngưỡng. Không vẽ ứng viên nếu không có giao.</p>
+<p>Đáy âm nghĩa là hộp kết thúc phía trên đáy nhãn. Sai số tính ở ảnh gốc. Dùng phím ← và → để chuyển mẫu. Mỗi mã ứng với một dòng nhãn, có thể cùng cảnh với mã khác.</p></div>
+</main>
+<script>
+const data=/*DATA*/null
+const $=s=>document.querySelector(s)
+const tabs={edited:'Chân biển đã sửa',miss:'Sót cả hai',gain:'Chỉ thấy ở 960',lost:'Chỉ thấy ở 640'}
+const notes={
+ edited:'So đáy khung dự đoán với phần chân đã gán nhãn. Điểm tin cậy cao vẫn có thể đi kèm đáy bị hụt.',
+ gain:'Tăng lên 960 px giúp ghép đúng biển nhỏ này.',
+ lost:'Biển nhỏ này được ghép ở 640 px và bị bỏ sót ở 960 px.',
+ low_conf:'Có ứng viên đạt IoU 0,50 ở ít nhất một kích thước. Tất cả ứng viên đủ IoU đều có điểm dưới 0,22.',
+ low_iou:'Có hộp giao với nhãn nhưng IoU cao nhất ở cả hai kích thước đều dưới 0,50.',
+ no_overlap:'Không hộp nào trong hai lượt đánh giá giao với nhãn ở ngưỡng thu thập 0,001.',
+ assignment:'Có ứng viên đủ điểm và IoU nhưng đã được ghép với một nhãn khác.'
+}
+let list=[],pos=0,group='',rev=0
+const fmt=(v,d=3)=>v.toFixed(d).replace('.',',')
+function draw(canvas,img,gt,r){
+ const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height
+ const [x,y,u,v]=gt,iw=img.naturalWidth,ih=img.naturalHeight
+ const scale=$('#wide').checked?Math.min(w/iw,h/ih):Math.min(w/Math.max(110,(u-x)*2.7),h/Math.max(90,(v-y)*1.85))
+ const left=$('#wide').checked?(w-iw*scale)/2:w/2-(u+x)*scale/2
+ const top=$('#wide').checked?(h-ih*scale)/2:h/2-(v+y)*scale/2
+ ctx.fillStyle='#172632';ctx.fillRect(0,0,w,h);ctx.drawImage(img,left,top,iw*scale,ih*scale)
+ function rect([a,b,c,d],color,dashed){
+  ctx.setLineDash(dashed?[16,10]:[]);ctx.strokeStyle=color;ctx.lineWidth=4
+  ctx.strokeRect(left+a*scale,top+b*scale,(c-a)*scale,(d-b)*scale)
+ }
+ if(!$('#hide').checked){
+  if(r.box)rect(r.box,r.hit?'#40f9d1':'#ff945b',false)
+  rect(gt,'#ffe548',true)
+ }
+}
+function show(){
+ const rec=list[pos],ticket=++rev
+ $('#counter').textContent=(pos+1)+' / '+list.length
+ $('#back').disabled=pos===0;$('#next').disabled=pos===list.length-1
+ $('select').selectedIndex=pos;$('#title').textContent=rec.ref+'　·　'+tabs[group]
+ $('#file').textContent=rec.name+'　·　Dòng '+rec.line
+ $('#note').textContent=notes[rec.reason||group]
+ const img=new Image()
+ img.onload=()=>{
+  if(ticket!==rev)return
+  document.querySelectorAll('.panel').forEach((p,j)=>{
+   const r=rec.items[j],s=p.querySelector('span')
+   s.className=r.hit?'hit':'';s.textContent=r.hit?'Ghép đúng':r.box?'Chưa đạt':'Không giao'
+   draw(p.querySelector('canvas'),img,rec.gt,r)
+   p.querySelector('.numbers').textContent=r.box?'Điểm '+fmt(r.conf)+'　·　IoU '+fmt(r.iou)+(r.hit?'　·　Đáy '+fmt(r.dy,1)+' px ('+fmt(r.pct,1)+'%)':''):'Không có hộp giao với nhãn'
+  })
+  document.body.dataset.ready=rec.ref
+ }
+ document.body.dataset.ready=''
+ img.src='data:image/jpeg;base64,'+data.photos[rec.name]
+}
+function choose(k){
+ group=k;pos=0;list=data.groups[k]
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.key===k)))
+ $('select').replaceChildren(...list.map(r=>new Option('Mã '+r.ref,r.ref)))
+ show()
+}
+for(const [key,label] of Object.entries(tabs)){
+ const b=document.createElement('button')
+ b.textContent=label+' · '+data.groups[key].length;b.dataset.key=key;b.disabled=!data.groups[key].length
+ b.onclick=()=>choose(key);$('nav').append(b)
+}
+$('select').onchange=e=>{pos=e.target.selectedIndex;show()}
+$('#back').onclick=()=>{pos--;show()};$('#next').onclick=()=>{pos++;show()}
+$('#wide').onchange=$('#hide').onchange=show
+document.onkeydown=e=>{
+ if(e.target.tagName==='SELECT')return
+ if(e.key==='ArrowLeft')$('#back').click()
+ if(e.key==='ArrowRight')$('#next').click()
+}
+choose('edited')
+</script></html>

@@ -1,0 +1,550 @@
+{
+  "monitor": {
+    "offset_frames": 0,
+    "gap_73_109": 1.5000000000000004,
+    "gap_121_157": 1.5,
+    "confirmed": 3,
+    "alerts": [
+      73
+    ],
+    "points": [
+      {
+        "frame": 1,
+        "ts": 0.041666666666666664,
+        "raw_conf": [
+          0.5418,
+          0.3162
+        ],
+        "byte": 2,
+        "coast": false,
+        "track": 1,
+        "observed": 0.0,
+        "state": "SUSPECTED",
+        "alert": false
+      },
+      {
+        "frame": 13,
+        "ts": 0.5416666666666666,
+        "raw_conf": [
+          0.8806
+        ],
+        "byte": 1,
+        "coast": false,
+        "track": 1,
+        "observed": 0.5,
+        "state": "SUSPECTED",
+        "alert": false
+      },
+      {
+        "frame": 25,
+        "ts": 1.0416666666666667,
+        "raw_conf": [
+          0.8833
+        ],
+        "byte": 1,
+        "coast": false,
+        "track": 1,
+        "observed": 1.0,
+        "state": "SUSPECTED",
+        "alert": false
+      },
+      {
+        "frame": 37,
+        "ts": 1.5416666666666667,
+        "raw_conf": [
+          0.6053,
+          0.4229
+        ],
+        "byte": 1,
+        "coast": false,
+        "track": 1,
+        "observed": 1.5,
+        "state": "SUSPECTED",
+        "alert": false
+      },
+      {
+        "frame": 49,
+        "ts": 2.0416666666666665,
+        "raw_conf": [
+          0.8178,
+          0.0851
+        ],
+        "byte": 1,
+        "coast": false,
+        "track": 1,
+        "observed": 2.0,
+        "state": "SUSPECTED",
+        "alert": false
+      },
+      {
+        "frame": 61,
+        "ts": 2.5416666666666665,
+        "raw_conf": [
+          0.6969,
+          0.1392
+        ],
+        "byte": 1,
+        "coast": false,
+        "track": 1,
+        "observed": 2.5,
+        "state": "SUSPECTED",
+        "alert": false
+      },
+      {
+        "frame": 73,
+        "ts": 3.0416666666666665,
+        "raw_conf": [
+          0.5432,
+          0.1522
+        ],
+        "byte": 1,
+        "coast": false,
+        "track": 1,
+        "observed": 3.0,
+        "state": "CONFIRMED",
+        "alert": true
+      },
+      {
+        "frame": 85,
+        "ts": 3.5416666666666665,
+        "raw_conf": [],
+        "byte": 0,
+        "coast": true,
+        "track": 1,
+        "observed": 3.0,
+        "state": "CONFIRMED",
+        "alert": false
+      },
+      {
+        "frame": 97,
+        "ts": 4.041666666666667,
+        "raw_conf": [
+          0.1655
+        ],
+        "byte": 0,
+        "coast": true,
+        "track": 1,
+        "observed": 3.0,
+        "state": "CONFIRMED",
+        "alert": false
+      },
+      {
+        "frame": 109,
+        "ts": 4.541666666666667,
+        "raw_conf": [
+          0.6823
+        ],
+        "byte": 1,
+        "coast": false,
+        "track": 1,
+        "observed": 0.0,
+        "state": "SUSPECTED",
+        "alert": false
+      },
+      {
+        "frame": 121,
+        "ts": 5.041666666666667,
+        "raw_conf": [
+          0.4185
+        ],
+        "byte": 1,
+        "coast": false,
+        "track": 1,
+        "observed": 0.5,
+        "state": "SUSPECTED",
+        "alert": false
+      },
+      {
+        "frame": 133,
+        "ts": 5.541666666666667,
+        "raw_conf": [],
+        "byte": 0,
+        "coast": true,
+        "track": 1,
+        "observed": 0.5,
+        "state": "SUSPECTED",
+        "alert": false
+      },
+      {
+        "frame": 145,
+        "ts": 6.041666666666667,
+        "raw_conf": [
+          0.1807
+        ],
+        "byte": 0,
+        "coast": true,
+        "track": 1,
+        "observed": 0.5,
+        "state": "SUSPECTED",
+        "alert": false
+      },
+      {
+        "frame": 157,
+        "ts": 6.541666666666667,
+        "raw_conf": [
+          0.9168
+        ],
+        "byte": 1,
+        "coast": false,
+        "track": 1,
+        "observed": 0.5,
+        "state": "SUSPECTED",
+        "alert": false
+      },
+      {
+        "frame": 169,
+        "ts": 7.041666666666667,
+        "raw_conf": [
+          0.909
+        ],
+        "byte": 1,
+        "coast": false,
+        "track": 1,
+        "observed": 1.0,
+        "state": "SUSPECTED",
+        "alert": false
+      },
+      {
+        "frame": 181,
+        "ts": 7.541666666666667,
+        "raw_conf": [
+          0.9046
+        ],
+        "byte": 1,
+        "coast": false,
+        "track": 1,
+        "observed": 1.5,
+        "state": "SUSPECTED",
+        "alert": false
+      },
+      {
+        "frame": 193,
+        "ts": 8.041666666666666,
+        "raw_conf": [
+          0.9087
+        ],
+        "byte": 1,
+        "coast": false,
+        "track": 1,
+        "observed": 2.0,
+        "state": "SUSPECTED",
+        "alert": false
+      },
+      {
+        "frame": 205,
+        "ts": 8.541666666666666,
+        "raw_conf": [
+          0.91
+        ],
+        "byte": 1,
+        "coast": false,
+        "track": 1,
+        "observed": 2.5,
+        "state": "SUSPECTED",
+        "alert": false
+      },
+      {
+        "frame": 217,
+        "ts": 9.041666666666666,
+        "raw_conf": [
+          0.8146,
+          0.2228
+        ],
+        "byte": 1,
+        "coast": false,
+        "track": 1,
+        "observed": 3.0,
+        "state": "CONFIRMED",
+        "alert": false
+      },
+      {
+        "frame": 229,
+        "ts": 9.541666666666666,
+        "raw_conf": [
+          0.5498,
+          0.5348
+        ],
+        "byte": 2,
+        "coast": false,
+        "track": 1,
+        "observed": 3.5,
+        "state": "CONFIRMED",
+        "alert": false
+      }
+    ]
+  },
+  "shifted": {
+    "offset_frames": 1,
+    "gap_73_109": 1.5,
+    "gap_121_157": 1.5,
+    "confirmed": 3,
+    "alerts": [
+      73
+    ],
+    "points": [
+      {
+        "frame": 1,
+        "ts": 0.0,
+        "raw_conf": [
+          0.5418,
+          0.3162
+        ],
+        "byte": 2,
+        "coast": false,
+        "track": 1,
+        "observed": 0.0,
+        "state": "SUSPECTED",
+        "alert": false
+      },
+      {
+        "frame": 13,
+        "ts": 0.5,
+        "raw_conf": [
+          0.8806
+        ],
+        "byte": 1,
+        "coast": false,
+        "track": 1,
+        "observed": 0.5,
+        "state": "SUSPECTED",
+        "alert": false
+      },
+      {
+        "frame": 25,
+        "ts": 1.0,
+        "raw_conf": [
+          0.8833
+        ],
+        "byte": 1,
+        "coast": false,
+        "track": 1,
+        "observed": 1.0,
+        "state": "SUSPECTED",
+        "alert": false
+      },
+      {
+        "frame": 37,
+        "ts": 1.5,
+        "raw_conf": [
+          0.6053,
+          0.4229
+        ],
+        "byte": 1,
+        "coast": false,
+        "track": 1,
+        "observed": 1.5,
+        "state": "SUSPECTED",
+        "alert": false
+      },
+      {
+        "frame": 49,
+        "ts": 2.0,
+        "raw_conf": [
+          0.8178,
+          0.0851
+        ],
+        "byte": 1,
+        "coast": false,
+        "track": 1,
+        "observed": 2.0,
+        "state": "SUSPECTED",
+        "alert": false
+      },
+      {
+        "frame": 61,
+        "ts": 2.5,
+        "raw_conf": [
+          0.6969,
+          0.1392
+        ],
+        "byte": 1,
+        "coast": false,
+        "track": 1,
+        "observed": 2.5,
+        "state": "SUSPECTED",
+        "alert": false
+      },
+      {
+        "frame": 73,
+        "ts": 3.0,
+        "raw_conf": [
+          0.5432,
+          0.1522
+        ],
+        "byte": 1,
+        "coast": false,
+        "track": 1,
+        "observed": 3.0,
+        "state": "CONFIRMED",
+        "alert": true
+      },
+      {
+        "frame": 85,
+        "ts": 3.5,
+        "raw_conf": [],
+        "byte": 0,
+        "coast": true,
+        "track": 1,
+        "observed": 3.0,
+        "state": "CONFIRMED",
+        "alert": false
+      },
+      {
+        "frame": 97,
+        "ts": 4.0,
+        "raw_conf": [
+          0.1655
+        ],
+        "byte": 0,
+        "coast": true,
+        "track": 1,
+        "observed": 3.0,
+        "state": "CONFIRMED",
+        "alert": false
+      },
+      {
+        "frame": 109,
+        "ts": 4.5,
+        "raw_conf": [
+          0.6823
+        ],
+        "byte": 1,
+        "coast": false,
+        "track": 1,
+        "observed": 3.0,
+        "state": "SUSPECTED",
+        "alert": false
+      },
+      {
+        "frame": 121,
+        "ts": 5.0,
+        "raw_conf": [
+          0.4185
+        ],
+        "byte": 1,
+        "coast": false,
+        "track": 1,
+        "observed": 3.5,
+        "state": "SUSPECTED",
+        "alert": false
+      },
+      {
+        "frame": 133,
+        "ts": 5.5,
+        "raw_conf": [],
+        "byte": 0,
+        "coast": true,
+        "track": 1,
+        "observed": 3.5,
+        "state": "SUSPECTED",
+        "alert": false
+      },
+      {
+        "frame": 145,
+        "ts": 6.0,
+        "raw_conf": [
+          0.1807
+        ],
+        "byte": 0,
+        "coast": true,
+        "track": 1,
+        "observed": 3.5,
+        "state": "SUSPECTED",
+        "alert": false
+      },
+      {
+        "frame": 157,
+        "ts": 6.5,
+        "raw_conf": [
+          0.9168
+        ],
+        "byte": 1,
+        "coast": false,
+        "track": 1,
+        "observed": 3.5,
+        "state": "SUSPECTED",
+        "alert": false
+      },
+      {
+        "frame": 169,
+        "ts": 7.0,
+        "raw_conf": [
+          0.909
+        ],
+        "byte": 1,
+        "coast": false,
+        "track": 1,
+        "observed": 4.0,
+        "state": "SUSPECTED",
+        "alert": false
+      },
+      {
+        "frame": 181,
+        "ts": 7.5,
+        "raw_conf": [
+          0.9046
+        ],
+        "byte": 1,
+        "coast": false,
+        "track": 1,
+        "observed": 4.5,
+        "state": "SUSPECTED",
+        "alert": false
+      },
+      {
+        "frame": 193,
+        "ts": 8.0,
+        "raw_conf": [
+          0.9087
+        ],
+        "byte": 1,
+        "coast": false,
+        "track": 1,
+        "observed": 5.0,
+        "state": "SUSPECTED",
+        "alert": false
+      },
+      {
+        "frame": 205,
+        "ts": 8.5,
+        "raw_conf": [
+          0.91
+        ],
+        "byte": 1,
+        "coast": false,
+        "track": 1,
+        "observed": 5.5,
+        "state": "SUSPECTED",
+        "alert": false
+      },
+      {
+        "frame": 217,
+        "ts": 9.0,
+        "raw_conf": [
+          0.8146,
+          0.2228
+        ],
+        "byte": 1,
+        "coast": false,
+        "track": 1,
+        "observed": 6.0,
+        "state": "CONFIRMED",
+        "alert": false
+      },
+      {
+        "frame": 229,
+        "ts": 9.5,
+        "raw_conf": [
+          0.5498,
+          0.5348
+        ],
+        "byte": 2,
+        "coast": false,
+        "track": 1,
+        "observed": 6.5,
+        "state": "CONFIRMED",
+        "alert": false
+      }
+    ]
+  }
+}

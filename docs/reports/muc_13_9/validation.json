@@ -1,0 +1,258 @@
+{
+  "manifest": {
+    "valid_sha256": "755bc6e379352a61d4e78bc106636d9739a93910217990a9f19ca2f9cb061464",
+    "models": {
+      "pt": "76f8787dd4c76690b45a8fa66d88b1d213d0ef03e437cfab3ddf6ee926487a12",
+      "pt_e2e": "76f8787dd4c76690b45a8fa66d88b1d213d0ef03e437cfab3ddf6ee926487a12",
+      "onnx": "8c3b397d354b47a26cbb63239180bfaec616013ac0dd1e4ac58daf5f9f7ec958"
+    },
+    "yaml": "8aeb66f367ffb24abb02325f685cabb31c74e7f1385d78854a41656e296affa6",
+    "settings": "aa7ad8d9d81f022f3ca4876fb693a95f4ee59eef550274814c7a86db553bea66"
+  },
+  "graph": {
+    "input": [
+      "images",
+      "tensor(float)",
+      [
+        "batch",
+        3,
+        "height",
+        "width"
+      ]
+    ],
+    "output": [
+      "output0",
+      "tensor(float)",
+      [
+        "batch",
+        300,
+        6
+      ]
+    ],
+    "metadata": {
+      "task": "detect",
+      "stride": "32",
+      "args": "{'data': None, 'batch': 1, 'fraction': 1.0, 'quantize': None, 'nms': False, 'dynamic': True, 'simplify': True, 'opset': None}",
+      "names": "{0: 'bien-quang-cao'}",
+      "end2end": "True",
+      "version": "8.4.152"
+    },
+    "opsets": {
+      "ai.onnx": 18
+    },
+    "nodes": 485,
+    "nms_nodes": 0,
+    "providers": [
+      "CPUExecutionProvider"
+    ],
+    "checker": true
+  },
+  "python": "3.12.16",
+  "torch": "2.14.0+cpu",
+  "ultralytics": "8.4.152",
+  "onnx": "1.23.1",
+  "onnxruntime": "1.30.0",
+  "results": {
+    "pt": {
+      "640": {
+        "end2end": false,
+        "nms": null,
+        "backend": "pt",
+        "classes": {
+          "0": "bien-quang-cao"
+        },
+        "images": 257,
+        "labels": 704,
+        "shapes": {
+          "384x672": 229,
+          "416x672": 1,
+          "544x672": 2,
+          "576x672": 1,
+          "608x672": 2,
+          "672x672": 8,
+          "672x608": 2,
+          "672x576": 4,
+          "672x544": 2,
+          "672x512": 4,
+          "672x480": 2
+        },
+        "precision": 0.9063722394617512,
+        "recall": 0.84375,
+        "mAP50": 0.9018851426791406,
+        "mAP50_95": 0.5951464428581197,
+        "confidence_at_smoothed_max_f1": 0.26726726726726724,
+        "predictions_sha256": "951f4a45440471d1bfb861f1acfa4377e695da259c2fe350a56b809ec303f248",
+        "input_sha256": "c6055df34ddc44a0dd1f361a24d6102cf8a39e1cb003aebc1fb79b5578eb8f33"
+      },
+      "960": {
+        "end2end": false,
+        "nms": null,
+        "backend": "pt",
+        "classes": {
+          "0": "bien-quang-cao"
+        },
+        "images": 257,
+        "labels": 704,
+        "shapes": {
+          "576x992": 229,
+          "608x992": 1,
+          "800x992": 2,
+          "832x992": 1,
+          "896x992": 2,
+          "960x992": 1,
+          "992x992": 7,
+          "992x928": 2,
+          "992x864": 2,
+          "992x832": 4,
+          "992x768": 2,
+          "992x736": 2,
+          "992x704": 2
+        },
+        "precision": 0.9202557640406785,
+        "recall": 0.8579545454545454,
+        "mAP50": 0.918039133346247,
+        "mAP50_95": 0.6428050774667255,
+        "confidence_at_smoothed_max_f1": 0.3983983983983984,
+        "predictions_sha256": "1668a8a45ce8d886cc4f46e13a6357c4ce7915fc36fb9e110021f15d9549c580",
+        "input_sha256": "b1a9f3e094ffc0a0bb0b3134a1dcd8bf96c8efe742d67feb84d85f896bb40161"
+      }
+    },
+    "pt_e2e": {
+      "640": {
+        "end2end": true,
+        "nms": false,
+        "backend": "pt",
+        "classes": {
+          "0": "bien-quang-cao"
+        },
+        "images": 257,
+        "labels": 704,
+        "shapes": {
+          "384x672": 229,
+          "416x672": 1,
+          "544x672": 2,
+          "576x672": 1,
+          "608x672": 2,
+          "672x672": 8,
+          "672x608": 2,
+          "672x576": 4,
+          "672x544": 2,
+          "672x512": 4,
+          "672x480": 2
+        },
+        "precision": 0.9118466234131118,
+        "recall": 0.8081146318464378,
+        "mAP50": 0.8834135349047837,
+        "mAP50_95": 0.5822638854214545,
+        "confidence_at_smoothed_max_f1": 0.3173173173173173,
+        "predictions_sha256": "c5f6978d80498adcebfe7b04abf356ae81ba92fc7a97b1403dab69fc41e5bd99",
+        "input_sha256": "c6055df34ddc44a0dd1f361a24d6102cf8a39e1cb003aebc1fb79b5578eb8f33"
+      },
+      "960": {
+        "end2end": true,
+        "nms": false,
+        "backend": "pt",
+        "classes": {
+          "0": "bien-quang-cao"
+        },
+        "images": 257,
+        "labels": 704,
+        "shapes": {
+          "576x992": 229,
+          "608x992": 1,
+          "800x992": 2,
+          "832x992": 1,
+          "896x992": 2,
+          "960x992": 1,
+          "992x992": 7,
+          "992x928": 2,
+          "992x864": 2,
+          "992x832": 4,
+          "992x768": 2,
+          "992x736": 2,
+          "992x704": 2
+        },
+        "precision": 0.8865589993573807,
+        "recall": 0.8394886363636364,
+        "mAP50": 0.903072737141675,
+        "mAP50_95": 0.6276174092931692,
+        "confidence_at_smoothed_max_f1": 0.34034034034034033,
+        "predictions_sha256": "01e61f1935011866355915e1af069c8bb4a15a79496738c7a5f2600cc563f935",
+        "input_sha256": "b1a9f3e094ffc0a0bb0b3134a1dcd8bf96c8efe742d67feb84d85f896bb40161"
+      }
+    },
+    "onnx": {
+      "640": {
+        "end2end": true,
+        "nms": null,
+        "backend": "onnx",
+        "classes": {
+          "0": "bien-quang-cao"
+        },
+        "images": 257,
+        "labels": 704,
+        "shapes": {
+          "384x672": 229,
+          "416x672": 1,
+          "544x672": 2,
+          "576x672": 1,
+          "608x672": 2,
+          "672x672": 8,
+          "672x608": 2,
+          "672x576": 4,
+          "672x544": 2,
+          "672x512": 4,
+          "672x480": 2
+        },
+        "precision": 0.9118466538702261,
+        "recall": 0.8081149376383819,
+        "mAP50": 0.8834135349047837,
+        "mAP50_95": 0.5822638854214545,
+        "confidence_at_smoothed_max_f1": 0.3173173173173173,
+        "predictions_sha256": "f93f11c556a996df00db47975a547eeea00410cb89775c4418b3c7093ebe1e44",
+        "input_sha256": "c6055df34ddc44a0dd1f361a24d6102cf8a39e1cb003aebc1fb79b5578eb8f33"
+      },
+      "960": {
+        "end2end": true,
+        "nms": null,
+        "backend": "onnx",
+        "classes": {
+          "0": "bien-quang-cao"
+        },
+        "images": 257,
+        "labels": 704,
+        "shapes": {
+          "576x992": 229,
+          "608x992": 1,
+          "800x992": 2,
+          "832x992": 1,
+          "896x992": 2,
+          "960x992": 1,
+          "992x992": 7,
+          "992x928": 2,
+          "992x864": 2,
+          "992x832": 4,
+          "992x768": 2,
+          "992x736": 2,
+          "992x704": 2
+        },
+        "precision": 0.8865545563196969,
+        "recall": 0.8394886363636364,
+        "mAP50": 0.903072737141675,
+        "mAP50_95": 0.6276159327831021,
+        "confidence_at_smoothed_max_f1": 0.34034034034034033,
+        "predictions_sha256": "96051103dcdd02d69eba22055c9ea9c1377985107f0a0ab377a736ab469fc2f8",
+        "input_sha256": "b1a9f3e094ffc0a0bb0b3134a1dcd8bf96c8efe742d67feb84d85f896bb40161"
+      }
+    }
+  },
+  "reproduced_13_8": {
+    "preds_640.json": true,
+    "preds_960.json": true,
+    "analysis.json": true,
+    "targets.csv": true,
+    "unmatched.csv": true,
+    "small_misses.csv": true,
+    "feet.csv": true
+  }
+}

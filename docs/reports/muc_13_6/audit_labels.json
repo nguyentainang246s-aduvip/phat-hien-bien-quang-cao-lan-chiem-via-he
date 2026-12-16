@@ -1,0 +1,17 @@
+{
+  "counts": {
+    "train": {
+      "images": 2042,
+      "boxes": 6254,
+      "small": 2426,
+      "empty": 161
+    },
+    "valid": {
+      "images": 257,
+      "boxes": 704,
+      "small": 264,
+      "empty": 17
+    }
+  },
+  "labels_sha256": "fe7d6fe07d9003dc78de10e7aa597e5f0070830e58cf77534112dac080ac7873"
+}

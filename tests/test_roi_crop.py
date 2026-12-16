@@ -111,6 +111,52 @@ def test_no_stale_offset_after_empty_detections_or_resolution_change(tracker):
     assert tracker.last_roi_crop is None  # ROI vượt biên ảnh
 
 
+def test_dark_crop_recovers_at_next_step_with_one_call_and_a_shared_budget(tracker):
+    tracker.adapt_to_effective_fps(2)
+    dark = np.full_like(FRAME, 10)
+    boxes = tracker.model.boxes
+    for present in (True, True, False, True, False, True, False, True):
+        tracker.model.boxes = boxes if present else []
+        obj, = tracker.track(dark)
+        assert obj["is_coasted"] is (not present)
+        assert obj["track_id"] == 1
+    assert [size for _, size in tracker.model.inputs] == [640, 640, 640, 960, 640, 640, 640, 960]
+    tracker.reset()
+    assert tracker._last_high_res_frame is None
+
+
+@pytest.mark.parametrize("reason", ["bright", "uncropped", "single", "outside", "weak", "disabled"])
+def test_no_recovery_scan_without_a_reliable_dark_crop(tracker, reason):
+    dark = np.full_like(FRAME, 10)
+    tracker.track(dark)
+    if reason != "single":
+        tracker.track(dark)
+    tracker.model.boxes = []
+    tracker.track(dark)
+    rec = tracker.track_memory[1]
+    if reason == "weak":
+        rec["conf"] = tracker.activation_conf - 0.01
+    if reason == "outside":
+        rec["in_roi"] = False
+    if reason == "disabled":
+        tracker.enable_multiscale_confirm = False
+    if reason == "uncropped":
+        tracker.set_roi_polygons([])
+    assert not any(not item["is_coasted"] for item in tracker.track(FRAME if reason == "bright" else dark))
+    assert tracker.last_infer_imgsz == 640
+
+
+def test_dark_recovery_does_not_create_a_real_observation_when_still_hidden(tracker):
+    dark = np.full_like(FRAME, 10)
+    tracker.track(dark)
+    tracker.track(dark)
+    tracker.model.boxes = []
+    for _ in range(3):
+        obj, = tracker.track(dark)
+        assert obj["is_coasted"]
+    assert [size for _, size in tracker.model.inputs] == [640, 640, 640, 960, 640]
+
+
 def test_fallback_multiscale_and_no_leaked_frame(tracker):
     tracker.frame_idx = 2 * tracker.multiscale_interval - 1
     tracker.model.reject_size = 960
@@ -137,6 +183,20 @@ def test_full_frame_clahe_before_crop(tracker):
     assert tracker.last_lowlight_applied
     assert np.array_equal(tracker.model.inputs[-1][0], processed[44:157, 68:193])
     assert np.array_equal(dark, original)
+
+
+def test_edge_roi_stops_before_saving_when_crop_covers_full_frame(monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr("tracking.tracker.YOLO", Detector)
+    monkeypatch.setattr(main.cv2, "imread", lambda path: FRAME.copy())
+    source, config = tmp_path / "frame.jpg", tmp_path / "roi.json"
+    source.touch()
+    config.write_text(json.dumps({"resolution": [400, 200],
+                                  "polygons": [[[0, 0], [399, 0], [399, 199], [0, 199]]]}), encoding="utf8")
+    with pytest.raises(SystemExit) as exc:
+        main.main(["--edge-roi", "--headless", "--source", str(source), "--config", str(config),
+                   "--db", str(tmp_path / "case.db"), "--evidence-dir", str(tmp_path / "ev")])
+    assert exc.value.code == 2 and "không cắt được ảnh" in capsys.readouterr().err
+    assert not list((tmp_path / "ev").rglob("*.jpg"))
 
 
 def test_yaml_legacy_cli_override_and_guard(monkeypatch, tmp_path):

@@ -1,0 +1,95 @@
+{
+  "manifest": {
+    "valid_sha256": "755bc6e379352a61d4e78bc106636d9739a93910217990a9f19ca2f9cb061464",
+    "models": {
+      "pt": "76f8787dd4c76690b45a8fa66d88b1d213d0ef03e437cfab3ddf6ee926487a12",
+      "pt_e2e": "76f8787dd4c76690b45a8fa66d88b1d213d0ef03e437cfab3ddf6ee926487a12",
+      "onnx": "8c3b397d354b47a26cbb63239180bfaec616013ac0dd1e4ac58daf5f9f7ec958"
+    },
+    "yaml": "8aeb66f367ffb24abb02325f685cabb31c74e7f1385d78854a41656e296affa6",
+    "settings": "aa7ad8d9d81f022f3ca4876fb693a95f4ee59eef550274814c7a86db553bea66"
+  },
+  "versions": {
+    "ort": "1.30.0",
+    "cv2": "5.0.0",
+    "ultralytics": "8.4.152"
+  },
+  "cpu": "Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz",
+  "providers": [
+    "CPUExecutionProvider"
+  ],
+  "floor": 0.001,
+  "warmup": 5,
+  "runs": {
+    "base640": {
+      "size": 640,
+      "count": 257,
+      "clahe": 38,
+      "inference_ms": {
+        "mean": 29.497884831786273,
+        "p50": 24.963400093838573,
+        "p95": 51.62327997386452
+      },
+      "elapsed_ms": {
+        "mean": 55.082587155618555,
+        "p50": 45.21139990538359,
+        "p95": 106.32062000222504
+      },
+      "sha256": "cd4f108da3ce7a6d3acb57974af0a135b38e123a5e72b4270bcb9c4d462915ff",
+      "predictions_over_008": "e76c9e37efb99c4b3b396fae9406ab344132a6d42a9d8033782276c3f7621924",
+      "same_as_13_9_over_008": true
+    },
+    "base960": {
+      "size": 960,
+      "count": 257,
+      "clahe": 38,
+      "inference_ms": {
+        "mean": 63.64998483128034,
+        "p50": 55.86379999294877,
+        "p95": 101.30752008408307
+      },
+      "elapsed_ms": {
+        "mean": 93.26548132581586,
+        "p50": 81.69590006582439,
+        "p95": 154.35607987456018
+      },
+      "sha256": "a9f6332f690b4c31701944d6a07626bfdfeb8bf899beb9911c9f199c8515508f",
+      "predictions_over_008": "b0fa9f2007c30f519fb2796d9ff195497f8345d443dd5530d875084571b15b34",
+      "same_as_13_9_over_008": true
+    },
+    "sharp960": {
+      "size": 960,
+      "count": 257,
+      "clahe": 38,
+      "inference_ms": {
+        "mean": 64.24334203436652,
+        "p50": 54.96710003353655,
+        "p95": 108.11086003668599
+      },
+      "elapsed_ms": {
+        "mean": 99.04165330509645,
+        "p50": 86.05500007979572,
+        "p95": 167.74950004182753
+      },
+      "sha256": "a3348368938a2f11130256f3f95dfd6770d7c57b6367169d850de5f6db9a9dfd",
+      "predictions_over_008": "0b2e246beb4acfe09186bd44196075435695ae73ea94c8b323d59c902c2adcfd"
+    },
+    "large1280": {
+      "size": 1280,
+      "count": 257,
+      "clahe": 38,
+      "inference_ms": {
+        "mean": 119.64471790312648,
+        "p50": 104.86970003694296,
+        "p95": 210.39842003956437
+      },
+      "elapsed_ms": {
+        "mean": 156.79572879677414,
+        "p50": 136.17679988965392,
+        "p95": 284.05594010837376
+      },
+      "sha256": "f81632b913a2657cc18d0fd4e8af803afb4efdc77fa01e1fe3681f9f537f8014",
+      "predictions_over_008": "c3a9851e94e02559894f51f34717b420d346f44f15472343233ab18eef79e80a"
+    }
+  }
+}

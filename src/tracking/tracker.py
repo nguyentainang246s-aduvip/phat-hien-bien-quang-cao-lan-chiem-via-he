@@ -95,6 +95,8 @@ class ObjectTracker:
         self.confirm_imgsz = int(confirm_imgsz)
         self.multiscale_interval = max(1, int(multiscale_interval))
         self.multiscale_low_conf = float(multiscale_low_conf)
+        self._recovery_interval = self.multiscale_interval
+        self._last_high_res_frame = None
         self.last_lowlight_applied = False
         self.last_infer_imgsz = imgsz
 
@@ -141,6 +143,8 @@ class ObjectTracker:
         if effective_fps and effective_fps > 0 and reference_hz > 0:
             self.effective_fps = float(effective_fps)
             scale = self.effective_fps / float(reference_hz)
+            # Giới hạn quét phục hồi cho cả camera theo nhịp AI (16 lượt ở 8 Hz = 4 lượt ở 2 Hz).
+            self._recovery_interval = max(1, round(self.multiscale_interval * scale))
             self.max_coast_frames = min(self._base_coast_frames, max(1, round(self._base_coast_frames * scale)))
             self.stitch_memory_frames = (max(1, round(self._base_stitch_frames * scale))
                                          if self._base_stitch_frames else 0)
@@ -211,6 +215,14 @@ class ObjectTracker:
             return self.confirm_imgsz
         if self.frame_idx % (self.multiscale_interval * 2) == 0:
             return self.confirm_imgsz
+        # Khi mất một mẫu trong vùng cắt thiếu sáng, dùng lượt suy luận kế tiếp để tìm lại.
+        # Chỉ dùng điểm cũ để chọn kích thước ảnh. ByteTrack vẫn cần phát hiện mới để cập nhật.
+        if (self.last_roi_crop is not None and self.last_lowlight_applied
+                and (self._last_high_res_frame is None
+                     or self.frame_idx - self._last_high_res_frame >= self._recovery_interval)
+                and any(rec["miss"] == 1 and rec["hits"] >= 2 and rec["in_roi"]
+                        and rec["conf"] >= self.activation_conf for rec in self.track_memory.values())):
+            return self.confirm_imgsz
         return base_imgsz
 
     def _candidate(self, raw_id, box, score, cls_id, polygons, activation):
@@ -254,8 +266,9 @@ class ObjectTracker:
         return dict(raw_id=raw_id, matched=matched, box=box, smooth_box=smooth,
                     conf=score, class_id=cls_id, in_roi=in_roi)
 
-    def _assign_ids(self, detections):
+    def _assign_ids(self, detections, suppressed):
         """Giữ ID đang thấy trước, sau đó nối một-một theo IoU giữa các biển cùng lớp."""
+        single_hit_iou = 0.80
         claimed = {d["matched"] for d in detections if d["matched"] is not None}
         pending = [d for d in detections if d["raw_id"] > 0 and d["matched"] is None]
         if self.enable_stitching and self.stitch_memory_frames:
@@ -264,9 +277,16 @@ class ObjectTracker:
                 scores = []
                 for oid, rec in self.track_memory.items():
                     if (oid in claimed or rec["class_id"] != d["class_id"]
-                            or rec["hits"] < 2 or rec["miss"] > self.stitch_memory_frames):
+                            or rec["miss"] > self.stitch_memory_frames):
                         continue
                     iou = self.calc_iou(d["box"], rec["box"])
+                    if rec["hits"] < 2:
+                        # ID mới thấy một lần chỉ được nối khi chính nó vẫn xuất hiện
+                        # ở lượt kế tiếp nhưng thua hộp gần trùng do đảo điểm tin cậy.
+                        # Hộp thắng phải khớp chặt cả vị trí cũ và hộp vừa bị loại.
+                        if (rec["miss"] or oid not in suppressed or iou < single_hit_iou
+                                or self.calc_iou(d["box"], suppressed[oid]) < single_hit_iou):
+                            continue
                     if iou > 0:
                         scores.append((iou, oid))
                 scores.sort(reverse=True)
@@ -305,13 +325,16 @@ class ObjectTracker:
         self.frame_idx += 1
         target_conf = conf if conf is not None else self.activation_conf
         base_imgsz = imgsz if imgsz is not None else self.imgsz
-        target_imgsz = self._select_infer_imgsz(base_imgsz)
-        self.last_infer_imgsz = target_imgsz
         effective_polygons = roi_polygons if roi_polygons is not None else self.roi_polygons
         infer_frame = self.preprocess_lowlight(frame)
+        self.last_roi_crop = None
         if self.enable_roi_crop:
             height, width = infer_frame.shape[:2]
             self.last_roi_crop = inference_crop(effective_polygons, width, height, self.roi_crop_padding_ratio)
+        target_imgsz = self._select_infer_imgsz(base_imgsz)
+        self.last_infer_imgsz = target_imgsz
+        if target_imgsz > base_imgsz:
+            self._last_high_res_frame = self.frame_idx
 
         # Hạ infer_conf xuống mức thấp nhất để ByteTrack nhận đủ box vòng 2
         lowest_thresh = min(target_conf, self.retention_conf)
@@ -369,6 +392,7 @@ class ObjectTracker:
         # Các hộp khác lớp không loại nhau. Một ID nguồn chỉ xuất hiện một lần.
         current_frame_detections.sort(key=lambda d: (-d["conf"], d["raw_id"]))
         unique_detections = []
+        suppressed = {}
         seen_raw = set()
         for det in current_frame_detections:
             if det["raw_id"] > 0 and det["raw_id"] in seen_raw:
@@ -377,11 +401,13 @@ class ObjectTracker:
                     self.calc_iou(det["box"], kept["box"]) >= 0.50
                     or self.calc_ios(det["box"], kept["box"]) >= 0.75)
                     for kept in unique_detections):
+                if det["matched"] is not None:
+                    suppressed[det["matched"]] = det["box"]
                 continue
             unique_detections.append(det)
             seen_raw.add(det["raw_id"])
 
-        self._assign_ids(unique_detections)
+        self._assign_ids(unique_detections, suppressed)
         final_tracked = []
         for det in unique_detections:
             canonical_id = det.pop("matched") or -1
@@ -445,6 +471,7 @@ class ObjectTracker:
         self.track_memory.clear()
         self.id_mapping.clear()
         self.last_roi_crop = None
+        self._last_high_res_frame = None
         self.frame_idx = 0
         self._last_id = 0
         predictor = getattr(self.model, "predictor", None)

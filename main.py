@@ -69,20 +69,25 @@ def settings_for_cli(args):
     sync = None
     if args.no_sync:
         sync = False
-    elif args.sync_fps or args.edge:
+    elif args.sync_fps or args.edge or args.edge_roi:
         sync = True
+    skip = args.skip_frames
+    if args.edge_roi and skip is None:
+        skip = cfg["performance"]["pi4_frame_skip"]
     cfg = with_overrides(
-        cfg, conf=args.conf, imgsz=args.imgsz, skip_frames=args.skip_frames,
+        cfg, conf=args.conf, imgsz=args.imgsz, skip_frames=skip,
         target_fps=args.target_fps, sync_playback=sync, overlap=args.overlap,
         confirm_frames=args.confirm_frames, cooldown=args.cooldown, min_avg_conf=args.min_avg_conf,
         require_stationary=False if args.allow_moving else None, max_displacement=args.max_displacement,
-        db=args.db, evidence_dir=args.evidence_dir, roi_crop=args.roi_crop,
+        db=args.db, evidence_dir=args.evidence_dir, roi_crop=True if args.edge_roi else args.roi_crop,
     )
-    if args.onnx or args.edge:
+    if args.onnx or args.edge or args.edge_roi:
         cfg["performance"]["use_onnx"] = True
     if args.model is not None:
         # Giữ đường dẫn chỉ định kể cả khi đó là mô hình PT mặc định.
         cfg["requested_model"] = resolve_model_path(cfg, args.model)
+    if args.edge_roi and not resolve_model_path(cfg).lower().endswith(".onnx"):
+        raise ConfigError("--edge-roi cần trọng số ONNX. Kiểm tra detector.onnx_path hoặc --model.")
     return cfg
 
 
@@ -161,6 +166,8 @@ def run_monitor_mode(args):
             return False
 
     roi_manager = ROIManager(config_path)
+    if args.edge_roi and (fallback_roi or not roi_manager.has_resolution):
+        raise ConfigError("--edge-roi cần ROI đúng nguồn và có resolution. Kiểm tra --config.")
     total_pts = sum(len(p) for p in roi_manager.polygons)
     if total_pts == 0:
         print(f"[LỖI CẤU HÌNH] Tệp ROI '{config_path}' không chứa đa giác vỉa hè nào! Hệ thống từ chối chạy ở trạng thái mù.")
@@ -175,6 +182,13 @@ def run_monitor_mode(args):
         cfg, roi_polygons=roi_manager.polygons,
         allow_roi_crop=not fallback_roi and roi_manager.has_resolution,
     )
+
+    def track_frame(frame):
+        objects = tracker.track(frame)
+        if args.edge_roi and tracker.last_roi_crop is None:
+            raise ConfigError("--edge-roi không cắt được ảnh. Kiểm tra đa giác, độ đệm và độ phân giải ROI.")
+        return objects
+
     checker = build_checker_from_settings(cfg)
     verifier = build_verifier_from_settings(cfg)
     evidence_saver = build_evidence_from_settings(cfg)
@@ -214,7 +228,7 @@ def run_monitor_mode(args):
         roi_manager.validate_resolution(fw, fh)
         tracker.set_roi_polygons(roi_manager.polygons)
 
-        tracked_objs = tracker.track(frame)
+        tracked_objs = track_frame(frame)
         clean_frame = frame.copy()
         roi_manager.draw_overlay(frame, alpha=0.25)
         base_roi_frame = frame.copy()
@@ -339,7 +353,7 @@ def run_monitor_mode(args):
             session_frame += 1
 
             if is_infer_frame:
-                tracked_objects = tracker.track(frame)
+                tracked_objects = track_frame(frame)
                 clean_frame = frame.copy()
                 roi_manager.draw_overlay(frame, alpha=0.25)
                 base_roi_frame = frame.copy()
@@ -547,6 +561,8 @@ Ví dụ sử dụng:
                         help="Cổng mở Web Dashboard (mặc định: 8501)")
     parser.add_argument("--edge", action="store_true",
                         help="Ưu tiên ONNX và đồng bộ nhịp video, giữ imgsz và frame_skip theo cấu hình")
+    parser.add_argument("--edge-roi", action="store_true",
+                        help="Monitor với ONNX, cắt ROI và performance.pi4_frame_skip. Đồng bộ khi phát tệp.")
     parser.add_argument("--onnx", action="store_true",
                         help="Ưu tiên detector.onnx_path khi có tệp ONNX")
     parser.add_argument("--imgsz", type=int, default=None,
@@ -576,6 +592,8 @@ Ví dụ sử dụng:
 
     args = parser.parse_args(argv)
 
+    if args.edge_roi and (args.mode != "monitor" or args.roi_crop is False):
+        parser.error("--edge-roi chỉ dùng cho monitor và không đi cùng --no-roi-crop")
     if args.mode == "benchmark" and args.skip_frames not in (None, 0):
         parser.error("Benchmark đo từng khung, chỉ hỗ trợ --skip-frames 0")
     success = True

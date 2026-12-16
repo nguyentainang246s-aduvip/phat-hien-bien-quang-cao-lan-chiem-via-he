@@ -1,0 +1,261 @@
+{
+  "mode": "B",
+  "clips": [
+    {
+      "scene": 1,
+      "mjpeg_frames": 480,
+      "snapshots": [
+        {
+          "current_frame": 226,
+          "violations_count": 4,
+          "saved_new_count": 4,
+          "dup_skipped_count": 0,
+          "save_error_count": 0,
+          "roi_crop_active": true
+        },
+        {
+          "current_frame": 226,
+          "violations_count": 4,
+          "saved_new_count": 4,
+          "dup_skipped_count": 4,
+          "save_error_count": 0,
+          "roi_crop_active": true
+        }
+      ]
+    },
+    {
+      "scene": 2,
+      "mjpeg_frames": 240,
+      "snapshots": [
+        {
+          "current_frame": 226,
+          "violations_count": 1,
+          "saved_new_count": 1,
+          "dup_skipped_count": 0,
+          "save_error_count": 0,
+          "roi_crop_active": true
+        }
+      ]
+    },
+    {
+      "scene": 3,
+      "mjpeg_frames": 240,
+      "snapshots": [
+        {
+          "current_frame": 226,
+          "violations_count": 4,
+          "saved_new_count": 4,
+          "dup_skipped_count": 0,
+          "save_error_count": 0,
+          "roi_crop_active": true
+        }
+      ]
+    },
+    {
+      "scene": 4,
+      "mjpeg_frames": 240,
+      "snapshots": [
+        {
+          "current_frame": 226,
+          "violations_count": 0,
+          "saved_new_count": 0,
+          "dup_skipped_count": 0,
+          "save_error_count": 0,
+          "roi_crop_active": true
+        }
+      ]
+    },
+    {
+      "scene": 5,
+      "mjpeg_frames": 240,
+      "snapshots": [
+        {
+          "current_frame": 226,
+          "violations_count": 1,
+          "saved_new_count": 1,
+          "dup_skipped_count": 0,
+          "save_error_count": 0,
+          "roi_crop_active": true
+        }
+      ]
+    },
+    {
+      "scene": 6,
+      "mjpeg_frames": 240,
+      "snapshots": [
+        {
+          "current_frame": 226,
+          "violations_count": 2,
+          "saved_new_count": 2,
+          "dup_skipped_count": 0,
+          "save_error_count": 0,
+          "roi_crop_active": true
+        }
+      ]
+    },
+    {
+      "scene": 7,
+      "mjpeg_frames": 192,
+      "snapshots": [
+        {
+          "current_frame": 178,
+          "violations_count": 4,
+          "saved_new_count": 4,
+          "dup_skipped_count": 0,
+          "save_error_count": 0,
+          "roi_crop_active": true
+        }
+      ]
+    }
+  ],
+  "web_records": [
+    {
+      "ref": "01.4",
+      "web_id": 1,
+      "record_sha256": "ad6e1ea8b147f1ab5b842e7f3e7390d948e62259486095b7a4b9572d5b156f63"
+    },
+    {
+      "ref": "01.6",
+      "web_id": 2,
+      "record_sha256": "3ea2085d23f5a80f3345d819849185d22b38b761f37f3a42a9e853a27ada0e55"
+    },
+    {
+      "ref": "01.7",
+      "web_id": 3,
+      "record_sha256": "b73593d6f0d79c9ca1eccd982038ecb7cd7526690d7b4c444e74de1e6382ef26"
+    },
+    {
+      "ref": "01.5",
+      "web_id": 4,
+      "record_sha256": "a5dbbb974a458ae62ac4ee949dc1e7f76c4db9a183dfbc6c7627e1ca172907cc"
+    },
+    {
+      "ref": "02.1",
+      "web_id": 5,
+      "record_sha256": "cb91f60b9d8763f711553e5585e7c7bf386152e3647857db30a31b8fc6a64ead"
+    },
+    {
+      "ref": "03.2",
+      "web_id": 6,
+      "record_sha256": "aeb0521809900cef2eb2e4eec36f2244bc36cc085a76c081d6e1489732d711eb"
+    },
+    {
+      "ref": "03.4",
+      "web_id": 7,
+      "record_sha256": "ef1b29ad7d67d29da05942fd388d1679cf82097052efb02eb4ecd86c168b9a74"
+    },
+    {
+      "ref": "03.1",
+      "web_id": 8,
+      "record_sha256": "eb7c85049acf6783f83da7733b3395f10a32de6990dbc1445ae1646bb8c26707"
+    },
+    {
+      "ref": "03.3",
+      "web_id": 9,
+      "record_sha256": "437c1c0bb2461c6acc8dae1d875f011527c5faf385c01ef20b9a5330fe73079d"
+    },
+    {
+      "ref": "05.2",
+      "web_id": 10,
+      "record_sha256": "eabf65274cee43793ab4c0d0366d3e4af38cb5ab44c594d5474b6d555ab47444"
+    },
+    {
+      "ref": "06.1",
+      "web_id": 11,
+      "record_sha256": "b5621a0fc8d36f680b6e9ab9135529877c1425e0b9d5bb49d26a36219020e085"
+    },
+    {
+      "ref": "06.2",
+      "web_id": 12,
+      "record_sha256": "043f614260cbf67f98ce22e3562c38f99810c6f217104cf934741b0c8871b8ce"
+    },
+    {
+      "ref": "07.3",
+      "web_id": 13,
+      "record_sha256": "4c6925ee1a54b31dfc6e7a20aa161e2b92a33c23d4867f8338a763e68de078be"
+    },
+    {
+      "ref": "07.1",
+      "web_id": 14,
+      "record_sha256": "0296e4808afdded8dee9425fe2aec38dd766cfa43cb280dcbcbfb4d80183d21e"
+    },
+    {
+      "ref": "07.4",
+      "web_id": 15,
+      "record_sha256": "5320eb433c0aae4ef8b6fd33ab8cf2f91822ec56142120e8a7a0b6a61035a8ff"
+    },
+    {
+      "ref": "07.2",
+      "web_id": 16,
+      "record_sha256": "8fde620f49322ae888d3657a2a7d8cebe589fe28015ee7d6bf3a928aff3ff1e1"
+    }
+  ],
+  "images": 48,
+  "anonymous_list": 16,
+  "anonymous_raw_read": true,
+  "decisions": [
+    {
+      "role": "guest",
+      "id": 1,
+      "expected": "pending",
+      "new": "confirmed",
+      "http": 401
+    },
+    {
+      "role": "admin",
+      "id": 1,
+      "expected": "pending",
+      "new": "confirmed",
+      "http": 403
+    },
+    {
+      "role": "officer",
+      "id": 1,
+      "expected": "pending",
+      "new": "confirmed",
+      "http": 200
+    },
+    {
+      "role": "supervisor",
+      "id": 1,
+      "expected": "pending",
+      "new": "dismissed",
+      "http": 409
+    },
+    {
+      "role": "officer",
+      "id": 1,
+      "expected": "confirmed",
+      "new": "resolved",
+      "http": 200
+    },
+    {
+      "role": "officer",
+      "id": 2,
+      "expected": "pending",
+      "new": "dismissed",
+      "http": 200
+    },
+    {
+      "role": "officer",
+      "id": 2,
+      "expected": "dismissed",
+      "new": "pending",
+      "http": 403
+    },
+    {
+      "role": "supervisor",
+      "id": 2,
+      "expected": "dismissed",
+      "new": "pending",
+      "http": 200
+    }
+  ],
+  "audit_status_updates": 4,
+  "final_status": {
+    "pending": 15,
+    "resolved": 1
+  },
+  "changed_copy": "HASH_MISMATCH_TAMPERED",
+  "logged_out": 3
+}

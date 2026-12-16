@@ -1,0 +1,4 @@
+{"frame": 73, "track": 3, "box": [804, 427, 890, 569], "observed": 3.0, "delivered": true, "new": 1, "duplicate": 0, "failed": 0}
+{"frame": 73, "track": 2, "box": [716, 160, 740, 199], "observed": 3.0, "delivered": true, "new": 1, "duplicate": 0, "failed": 0}
+{"frame": 73, "track": 1, "box": [735, 211, 767, 261], "observed": 3.0, "delivered": true, "new": 1, "duplicate": 0, "failed": 0}
+{"frame": 94, "track": 4, "box": [702, 126, 718, 156], "observed": 3.88, "delivered": true, "new": 1, "duplicate": 0, "failed": 0}

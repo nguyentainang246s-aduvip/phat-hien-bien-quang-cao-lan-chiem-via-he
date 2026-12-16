@@ -1,6 +1,6 @@
 # Nguồn video và cách tiếp nhận clip mới
 
-Theo khai báo của tác giả, **cả sáu video đều do AI tạo từ ảnh với góc nhìn mô phỏng CCTV**. Chưa xác minh địa điểm, ảnh nguồn hoặc công cụ tạo của từng tệp. Mã SHA-256 giúp phát hiện tệp thay đổi. Mã băm không chứng minh xuất xứ ảnh hoặc cách tạo video.
+Theo khai báo của tác giả, **13 tệp video mô phỏng CCTV được tạo bằng AI**. Chưa xác minh địa điểm, ảnh nguồn hoặc công cụ tạo của từng tệp. Mã SHA-256 giúp phát hiện tệp thay đổi. Mã băm không chứng minh xuất xứ ảnh hoặc cách tạo video.
 
 ## Bộ đối chiếu v2.0
 
@@ -14,6 +14,14 @@ Mỗi clip có 240 khung hình ở 24 FPS, dài 10 giây. Phần có nhãn chỉ
 - [Danh mục](../../configs/video_catalog.json) lưu tên tệp, mã clip, nguồn khai báo, nhóm, đường dẫn ROI và SHA-256. `location` trong [nhãn đối chiếu](../../configs/video_ground_truth.json) để trống vì chưa xác minh.
 - [Kết quả có nhãn](../../artifacts/evaluation/system_eval_results.json) và [thử tải](../../artifacts/evaluation/synthetic_stress_test_results.json) có cùng cách khai báo nguồn. [CSV mô phỏng](../../artifacts/evaluation/ground_truth_events_simulated.csv) lấy từ phiên bản B của kết quả có nhãn. [CSV lịch sử](../../artifacts/evaluation/ground_truth_events_cctv.csv) đi cùng [báo cáo tháng 11](../../artifacts/evaluation/system_eval_report.md).
 - [Biên bản 07](../reports/muc_07_2bdafb0/bao_cao.md) ghi phần đã hiệu đính và cách kiểm tra lại số liệu gốc. Các biên bản cũ phản ánh trạng thái ở từng lần kiểm tra.
+
+## Bộ bảy cảnh hồi quy và video thử bền
+
+[SỐ LIỆU THỰC NGHIỆM: [danh sách bảy đầu vào và ROI](../reports/muc_18/preset/monitor.json), [nhóm đối chiếu](../reports/muc_17/clips/signs.csv), [ba tệp khôi phục](../reports/muc_18/restored.json)]
+
+- Bảy tệp riêng dài tổng cộng 68 giây. Dùng 16 vị trí dự kiến có cảnh báo, 7 ngoài vùng, 1 di chuyển và 5 cần xem xét. Giữ riêng bộ này khi tính F1 trên ba clip có nhãn. Cảnh 07 chỉ được mô tả theo hình ảnh quan sát được, chưa xác nhận có mưa.
+- Tệp thử bền lặp cảnh 01 trong 60 vòng. Tổng thời lượng nguồn là 600 giây, không thêm cảnh độc lập. Tệp dài nằm ngoài gói trình diễn.
+- Mục 18 khôi phục `video test3.mp4`, `videotest5.mp4` và `videotest6.mp4` từ Git tại `c2eb662`. Cả ba trùng SHA-256 trong danh mục sáu clip.
 
 ## Khi có thêm video
 

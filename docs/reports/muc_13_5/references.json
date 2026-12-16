@@ -1,0 +1,322 @@
+{
+  "scope": "22 vùng tĩnh đã dùng ở 13.4, một biển đang được mang qua đường đi bộ và sáu vùng bổ sung để rà soát. Nhận xét kỹ thuật dựa trên hình và ROI, chưa phải nhãn độc lập.",
+  "static": {
+    "01": [
+      [
+        "review",
+        "Trắng sát cửa",
+        "Chân trái vươn xuống nền hè. Xe máy che một phần chân phía phải. Mặt biển và cả khung cho hai kết quả khác nhau sát ranh ROI."
+      ],
+      [
+        "outside",
+        "Vàng cạnh xe",
+        "Nằm sát cửa, bị xe máy che. Vùng tham chiếu nằm ngoài ROI."
+      ],
+      [
+        "outside",
+        "Bảng phía sau",
+        "Chỉ có phần trên nhìn rõ phía sau biển trắng. Vùng tham chiếu nằm ngoài ROI."
+      ],
+      [
+        "inside",
+        "Cơm nhà",
+        "Biển có chân đặt trên phần hè gần camera."
+      ],
+      [
+        "inside",
+        "Vàng ở giữa",
+        "Biển đứng trên lối đi bên trái người đi bộ."
+      ],
+      [
+        "inside",
+        "Vàng phía xa",
+        "Biển nhỏ hơn ở gần mép đường."
+      ],
+      [
+        "inside",
+        "Đỏ phía xa",
+        "Biển màu đỏ trước hàng cây. A xác nhận muộn hơn B."
+      ]
+    ],
+    "02": [
+      [
+        "inside",
+        "Bánh mì",
+        "Biển đứng yên sát mép đường, tách biệt với biển do người mang."
+      ]
+    ],
+    "03": [
+      [
+        "inside",
+        "Sửa xe",
+        "Xe tải che một phần biển khi xác nhận, rồi che gần hết mặt biển. Cả hai chế độ đều đã báo trước đoạn mất vết."
+      ],
+      [
+        "inside",
+        "Rửa xe",
+        "Biển xanh đứng yên ở khoảng giữa vỉa hè."
+      ],
+      [
+        "inside",
+        "Biển vàng",
+        "Biển có chân ở phía sau biển Rửa xe."
+      ],
+      [
+        "inside",
+        "Biển trắng xa",
+        "Biển trắng nhỏ gần cây, phía sau biển vàng."
+      ]
+    ],
+    "04": [
+      [
+        "outside",
+        "Giày dép",
+        "Biển đặt sau lớp kính. Dù lấy cả khung đỡ, diện tích giao với ROI vẫn bằng 0."
+      ],
+      [
+        "outside",
+        "Thời trang",
+        "Chân biển nằm trên bậc cửa cao hơn lối đi."
+      ]
+    ],
+    "05": [
+      [
+        "outside",
+        "Cháo đêm",
+        "Biển trên nền cửa hàng, sát ranh ROI. Dung sai điểm đáy và điều kiện diện tích là hai phép kiểm tra riêng."
+      ],
+      [
+        "inside",
+        "Bún riêu",
+        "Biển có chân đặt trên hè trước quán. Cắt ảnh làm giảm số lượt bám thật."
+      ]
+    ],
+    "06": [
+      [
+        "inside",
+        "Cà phê",
+        "Chân bảng chữ A trên lối đi, có bóng cây."
+      ],
+      [
+        "inside",
+        "Nước mía",
+        "Biển vàng đứng trên hè xa camera hơn."
+      ]
+    ],
+    "07": [
+      [
+        "inside",
+        "Ép kính",
+        "Biển vàng đứng giữa lối đi, khung đỡ rõ. Hai ID xen kẽ khi xử lý toàn khung."
+      ],
+      [
+        "inside",
+        "Phụ kiện",
+        "Biển xanh trên hè, tách biệt với giá hàng sát cửa."
+      ],
+      [
+        "inside",
+        "Cơm tấm",
+        "Biển trắng gần cột điện, có hai chân đỡ."
+      ],
+      [
+        "inside",
+        "Đỏ phía xa",
+        "Biển mũi tên đặt trên hè, sát dãy xe máy."
+      ]
+    ]
+  },
+  "extra": [
+    [
+      "01",
+      "review",
+      "Bảng xa sau biển đỏ",
+      [
+        688,
+        103,
+        702,
+        137
+      ],
+      "Mặt bảng nhỏ và mờ sát thân cây. Chưa rõ bảng gắn vào cột hay có chân riêng."
+    ],
+    [
+      "02",
+      "review",
+      "Vàng sau thân cây",
+      [
+        365,
+        195,
+        391,
+        245
+      ],
+      "Thân cây và xe máy che phần lớn bảng. Phần nhìn rõ ở sát cửa."
+    ],
+    [
+      "02",
+      "outside",
+      "Bảng hình bánh",
+      [
+        0,
+        409,
+        59,
+        642
+      ],
+      "Bảng hẹp bên tủ bánh, bị cắt một phần ở biên trái ảnh. Diện tích giao dưới ngưỡng."
+    ],
+    [
+      "04",
+      "outside",
+      "Biển bên kia đường",
+      [
+        66,
+        108,
+        85,
+        154
+      ],
+      "Biển trắng ở hè đối diện, nằm ngoài cả hình chữ nhật cắt."
+    ],
+    [
+      "05",
+      "review",
+      "Vật sáng dưới gốc cây",
+      [
+        835,
+        250,
+        858,
+        287
+      ],
+      "Hình vật thể có bánh xe, thiếu thông tin để coi là biển quảng cáo. Tách khỏi các biển rõ."
+    ],
+    [
+      "07",
+      "review",
+      "Cụm bảng và giá treo",
+      [
+        1740,
+        665,
+        1920,
+        973
+      ],
+      "Vùng quan sát gồm cả giá hàng và bảng dọc sát mép phải. Hộp thường ôm nhiều vật. Không dùng làm nhãn cho một biển."
+    ]
+  ],
+  "moving": {
+    "scene": "02",
+    "name": "Trà sữa",
+    "note": "Người mang biển tiến về camera. Khung nhìn thấy một phần ở cuối quỹ đạo. Nội suy tuyến tính các hộp đo thủ công, dừng ở khung 130.",
+    "frames_xyxy": [
+      [
+        1,
+        245,
+        363,
+        319,
+        470
+      ],
+      [
+        13,
+        227,
+        376,
+        305,
+        487
+      ],
+      [
+        25,
+        202,
+        395,
+        285,
+        509
+      ],
+      [
+        37,
+        181,
+        419,
+        264,
+        544
+      ],
+      [
+        49,
+        151,
+        449,
+        240,
+        577
+      ],
+      [
+        61,
+        126,
+        474,
+        218,
+        610
+      ],
+      [
+        73,
+        98,
+        500,
+        195,
+        644
+      ],
+      [
+        85,
+        64,
+        529,
+        167,
+        677
+      ],
+      [
+        97,
+        28,
+        562,
+        134,
+        710
+      ],
+      [
+        103,
+        9,
+        587,
+        123,
+        720
+      ],
+      [
+        109,
+        0,
+        604,
+        105,
+        720
+      ],
+      [
+        115,
+        0,
+        629,
+        81,
+        720
+      ],
+      [
+        121,
+        0,
+        650,
+        56,
+        720
+      ],
+      [
+        124,
+        0,
+        666,
+        39,
+        720
+      ],
+      [
+        127,
+        0,
+        680,
+        25,
+        720
+      ],
+      [
+        130,
+        0,
+        690,
+        14,
+        720
+      ]
+    ]
+  }
+}

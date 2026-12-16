@@ -1,0 +1,82 @@
+{
+  "decisions": [
+    {
+      "role": "guest",
+      "id": 1,
+      "previous": "pending",
+      "target": "confirmed",
+      "http": 401
+    },
+    {
+      "role": "admin",
+      "id": 1,
+      "previous": "pending",
+      "target": "confirmed",
+      "http": 403
+    },
+    {
+      "role": "supervisor",
+      "id": 1,
+      "previous": "pending",
+      "target": "confirmed",
+      "http": 409
+    },
+    {
+      "role": "officer",
+      "id": 2,
+      "previous": "dismissed",
+      "target": "pending",
+      "http": 403
+    },
+    {
+      "role": "supervisor",
+      "id": 2,
+      "previous": "dismissed",
+      "target": "pending",
+      "http": 200
+    }
+  ],
+  "images": 12,
+  "verified": 4,
+  "ui": {
+    "browser": "159.0.4402.55",
+    "pending": 4,
+    "verify": true,
+    "comparison": true,
+    "actions": [
+      "confirmed",
+      "dismissed",
+      "resolved"
+    ],
+    "errors": 0
+  },
+  "after_review": {
+    "pending": 3,
+    "resolved": 1
+  },
+  "audit": [
+    [
+      "review18",
+      "#1",
+      "pending -> confirmed"
+    ],
+    [
+      "review18",
+      "#2",
+      "pending -> dismissed"
+    ],
+    [
+      "review18",
+      "#1",
+      "confirmed -> resolved"
+    ],
+    [
+      "trial18_supervisor",
+      "#2",
+      "dismissed -> pending"
+    ]
+  ],
+  "altered_copy": "HASH_MISMATCH_TAMPERED",
+  "original_pending": 4,
+  "original_images_intact": 12
+}

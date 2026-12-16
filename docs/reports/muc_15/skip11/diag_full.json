@@ -1,0 +1,901 @@
+{
+  "frames": 14400,
+  "skip": 11,
+  "crop_probe": false,
+  "original_rows": 0,
+  "final_rows": 3,
+  "events": [
+    {
+      "index": 4,
+      "frame": 73,
+      "box": [
+        803,
+        427,
+        890,
+        569
+      ],
+      "track": 3,
+      "ok": true,
+      "new": 1,
+      "duplicate": 0,
+      "errors": 0
+    },
+    {
+      "index": 6,
+      "frame": 73,
+      "box": [
+        716,
+        160,
+        740,
+        199
+      ],
+      "track": 2,
+      "ok": true,
+      "new": 1,
+      "duplicate": 0,
+      "errors": 0
+    },
+    {
+      "index": 5,
+      "frame": 73,
+      "box": [
+        734,
+        211,
+        766,
+        262
+      ],
+      "track": 1,
+      "ok": true,
+      "new": 1,
+      "duplicate": 0,
+      "errors": 0
+    }
+  ],
+  "crop_box": null,
+  "unchanged": null,
+  "extra_jpg": 9,
+  "red_sign": [
+    {
+      "cycle": 1,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "-": 6,
+        "CONF": 14
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 2,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 3,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 4,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 5,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 6,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 7,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 8,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 9,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 10,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 11,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 12,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 13,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 14,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 15,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 16,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 17,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 18,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 19,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 20,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 21,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 22,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 23,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 24,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 25,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 26,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 27,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 28,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 29,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 30,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 31,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 32,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 33,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 34,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 35,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 36,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 37,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 38,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 39,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 40,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 41,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 42,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 43,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 44,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 45,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 46,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 47,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 48,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 49,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 50,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 51,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 52,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 53,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 54,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 55,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 56,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 57,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 58,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 59,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    },
+    {
+      "cycle": 60,
+      "live": 20,
+      "states": {
+        "SUSPECTED": 20
+      },
+      "reasons": {
+        "CONF": 20
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 20
+    }
+  ],
+  "trace_sha": "2e956e4d1caea3aa6e5a115a14cb8d0c27151262d128eec8dc221c6469234616"
+}

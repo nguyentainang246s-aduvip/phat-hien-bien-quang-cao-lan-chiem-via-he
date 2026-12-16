@@ -29,6 +29,18 @@ Lệnh đọc khung hình thật từ clip mô phỏng, chạy ONNX và ByteTrac
 
 Demo chạy một lượt clip rồi thoát. Hồ sơ được giữ riêng trong `artifacts/pi4`. Khi chạy lại, hồ sơ cũ có thể chặn ghi trùng. Để xem từ laptop, dùng `ssh -L 8501:127.0.0.1:8501 <tai_khoan>@<dia_chi_pi>` rồi mở [Dashboard](http://127.0.0.1:8501). Không mở trực tiếp cổng ra Internet. Dashboard còn tài khoản mẫu và chế độ xem ảnh cho khách.
 
+### Thử riêng cấu hình cắt ROI của mục 16
+
+Nếu có clip AI 01 và tệp ROI tương ứng, có thể thử lệnh dưới đây từ thư mục gốc. Đổi đường dẫn DB và thư mục ảnh khi cần một phiên độc lập.
+
+```bash
+.venv/bin/python main.py --mode monitor --headless --edge-roi --source data/videos/gemini_generated_video_144e1ad8.mp4 --config configs/roi_gemini_generated_video_144e1ad8.json --db artifacts/pi4/edge_roi.db --evidence-dir artifacts/pi4/edge_roi_ev
+```
+
+Cờ này dành cho `main.py --mode monitor`. Nó dùng ONNX, lấy `performance.pi4_frame_skip` từ YAML và từ chối chạy nếu thiếu độ phân giải tham chiếu, dùng ROI dự phòng hoặc không cắt được ảnh. Kiểm tra đa giác đúng cảnh trước khi bật. Lệnh không thay đổi cấu hình dịch vụ systemd hoặc Dashboard. [ĐÃ XÁC MINH TRONG CODE: main.py:66–91,169–190,595–596]
+
+[Kết quả mục 16](../../docs/reports/muc_16/bao_cao.md) đo trên Windows với i5-10300H. Cần đo riêng tốc độ suy luận, RAM, nhiệt độ và throttling trên bo thật. [RỦI RO VẬN HÀNH / CHƯA ĐO THỰC TẾ]
+
 ## 3. Đo và xuất báo cáo
 
 ```bash

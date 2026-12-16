@@ -1,0 +1,733 @@
+{
+  "inputs": [
+    {
+      "scene": 1,
+      "video": "data/videos/gemini_generated_video_144e1ad8.mp4",
+      "sha": "203327b6b1eb82223e71c76fccc6f474db3dad7167ecf170eaa5c00fda229bf9",
+      "roi": "configs/roi_gemini_generated_video_144e1ad8.json",
+      "roi_sha": "55925be1a320dab81321cd7b3bd5114ba66f76e3e8ca23bf8e11d27fe9fb080c",
+      "width": 1280,
+      "height": 720,
+      "frames": 240,
+      "fps": 24.0,
+      "camera": "gemini_generated_video_144e1ad8",
+      "polygons": [
+        [
+          [
+            665,
+            66
+          ],
+          [
+            801,
+            719
+          ],
+          [
+            1255,
+            715
+          ],
+          [
+            719,
+            61
+          ]
+        ]
+      ]
+    },
+    {
+      "scene": 2,
+      "video": "data/videos/gemini_generated_video_1b48ceb7.mp4",
+      "sha": "9cc63be29474ef4cee33f59f9f3e7d2ef918dc74350adb39da3164b254959f94",
+      "roi": "configs/roi_gemini_generated_video_1b48ceb7.json",
+      "roi_sha": "5701b0295d0dac28d1563271db03b5dba2d3b941a1c8ff2a3ff00b97b056878f",
+      "width": 1280,
+      "height": 720,
+      "frames": 240,
+      "fps": 24.0,
+      "camera": "gemini_generated_video_1b48ceb7",
+      "polygons": [
+        [
+          [
+            603,
+            43
+          ],
+          [
+            670,
+            55
+          ],
+          [
+            433,
+            708
+          ],
+          [
+            5,
+            704
+          ],
+          [
+            20,
+            620
+          ]
+        ]
+      ]
+    },
+    {
+      "scene": 3,
+      "video": "data/videos/gemini_generated_video_bb75d25e.mp4",
+      "sha": "0ee3d94c5fff667c014a5e51807e18e6443c73f631a3b5cbb26ed1774abd35ce",
+      "roi": "configs/roi_gemini_generated_video_bb75d25e.json",
+      "roi_sha": "0757f45fdbce441d54d05f2f127404bd545e4de12e8d0a4e8b412c51ee91273d",
+      "width": 1280,
+      "height": 720,
+      "frames": 240,
+      "fps": 24.0,
+      "camera": "gemini_generated_video_bb75d25e",
+      "polygons": [
+        [
+          [
+            730,
+            41
+          ],
+          [
+            843,
+            711
+          ],
+          [
+            1257,
+            719
+          ],
+          [
+            816,
+            35
+          ]
+        ]
+      ]
+    },
+    {
+      "scene": 4,
+      "video": "data/videos/gemini_generated_video_77101ae7.mp4",
+      "sha": "40e755d42090799e668968144089b9c45b69fa2613e95c68a0940f875b41e182",
+      "roi": "configs/roi_gemini_generated_video_77101ae7.json",
+      "roi_sha": "c79f908499bd6360bfac708535bb36f8ceffa7a88b89df398b8cb5b3069866ef",
+      "width": 1280,
+      "height": 720,
+      "frames": 240,
+      "fps": 24.0,
+      "camera": "gemini_generated_video_77101ae7",
+      "polygons": [
+        [
+          [
+            501,
+            46
+          ],
+          [
+            798,
+            713
+          ],
+          [
+            1266,
+            713
+          ],
+          [
+            603,
+            59
+          ]
+        ]
+      ]
+    },
+    {
+      "scene": 5,
+      "video": "data/videos/gemini_generated_video_60106543.mp4",
+      "sha": "b7f899f49b8c390ee8798a11025862b3d37398b878525037ab0f3fce58726f14",
+      "roi": "configs/roi_gemini_generated_video_60106543.json",
+      "roi_sha": "140602821fb8b4f74eca77c20cb489302b057cb566376fac76cb70ae2d892f4c",
+      "width": 1280,
+      "height": 720,
+      "frames": 240,
+      "fps": 24.0,
+      "camera": "gemini_generated_video_60106543",
+      "polygons": [
+        [
+          [
+            732,
+            64
+          ],
+          [
+            945,
+            715
+          ],
+          [
+            1140,
+            713
+          ],
+          [
+            1266,
+            717
+          ]
+        ]
+      ]
+    },
+    {
+      "scene": 6,
+      "video": "data/videos/gemini_generated_video_50ff49cc.mp4",
+      "sha": "3850a0f8d9d979b6d4fa56182ff021b7c544a7ad78fb99fe7c3f7fd3719baf8b",
+      "roi": "configs/roi_gemini_generated_video_50ff49cc.json",
+      "roi_sha": "788814ed7124dd0fc40cf6ea9d3f75455310460a4aae39917b32904507578997",
+      "width": 1280,
+      "height": 720,
+      "frames": 240,
+      "fps": 24.0,
+      "camera": "gemini_generated_video_50ff49cc",
+      "polygons": [
+        [
+          [
+            596,
+            57
+          ],
+          [
+            328,
+            706
+          ],
+          [
+            80,
+            719
+          ],
+          [
+            7,
+            702
+          ],
+          [
+            0,
+            638
+          ],
+          [
+            7,
+            584
+          ],
+          [
+            73,
+            516
+          ]
+        ]
+      ]
+    },
+    {
+      "scene": 7,
+      "video": "data/videos/5fd65760-ce17-4e81-90e9-d14a45b1e021-1080p.mp4",
+      "sha": "546075167e94ac97648bc6feb182099ca60e41c766229e365cea49dbd0f66734",
+      "roi": "configs/roi_5fd65760_ce17_4e81_90e9_d14a45b1e021_1080p.json",
+      "roi_sha": "e94553c045afd0c86d915ed11a098c4506b5f9c72e99df937da1a630cf2ff26d",
+      "width": 1920,
+      "height": 1080,
+      "frames": 192,
+      "fps": 24.0,
+      "camera": "5fd65760-ce17-4e81-90e9-d14a45b1e021-1080p",
+      "polygons": [
+        [
+          [
+            1068,
+            2
+          ],
+          [
+            1355,
+            1076
+          ],
+          [
+            1904,
+            1067
+          ],
+          [
+            1202,
+            10
+          ]
+        ]
+      ]
+    }
+  ],
+  "source_type": "AI_GENERATED",
+  "sha256": {
+    "models/best.onnx": "8c3b397d354b47a26cbb63239180bfaec616013ac0dd1e4ac58daf5f9f7ec958",
+    "configs/settings.yaml": "aa7ad8d9d81f022f3ca4876fb693a95f4ee59eef550274814c7a86db553bea66",
+    "configs/bytetrack_custom.yaml": "1c25c9903e64d62b5c77f49de3d62c2eca6c86b3ab4d6d07ebc9334524cc299a",
+    "src/tracking/tracker.py": "34e5395d9811ab3a6a78d5fa4deb750ff5146e65f691e53a759d49946b65113d",
+    "src/tracking/verifier.py": "9522150ecd58bb0b528c78cd429bdd609c68e8aa9381707f06f13fead0c901ea",
+    "src/tracking/session_bytetrack.py": "71e7366513cf678b9d94c5ac251f31c6e0b7621aa26faf8d1e6cdf4c69550c42",
+    "src/utils/config_loader.py": "30cbd51f66288484fda4616ce6a0f198876c88c435eaad5a8f66450385a9166d",
+    "src/roi/geometry.py": "83809a535f1258cd08f3f233ef956848c56fdb7442a5e2ab2e9b178e54394035",
+    "src/violation/checker.py": "db8faf380fdecb4e3b42a64aa11d0db659762567963efe58057097022d025fd8",
+    "src/tracking/motion_filter.py": "a17d091849b8416386da5704c410518275ef5ccd325bba3222399024b90d2313",
+    "src/tracking/roi_crop.py": "25143f9bd01a7709201fba08813efe4e4e60d8494c39e8dff5beb5d1343ba26e",
+    "src/roi/roi_manager.py": "5be673bd22e70ecb5e8a2059c0671becc59acdce3e50caee91032d66858b8c9a",
+    "main.py": "6784987c397c8743d42c9c89b9cc308b4d344d3f16366384480a1eca8c68c872",
+    "src/dashboard/web_app.py": "17d7f103f98b8751d8b6164af3e969f0f3f57ad1044c40af2675d4a8175073a0",
+    "src/evaluation/evaluate_videos.py": "994244c47567a026e1ad388843dd1facf1df09839be035e8b50fc85b108261a2",
+    "src/evaluation/benchmark.py": "27805d5ac1cf10a6f5241e22deb4d65fe9938b3635d4417a1b081ef9c2c08a48",
+    "src/camera/stream_reader.py": "789de0ef15a1457ceb7e34aa00117afc8dcde4c712736ff8d855194e4243258e",
+    "src/database/db.py": "e30ddfd4b9b14003d4f6f04ef488cae74dc47c0f4a14de88688984b4ae75791d",
+    "src/evidence/recorder.py": "a490b76be9aace91a4f73192a2b807d93e2aacb135ddc5bc5ae8abfb3b453a4f",
+    "src/evidence/saver.py": "f669868eab4d887d9055a73309cbbc1e34ed53d2040b13c168db35c3e9ebb789",
+    "src/utils/visualizer.py": "c85e43a45fbf79f58569f3c43c2aa9878a95dac8821790456a9a99fb6bc9a8ae",
+    "docs/reports/muc_13_5/references.json": "3032f4f1452612c49ace7bb821fd4950a0a7385c07bd1250b797a4b015538c2d",
+    "docs/reports/muc_13_4/anchors.json": "1a4fb6ac2215f9628b086f4fc9129fcf561157898f14fc92a90799d50a8ac94d",
+    "docs/reports/muc_13_6/canh_bao.csv": "f6952e4bc9173cd0cba9eb76bf9f6e8be249c7bf8267b72896401871ebaa2868"
+  },
+  "python": "3.12.16",
+  "packages": {
+    "ultralytics": "8.4.152",
+    "onnxruntime": "1.30.0",
+    "numpy": "2.5.3"
+  },
+  "opencv": "5.0.0",
+  "runs": {
+    "01_A": {
+      "frames": 240,
+      "steps": 80,
+      "loop_s": 3.5093141000252217,
+      "total_s": 4.432313499972224,
+      "fps": 68.3894325669723,
+      "steps_s": 22.7964775223241,
+      "at960": 5,
+      "clahe": 0,
+      "crop": null,
+      "deliveries": [
+        {
+          "f": 73,
+          "track": 3,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        },
+        {
+          "f": 73,
+          "track": 2,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        },
+        {
+          "f": 73,
+          "track": 1,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        },
+        {
+          "f": 94,
+          "track": 4,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        }
+      ],
+      "trace_sha256": "c13d1b8c7d0cbd5496cacfb0b4bf1161d2233beabc25c5038f1f71aa200571f6"
+    },
+    "01_B": {
+      "frames": 240,
+      "steps": 80,
+      "loop_s": 4.971943599870428,
+      "total_s": 5.802829300053418,
+      "fps": 48.270861319958364,
+      "steps_s": 16.090287106652788,
+      "at960": 3,
+      "clahe": 0,
+      "crop": [
+        563,
+        3,
+        1280,
+        720
+      ],
+      "deliveries": [
+        {
+          "f": 73,
+          "track": 1,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        },
+        {
+          "f": 73,
+          "track": 2,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        },
+        {
+          "f": 73,
+          "track": 3,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        },
+        {
+          "f": 73,
+          "track": 4,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        }
+      ],
+      "trace_sha256": "34439b8efdc349dd8e7c9763c37810291091ba57a2aa8ecfc44d4ebf33e6fd65"
+    },
+    "02_B": {
+      "frames": 240,
+      "steps": 80,
+      "loop_s": 4.407297600060701,
+      "total_s": 4.637768399901688,
+      "fps": 54.45513822272735,
+      "steps_s": 18.151712740909115,
+      "at960": 2,
+      "clahe": 0,
+      "crop": [
+        0,
+        0,
+        773,
+        720
+      ],
+      "deliveries": [
+        {
+          "f": 73,
+          "track": 1,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        }
+      ],
+      "trace_sha256": "48ea657689118cddf0b6704ab185be0e8ead7dcfd9763378de44db8221be8a19"
+    },
+    "02_A": {
+      "frames": 240,
+      "steps": 80,
+      "loop_s": 3.1088815999682993,
+      "total_s": 3.328575599938631,
+      "fps": 77.19817956478215,
+      "steps_s": 25.73272652159405,
+      "at960": 2,
+      "clahe": 0,
+      "crop": null,
+      "deliveries": [
+        {
+          "f": 73,
+          "track": 1,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        }
+      ],
+      "trace_sha256": "ea6ab0f4adc30ec84a7729333560e6897fc2e65a17b0a3600cd6fdeca41fde55"
+    },
+    "03_A": {
+      "frames": 240,
+      "steps": 80,
+      "loop_s": 3.46062000002712,
+      "total_s": 3.712131900014356,
+      "fps": 69.3517346597197,
+      "steps_s": 23.117244886573232,
+      "at960": 3,
+      "clahe": 0,
+      "crop": null,
+      "deliveries": [
+        {
+          "f": 73,
+          "track": 1,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        },
+        {
+          "f": 73,
+          "track": 2,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        },
+        {
+          "f": 73,
+          "track": 3,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        },
+        {
+          "f": 73,
+          "track": 5,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        }
+      ],
+      "trace_sha256": "31f56151394964d4abe14b81a60816d2fd52c39d654a10c3fbb980fea1416d34"
+    },
+    "03_B": {
+      "frames": 240,
+      "steps": 80,
+      "loop_s": 4.669320599874482,
+      "total_s": 4.894727800041437,
+      "fps": 51.3993406249405,
+      "steps_s": 17.133113541646836,
+      "at960": 2,
+      "clahe": 0,
+      "crop": [
+        628,
+        0,
+        1280,
+        720
+      ],
+      "deliveries": [
+        {
+          "f": 73,
+          "track": 1,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        },
+        {
+          "f": 73,
+          "track": 2,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        },
+        {
+          "f": 73,
+          "track": 4,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        },
+        {
+          "f": 73,
+          "track": 3,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        }
+      ],
+      "trace_sha256": "d9c7bf0ae9f6799365b55b4091f39ada932fd6ebe11fccf7cdf834673c4fcf6c"
+    },
+    "04_B": {
+      "frames": 240,
+      "steps": 80,
+      "loop_s": 4.069581900024787,
+      "total_s": 4.2920740998815745,
+      "fps": 58.97411721792311,
+      "steps_s": 19.658039072641035,
+      "at960": 2,
+      "clahe": 0,
+      "crop": [
+        399,
+        0,
+        1280,
+        720
+      ],
+      "deliveries": [],
+      "trace_sha256": "e910c9e384339b7c2fb05621bb2cd1f273f5401dc823b806d5d58a72d66e07a8"
+    },
+    "04_A": {
+      "frames": 240,
+      "steps": 80,
+      "loop_s": 3.0845676998142153,
+      "total_s": 3.3005613998975605,
+      "fps": 77.80668909113433,
+      "steps_s": 25.93556303037811,
+      "at960": 2,
+      "clahe": 0,
+      "crop": null,
+      "deliveries": [],
+      "trace_sha256": "e87c313f9b43bf6847cadc3fbf8743f33f4659f2941b0f5112279bffc7c2dae6"
+    },
+    "05_A": {
+      "frames": 240,
+      "steps": 80,
+      "loop_s": 4.969241699902341,
+      "total_s": 5.194882799871266,
+      "fps": 48.29710738455661,
+      "steps_s": 16.099035794852206,
+      "at960": 2,
+      "clahe": 80,
+      "crop": null,
+      "deliveries": [
+        {
+          "f": 73,
+          "track": 1,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        }
+      ],
+      "trace_sha256": "da95f74a37a3a2cf3bbb30adf2008b71d1379b8fa0419e7545615ad84bf7ce71"
+    },
+    "05_B": {
+      "frames": 240,
+      "steps": 80,
+      "loop_s": 6.4131923001259565,
+      "total_s": 6.634755600010976,
+      "fps": 37.42286037412075,
+      "steps_s": 12.474286791373585,
+      "at960": 2,
+      "clahe": 80,
+      "crop": [
+        630,
+        6,
+        1280,
+        720
+      ],
+      "deliveries": [
+        {
+          "f": 73,
+          "track": 1,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        }
+      ],
+      "trace_sha256": "2d6ae970d1e3e275191ca2f3a8af5e19ca7992f75b898909de7b377c7b3bb84c"
+    },
+    "06_B": {
+      "frames": 240,
+      "steps": 80,
+      "loop_s": 4.975433000130579,
+      "total_s": 5.222339499974623,
+      "fps": 48.237007712434526,
+      "steps_s": 16.07900257081151,
+      "at960": 2,
+      "clahe": 0,
+      "crop": [
+        0,
+        0,
+        699,
+        720
+      ],
+      "deliveries": [
+        {
+          "f": 73,
+          "track": 2,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        },
+        {
+          "f": 73,
+          "track": 1,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        }
+      ],
+      "trace_sha256": "e1ee21cf104a64219130ae85c74ac533d60699d1a346d9a7ab79a1b6e8d12fd8"
+    },
+    "06_A": {
+      "frames": 240,
+      "steps": 80,
+      "loop_s": 3.784878200152889,
+      "total_s": 4.032819699961692,
+      "fps": 63.410230741455635,
+      "steps_s": 21.136743580485213,
+      "at960": 2,
+      "clahe": 0,
+      "crop": null,
+      "deliveries": [
+        {
+          "f": 73,
+          "track": 1,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        },
+        {
+          "f": 73,
+          "track": 2,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        }
+      ],
+      "trace_sha256": "23dad19f0ec3332dc4f76b39402a3eb9f2b772348ae511f0701a71cc27ddafbd"
+    },
+    "07_A": {
+      "frames": 192,
+      "steps": 64,
+      "loop_s": 4.2993610999546945,
+      "total_s": 4.576612300006673,
+      "fps": 44.65779810912446,
+      "steps_s": 14.885932703041485,
+      "at960": 2,
+      "clahe": 0,
+      "crop": null,
+      "deliveries": [
+        {
+          "f": 73,
+          "track": 2,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        },
+        {
+          "f": 73,
+          "track": 3,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        },
+        {
+          "f": 73,
+          "track": 1,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        },
+        {
+          "f": 79,
+          "track": 5,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        }
+      ],
+      "trace_sha256": "4807098749f5e638f04ade956bfdf0febb64a8abd636d94af8cc36aa8f6ce44d"
+    },
+    "07_B": {
+      "frames": 192,
+      "steps": 64,
+      "loop_s": 5.299817800056189,
+      "total_s": 5.588302299845964,
+      "fps": 36.22766050522801,
+      "steps_s": 12.075886835076004,
+      "at960": 2,
+      "clahe": 0,
+      "crop": [
+        914,
+        0,
+        1920,
+        1080
+      ],
+      "deliveries": [
+        {
+          "f": 73,
+          "track": 2,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        },
+        {
+          "f": 73,
+          "track": 4,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        },
+        {
+          "f": 73,
+          "track": 3,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        },
+        {
+          "f": 73,
+          "track": 1,
+          "delivered": true,
+          "saved": 1,
+          "duplicate": 0
+        }
+      ],
+      "trace_sha256": "ceb227d4221ed28b2ce2d7a02212c2aa005448c171c59e68512b624a0400994e"
+    }
+  }
+}

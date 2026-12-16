@@ -1,0 +1,15 @@
+{
+  "copy_status": {
+    "confirmed": 1,
+    "dismissed": 1,
+    "pending": 14
+  },
+  "audit_changes": 2,
+  "original_pending": 16,
+  "browser": "Edge 159.0.4402.55 | login, pending, images, SHA-256, confirm, dismiss, filters OK",
+  "sha256": {
+    "src/dashboard/web_app.py": "17d7f103f98b8751d8b6164af3e969f0f3f57ad1044c40af2675d4a8175073a0",
+    "src/dashboard/dashboard.css": "d8f546d7fc90d2e46f78bc7855eab1dbd8bd3dae583f4ad793998b593276f077",
+    "src/dashboard/review.js": "250eb2310cc933fdf35a83892a2904295163d709150529494dee9b2bb2f3c995"
+  }
+}

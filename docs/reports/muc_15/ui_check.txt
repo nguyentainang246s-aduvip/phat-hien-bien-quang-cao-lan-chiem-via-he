@@ -1,0 +1,1 @@
+Edge 159.0.4402.55: 120 rows matched CSV, 6 lines, 8 sign rows, extrema and scrubber OK, desktop + mobile 390px, 0 JS errors.

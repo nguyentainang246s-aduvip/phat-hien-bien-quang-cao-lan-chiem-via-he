@@ -1,0 +1,21 @@
+{
+  "cpu": "Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz",
+  "logical_cpus": 8,
+  "platform": "Windows-11-10.0.26300-SP0",
+  "machine": "AMD64",
+  "cv2_threads_requested": 1,
+  "variables": {
+    "OMP_NUM_THREADS": "2",
+    "MKL_NUM_THREADS": "2",
+    "OPENBLAS_NUM_THREADS": "1"
+  },
+  "versions": {
+    "python": "3.12.16",
+    "packages": {
+      "ultralytics": "8.4.152",
+      "onnxruntime": "1.30.0",
+      "numpy": "2.5.3"
+    },
+    "opencv": "5.0.0"
+  }
+}

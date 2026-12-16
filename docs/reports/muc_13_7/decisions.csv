@@ -1,0 +1,31 @@
+﻿ref,source,role,split,image,line,before,after,decision,note
+026,xem_lai,original,train,4_png.rf.7167b21e36ca23003fb32e76602316cd.jpg,2,970 665 1024 749,969 665 1024 765,adjust,Thu tới đầu thanh đế sát bó vỉa. Không mở rộng sang vật nặng chèn bên phải.
+028,xem_lai,original,train,4_png.rf.88533144985a42b0aa9185ca6b804939.jpg,2,38 665 92 749,38 665 93 765,adjust,Ảnh lật ngang của 026. Hai đầu thanh ngang sát bó vỉa nhìn thấy dưới hộp cũ.
+037,chua_ro,original,train,Gemini_Generated_Image_92fwo792fwo792fw_3_png.rf.5cf5f3e9e410987f6b16eabf7b428584.jpg,1,870 290 959 394,870 290 959 394,keep,Hai chân mảnh chạm đường gạch ngang ở sát đáy cũ. Không có đoạn kim loại phân biệt được bên dưới.
+038,chua_ro,original,train,Gemini_Generated_Image_92fwo792fwo792fw_3_png.rf.f2bd436789b270b15af5674b94182ec8.jpg,1,870 290 959 394,870 290 959 394,keep,Cùng cảnh 037. Các đường dọc còn tiếp diễn trên gạch ở cả phần nền trống. Giữ biên hiện tại.
+042,chua_ro,original,train,Gemini_Generated_Image_94aq7y94aq7y94aq_3_png.rf.97c19a98789809a8e17cf997fc951912.jpg,3,493 106 561 209,493 106 564 225,adjust,"Hai cạnh dọc tiếp tục xuống phía trước bồn cây. Lấy tới đầu đỡ dưới bên trái, bỏ phần bồn cây nhô sang hai bên."
+071,xem_lai,original,train,10_png.rf.d300a516bca1c20896507772e6b5aab7.jpg,4,761 401 809 456,759 401 813 517,adjust,Bao trụ đen nối giữa mặt bảng và chân đế chữ nhật trên nền gạch. Tránh lấy khung bên phải.
+071b,xem_lai,same,train,10_png.rf.170eb94693d7ddcfcaf7d1a6bc39c3c7.jpg,4,761 401 809 456,759 401 813 517,adjust,Đối chiếu cùng biển 071 trên bản cùng hướng.
+075,xem_lai,original,train,50_png.rf.a95e991cd4a6708dd345ce774b8d9926.jpg,5,1013 480 1051 547,1009 480 1052 560,adjust,Lấy hai chân ngắn dưới mặt bảng và phần nối ngang. Không lấy dải bóng đổ chéo về phía xe.
+075b,xem_lai,same,train,50_png.rf.f361d6b4f66737fcf388c2e9a8452c6f.jpg,5,1013 480 1051 547,1009 480 1052 560,adjust,Đối chiếu cùng biển 075 trên bản cùng hướng.
+077,xem_lai,original,train,65_jpeg.rf.54c1cfcdb926ba5d0f7890e82486f04a.jpg,2,472 128 502 167,468 128 504 183,adjust,Bao đế trái và phần chân phải còn thấy của bảng trắng. Dừng trước chân riêng của bảng vàng.
+078,xem_lai,original,train,250_1_png.rf.19cbcdf4a72ca9492cdee012ac03b563.jpg,3,1140 184 1185 248,1136 184 1187 268,adjust,"Chân trái kéo xuống mép hè. Phần bên phải bị xe máy che, lấy theo đầu chân trái nhìn thấy."
+078b,xem_lai,flip,train,250_1_png.rf.37e25cdf8aa6dbab74ca2d4c33879341.jpg,3,191 184 236 248,189 184 240 268,adjust,Đối chiếu cùng biển 078 trên bản lật ngang.
+079,xem_lai,original,train,66_png.rf.73efc9933157336f5d53bba5d7134999.jpg,5,706 313 762 393,700 313 762 416,adjust,Hai thanh chống nghiêng vươn ra ngoài mặt in. Lấy đầu thanh phải thấp hơn và đầu thanh trái nhô ngang.
+079b,xem_lai,same,train,66_png.rf.975088ead24fdce40da3a46cbf56b2aa.jpg,5,706 313 762 393,700 313 762 416,adjust,Đối chiếu cùng biển 079 trên bản cùng hướng.
+082,xem_lai,original,train,42_png.rf.bc761a386ad384314e4723242cb72850.jpg,3,561 338 596 390,559 338 598 398,adjust,Lấy thanh ngang thấp và đầu đỡ bên phải. Xe máy che một phần chân trái.
+082b,xem_lai,flip,train,42_png.rf.db4f8a9a5397def107b10740966abb51.jpg,3,780 338 815 390,778 338 817 398,adjust,Đối chiếu cùng biển 082 trên bản lật ngang.
+091,xem_lai,original,train,27_png.rf.ebb1439a3aa3b843ec8eaaa3e992144f.jpg,5,195 465 276 568,195 465 282 591,adjust,Khung kim loại mảnh bên phải và thanh dưới còn thấy trên gạch. Mép trái bị xe máy che.
+091b,xem_lai,flip,train,27_png.rf.89fc96101c5ec861e0d2ceffef20d181.jpg,5,1100 465 1181 568,1094 465 1181 591,adjust,Đối chiếu cùng biển 091 trên bản lật ngang.
+092,chua_ro,original,train,34_1_jpeg.rf.53683a6604c5884a99ff3c9fe5aaa3bb.jpg,2,481 279 510 323,481 279 510 332,adjust,Có khung tối nối hai cạnh dưới của biển vàng. Mép ngoài dừng trước chân ô tròn bên phải.
+092b,chua_ro,flip,train,34_1_jpeg.rf.329cc5b5720645d125cd378e9142e422.jpg,2,178 279 207 323,178 279 207 332,adjust,Đối chiếu cùng biển 092 trên bản lật ngang.
+095,chua_ro,original,valid,68_png.rf.3d47cab22d312461b6600f4b2291d142.jpg,4,1060 276 1106 327,1054 276 1110 344,adjust,"Cạnh trái kéo liền vào đế ngang sáng, bên phải có thanh ngắn. Không lấy trụ ô và vệt tối trên nền ướt."
+096,chua_ro,original,valid,68_png.rf.8fadce87b12f530069d5adf7abeba6d1.jpg,4,1060 276 1106 327,1054 276 1110 344,adjust,"Cùng cảnh 095. Trong ảnh sáng hơn nhìn thấy rõ hai phần đỡ dưới hộp đèn, tách khỏi trụ ô."
+104,chua_ro,original,valid,36_png.rf.c7904c01ce71ea75456e114e775ecef6.jpg,3,1160 274 1190 320,1160 274 1190 320,keep,Cụm bánh và vật kê sát đáy không tách được khỏi hàng phía sau. Chưa đủ căn cứ để tính là đế gắn với biển.
+104b,chua_ro,flip,valid,36_png.rf.3f2fedec6c2310750c6868f5d5799d87.jpg,3,186 274 216 320,186 274 216 320,keep,Đối chiếu cùng biển 104 trên bản lật ngang.
+107,xem_lai,original,valid,17_png.rf.c1fdfdb564af3e4f2b81a119d655f88c.jpg,2,288 213 342 288,286 213 347 299,adjust,Hai thanh ngang của khung chữ A nhô khỏi hai bên. Thanh phía phải có đầu chạm đất thấp nhất.
+107b,xem_lai,flip,valid,17_png.rf.33639ad12ec5f00fbae95901f784e9ca.jpg,2,494 213 548 288,489 213 550 299,adjust,Đối chiếu cùng biển 107 trên bản lật ngang.
+108,xem_lai,original,valid,ChatGPT-Image-16_54_42-24-thg-9-2026_3_png.rf.be761b06308bf45483d91264b23d2f4c.jpg,1,76 225 108 281,76 225 120 294,adjust,Đế trước màu đen nằm dưới bảng nghiêng. Thêm cả thanh đỡ phía sau nhô sang phải.
+108b,xem_lai,same,valid,ChatGPT-Image-16_54_42-24-thg-9-2026_3_png.rf.3ebb7998577591a37492a6318ca7dfa6.jpg,1,76 225 108 281,76 225 120 294,adjust,Đối chiếu cùng biển 108 trên bản cùng hướng.
+117,xem_lai,original,valid,85_png.rf.a2c58bc3585686fd6128d4399361889d.jpg,1,368 532 458 682,360 532 465 718,adjust,Bao hai thanh đế kim loại tới đầu phải thấp nhất. Bỏ phần gạch kê và bóng kéo dài trên mặt đường.
+117b,xem_lai,flip,valid,85_png.rf.321cdbea80d4dac7dc0a5876d6d6d6ec.jpg,1,918 532 1008 682,911 532 1016 718,adjust,Đối chiếu cùng biển 117 trên bản lật ngang.

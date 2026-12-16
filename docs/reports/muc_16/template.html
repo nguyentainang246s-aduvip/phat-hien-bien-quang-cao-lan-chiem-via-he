@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đánh giá cấu hình Edge · DATN20224083</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf1f3;color:#182e40;font:16px/1.5 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1190px;margin:auto;padding:22px}header{background:#112e43;color:white;padding:26px 30px;border-radius:14px 14px 0 0}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,3.1vw,38px);letter-spacing:-.7px;line-height:1.25;margin:8px 0}header p{color:#c4dce6}
+small{color:#8fe4cc;letter-spacing:2px;font-size:13px;font-weight:700}h2{font-size:21px;margin-bottom:7px}section{padding:22px 28px;background:white;border-radius:14px;margin-bottom:16px}
+#poster section{border-radius:0 0 14px 14px}.sub,footer{color:#466075;font-size:14px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:17px}
+article{border:1px solid #d5e0e7;border-top:4px solid var(--c);padding:13px 16px;border-radius:9px}article strong{color:var(--c);font-size:17px}b{font-weight:650}
+.big{font-size:32px;font-weight:700;line-height:1.4}.big span{font-size:15px;font-weight:500;margin-left:5px}article p{display:flex;justify-content:space-between;gap:6px;margin-top:4px;font-size:15px}
+.note{background:#eef5f8;border-left:4px solid #427792;margin:15px 0 0;padding:10px 14px;font-size:15px}
+.plot{display:grid;grid-template-columns:172px 1fr 76px;align-items:center;gap:5px 13px;margin:11px 0;font-size:15px}
+.strip{display:grid;grid-template-columns:repeat(60,1fr);gap:2px;height:20px}.strip i{border-radius:2px;background:#e5ebef}.plot b{text-align:right}
+input,select{accent-color:#007566;font:inherit;max-width:100%}select{background:white;color:inherit;padding:7px 10px;border:1px solid #a7bccb;border-radius:6px}
+.tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:8px 0 13px}input{flex:1;min-width:180px}label{font-size:15px;font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px;white-space:nowrap}td,th{text-align:right;padding:8px 12px;border-bottom:1px solid #e3ebf0}
+th{font-size:14px;background:#eaf0f3;color:#39536a}td:first-child,th:first-child{text-align:left}.scroll{overflow-x:auto;margin:10px 0}
+td:last-child{color:#006658;font-weight:600}.left{text-align:left}.warn{background:#fff1d9}footer{padding:0 10px 25px}#bySign td:first-child{min-width:170px}
+@media(max-width:760px){main{padding:9px}section,header{padding:16px}.cards{grid-template-columns:1fr}
+.plot{grid-template-columns:1fr 62px;gap:6px}.plot span{grid-column:1;font-size:14px}.plot b{grid-column:2}
+.strip{grid-column:1/3;gap:1px}.strip:nth-of-type(1){grid-row:2}.strip:nth-of-type(2){grid-row:4}.strip:nth-of-type(3){grid-row:6}
+.tools{gap:8px}article p{font-size:14px;flex-wrap:wrap}}
+</style>
+<main>
+<div id="poster">
+<header><small>DATN20224083　 /　 MỤC 16</small><h1>Cắt vùng vỉa hè có giúp giữ biển nhỏ?</h1>
+<p>CPU Intel Core i5-10300H · Windows 11 · ONNX · 14.400 khung · 60 vòng clip AI số 01</p></header>
+<section>
+<div id="cards" class="cards"></div>
+<h2>Biển đỏ phía xa 01.7 · 19 × 32 px</h2>
+<p class="sub">Mỗi ô là 10 giây video. Ô có màu khi có ít nhất một lần xác nhận thật trong vòng đó. Tổng bên phải tính theo vòng.</p>
+<div id="cycles" class="plot"></div>
+<p id="note" class="note"></p>
+</section>
+</div>
+<section>
+<h2>Kiểm tra từng khoảng đo</h2>
+<div class="tools"><label for="cycle" id="window"></label><input type="range" min="1" max="60" value="1" id="cycle"></div>
+<div class="scroll"><table><thead><tr><th>Cấu hình</th><th>FPS nguồn</th><th>CPU</th><th>RSS (MiB)</th><th>01.7 xác nhận / lượt AI</th><th>Hồ sơ mới</th></tr></thead><tbody id="sample"></tbody></table></div>
+<p class="sub">CPU tiến trình chia cho 8 CPU logic. RSS là bộ nhớ thường trú lấy mẫu mỗi 240 khung. Mốc 3 giây chỉ tính một lần ở đầu tệp dài.</p>
+</section>
+<section>
+<h2>Đối chiếu trên 7 video AI · 68 giây</h2>
+<p class="sub">Mỗi ô ghi số vị trí được cảnh báo đúng trên số vị trí dự kiến. Dấu gạch ngang là cảnh không có vị trí cần báo.</p>
+<div class="scroll"><table><thead><tr><th>Cảnh</th><th>Toàn khung · 2</th><th>Toàn khung · 11</th><th>Cắt ROI · 11</th></tr></thead><tbody id="byClip"></tbody></table></div>
+<p class="sub" id="neg"></p>
+<p class="note" id="tradeoff"></p>
+</section>
+<section>
+<h2>Đối chiếu từng biển</h2>
+<div class="tools"><label for="filter">Nhóm</label>
+<select id="filter"><option value="small">Biển nhỏ trong ROI</option><option value="inside">Trong ROI</option><option value="outside">Ngoài ROI</option><option value="moving">Di chuyển</option><option value="review">Chưa rõ</option><option value="all">Tất cả 29 vị trí</option></select>
+<label for="metric">Chỉ số</label><select id="metric"><option value="confirmed">Xác nhận từ giây thứ 3</option><option value="live">Bám thật</option><option value="first_s">Cảnh báo đầu</option><option value="drops">Số lần mất xác nhận</option></select></div>
+<div class="scroll"><table><thead><tr><th>Biển</th><th class="left">Nhóm</th><th>Toàn khung · 2</th><th>Toàn khung · 11</th><th>Cắt ROI · 11</th></tr></thead><tbody id="bySign"></tbody></table></div>
+<p class="sub" id="explain"></p>
+</section>
+<footer>[SỐ LIỆU THỰC NGHIỆM: mục 15 và 16, samples.csv, clips/metrics.json, clips/signs.csv] <br>[RỦI RO VẬN HÀNH / CHƯA ĐO THỰC TẾ] Dữ liệu mô phỏng đã dùng để phát triển. Chưa đo trên Pi 4 hoặc CCTV thực địa.</footer>
+</main>
+<script>
+const d=/*DATA*/;
+const $=id=>document.getElementById(id),fmt=(x,n=2)=>(+x).toFixed(n).replace(".",","),names=["Toàn khung · skip 2","Toàn khung · skip 11","Cắt ROI · skip 11"];
+const colors=["#305c9d","#a25514","#007566"],groups={inside:"Trong ROI",outside:"Ngoài ROI",moving:"Di chuyển",review:"Chưa rõ"};
+const safe=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+const row=a=>"<tr>"+a.map(x=>"<td>"+x+"</td>").join("")+"</tr>";
+$("cards").innerHTML=d.long.map((v,i)=>`<article style="--c:${colors[i]}"><strong>${names[i]}</strong>
+<div class="big">${fmt(v.cpu_pct,1)}%<span> CPU tiến trình</span></div>
+<p>FPS nguồn / lượt AI mỗi giây <b>${fmt(v.fps)} / ${fmt(v.ai_hz)}</b></p>
+<p>RSS cao nhất đã lấy mẫu <b>${fmt(v.rss.sample_max,1)} MiB</b></p>
+<p>Hồ sơ đã lưu <b>${v.new} / 4</b></p>
+<p>01.7 xác nhận / bám thật <b>${v.signs[7].confirmed} / ${v.signs[7].live}</b></p></article>`).join("");
+$("cycles").innerHTML=d.samples.map((items,i)=>`<span>${names[i]}</span><div class="strip">${items.map((r,j)=>`<i title="Vòng ${j+1} · ${r[3]}/${r[4]} lượt" style="${r[3]?"background:"+colors[i]:""}"></i>`).join("")}</div><b>${d.long[i].signs[7].cycles_confirmed} / 60</b>`).join("");
+const diff=(n,u)=>(n>0?"tăng ":"giảm ")+fmt(Math.abs(n),1)+" "+u;
+$("note").textContent="So với mặc định, CPU "+diff(d.check.cpu_points_vs_default,"điểm phần trăm")+", RSS cao nhất đã lấy mẫu "+diff(d.check.rss_mib_vs_default,"MiB")+". Hai lượt skip 11 chênh "+fmt(Math.abs(d.check.cpu_points_vs_full11))+" điểm phần trăm CPU.";
+function cycle(){
+ const j=+$("cycle").value-1;
+ $("window").textContent="Vòng "+(j+1)+" · "+(10*j)+"–"+(10*j+10)+" giây";
+ $("sample").innerHTML=d.samples.map((rs,i)=>{const [fps,cpu,ram,c,n,h]=rs[j];return row([names[i],fmt(fps),fmt(cpu,1)+"%",fmt(ram,1),c+" / "+n,h])}).join("");
+}
+$("cycle").oninput=cycle;cycle();
+const score=(m,k)=>{const v=d.clips.find(x=>x.mode===m&&x.scene===k);return +v.expected?v.tp+" / "+v.expected:"—"};
+$("byClip").innerHTML=["01","02","03","04","05","06","07"].map(k=>row(["Video "+k,...d.modes.map(m=>score(m,k))])).join("")+row(["<b>Tổng</b>",...d.modes.map(m=>d.metrics[m].tp+" / 16")]);
+$("neg").textContent=d.modes.every(m=>["fp","review","unmatched","repeats"].every(k=>!d.metrics[m][k]))
+ ? "Cả ba cấu hình đều không báo ở 8 vị trí đối chứng và 5 vị trí chưa rõ. Không có cảnh báo trùng hoặc không ghép được."
+ : d.modes.map((m,i)=>names[i]+" · đối chứng "+d.metrics[m].fp+", chưa rõ "+d.metrics[m].review+", không khớp "+d.metrics[m].unmatched+", lặp "+d.metrics[m].repeats).join(" / ");
+const night=d.signs.find(r=>r.mode==="edge"&&r.ref==="05.2"), mid=d.long[2].signs[5];
+$("tradeoff").textContent="Ở video 05, biển Bún riêu có "+JSON.parse(night.alerts).length+" cảnh báo và giữ xác nhận thật ở "+night.confirmed+"/"+night.eligible+" lượt từ giây thứ 3 khi cắt ROI. Trong tệp 10 phút, biển 01.5 mất bám ở "+(d.long[2].steps-mid.live)+"/"+d.long[2].steps+" lượt. Cần kiểm tra riêng từng góc máy trước khi bật.";
+function draw(){
+ const k=$("metric").value,f=$("filter").value;
+ const describe={confirmed:"Tử số là số lượt CONFIRMED có bám thật. Mẫu số gồm mọi lượt từ giây thứ 3 của từng clip khi có tham chiếu, kể cả lúc mất bám.",live:"Lượt có ID dương và quan sát thật trên tổng lượt có vị trí tham chiếu.",first_s:"Thời gian theo video. Dấu gạch ngang là chưa cảnh báo.",drops:"Số lần chuyển từ CONFIRMED sang trạng thái khác hoặc mất bám kể từ giây thứ 3."};
+ $("explain").textContent=describe[k]+" Biển nhỏ được quy ước có cạnh ngắn dưới 32 px trong ảnh gốc.";
+ const cell=r=>k==="first_s"?(r[k]?fmt(r[k],3)+" s":"—"):k==="drops"?r[k]:r[k]+" / "+r[k==="live"?"steps":"eligible"];
+ $("bySign").innerHTML=d.signs.filter(r=>r.mode==="default"&&(f==="all"||r.group===f||(f==="small"&&r.small==="True"))).map(r=>row([safe(r.ref+" · "+r.name),groups[r.group],...d.modes.map(m=>cell(d.signs.find(a=>a.mode===m&&a.ref===r.ref)))])).join("");
+}
+$("filter").onchange=draw;$("metric").onchange=draw;draw();document.body.dataset.ready="ok";
+</script></html>

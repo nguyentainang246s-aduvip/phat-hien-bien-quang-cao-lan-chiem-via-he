@@ -1,0 +1,31 @@
+﻿Nhóm,Chỉ số,Giá trị,Đơn vị,Mẫu số hoặc phạm vi,Nguồn
+Ảnh tĩnh · kế thừa 13.9,ONNX mAP50–95 ở 640 px,58.23,%,257 ảnh valid v13_7 · 704 hộp,evaluation.json
+Ảnh tĩnh · kế thừa 13.9,ONNX mAP50–95 ở 960 px,62.76,%,257 ảnh valid v13_7 · 704 hộp,evaluation.json
+3 clip có nhãn · ROI B,TP,13,dòng chấm,16 nhãn và 2 cảnh báo chưa ghép,evaluation.json
+3 clip có nhãn · ROI B,FP,2,dòng chấm,16 nhãn và 2 cảnh báo chưa ghép,evaluation.json
+3 clip có nhãn · ROI B,FN,1,dòng chấm,16 nhãn và 2 cảnh báo chưa ghép,evaluation.json
+3 clip có nhãn · ROI B,TN,2,dòng chấm,16 nhãn và 2 cảnh báo chưa ghép,evaluation.json
+3 clip có nhãn · ROI B,Precision,86.67,%,30 giây · toàn khung · skip 2,evaluation.json
+3 clip có nhãn · ROI B,Recall,92.86,%,30 giây · toàn khung · skip 2,evaluation.json
+3 clip có nhãn · ROI B,F1,89.66,%,30 giây · toàn khung · skip 2,evaluation.json
+3 clip có nhãn · ROI A,F1,85.71,%,Cùng ba clip · thay ROI clip 1,evaluation.json
+3 clip thử tải,Sau chống trùng,26,cảnh báo,30 giây · không nhãn,evaluation.json
+7 clip · Edge ROI,Vị trí được báo đúng,16,vị trí,16,evaluation.json
+7 clip · Edge ROI,Cảnh báo đối chứng,0,cảnh báo,8,evaluation.json
+7 clip · Edge ROI,Để riêng,5,vị trí,Chưa chắc nhãn,evaluation.json
+7 clip · Edge ROI,Ảnh đã kiểm tra,48,JPEG,16 hồ sơ,evaluation.json
+7 clip · Edge ROI,Biển nhỏ được xác nhận,42,lượt,42,evaluation.json
+7 clip · Edge ROI,Biển đêm 05.2 sau mốc 3 giây,10,lượt,14,evaluation.json
+Thử bền · Edge ROI,Khung nguồn,14400,khung,Cảnh 01 × 60,skip11/summary.json
+Thử bền · Edge ROI,Suy luận,1200,lượt,Cảnh 01 × 60,skip11/summary.json
+Thử bền · Edge ROI,Thời gian xử lý,623.33,giây,Cảnh 01 × 60,skip11/summary.json
+Thử bền · Edge ROI,Tốc độ đọc,23.1,khung/s,Cảnh 01 × 60,skip11/summary.json
+Thử bền · Edge ROI,Tốc độ AI,1.93,lượt/s,Cảnh 01 × 60,skip11/summary.json
+Thử bền · Edge ROI,CPU tiến trình,32.32,% máy,Cảnh 01 × 60,skip11/summary.json
+Thử bền · Edge ROI,Ghi mới,4,hồ sơ,Cảnh 01 × 60,skip11/summary.json
+Thử bền · Edge ROI,Bỏ qua trùng,0,hồ sơ,Cảnh 01 × 60,skip11/summary.json
+Thử bền · Edge ROI,Ghi lỗi,0,hồ sơ,Cảnh 01 × 60,skip11/summary.json
+Thử bền · Edge ROI,RSS cao nhất khi lấy mẫu,478.38,MiB,60 lần lấy mẫu,skip11/summary.json
+Thử bền · Edge ROI,Chênh lệch RSS trung vị,1.42,MiB,Phút 10 trừ phút 2,skip11/summary.json
+Duyệt hồ sơ,Ảnh có lớp phủ khớp SHA-256,4,ảnh,4 hồ sơ,review.json
+Duyệt hồ sơ,Thay đổi có nhật ký,4,thao tác,Bản sao thử,review.json

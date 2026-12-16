@@ -1,0 +1,44 @@
+{
+  "steps_identical_before_postprocessing": 1088,
+  "old_events_all_fields_unchanged": 31,
+  "additional_event": [
+    {
+      "scene": "07",
+      "mode": "A",
+      "ref": "07.1",
+      "frame": "79",
+      "time": "3.25",
+      "track": "5",
+      "bbox": "[1302, 347, 1388, 479]",
+      "iou": "0.7978",
+      "observed": "3.0",
+      "roi_pct": "100.0",
+      "confidence": "0.6744"
+    }
+  ],
+  "unique_alerted_positions_per_mode": {
+    "A": 16,
+    "B": 16
+  },
+  "matched_positions": 29,
+  "old_and_new_unmatched_steps": 38,
+  "unmatched_07_A_same_track_renumbered": [
+    8,
+    6
+  ],
+  "labels_reviewed": 118,
+  "review_images": 114,
+  "groups": {
+    "train": {
+      "khong_danh_dau": 69,
+      "xem_lai": 9,
+      "chua_ro": 4
+    },
+    "valid": {
+      "khong_danh_dau": 30,
+      "chua_ro": 3,
+      "xem_lai": 3
+    }
+  },
+  "visual_sheets_verified": 5
+}

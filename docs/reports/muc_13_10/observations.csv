@@ -1,0 +1,24 @@
+refs,observation
+M01 M04,Biển ngang rất thấp phía sau ô che. Nhiều biển vàng xếp sát nhau theo chiều sâu.
+M02 M05,Mặt biển nhỏ nằm giữa hai tấm cùng màu ở xa. Mép các biển chồng nhau trong ảnh.
+M03 M06,Biển hẹp ở cuối dãy. Các nét chữ chỉ còn những mảng màu rời.
+M07 M08,Biển nghiêng sát mép trái cửa hàng dưới mái che. Phần dưới sát dòng chữ phủ tên camera.
+M09 M10,Biển hẹp cạnh cột. Mép biển có độ tương phản thấp với phần nền sau.
+M11 M12,Biển nhỏ trong bóng râm. Phần chân lẫn vào bóng tối phía sau.
+M13 M15,Tấm màu sáng phía sau xe máy. Nhiều chi tiết nhỏ chen sát các cạnh.
+M14 M16,Tấm rất nhỏ ở cuối dãy. Đường biên không rõ khi nhìn toàn ảnh.
+M17 M18,Biển phía trước che một phần biển phía sau trong khung vàng.
+M19,Mặt biển dạng áp phích có nhiều hình nhỏ. Phía sau là giá hàng và các bảng khác.
+M20,Biển sáng gần như trắng trong cảnh tối. Ít chi tiết còn phân biệt được trên mặt biển.
+M21 M22,Khung đứng hẹp có hình chai trên nền nhạt. Màu gần với nền vỉa hè.
+M23,Khung hẹp có hình chai. Mặt biển nhìn xiên và ít chữ lớn.
+M24 M26,Chỉ còn một dải sáng hẹp bên cạnh thân cây. Cần rà lại ranh giới hai vùng sáng ở cùng vị trí.
+M25 M27,Thân cây che một phần biển phát sáng. Cần xem cùng M24 hoặc M26 trước khi diễn giải số biển.
+M28,Đường dây đi sát đáy vùng nhãn. Nhiều tấm gần như cùng màu xếp dọc.
+M29,Một đường dây tối cắt ngang phần trên của tấm biển hẹp.
+M30 N02,Biển tông tối cạnh cột dưới tán che. Xe máy ở sát mép dưới.
+M34 M35,Phần ló ra của tấm biển phía sau bị cột dọc cắt qua. Biển lớn phía trước che phần đáy.
+M36 M37,Mái che và biển phía trước giới hạn phần chữ nhìn thấy trên tấm ở xa.
+N01,Người đi đường che một phần mặt biển ở cuối vỉa hè.
+N03 N05,Mảng sáng gần như trắng sau hàng xe máy. Khó phân biệt mép và phần chân.
+N04,Vùng phát sáng kế bên N05 với đường biên giữa hai biển khó tách.

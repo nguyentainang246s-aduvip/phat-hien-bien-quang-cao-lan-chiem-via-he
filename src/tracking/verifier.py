@@ -13,7 +13,7 @@ Tích hợp:
 import math
 import time
 from collections import deque
-from .motion_filter import MotionFilter
+from .motion_filter import MotionFilter, exceeds_gap
 
 if __package__ == "src.tracking":
     from ..incident import same_sign_box
@@ -157,7 +157,7 @@ class TemporalVerifier:
         if previous_frame != self.current_frame_index - 1 or previous_time is None:
             return 0.0
         dt = now - previous_time
-        if dt <= 0 or dt > self.max_observation_gap_seconds:
+        if dt <= 0 or exceeds_gap(now, previous_time, self.max_observation_gap_seconds):
             return 0.0
         # Một cặp quan sát chỉ chứng minh tối đa một chu kỳ suy luận.
         return min(dt, 1.0 / self.source_fps) if self.source_fps else dt
@@ -244,10 +244,10 @@ class TemporalVerifier:
         reserved = []
         for tid, rec in self.track_records.items():
             last = rec["last_viol_timestamp"]
-            if last is not None and current_timestamp - last > self.max_observation_gap_seconds:
+            if last is not None and exceeds_gap(current_timestamp, last, self.max_observation_gap_seconds):
                 self._clear_candidate(rec)
                 rec["alerted"] = False
-            if current_timestamp - rec["last_seen_time"] > self.max_observation_gap_seconds:
+            if exceeds_gap(current_timestamp, rec["last_seen_time"], self.max_observation_gap_seconds):
                 self.motion_filter.reset(tid)
         enriched_results: list = []
 

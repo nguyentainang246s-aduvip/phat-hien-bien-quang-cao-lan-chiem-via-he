@@ -62,7 +62,13 @@ Sơ đồ mô tả nhánh có đối tượng trong monitor hoặc trình phát 
 
 [ĐÃ XÁC MINH TRONG CODE: configs/settings.yaml:17–94, src/utils/config_loader.py:96–258, src/tracking/session_bytetrack.py:10–19, src/tracking/tracker.py:172–250,284–325,387–413, src/violation/checker.py:67–84, src/tracking/motion_filter.py:114–134]
 
-## 3. Vì sao 3 giây cần 25 mẫu ở 8 Hz?
+Với monitor, `--edge-roi` yêu cầu mô hình ONNX và ROI cắt được, đúng nguồn và có độ phân giải tham chiếu. Tệp phát đồng bộ, `skip=11` theo YAML. Khi cắt ROI và có CLAHE, tracker có thể tìm lại biển vừa mất ở 960 px vào lượt tiếp theo. Chế độ mặc định vẫn xử lý toàn khung với `skip=2`.
+
+[ĐÃ XÁC MINH TRONG CODE: main.py:66–91,169–190,562–565,595–596, src/tracking/tracker.py:202–225,329–337]
+
+## 3. Vì sao 3 giây cần 25 mẫu ở 8 Hz hoặc 7 mẫu ở 2 Hz?
+
+Ở 24 khung nguồn/giây, bỏ 11 khung sau mỗi lượt AI cho 2 lượt/giây video. Nếu hợp lệ liên tiếp từ đầu, 7 mẫu tạo 6 khoảng nửa giây. Trên tệp, thời gian này tính theo video. Tốc độ xử lý theo đồng hồ máy có thể thấp hơn.
 
 Lần đầu mở chuỗi nên chưa có khoảng thời gian nào. Hai bước liên tiếp đủ điều kiện đóng góp tối đa một chu kỳ, tức 0,125 giây ở 8 Hz. Trong điều kiện liên tục, 24 khoảng cần **25 mẫu**. Một khoảng trống không được cộng bù bằng thời gian đã trôi qua. `confirm_frames=20` chỉ dùng khi tắt chế độ tính giây.
 

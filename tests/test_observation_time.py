@@ -100,6 +100,57 @@ def test_moving_sign_then_stops(hz):
     assert len(alerts) == 1 and alerts[0] >= 3 * hz
 
 
+@pytest.mark.parametrize("offset", [0, 1])
+@pytest.mark.parametrize("kind", ["coast", "missing"])
+def test_exact_gap_05_preserves_evidence_without_crediting_occlusion(offset, kind):
+    # Video 05 ở 24 FPS. (109/24 - 73/24) cho 1.5000000000000004.
+    v = TemporalVerifier(source_fps=2)
+    def at(frame, sample="real"):
+        return observe(v, (frame - offset) / 24, sample)
+    for frame in range(1, 74, 12):
+        last = at(frame)
+    assert last["is_new_alert"]
+    for frame in (85, 97):
+        held = at(frame, kind)
+        assert not held or not held["is_new_alert"]
+    returned = at(109)
+    assert returned["violation_seconds"] == 3
+    assert v.motion_filter.estimate_motion(1)["stationary_duration"] == 3
+    # 5/7 mẫu thật. Chưa đủ 75% để trở lại trạng thái xác nhận.
+    assert returned["temporal_status"] == TrackState.SUSPECTED
+    assert not returned["is_new_alert"]
+    assert v.track_records[1]["alerted"]
+    for frame in range(121, 230, 12):
+        last = at(frame)
+        assert not last["is_new_alert"]
+    assert last["temporal_status"] == TrackState.CONFIRMED
+
+
+@pytest.mark.parametrize("extra", [-1e-6, 0, 1e-6])
+def test_gap_boundary_consistent_for_query_update_and_credit(extra):
+    first, last = 73 / 24, 109 / 24 + extra
+    v = TemporalVerifier(source_fps=2)
+    observe(v, first - 0.5)
+    observe(v, first)
+    duration = v.motion_filter.estimate_motion(1, last)["stationary_duration"]
+    assert duration == (0.5 if extra <= 0 else 0)
+    result = observe(v, last)
+    assert result["violation_seconds"] == (1 if extra <= 0 else 0)
+    assert v.motion_filter.estimate_motion(1)["stationary_duration"] == result["violation_seconds"]
+
+
+def test_short_occlusion_does_not_confirm_early_or_preserve_motion_after_real_gap():
+    v = TemporalVerifier(source_fps=2)
+    for frame in range(13, 74, 12):
+        assert not observe(v, frame / 24)["is_new_alert"]
+    for frame in (85, 97):
+        assert not observe(v, frame / 24, "coast")["is_new_alert"]
+    assert observe(v, 109 / 24)["violation_seconds"] == 2.5
+    assert not observe(v, 121 / 24)["is_new_alert"]
+    assert observe(v, 158 / 24)["violation_seconds"] == 0
+    assert v.motion_filter.estimate_motion(1)["stationary_duration"] == 0
+
+
 def test_duplicate_timestamp_and_backwards_clock():
     v = TemporalVerifier(source_fps=2)
     for i in range(6):

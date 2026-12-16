@@ -116,6 +116,62 @@ def test_exact_match_is_preferred_to_neighbour(make_tracker, gap):
     assert t.id_mapping == {3: 1, 2: 2}
 
 
+def test_duplicate_scores_flip_on_second_observation(make_tracker):
+    t = make_tracker()
+    near = (11, 10, 51, 62)
+    assert active(t, row(5, A, 0.62), row(7, near, 0.25)) == [5]
+    # Hai ID nguồn vẫn cùng thấy một biển, nhưng hộp 7 thắng lần lọc thứ hai.
+    second = step(t, row(5, A, 0.57), row(7, near, 0.63))
+    assert [(d["track_id"], d["box"], d["conf"]) for d in second] == [(5, near, 0.63)]
+    assert t.id_mapping == {7: 5}
+    assert t.track_memory[5]["hits"] == 2
+    for i in range(40):
+        assert active(t, row(5 if i % 2 else 7, near)) == [5]
+    assert len(t.track_memory) == len(t.id_mapping) == 1
+
+
+@pytest.mark.parametrize("case", [
+    "no_witness", "gap", "weak_overlap", "shifted_witness", "disabled", "zero_memory",
+])
+def test_single_hit_does_not_transfer_without_strong_duplicate(make_tracker, case):
+    t = make_tracker()
+    assert active(t, row()) == [1]
+    if case == "gap":
+        step(t)
+    elif case == "disabled":
+        t.enable_stitching = False
+    elif case == "zero_memory":
+        t.stitch_memory_frames = 0
+    # IoU 0,6 đủ để lọc hộp trùng nhưng chưa đủ để nối vết chỉ thấy một lần.
+    box = (20, 10, 60, 60) if case == "weak_overlap" else A
+    previous_box = (23, 10, 63, 60) if case == "shifted_witness" else A
+    witness = [] if case == "no_witness" else [row(1, previous_box, 0.4)]
+    assert active(t, row(2, box), *witness) == [2]
+    assert t.track_memory[2]["hits"] == 1
+
+
+def test_first_duplicate_does_not_absorb_neighbour(make_tracker):
+    t = make_tracker()
+    assert active(t, row(), row(2, B)) == [1, 2]
+    objects = step(t, row(3, A, 0.95), row(2, B, 0.8), row(1, A, 0.6))
+    assert {o["track_id"]: o["box"] for o in objects} == {1: A, 2: B}
+    assert t.id_mapping == {3: 1, 2: 2}
+
+
+def test_alternating_duplicate_scores_trigger_only_one_alert(make_tracker):
+    t = make_tracker()
+    verifier = TemporalVerifier(source_fps=8)
+    checker = ViolationChecker()
+    alerts = []
+    for i in range(48):
+        first, second = (0.60, 0.86) if i % 2 else (0.86, 0.60)
+        tracks = step(t, row(1, A, first), row(2, A, second))
+        result, = verifier.process_frame(tracks, checker, ROI, current_timestamp=i / 8)
+        if result["is_new_alert"]:
+            alerts.append((i, result["track_id"]))
+    assert alerts == [(24, 1)]
+
+
 def test_equal_candidates_do_not_inherit_either_history(make_tracker):
     t = make_tracker()
     establish(t, row(), row(2, B))

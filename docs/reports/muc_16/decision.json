@@ -1,0 +1,18 @@
+{
+  "checks": {
+    "same_default": true,
+    "all_targets": true,
+    "no_other_events": true,
+    "small_signs": true,
+    "four_unique": true,
+    "red_sign": true,
+    "cpu_lower": true,
+    "source_fps": true
+  },
+  "eligible": true,
+  "same_sources": true,
+  "cpu_points_vs_default": -49.72366366393379,
+  "cpu_points_vs_full11": -0.18645889152218587,
+  "rss_mib_vs_default": 11.53515625,
+  "rss_mib_vs_full11": 15.2265625
+}

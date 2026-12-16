@@ -1,0 +1,119 @@
+{
+  "frames": 720,
+  "skip": 2,
+  "crop_probe": false,
+  "original_rows": 4,
+  "final_rows": 4,
+  "events": [
+    {
+      "index": 4,
+      "frame": 73,
+      "box": [
+        804,
+        427,
+        890,
+        569
+      ],
+      "track": 3,
+      "ok": true,
+      "new": 0,
+      "duplicate": 1,
+      "errors": 0
+    },
+    {
+      "index": 6,
+      "frame": 73,
+      "box": [
+        716,
+        160,
+        740,
+        199
+      ],
+      "track": 2,
+      "ok": true,
+      "new": 0,
+      "duplicate": 1,
+      "errors": 0
+    },
+    {
+      "index": 5,
+      "frame": 73,
+      "box": [
+        735,
+        211,
+        767,
+        261
+      ],
+      "track": 1,
+      "ok": true,
+      "new": 0,
+      "duplicate": 1,
+      "errors": 0
+    },
+    {
+      "index": 7,
+      "frame": 94,
+      "box": [
+        702,
+        126,
+        718,
+        156
+      ],
+      "track": 4,
+      "ok": true,
+      "new": 0,
+      "duplicate": 1,
+      "errors": 0
+    }
+  ],
+  "crop_box": null,
+  "unchanged": true,
+  "extra_jpg": 0,
+  "red_sign": [
+    {
+      "cycle": 1,
+      "live": 78,
+      "states": {
+        "SUSPECTED": 63,
+        "CONFIRMED": 15
+      },
+      "reasons": {
+        "-": 39,
+        "CONF": 39
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 78
+    },
+    {
+      "cycle": 2,
+      "live": 78,
+      "states": {
+        "SUSPECTED": 78
+      },
+      "reasons": {
+        "CONF": 78
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 78
+    },
+    {
+      "cycle": 3,
+      "live": 78,
+      "states": {
+        "SUSPECTED": 78
+      },
+      "reasons": {
+        "CONF": 78
+      },
+      "ids": [
+        4
+      ],
+      "spatial": 78
+    }
+  ],
+  "trace_sha": "baa06e24f58cf2b348d20d8a5e942807fe95dc46beae41cd5a1ca2bbe62dc258"
+}

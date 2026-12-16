@@ -47,6 +47,55 @@ def test_cli_only_overrides_provided_values(monkeypatch, tmp_path):
     assert cfg["performance"]["frame_skip"] == 5 and not cfg["performance"]["use_onnx"]
 
 
+def test_edge_roi_is_opt_in_and_uses_pi4_stride(monkeypatch):
+    cfg = with_overrides(load_settings(), skip_frames=4, sync_playback=False)
+    cfg["performance"].update(use_onnx=False, pi4_frame_skip=7)
+    monkeypatch.setattr(main, "load_settings", lambda: cfg)
+    profile = cli_config(monkeypatch, "--edge-roi")
+    manual = cli_config(monkeypatch, "--edge", "--roi-crop", "--skip-frames", "7")
+    assert profile == manual
+    assert profile["enhancements"]["roi_crop"]["enabled"]
+    assert profile["performance"]["frame_skip"] == 7 and profile["performance"]["sync_playback"]
+    assert resolve_model_path(profile) == cfg["detector"]["onnx_path"]
+    explicit = cli_config(monkeypatch, "--edge-roi", "--no-sync", "--skip-frames", "0")
+    assert explicit["performance"]["frame_skip"] == 0 and not explicit["performance"]["sync_playback"]
+    assert not cfg["enhancements"]["roi_crop"]["enabled"] and cfg["performance"]["frame_skip"] == 4
+    assert cli_config(monkeypatch) == cfg
+
+
+@pytest.mark.parametrize("options", [
+    ["--no-roi-crop"], ["--mode", "dashboard"], ["--mode", "benchmark"], ["--mode", "roi"],
+    ["--model", "models/best.pt"],
+])
+def test_edge_roi_rejects_incompatible_options(monkeypatch, options):
+    with pytest.raises(SystemExit) as exc:
+        cli_config(monkeypatch, "--edge-roi", *options)
+    assert exc.value.code == 2
+
+
+def test_edge_roi_missing_onnx_does_not_fall_back_to_pt(monkeypatch, tmp_path):
+    cfg = load_settings()
+    cfg["detector"]["onnx_path"] = str(tmp_path / "missing.onnx")
+    monkeypatch.setattr(main, "load_settings", lambda: cfg)
+    with pytest.raises(SystemExit) as exc:
+        cli_config(monkeypatch, "--edge-roi")
+    assert exc.value.code == 2
+
+
+@pytest.mark.parametrize("use_fallback", [True, False])
+def test_edge_roi_requires_source_roi_and_resolution(tmp_path, use_fallback, capsys):
+    video = tmp_path / "unrelated_file.mp4"
+    video.touch()
+    roi = tmp_path / "no_resolution.json"
+    roi.write_text('{"polygons": [[[1,2],[10,2],[5,10]]]}', encoding="utf8")
+    options = [] if use_fallback else ["--config", str(roi)]
+    db = tmp_path / "case.db"
+    with pytest.raises(SystemExit) as exc:
+        main.main(["--edge-roi", "--headless", "--db", str(db), "--source", str(video), *options])
+    assert exc.value.code == 2 and not db.exists()
+    assert "--edge-roi" in capsys.readouterr().err
+
+
 def test_model_selection_and_local_fallback(tmp_path):
     cfg = load_settings()
     pt, onnx = tmp_path / "choice.pt", tmp_path / "choice.onnx"

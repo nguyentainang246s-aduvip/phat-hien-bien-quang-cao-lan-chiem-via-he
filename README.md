@@ -4,7 +4,9 @@
 
 Hệ thống hỗ trợ cán bộ xem xét biển hiệu và biển quảng cáo từ một góc camera cố định. AI đề xuất hồ sơ `pending`. Người có thẩm quyền trong ứng dụng xem ảnh, đối chiếu hoàn cảnh và ghi quyết định. Hệ thống không tự xử phạt.
 
-**Phạm vi đã thử** · Mục 12 dùng sáu clip do AI tạo từ ảnh theo khai báo của tác giả. Ba clip có nhãn, tổng cộng 30 giây. Ba clip còn lại dùng để thử tải. [Mục 13.4](docs/reports/muc_13_4/bao_cao.md) so sánh riêng hai cách suy luận trên bảy video AI, chưa có nhãn độc lập theo từng khung. Chưa đo camera ngoài đường hoặc Raspberry Pi 4. Ảnh lưu không tự che mặt hay biển số. Chỉ trình diễn cục bộ bằng dữ liệu mô phỏng.
+**Bản trình diễn v2.0 · Mục 18** [Hướng dẫn chạy](docs/reports/muc_18/HUONG_DAN.md) · [Báo cáo](docs/reports/muc_18/bao_cao.md) · [Xem ngoại tuyến](docs/reports/muc_18/report.html) · [Bảng số liệu](docs/reports/muc_18/so_lieu.csv) · [Tái lập](docs/reports/muc_18/tai_lap.md)
+
+**Phạm vi đã thử** · 13 tệp video AI, chia thành ba bộ. Ba clip có nhãn để chấm F1, ba clip không nhãn để thử tải và bảy clip để theo dõi 29 vị trí đã rà. Video 10 phút lặp lại cảnh 01. Chưa đo camera ngoài đường hoặc Raspberry Pi 4. Ảnh lưu không tự che mặt hay biển số. Chỉ trình diễn cục bộ bằng dữ liệu mô phỏng.
 
 [Biên bản mục 12](docs/reports/muc_12_6f5cbfe/bao_cao.md) · [Kịch bản bảo vệ](docs/reports/muc_12_6f5cbfe/bao_ve.md) · [Demo dự phòng ngoại tuyến](docs/reports/muc_12_6f5cbfe/demo_du_phong.html) · [Giới hạn](docs/overview/known_limitations.md)
 
@@ -44,7 +46,7 @@ CLI và trình phát AI của Dashboard là hai điểm vào. Mỗi phiên có t
 
 ## 2. Chạy từ thư mục gốc
 
-Dùng môi trường đã cài nếu có. Lượt kiểm chứng dùng Windows 11, Python 3.12.10 x64 và CPU i5-10300H. Với môi trường mới trên PowerShell, chạy các lệnh sau. `pytest` là phụ thuộc để kiểm thử.
+Dùng môi trường đã cài nếu có. Các lượt trên Windows 11 với CPU i5-10300H dùng Python 3.12.10 ở mục 12 và 3.12.16 ở mục 18. Với môi trường mới trên PowerShell, chạy các lệnh sau. `pytest` là phụ thuộc để kiểm thử.
 
 ```powershell
 python -m venv .venv
@@ -53,7 +55,7 @@ python -m pip install -r requirements.txt
 python -m pip install pytest==9.1.1
 ```
 
-Khi không kích hoạt môi trường, thay `python` trong các lệnh sau bằng `.\.venv\Scripts\python.exe`. Kiểm tra đủ hai mô hình, sáu video và [danh mục nguồn](configs/video_catalog.json) trước khi tái lập toàn bộ kết quả.
+Khi không kích hoạt môi trường, thay `python` trong các lệnh sau bằng `.\.venv\Scripts\python.exe`. Kiểm tra hai mô hình, sáu video trong [danh mục chấm và thử tải](configs/video_catalog.json) và bảy video trong [danh sách hồi quy](docs/reports/muc_18/preset/monitor.json). Xem [nguồn dữ liệu](docs/overview/nguon_video.md) để phân biệt các nhóm.
 
 ### Chạy một clip với hồ sơ riêng
 
@@ -93,6 +95,8 @@ Trong **Video AI → Lớp Phủ AI**, chọn một video rồi dùng công tắ
 
 Khi có dòng **Đang cắt ROI**, AI thực sự đang dùng phần ảnh cắt. Nếu hiện **Đang dùng toàn khung · Kiểm tra ROI**, hãy kiểm tra đa giác và độ phân giải trong cấu hình của video. Công tắc bị khóa khi xem **Video Gốc (MP4)**. Lựa chọn chỉ có hiệu lực trong tab đang mở. Tải lại trang sẽ lấy lại mặc định của máy chủ.
 
+[Mục 13.5](docs/reports/muc_13_5/bao_cao.md) ghi nhận hai ID thay phiên nhau trên biển Ép kính ở video 07. Sau khi sửa cách nối vết ở [mục 13.6](docs/reports/muc_13_6/bao_cao.md), toàn khung giữ một ID và báo ở giây 3,25. Cắt ROI vẫn báo ở giây 3. Mỗi chế độ báo tại 16 vị trí tĩnh rõ trên 7 clip AI. Đây là kết quả hồi quy trên các cảnh đã xem.
+
 Mặc định `enhancements.roi_crop.enabled` trong `configs/settings.yaml` là `false`. Cả `monitor`, `dashboard` và `benchmark` đều nhận `--roi-crop` để bật hoặc `--no-roi-crop` để tắt cho lần chạy hiện tại. Ví dụ, `python main.py --mode dashboard --roi-crop` khởi động với công tắc bật sẵn.
 
 Khi cần xử lý thiếu sáng, hệ thống áp dụng CLAHE trên toàn khung trước khi cắt. YOLO dùng một hình chữ nhật bao mọi ROI, đệm mỗi phía theo `padding_ratio` (mặc định 8% chiều rộng hoặc chiều cao ảnh gốc). Hộp được đưa về tọa độ gốc trước ByteTrack. Vùng xét vi phạm và cách lưu ảnh giữ nguyên.
@@ -113,6 +117,22 @@ Chế độ thời lượng tự lặp clip tại cuối tệp. Để tạo vide
 
 ## 3. Đọc kết quả theo đúng đơn vị
 
+### Mục 18 · Số liệu dùng khi bảo vệ
+
+| Phép đo thực hiện lại ngày 16/12/2026 | Kết quả | Cách hiểu |
+|---|---|---|
+| 3 clip có nhãn, toàn khung, skip 2 | Precision 86,67% · Recall 92,86% · **F1 89,66%** | ROI B, 16 nhãn và 2 cảnh báo chưa ghép. Ba lượt cùng kết quả |
+| 3 clip thử tải, toàn khung, skip 2 | 26 track xác nhận, 26 cảnh báo sau chống trùng | Không có nhãn để tính F1 |
+| 7 clip, `--edge-roi` | 16/16 vị trí dự kiến, 0/8 đối chứng, 5 để riêng | 48 ảnh, 7 chuỗi khớp mục 17. Biển 03.1 chỉ giữ xác nhận 4/14 lượt từ giây 3 |
+| Cảnh 01 lặp 60 vòng, `--edge-roi` | **23,10 khung nguồn/s**, 1,93 lượt AI/s, CPU 32,32% | Video 600 giây mất 623,33 giây. 4 hồ sơ, 12 ảnh, 0 ghi trùng, 0 lỗi lưu |
+| Diễn tập duyệt | 4/4 ảnh lớp phủ khớp SHA-256, 4 chuyển trạng thái có nhật ký | Thử trên bản sao. DB thử bền gốc còn đủ 4 hồ sơ chờ duyệt |
+
+[SỐ LIỆU THỰC NGHIỆM: [kết quả chấm và thử tải](docs/reports/muc_18/evaluation.json), [29 vị trí](docs/reports/muc_18/signs.csv), [10 phút](docs/reports/muc_18/skip11/summary.json), [duyệt hồ sơ](docs/reports/muc_18/review.json)]
+
+**Lưu ý về FPS** · Dòng tổng kết monitor in FPS làm trơn ở cuối phiên. Để báo cáo tốc độ toàn phiên, dùng số khung chia thời gian từ lần đọc đầu đến hết tệp. [ĐÃ XÁC MINH TRONG CODE: main.py:350,456–457, src/utils/fps_tracker.py:11–25, docs/reports/muc_15/soak.py:81–91,119,178–187]
+
+### Số liệu các mốc trước để đối chiếu
+
 | Phép đo | Kết quả | Giới hạn |
 |---|---|---|
 | Đánh giá đối tượng, ROI B | 16 nhãn, 21 track, 18 dòng chấm. TP 13, FP 2, FN 1, TN 2 | 3 clip mô phỏng có nhãn, skip 2. Một TN không ghép được track |
@@ -122,12 +142,71 @@ Chế độ thời lượng tự lặp clip tại cuối tệp. Để tạo vide
 | Benchmark CPU | PyTorch 20,5 FPS · ONNX 26,8 FPS | 100 khung của clip đầu, skip 0, kích thước cơ sở 640. Không gồm ghi hồ sơ hoặc truyền MJPEG |
 | Hồi quy mục 12 | 247 đạt, 0 bỏ qua | Bản sao cô lập ngày 13/12/2026 |
 | Hồi quy mục 13.4 | [276 đạt](docs/reports/muc_13_4/kiem_thu_dashboard.txt) | Gồm 9 trường hợp bổ sung cho công tắc Cắt ROI trên Dashboard |
+| Hồi quy mục 13.6 | [285 đạt](docs/reports/muc_13_6/pytest.txt) | Thêm 9 ca kiểm tra ID khi hai hộp gần trùng đổi thứ tự |
 
 [SỐ LIỆU THỰC NGHIỆM: [kết quả video](docs/reports/muc_12_6f5cbfe/ket_qua_video.json), [CLI và Dashboard](docs/reports/muc_12_6f5cbfe/cli_dashboard.json), [kiểm chứng](docs/reports/muc_12_6f5cbfe/kiem_chung.json)]
+
+### Mục 14 · Đối chiếu 7 video AI
+
+[Báo cáo và cách chạy lại](docs/reports/muc_14/bao_cao.md) · [29 vị trí](docs/reports/muc_14/signs.csv) · [Cảnh báo](docs/reports/muc_14/alerts.csv) · [291 kiểm thử đạt](docs/reports/muc_14/pytest.txt)
+
+Trên 68 giây video mô phỏng đã dùng ở mục 13.5–13.6, toàn khung và cắt ROI cùng báo 16/16 vị trí dự kiến, không báo ở 8 vị trí đối chứng. Tách riêng 5 vị trí chưa rõ. Cắt ROI tăng số vị trí có bám từ 19 lên 23 trong 29 vị trí, tốc độ xử lý tệp trên CPU giảm từ 62,25 xuống 46,89 khung nguồn/s với một lượt AI mỗi 3 khung. Dashboard bật cắt ROI tạo 16 hồ sơ khớp lượt dòng lệnh tương ứng. Các số này dùng kiểm tra hồi quy, chưa đo trên CCTV thực địa hay Pi 4.
+
+[SỐ LIỆU THỰC NGHIỆM: [summary.json](docs/reports/muc_14/summary.json), [dashboard.json](docs/reports/muc_14/dashboard.json), [kiểm tra chéo](docs/reports/muc_14/checks.json)]
+
+### Mục 15 · Thử bền CPU trên video 10 phút
+
+[Báo cáo và lệnh tái lập](docs/reports/muc_15/bao_cao.md) · [Skip 2](docs/reports/muc_15/skip2/summary.json) · [Skip 11](docs/reports/muc_15/skip11/summary.json) · [Kiểm thử](docs/reports/muc_15/pytest.txt)
+
+Clip AI 01 lặp 60 lần, mỗi lượt đọc đủ 14.400 khung. Trên CPU i5-10300H, toàn khung với `skip=2` đạt 23,27 khung/s, tải CPU trung bình 84,14% và ghi đủ 4 hồ sơ. Với `skip=11`, tải CPU còn 34,60% nhưng chỉ ghi 3/4 hồ sơ. Không ghi trùng trong hai phiên. Khi phát lại toàn bộ tệp không khóa FPS, cắt ROI giúp `skip=11` ghi đủ 4 hồ sơ. Mục 16 bổ sung lượt đo đồng bộ.
+
+[SỐ LIỆU THỰC NGHIỆM: [mẫu 2](docs/reports/muc_15/skip2/samples.csv), [mẫu 11](docs/reports/muc_15/skip11/samples.csv), [đối chứng cắt ROI](docs/reports/muc_15/skip11/diag_crop.json)]
+
+### Mục 16 · Cấu hình Edge cắt ROI cho monitor
+
+[Báo cáo và lệnh tái lập](docs/reports/muc_16/bao_cao.md) · [Báo cáo HTML ngoại tuyến](docs/reports/muc_16/report.html) · [Đối chiếu 29 vị trí](docs/reports/muc_16/clips/signs.csv) · [Kiểm thử](docs/reports/muc_16/pytest.txt)
+
+```bash
+python main.py --mode monitor --edge-roi --source data/videos/gemini_generated_video_144e1ad8.mp4 --config configs/roi_gemini_generated_video_144e1ad8.json --db artifacts/muc16/demo.db --evidence-dir artifacts/muc16/evidence
+```
+
+`--edge-roi` chọn ONNX, đồng bộ khi phát tệp, cắt ROI và lấy `performance.pi4_frame_skip` từ YAML (hiện là 11). Cần ROI đúng nguồn có độ phân giải tham chiếu và cắt được ảnh. Mặc định vẫn là toàn khung, `skip=2`. Cờ `--edge` hiện có giữ nguyên hành vi. [ĐÃ XÁC MINH TRONG CODE: main.py:66–91,169–190,562–565,595–596]
+
+Trên i5-10300H, lượt 10 phút đạt 23,36 khung nguồn/s, 1,95 lượt AI/s, 34,42% CPU và lưu 4/4 hồ sơ. Trên 7 video AI, cả mặc định và Edge cắt ROI cùng báo 16/16 vị trí dự kiến. Biển nhỏ `01.7` giữ xác nhận tốt hơn. Biển đêm `05.2` chỉ còn 3/14 lượt xác nhận thật từ giây thứ 3. Dùng tùy chọn theo từng camera. Chưa đo trên Pi 4.
+
+[SỐ LIỆU THỰC NGHIỆM: [10 phút](docs/reports/muc_16/skip11/summary.json), [7 video](docs/reports/muc_16/clips/metrics.json), [video 05](docs/reports/muc_16/clips/probe_05.json)]
+
+### Mục 17 · Giữ thời gian quan sát và tìm lại biển trong cảnh tối
+
+[Báo cáo và lệnh tái lập](docs/reports/muc_17/bao_cao.md) · [So sánh từng khung](docs/reports/muc_17/report.html) · [29 vị trí](docs/reports/muc_17/clips/signs.csv) · [347 kiểm thử đạt](docs/reports/muc_17/pytest.txt)
+
+Đã xử lý sai số số thực ở biên 1,5 giây cho cả bộ xác nhận và bộ lọc chuyển động. Khi đang cắt ROI và áp dụng CLAHE, tracker có thể nâng lượt kế tiếp lên 960 px để tìm lại biển vừa mất dấu. Không cộng thời gian cho hộp tạm hoặc khoảng bị che. Cấu hình cũ và lệnh `--edge-roi` vẫn dùng được.
+
+[ĐÃ XÁC MINH TRONG CODE: src/tracking/motion_filter.py:17–22,91,165–167, src/tracking/verifier.py:155–163,245–251, src/tracking/tracker.py:202–225,329–337]
+
+Biển đêm `05.2` tăng từ 3/14 lên 10/14 lượt xác nhận thật sau mốc 3 giây. Với 7 video AI, Edge cắt ROI vẫn báo đúng 16/16 vị trí dự kiến. Chuỗi dài nhất thiếu xác nhận ở `05.2` giảm từ 11 xuống 3 lượt, số lần gián đoạn tăng từ 1 lên 2. Trung vị thời gian chạy tracker trên clip 05 tăng 7,1% so với chỉ sửa thời gian. Chưa đo trên Pi 4.
+
+[SỐ LIỆU THỰC NGHIỆM: [video 05](docs/reports/muc_17/night.json), [7 video](docs/reports/muc_17/clips/metrics.json), [đối chiếu chạy đồng bộ](docs/reports/muc_17/preset/check.json)]
 
 ### Phát hiện trên ảnh tĩnh
 
 Đếm trực tiếp trong `data/datasets/v13_clean` được **2.674 ảnh** (2.140 train, 267 valid, 267 test) và **8.097 dòng nhãn** thuộc một lớp. Mỗi ảnh có tệp nhãn tương ứng. Số ảnh không đại diện cho số cảnh độc lập.
+
+[Mục 13.7](docs/reports/muc_13_7/bao_cao.md) tạo riêng [v13_7](data/datasets/v13_7/data.yaml) từ `v13_2b_filtered`, gồm 2.566 ảnh và 7.676 hộp. Đã sửa phần chân của 18 hộp train và 8 hộp valid, giữ nguyên 267 cặp ảnh và nhãn test. Chưa huấn luyện trên bản này.
+
+[Mục 13.8](docs/reports/muc_13_8/bao_cao.md) đo lại `best.pt` trên 257 ảnh validation của `v13_7` với 704 hộp. Ở 640 và 960 px, mAP50–95 lần lượt là 59,51% và 64,28%. Với cùng điểm tối thiểu 0,22 và IoU ≥ 0,50, phát hiện được 203 và 219 trong 264 biển nhỏ. Giữ trọng số hiện tại. Số liệu này chỉ đánh giá phát hiện trên ảnh tĩnh.
+
+[SỐ LIỆU THỰC NGHIỆM: [validation.json](docs/reports/muc_13_8/validation.json), [analysis.json](docs/reports/muc_13_8/analysis.json)]
+
+[Mục 13.9](docs/reports/muc_13_9/bao_cao.md) kiểm tra bản ONNX đang dùng trên cùng tập valid. Ở 640 và 960 px, ONNX đạt mAP50–95 lần lượt 58,23% và 62,76%. Khi chọn cùng đầu phát hiện end-to-end, PyTorch cho kết quả tương ứng đến hai chữ số thập phân. Trong `ObjectTracker`, ở ngưỡng chấm 0,22, ONNX ghép đúng 194 và 216 trong 264 biển nhỏ trước ByteTrack. Cần phân biệt các con số này với kết quả PyTorch mặc định ở mục 13.8.
+
+[SỐ LIỆU THỰC NGHIỆM: [validation.json](docs/reports/muc_13_9/validation.json), [comparison.json](docs/reports/muc_13_9/comparison.json)]
+
+[Mục 13.10](docs/reports/muc_13_10/bao_cao.md) rà 39 nhãn nhỏ trên 29 ảnh bị ONNX bỏ sót ở cả 640 và 960 px. Trong số này, 28 có hộp đủ IoU nhưng điểm dưới 0,22. Chia ảnh thành hai phần tìm lại 7 ca, đồng thời làm số biển nhỏ đúng trên toàn tập giảm từ 216 xuống 212. Giữ cấu hình hiện tại và dùng các trường hợp này để trình bày giới hạn của hệ thống.
+
+[SỐ LIỆU THỰC NGHIỆM: [summary.json](docs/reports/muc_13_10/summary.json), [cases.csv](docs/reports/muc_13_10/cases.csv)]
+
+#### Thí nghiệm trước trên v13_clean
 
 Trọng số `models/best.pt` có cùng SHA-256 với `yolo26n_960/weights/best.pt` trong thí nghiệm so sánh. Mô hình hiện tại có 2.375.031 tham số sau fuse. ONNX có đầu vào động và đầu ra `[batch, 300, 6]`. Bảng ghi kết quả PyTorch đã lưu. Mục 12 kiểm tra lại nguồn số và trọng số, không chạy lại đánh giá ảnh.
 

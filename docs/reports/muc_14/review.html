@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mục 14 · Đối chiếu 7 video AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f6;color:#142d3c;font:15px/1.45 'Segoe UI',Arial,sans-serif}header{background:#102e3b;color:white}
+main,.top{width:min(1390px,96%);margin:auto}.top,.bar,.controls,.choice,.detail,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.top{padding:20px 0;justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:clamp(21px,2.4vw,30px);letter-spacing:-.6px}h2{font-size:19px}.kicker{font:700 12px monospace;color:#81e7c7;letter-spacing:1.3px;margin-bottom:4px}
+.top p{font-size:14px;color:#d8e6ee}.top b{color:white}nav{gap:5px;margin:16px 0 12px}
+button{border:1px solid #c7d5df;border-radius:7px;cursor:pointer;color:inherit;background:#fff;padding:8px 11px;line-height:1.35;font-family:inherit;font-size:14px;font-weight:600}
+button:hover{border-color:#117669;background:#e5f6f0}button[aria-pressed=true]{border-color:#086855;background:#086855;color:white}nav button{flex:auto;white-space:nowrap}
+.grid{display:grid;grid-template-columns:minmax(0,1.63fr) minmax(394px,1fr);gap:14px;align-items:start}
+article,aside,.foot{background:#fff;border:1px solid #d8e1e7;border-radius:12px;min-width:0;overflow:hidden}
+.bar,.controls{padding:12px 15px;justify-content:space-between}.bar span,small,.muted{color:#506775;font-size:13px}.controls{gap:6px;justify-content:flex-start;padding:9px 12px}
+canvas{display:block;width:100%;aspect-ratio:16/9;background:#10222d;cursor:zoom-in}
+#caption{font-size:14px;padding:10px 14px;background:#edf5f7}.choice{gap:4px}#times{padding:0 12px 9px}#times:empty{display:none}#times button{padding:4px 8px;font-size:13px}
+.list{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:0 12px 12px}
+.list button{text-align:left;display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:13px;padding:8px}.list span{color:#12816a;font-size:12px;white-space:nowrap}
+.list button[aria-pressed=true] span{color:#baffea}.list span.off{color:#778d9b}.list span.check{color:#9a5a14}.local{padding:14px;border-top:1px solid #d8e1e7}
+.detail{align-items:flex-start;flex-wrap:nowrap;gap:12px}#zoom{width:112px;height:105px;border-radius:5px;cursor:default;background:#eef1f4}.detail p{font-size:14px;margin:5px 0}
+.badge{color:#086855;font-weight:700;font-size:13px}table{border-collapse:collapse;width:100%;margin:11px 0 5px;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:5px 6px;border-bottom:1px solid #e1e9ec}td:first-child,th:first-child{text-align:left}th{background:#f0f4f5;font-size:13px}
+#hash{overflow-wrap:anywhere;font:12px/1.5 monospace;color:#416379;padding:0 14px 10px}#hash:empty{display:none}.foot{margin:14px 0 25px;padding:15px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;font-size:14px}.foot p{margin-top:5px}.foot b{color:#086855}
+dialog{width:96vw;border:0;padding:0;border-radius:9px;max-width:1700px}dialog img{display:block;width:100%}dialog::backdrop{background:#051d2ae6}dialog button{position:absolute;right:10px;top:10px}
+@media(max-width:980px){.grid,.foot{grid-template-columns:1fr}.list button{font-size:14px}}
+@media(max-width:480px){.list{grid-template-columns:1fr}.top{padding:12px 0}nav{display:grid;grid-template-columns:1fr 1fr}nav button{font-size:12px;padding:8px 3px}.detail{flex-wrap:wrap}#zoom{width:90px;height:78px}.controls button{padding:6px}}
+</style></head>
+<body><header><div class="top"><div><div class="kicker">DATN20224083 · MỤC 14</div><h1>Đối chiếu biển và cảnh báo</h1></div>
+<p><b>7 video AI · 68 giây · 29 vị trí</b><br>Kiểm thử hồi quy trên CPU · Dùng nội bộ</p></div></header>
+<main>
+<nav aria-label="Chọn video" id="clips"></nav>
+<div class="grid">
+<article>
+<div class="bar"><h2 id="title"></h2><div class="choice" id="mode"></div></div>
+<canvas id="picture" title="Mở ảnh lớn" tabindex="0" role="button" aria-label="Mở ảnh lớn"></canvas>
+<div id="caption" aria-live="polite"></div>
+<div id="layers" class="controls"></div><div id="times" class="choice"></div><div id="hash"></div>
+<div class="local" style="padding:8px 14px 12px"><b>Hiệu năng trên cả 7 video</b>
+<table style="margin-top:4px"><thead><tr><th>Chế độ</th><th>Vị trí có bám</th><th>Khung/s</th><th>Lượt AI/s</th></tr></thead>
+<tbody id="speed"></tbody></table><small>Đọc tệp không chờ phát lại, tính từ lần đọc đầu đến hết video. Tốc độ đo trên máy tính, mỗi 3 khung xử lý AI một lần.</small></div>
+</article>
+<aside>
+<div class="bar"><h2>Chọn vị trí</h2><span id="total"></span></div>
+<div class="list" id="items"></div>
+<div class="local">
+<div class="detail"><canvas id="zoom" width="224" height="210" aria-label="Cận cảnh vị trí tham chiếu"></canvas><div><div id="group" class="badge"></div><h2 id="name"></h2><p id="note"></p></div></div>
+<table><thead><tr><th>Chỉ số tại vị trí này</th><th>A · Toàn</th><th>B · Cắt</th></tr></thead><tbody id="stats"></tbody></table>
+<small>Mỗi lượt AI cách nhau 3 khung hình. Lượt bám thật cần có quan sát và ID hợp lệ. Thời gian tính từ đầu video.</small>
+</div></aside>
+</div>
+<div class="foot">
+<div><b>Đọc kết quả</b><p>Cả hai chế độ báo đúng 16 vị trí dự kiến. 7 vị trí ngoài vùng và 1 biển di chuyển không phát cảnh báo. Tách riêng 5 vị trí cần xem thêm.</p></div>
+<div><b>Hồ sơ kiểm thử</b><p>Web bật cắt ROI và tạo 16 hồ sơ. Phát lại video 01 chặn 4 lượt trùng. Ảnh toàn cảnh có SHA-256 trong SQLite. Mã băm ảnh gốc và ảnh cắt do bộ kiểm thử tính riêng.</p></div>
+<div><b>Giới hạn</b><p>Hai lượt dùng lại cùng video mô phỏng. Các hộp tham chiếu phục vụ đối chiếu kỹ thuật. Chưa đo CCTV thực địa, Pi 4 hoặc tỷ lệ báo sai theo ngày.</p></div>
+</div></main>
+<dialog id="large"><button onclick="this.parentNode.close()">Đóng ✕</button><img alt="Khung hình phóng to"></dialog>
+<script id="results" type="application/json">__RESULTS__</script>
+<script>
+const $=id=>document.getElementById(id),data=JSON.parse($('results').textContent);
+$('results').remove();
+for(const key of ['A','B']){
+ const m=data.modes[key],tr=$('speed').insertRow();
+ for(const v of [key==='A'?'A · Toàn khung':'B · Cắt ROI',m.live_refs+' / 29',m.fps.toFixed(2).replace('.',','),m.ai_steps_s.toFixed(2).replace('.',',')])tr.insertCell().textContent=v;
+}
+const fmt=(v,n=2)=>Number(v).toFixed(n).replace('.',','),labels={inside:'Trong ROI',outside:'Ngoài ROI',moving:'Đang di chuyển',review:'Cần xem thêm'};
+let ci=0,ti=3,mode='B',layer='scene',si=0,seq=0;
+const img=async k=>{let el=new Image();el.src='data:image/jpeg;base64,'+data.assets[k];await el.decode();return el};
+function choices(id,values,current,change){
+ const root=$(id);root.replaceChildren();
+ for(const [key,name,tag,style] of values){
+  let b=document.createElement('button');b.textContent=name;b.dataset.key=key;b.setAttribute('aria-pressed',String(key===current));
+  if(tag){let s=document.createElement('span');s.className=style||'';s.textContent=tag;b.append(s)}
+  b.onclick=()=>{change(key);render()};root.append(b)
+ }
+}
+function drawScene(c,t,s,source){
+ const p=$('picture'),ctx=p.getContext('2d');p.width=source.width;p.height=source.height;ctx.drawImage(source,0,0);
+ ctx.lineWidth=source.width/430;ctx.strokeStyle='#ffe44d';ctx.fillStyle='#ffdc370d';
+ for(const polygon of c.polygons){ctx.beginPath();for(const [x,y] of polygon)ctx.lineTo(x,y);ctx.closePath();ctx.stroke();ctx.fill()}
+ const [x,y,r,b]=s.boxes[t.ref],d=Math.max(r-x,b-y);
+ ctx.strokeStyle='#0afee2';ctx.lineWidth=source.width/380;ctx.shadowColor='#142b31';ctx.shadowBlur=3;ctx.strokeRect(x-3,y-3,r-x+6,b-y+6);
+ const zoom=$('zoom'),z=zoom.getContext('2d');z.clearRect(0,0,224,210);
+ z.drawImage(source,(x+r)/2-d*.72,(y+b)/2-d*.675,d*1.44,d*1.35,0,0,224,210);
+}
+async function render(){
+ const ticket=++seq;document.body.dataset.ready='';
+ const c=data.scenes[ci],t=c.items[ti],r=t[mode],event=r.event,s=c.samples[si],run=data.modes[mode].per_clip[ci];
+ if(!event)layer='scene';
+ choices('clips',data.scenes.map((v,i)=>[i,v.id+'  '+v.title]),ci,i=>{ci=i;ti=0;si=0;layer='scene'});
+ choices('mode',[['A','A · Toàn khung'],['B','B · Cắt ROI']],mode,m=>mode=m);
+ choices('items',c.items.map((v,i)=>[i,v.ref+' '+v.name,v[mode].event?'#'+v[mode].event.db_id:v.group==='review'?'Xem thêm':'—',v[mode].event?'':v.group==='review'?'check':'off']),ti,i=>{ti=i;layer='scene'});
+ const layers=[['scene','Vị trí & ROI']];
+ if(event)layers.push(['raw','Ảnh gốc'],['crops','Ảnh cắt'],['records','Ảnh hồ sơ']);
+ choices('layers',layers,layer,l=>{layer=l;if(l!=='scene')si=0});
+ choices('times',layer==='scene'&&c.samples.length>1?c.samples.map((v,i)=>[i,fmt((v.frame-1)/c.fps)+' s']):[],si,i=>si=i);
+ $('title').textContent='Video '+c.id+' · '+run.alerts+' hồ sơ';
+ $('total').textContent=c.items.length+' vị trí · '+fmt(run.fps,1)+' khung/s';
+ $('name').textContent=t.name;$('note').textContent=t.note;
+ $('group').textContent=labels[t.group]+' · '+(event?'Hồ sơ '+mode+' #'+event.db_id:'Không có cảnh báo');
+ const stats=[['Phát hiện trước bám',a=>a.raw+' / '+a.steps],['Sau ByteTrack',a=>a.byte+' / '+a.steps],['Bám thật',a=>a.live+' / '+a.steps],
+ ['Giữ hộp khi mất dấu',a=>a.coast],['Gắn cờ di chuyển',a=>a.moving],['Giao ROI lớn nhất',a=>a.max_overlap?fmt(a.max_overlap,1)+'%':'—'],
+ ['Tích lũy lớn nhất',a=>fmt(a.max_sec)+' s'],['Thời điểm báo',a=>a.event?fmt(a.event.time,3)+' s':'—']];
+ $('stats').replaceChildren();for(const [name,get] of stats){const tr=$('stats').insertRow();for(const v of [name,get(t.A),get(t.B)])tr.insertCell().textContent=v}
+ const key=layer==='scene'?null:event.images[layer],source=await img(s.image),evidence=key?await img(key):null;
+ if(ticket!==seq)return;drawScene(c,t,s,source);
+ if(evidence){
+  const p=$('picture'),ctx=p.getContext('2d'),scale=Math.min(p.width*.96/evidence.width,p.height*.93/evidence.height);
+  ctx.shadowBlur=0;ctx.fillStyle='#122b38';ctx.fillRect(0,0,p.width,p.height);
+  if(layer==='crops'){const w=evidence.width*scale,h=evidence.height*scale;ctx.drawImage(evidence,(p.width-w)/2,(p.height-h)/2,w,h)}
+  else ctx.drawImage(evidence,0,0);
+ }
+ $('caption').textContent=key?'Hồ sơ '+mode+' #'+event.db_id+' · Khung '+event.frame+' · ID '+event.track+' · IoU '+fmt(event.iou,3)+' · Độ tin cậy '+fmt(100*event.confidence,1)+'%':
+ 'Khung '+s.frame+' · Viền vàng là ROI. Viền xanh là vị trí tham chiếu, kể cả khi bị che. Nhấn ảnh để phóng to.';
+ $('hash').textContent=key?(layer==='records'?'SHA-256 trong SQLite · ':'SHA-256 đối chiếu · ')+key:'';
+ document.body.dataset.ready=[t.ref,mode,layer,si].join('/');
+}
+$('picture').onclick=()=>{$('large').querySelector('img').src=$('picture').toDataURL();$('large').showModal()};
+$('picture').onkeydown=e=>{if(e.key==='Enter')$('picture').click()};
+render();
+</script></body></html>
