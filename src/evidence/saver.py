@@ -144,11 +144,13 @@ class EvidenceSaver:
                 raise OSError("Không tính được SHA-256 ảnh gốc")
 
         # 2. Lưu ảnh cận cảnh (Cropped Target Sign)
-        crop_path = ""
+        crop_path = crop_hash = ""
         if self.save_crop:
             cropped_img = frame[y1_clamped:y2_clamped, x1_clamped:x2_clamped]
             crop_path = os.path.join(crop_dir, f"crop_id{track_id}_{time_str}.jpg")
-            write(crop_path, cropped_img)
+            crop_hash = _file_sha256(write(crop_path, cropped_img))
+            if not crop_hash:
+                raise OSError("Không tính được SHA-256 ảnh cắt")
 
         # 3. Lưu ảnh toàn cảnh có khung đỏ + tem pháp lý
         full_path = ""
@@ -192,6 +194,8 @@ class EvidenceSaver:
             "crop_path": crop_path.replace("\\", "/"),
             "raw_path": raw_path.replace("\\", "/"),
             "sha256": sha256_hex,
+            "raw_sha256": raw_hash,
+            "crop_sha256": crop_hash,
             "timestamp": iso_timestamp,
             "camera_id": camera_id,
             "track_id": track_id,

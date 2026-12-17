@@ -1,0 +1,80 @@
+{
+  "base_revision": "fa45fa2",
+  "scene": "gemini_generated_video_144e1ad8",
+  "onnxruntime": "1.30.0",
+  "m18": {
+    "total": 106,
+    "differences": [
+      "main.py",
+      "src/tracking/verifier.py"
+    ]
+  },
+  "sha256": {
+    "main.py": "bcbc5dc2a621246c50e922f225d1cab4c63d5e9f6334e59841061b7b58cb4892",
+    "src/tracking/verifier.py": "60c2ec266017589ed0ed7ddfd331e0174d3651b2bac797ad270585fc63ceeb00",
+    "configs/settings.yaml": "aa7ad8d9d81f022f3ca4876fb693a95f4ee59eef550274814c7a86db553bea66",
+    "models/best.onnx": "8c3b397d354b47a26cbb63239180bfaec616013ac0dd1e4ac58daf5f9f7ec958",
+    "data/videos/gemini_generated_video_144e1ad8.mp4": "203327b6b1eb82223e71c76fccc6f474db3dad7167ecf170eaa5c00fda229bf9"
+  },
+  "clips": {
+    "control_edge": {
+      "exit_code": 0,
+      "edge_roi": true,
+      "renamed": false,
+      "roi_argument": "gemini_generated_video_144e1ad8",
+      "unresolved_alerts": 0,
+      "blocked": false,
+      "roi_auto_scaled": false,
+      "fallback_used": false,
+      "storage_errors": 0,
+      "records": 4,
+      "pending": 4,
+      "cameras": [
+        "gemini_generated_video_144e1ad8"
+      ],
+      "jpegs": 12,
+      "hashes_verified": 4
+    },
+    "blocked_storage": {
+      "exit_code": 1,
+      "edge_roi": true,
+      "renamed": false,
+      "roi_argument": "gemini_generated_video_144e1ad8",
+      "unresolved_alerts": 4,
+      "blocked": true,
+      "roi_auto_scaled": false,
+      "fallback_used": false,
+      "storage_errors": 12,
+      "records": 0,
+      "pending": 0,
+      "cameras": [],
+      "jpegs": 0,
+      "hashes_verified": 0
+    },
+    "transient_in_process": {
+      "exit_code": 0,
+      "unresolved_alerts": 0,
+      "storage_errors": 1,
+      "interruptions": 1,
+      "recovered": 1,
+      "save_attempt_ids": [
+        1,
+        1,
+        2,
+        3,
+        4,
+        1
+      ],
+      "stored_ids": [
+        2,
+        3,
+        4,
+        1
+      ],
+      "records": 4,
+      "pending": 4,
+      "jpegs": 12,
+      "hashes_verified": 4
+    }
+  }
+}

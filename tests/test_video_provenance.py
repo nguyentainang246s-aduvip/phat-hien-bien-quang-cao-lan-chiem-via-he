@@ -111,6 +111,11 @@ def test_single_unlabeled_cannot_borrow_labels(tmp_path, monkeypatch, filename, 
     save(Path(catalog.CATALOG), {"videos": videos})
     save(Path("configs/roi_video_test.json"), {})
     save(Path("configs/roi_videotest4.json"), {})
+    # Có ROI tự vẽ đúng nội dung. Hai tệp trùng tên phía trên không được chọn.
+    from roi.source import FileROI
+    clip = FileROI.open(movie)
+    save(clip.local, {"source_sha256": clip.digest, "resolution": [100, 100],
+                      "polygons": [[[0, 0], [1, 0], [1, 1]]]})
     monkeypatch.setattr(evaluation, "evaluate_single_video", lambda **kwargs: {"tracks": {}})
     monkeypatch.setattr(evaluation, "compute_metrics_from_ground_truth",
                         lambda *args: pytest.fail("Không được chấm điểm"))

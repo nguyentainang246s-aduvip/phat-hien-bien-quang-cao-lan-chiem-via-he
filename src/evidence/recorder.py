@@ -60,7 +60,8 @@ class EvidenceRecorder:
                     confidence=item["conf"], overlap_pct=spatial["overlap_pct"], bbox=item["box"],
                     sidewalk_index=spatial.get("sidewalk_index", 1), full_image_path=bundle["full_path"],
                     crop_image_path=bundle["crop_path"], raw_image_path=bundle["raw_path"],
-                    evidence_sha256=bundle["sha256"], deduplicate=not self.force_save,
+                    evidence_sha256=bundle["sha256"], raw_sha256=bundle["raw_sha256"],
+                    crop_sha256=bundle["crop_sha256"], deduplicate=not self.force_save,
                 )
             except Exception:
                 # Có thể đã commit nhưng mất phản hồi. Không xóa ảnh khi chưa đối chiếu được.

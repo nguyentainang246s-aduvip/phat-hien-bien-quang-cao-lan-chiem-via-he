@@ -9,7 +9,7 @@ import numpy as np
 from .geometry import region
 
 class ROIManager:
-    def __init__(self, config_path: str = "configs/roi_camera1.json"):
+    def __init__(self, config_path: str = "configs/roi_camera1.json", *, data=None):
         self.config_path = config_path
         self.polygons = []  # Danh sách các đa giác: [ [[x,y],...], [[x,y],...] ]
         self.camera_id = "unknown"
@@ -18,7 +18,10 @@ class ROIManager:
         self.current_width = None
         self.current_height = None
         self.base_polygons = []  # Lưu polygon gốc để có thể scale nhiều lần chính xác
-        self.load_config()
+        if data is None:
+            self.load_config()
+        else:
+            self._load_data(data)
 
     @property
     def has_resolution(self) -> bool:
@@ -35,10 +38,14 @@ class ROIManager:
         if not os.path.exists(self.config_path):
             return False
             
-        with open(self.config_path, "r", encoding="utf-8") as f:
+        with open(self.config_path, "r", encoding="utf-8-sig") as f:
             data = json.load(f)
-            
+        return self._load_data(data)
+
+    def _load_data(self, data):
+        """Có thể dùng trực tiếp nội dung đã kiểm tra SHA, tránh mở lại tệp khác."""
         self.camera_id = data.get("camera_id", "cam_01")
+        self.created_at = data.get("created_at", "")
         
         # Đọc resolution gốc từ cấu hình
         self.orig_width = self.orig_height = None

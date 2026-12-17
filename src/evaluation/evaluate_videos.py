@@ -40,6 +40,7 @@ if sys_root not in sys.path:
 from video_catalog import CATALOG, GROUND_TRUTH, LABELED, identify_video, load_catalog, metadata, validate_labels, verified_group
 from tracking.verifier import TrackState
 from roi.roi_manager import ROIManager
+from roi.source import ROIError, resolve_roi
 from utils.config_loader import (
     load_settings, with_overrides, resolve_model_path, pipeline_metadata,
     build_tracker_from_settings,
@@ -842,7 +843,6 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
 def run_single_video_eval_named(video_filename: str, progress_callback=None, custom_logger=None, cfg=None):
     """Đánh giá 1 video cụ thể theo tên file và trả về kết quả chi tiết kèm đối chiếu Ground Truth."""
     video_dir = "data/videos"
-    config_dir = "configs"
     video_filename = os.path.basename(video_filename)
 
     video_path = os.path.join(video_dir, video_filename)
@@ -863,17 +863,12 @@ def run_single_video_eval_named(video_filename: str, progress_callback=None, cus
     base_name = os.path.splitext(os.path.basename(video_path))[0]
     clean_name = base_name.replace(" ", "_").replace(",", "").replace("-", "_")
 
-    candidates = [
-        os.path.join(config_dir, f"roi_{clean_name}.json"),
-        os.path.join(config_dir, f"roi_{base_name}.json")
-    ]
-    roi_path = None
-    for c in candidates:
-        if os.path.exists(c):
-            roi_path = c
-            break
-    if not roi_path:
-        return {"error": f"Chưa có cấu hình ROI cho video {video_filename}. Hãy vẽ ROI trước!"}
+    try:
+        # Giữ bản đối chứng khi chấm nhãn, không lấy bản vừa chỉnh trong Studio.
+        pinned = source["roi_path"] if source and source["purpose"] == LABELED else None
+        roi_path = resolve_roi(video_path, pinned).config_path
+    except (ROIError, OSError) as exc:
+        return {"error": f"Không thể đánh giá {video_filename}. {exc}"}
 
     res = evaluate_single_video(
         video_path=video_path,

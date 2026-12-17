@@ -238,7 +238,7 @@ def test_monitor_wait_and_reset_before_next_inference(monkeypatch, tmp_path):
     reader.read.side_effect = read
     tracker = Mock(model_path="models/best.onnx", imgsz=640, device="cpu", spatial_adaptive=False,
                    conf_threshold=0.25, activation_conf=0.22, retention_conf=0.08)
-    verifier = Mock(confirm_seconds=3.0, cooldown_seconds=60.0, confirm_frames=20)
+    verifier = Mock(confirm_seconds=3.0, cooldown_seconds=60.0, confirm_frames=20, unresolved_alerts=0)
     tracker.track.return_value = verifier.process_frame.return_value = []
     monkeypatch.setattr(camera, "StreamReader", lambda **kw: reader)
     monkeypatch.setattr(utils, "build_tracker_from_settings", lambda *a, **kw: tracker)

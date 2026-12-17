@@ -1,0 +1,18 @@
+Mã hiện tại 20.1 · tests/ + mục 14–17
+........................................................................ [ 20%]
+........................................................................ [ 40%]
+........................................................................ [ 61%]
+........................................................................ [ 81%]
+..................................................................       [100%]
+354 passed in 64.49s (0:01:04)
+
+Mục 18 · ZIP gốc giải nén vào thư mục tạm, dùng test_release.py gốc
+DATN20224083_v2.0_M18.zip  SHA-256 78bcf414c7cfb3e198a42c7ada51f1d5793949b3bec5fd686a8369b52fe8c207
+106/106 files in original ZIP verified. Tests target extracted M18.
+..........                                                               [100%]
+10 passed in 0.50s
+
+Đối chiếu khi chạy cả test_release.py của mục 18 trên mã đã sửa (trích nhật ký)
+E               ValueError: src/tracking/verifier.py khác dữ liệu tham chiếu
+FAILED docs/reports/muc_18/test_release.py::test_thirteen_distinct_sources_and_restoration
+1 failed, 363 passed in 63.63s (0:01:03)

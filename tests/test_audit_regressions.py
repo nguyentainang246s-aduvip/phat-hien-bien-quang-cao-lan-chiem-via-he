@@ -348,6 +348,8 @@ def test_database_dedup_across_midnight_and_stream_exponential_backoff(tmp_path,
     """
     db = ViolationDatabase(db_path=str(tmp_path / "dedup_midnight.db"))
     bbox = (150, 220, 290, 460)
+    bundle = EvidenceSaver(str(tmp_path / "ev")).save_evidence(
+        np.zeros((480, 640, 3), np.uint8), bbox, 3, "cam_night")
 
     vid = db.insert_violation(
         camera_id="cam_night",
@@ -355,7 +357,7 @@ def test_database_dedup_across_midnight_and_stream_exponential_backoff(tmp_path,
         timestamp="2025-12-31 23:58:59",
         confidence=0.87,
         overlap_pct=82.0,
-        full_image_path="dummy.jpg",
+        full_image_path=bundle["full_path"],
         bbox=bbox,
     )
     assert db.is_duplicate_violation("cam_night", bbox) is True

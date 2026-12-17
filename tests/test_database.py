@@ -3,7 +3,12 @@ Test suite cho module database/db.py (SQLite Database Management)
 """
 
 import os
+from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
+
+import cv2
+import numpy as np
 
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
@@ -13,16 +18,17 @@ sys.path.insert(0, os.path.abspath("."))
 from database import ViolationDatabase
 
 
-def test_violation_database():
+def test_violation_database(tmp_path):
     print("=" * 65)
     print("KIỂM THỬ MODULE DATABASE: SQLITE VIOLATION DB (TASK 24)")
     print("=" * 65)
 
-    test_db_file = "data/test_surveillance.db"
-    if os.path.exists(test_db_file):
-        os.remove(test_db_file)
-
-    db = ViolationDatabase(db_path=test_db_file)
+    db = ViolationDatabase(db_path=str(tmp_path / "test.db"))
+    full = str(tmp_path / "record.jpg")
+    crop = str(tmp_path / "crop.jpg")
+    frame = np.full((120, 160, 3), 127, np.uint8)
+    assert cv2.imwrite(full, frame)
+    assert cv2.imwrite(crop, frame[10:40, 20:50])
 
     # 1. Thử chèn 2 bản ghi vi phạm
     id1 = db.insert_violation(
@@ -31,8 +37,8 @@ def test_violation_database():
         timestamp="2026-09-15 10:30:00",
         confidence=0.88,
         overlap_pct=85.2,
-        full_image_path="evidence/records/cam_01/2026-09-15/violation_id1.jpg",
-        crop_image_path="evidence/crops/cam_01/2026-09-15/crop_id1.jpg"
+        full_image_path=full,
+        crop_image_path=crop
     )
 
     id2 = db.insert_violation(
@@ -41,8 +47,8 @@ def test_violation_database():
         timestamp="2026-09-15 11:15:20",
         confidence=0.92,
         overlap_pct=91.0,
-        full_image_path="evidence/records/cam_02/2026-09-15/violation_id5.jpg",
-        crop_image_path="evidence/crops/cam_02/2026-09-15/crop_id5.jpg"
+        full_image_path=full,
+        crop_image_path=crop
     )
 
     print(f"\n1. Đã chèn 2 bản ghi vi phạm thành công (ID: {id1}, {id2})")
@@ -95,7 +101,7 @@ def test_violation_database():
         timestamp=now_str,
         confidence=0.85,
         overlap_pct=80.0,
-        full_image_path="evidence/records/cam_03/test.jpg",
+        full_image_path=full,
         bbox=(100, 100, 200, 200)
     )
     # Tọa độ lân cận trong dung sai margin_x, margin_y
@@ -127,7 +133,7 @@ def test_violation_database():
         timestamp=two_hours_ago,
         confidence=0.90,
         overlap_pct=85.0,
-        full_image_path="evidence/records/cam_04/old.jpg",
+        full_image_path=full,
         bbox=(300, 300, 400, 400)
     )
     old_pending_near = (305, 298, 402, 397)
@@ -135,14 +141,7 @@ def test_violation_database():
     assert db.is_duplicate_violation("camera_04", old_pending_near) is True
     assert db.is_duplicate_violation("camera_04", far_bbox) is False
 
-    # Dọn dẹp file test db
-    if os.path.exists(test_db_file):
-        os.remove(test_db_file)
-
-    print("\n[OK] 100% CSDL SQLITE HOẠT ĐỘNG HOÀN HẢO THEO CHUẨN ĐỒ ÁN!")
-    print("=" * 65)
-
 
 if __name__ == "__main__":
-    test_violation_database()
-    sys.exit(0)
+    with TemporaryDirectory() as folder:
+        test_violation_database(Path(folder))

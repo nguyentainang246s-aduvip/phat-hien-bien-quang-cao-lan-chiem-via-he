@@ -6,6 +6,7 @@ TASK: 24 - Xây dựng Module database/db.py (Quản lý CSDL SQLite)
 ==============================================================================
 """
 
+from contextlib import closing
 import hashlib
 import hmac
 import logging
@@ -74,6 +75,15 @@ def _compute_sha256(filepath: str) -> str:
         return ""
 
 
+class EvidenceIntegrityError(ValueError):
+    """Bằng chứng chưa đủ điều kiện xác nhận hoặc đánh dấu đã xử lý."""
+
+    def __init__(self, check):
+        self.layer = check["layer"]
+        self.reason = check["reason"]
+        super().__init__(f"{self.layer}: {self.reason}")
+
+
 class ViolationDatabase:
     """
     Quản lý cơ sở dữ liệu SQLite lưu trữ lịch sử các vụ vi phạm lấn chiếm vỉa hè.
@@ -103,6 +113,8 @@ class ViolationDatabase:
                 conn.execute("PRAGMA journal_mode=WAL;")
             except Exception as e:
                 logger.warning("Không thể kích hoạt SQLite WAL mode (%s).", e)
+            # Hai tiến trình monitor và Web có thể nâng cấp cùng một DB khi khởi động.
+            conn.execute("BEGIN IMMEDIATE")
             cursor = conn.cursor()
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS violations (
@@ -126,6 +138,9 @@ class ViolationDatabase:
                     crop_image_path TEXT,
                     raw_image_path TEXT DEFAULT '',
                     evidence_sha256 TEXT DEFAULT '',
+                    raw_sha256 TEXT DEFAULT '',
+                    crop_sha256 TEXT DEFAULT '',
+                    supplements_id INTEGER REFERENCES violations(id),
                     created_at DATETIME DEFAULT (datetime('now', 'localtime'))
                 )
             """)
@@ -148,6 +163,9 @@ class ViolationDatabase:
                 ("reviewed_at", "DATETIME DEFAULT NULL"),
                 ("raw_image_path", "TEXT DEFAULT ''"),
                 ("evidence_sha256", "TEXT DEFAULT ''"),
+                ("raw_sha256", "TEXT DEFAULT ''"),
+                ("crop_sha256", "TEXT DEFAULT ''"),
+                ("supplements_id", "INTEGER REFERENCES violations(id)"),
             ]
             
             for col_name, col_type in new_columns:
@@ -155,6 +173,7 @@ class ViolationDatabase:
                     cursor.execute(f"ALTER TABLE violations ADD COLUMN {col_name} {col_type}")
 
             cursor.execute("CREATE INDEX IF NOT EXISTS idx_status ON violations(status)")
+            cursor.execute("CREATE INDEX IF NOT EXISTS idx_supplements ON violations(supplements_id)")
 
             # Bảng tài khoản người dùng & phân quyền RBAC (admin / officer / supervisor)
             cursor.execute("""
@@ -210,18 +229,23 @@ class ViolationDatabase:
                          violation_type: str = "lan_chiem_via_he",
                          bbox: tuple = None, sidewalk_index: int = 1,
                          raw_image_path: str = "", evidence_sha256: str = "", *,
+                         raw_sha256: str = "", crop_sha256: str = "",
                          deduplicate: bool = False) -> int | None:
         """Trả ID sau commit. Khi bật kiểm tra trùng, None nghĩa là đã có hồ sơ."""
 
         x1, y1, x2, y2 = bbox if bbox else (0, 0, 0, 0)
         computed_hash = evidence_sha256 or _compute_sha256(full_image_path)
+        # Chỉ tính khi tạo hồ sơ mới. Không lấy ảnh hiện tại làm chuẩn cho hồ sơ cũ.
+        raw_hash = raw_sha256 or _compute_sha256(raw_image_path)
+        crop_hash = crop_sha256 or _compute_sha256(crop_image_path)
+        supplements_id = None
         sql = """
             INSERT INTO violations (
                 camera_id, track_id, timestamp, violation_type, 
                 confidence, overlap_pct, full_image_path, crop_image_path,
                 bbox_x1, bbox_y1, bbox_x2, bbox_y2, sidewalk_index,
-                raw_image_path, evidence_sha256
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                raw_image_path, evidence_sha256, raw_sha256, crop_sha256, supplements_id
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """
         conn = self.get_connection()
         try:
@@ -229,7 +253,8 @@ class ViolationDatabase:
                 # Chỉ khóa giao dịch ghi ngắn, không giữ khóa trong lúc mã hóa JPEG.
                 conn.execute("PRAGMA busy_timeout=250")
                 conn.execute("BEGIN IMMEDIATE")
-                if self._has_incident(conn, camera_id, bbox):
+                duplicate, supplements_id = self._incident_match(conn, camera_id, bbox)
+                if duplicate:
                     conn.rollback()
                     return None
             cursor = conn.cursor()
@@ -238,7 +263,7 @@ class ViolationDatabase:
                 round(confidence, 2), round(overlap_pct, 1),
                 full_image_path, crop_image_path,
                 x1, y1, x2, y2, sidewalk_index,
-                raw_image_path or "", computed_hash
+                raw_image_path or "", computed_hash, raw_hash, crop_hash, supplements_id
             ))
             if cursor.rowcount != 1:
                 raise sqlite3.IntegrityError("SQLite không chèn đúng một hồ sơ")
@@ -250,84 +275,74 @@ class ViolationDatabase:
         finally:
             conn.close()
 
+    @staticmethod
+    def _check_evidence(row):
+        """Đối chiếu các lớp đã đăng ký khi ghi. Giữ các trường ảnh phủ cho client cũ."""
+        layers = {}
+        for name, hash_key in (("full", "evidence_sha256"), ("raw", "raw_sha256"), ("crop", "crop_sha256")):
+            path, stored = row[name + "_image_path"] or "", row[hash_key] or ""
+            if not path and not stored:
+                continue
+            actual = _compute_sha256(path)
+            if not actual:
+                reason = "FILE_MISSING" if not os.path.isfile(path) else "FILE_UNREADABLE"
+            elif not stored:
+                reason = "NO_HASH_RECORDED"
+            elif actual != stored:
+                reason = "HASH_MISMATCH_TAMPERED"
+            else:
+                reason = "VERIFIED_INTACT"
+            layers[name] = dict(valid=reason == "VERIFIED_INTACT", reason=reason, actual_sha256=actual)
+
+        bad = next((name for name, item in layers.items() if not item["valid"]), None)
+        valid = bool(layers) and bad is None
+        return dict(found=True, valid=valid, layers=layers, layer=bad if layers else "full",
+                    reason=layers[bad]["reason"] if bad else ("VERIFIED_INTACT" if layers else "FILE_MISSING"),
+                    full_image_path=row["full_image_path"] or "", stored_sha256=row["evidence_sha256"] or "",
+                    actual_sha256=layers.get("full", {}).get("actual_sha256", ""))
+
     def verify_evidence_integrity(self, violation_id: int) -> dict:
-        """Đối chiếu mã băm SHA-256 của ảnh bằng chứng trên đĩa với mã băm gốc lưu trong CSDL."""
-        conn = self.get_connection()
-        try:
-            cursor = conn.cursor()
-            cursor.execute(
-                "SELECT id, full_image_path, raw_image_path, evidence_sha256 FROM violations WHERE id = ?",
-                (violation_id,),
-            )
-            row = cursor.fetchone()
-        finally:
-            conn.close()
-
-        if not row:
+        row = self.get_violation_by_id(violation_id)
+        if row is None:
             return {"found": False, "valid": False, "reason": "RECORD_NOT_FOUND"}
-
-        full_path = row["full_image_path"] or ""
-        stored_hash = row["evidence_sha256"] or ""
-        if not full_path or not os.path.isfile(full_path):
-            return {
-                "found": True,
-                "valid": False,
-                "reason": "FILE_MISSING",
-                "full_image_path": full_path,
-                "stored_sha256": stored_hash,
-                "actual_sha256": "",
-            }
-        actual_hash = _compute_sha256(full_path)
-        if not stored_hash:
-            return {
-                "found": True,
-                "valid": False,
-                "reason": "NO_HASH_RECORDED",
-                "full_image_path": full_path,
-                "stored_sha256": "",
-                "actual_sha256": actual_hash,
-            }
-        is_ok = (actual_hash == stored_hash)
-        return {
-            "found": True,
-            "valid": is_ok,
-            "reason": "VERIFIED_INTACT" if is_ok else "HASH_MISMATCH_TAMPERED",
-            "full_image_path": full_path,
-            "stored_sha256": stored_hash,
-            "actual_sha256": actual_hash,
-        }
+        return self._check_evidence(row)
 
     def is_duplicate_violation(self, camera_id: str, bbox: tuple, time_window_minutes: int = None) -> bool:
-        """
-        Kiểm tra xem đã có bản ghi vi phạm tương tự trong DB chưa (khử trùng lặp theo vụ việc/incident):
-        1. Cùng camera và tọa độ bbox tương đồng.
-        2. Nếu đang có hồ sơ 'pending' hoặc 'confirmed': đây là vụ việc đang tồn tại/chờ xử lý,
-           bỏ hoàn toàn cửa sổ thời gian (không sinh thêm hồ sơ trùng lặp kể cả sau 60 phút khi bị xe che khuất).
-        3. Nếu hồ sơ tại vị trí này đã được cán bộ duyệt 'dismissed' (có giấy phép):
-           ức chế báo lại trong 24 giờ kể từ thời điểm thẩm định (hoặc theo time_window_minutes nếu được chỉ định).
-        """
+        """Chỉ chặn nếu đã có bằng chứng hợp lệ hoặc còn trong hạn bác bỏ."""
         conn = self.get_connection()
         try:
-            return self._has_incident(conn, camera_id, bbox, time_window_minutes)
+            duplicate, _ = self._incident_match(conn, camera_id, bbox, time_window_minutes)
+            return duplicate
         finally:
             conn.close()
 
-    @staticmethod
-    def _has_incident(conn, camera_id, bbox, time_window_minutes=None):
+    def _incident_match(self, conn, camera_id, bbox, time_window_minutes=None):
+        """Trả cờ trùng và ID hồ sơ hỏng cần bổ sung. Kiểm tra lại dưới khóa ghi."""
         if not bbox:
-            return False
+            return False, None
         x1, y1, x2, y2 = bbox
         window = (f"-{time_window_minutes} minutes" if time_window_minutes and time_window_minutes > 0
                   else "-24 hours")
         candidates = conn.execute("""
-            SELECT bbox_x1, bbox_y1, bbox_x2, bbox_y2 FROM violations
+            SELECT v.* FROM violations v
             WHERE camera_id = ?
               AND bbox_x1 < ? AND bbox_x2 > ? AND bbox_y1 < ? AND bbox_y2 > ?
               AND (status IN ('pending', 'confirmed') OR (
                    status = 'dismissed'
                    AND COALESCE(reviewed_at, timestamp) >= datetime('now', 'localtime', ?)))
+              AND NOT EXISTS (SELECT 1 FROM violations newer WHERE newer.supplements_id = v.id)
+            ORDER BY v.id DESC
         """, (camera_id, x2, x1, y2, y1, window))
-        return any(same_sign_box(bbox, tuple(row)) for row in candidates)
+        damaged_id = None
+        for row in candidates:
+            other = (row["bbox_x1"], row["bbox_y1"], row["bbox_x2"], row["bbox_y2"])
+            if not same_sign_box(bbox, other):
+                continue
+            if row["status"] == "dismissed" or self._check_evidence(row)["valid"]:
+                return True, None
+            if damaged_id is None:
+                damaged_id = row["id"]
+        return False, damaged_id
 
     def find_evidence_record(self, camera_id, path):
         """Đối chiếu tên ảnh duy nhất nếu không rõ lần commit vừa rồi có thành công."""
@@ -343,43 +358,50 @@ class ViolationDatabase:
 
     def update_violation_status(
         self, violation_id: int, new_status: str, reviewed_by: str = None,
-        dismiss_reason: str = None, *, expected_status: str = None
+        dismiss_reason: str = None, *, expected_status: str = None,
+        actor: dict = None, client_ip: str = "",
     ) -> bool:
-        """
-        Cập nhật trạng thái xử lý vi phạm kèm thông tin cán bộ duyệt và lý do bác bỏ (Human-in-the-Loop).
-        Trạng thái hợp lệ: 'pending', 'confirmed', 'dismissed', 'resolved'
-        """
-        valid_statuses = {'pending', 'confirmed', 'dismissed', 'resolved'}
-        if new_status not in valid_statuses:
-            print(f"[LỖI] Trạng thái '{new_status}' không hợp lệ. Chọn: {valid_statuses}")
+        """Quyết định và nhật ký cùng commit. False khi hồ sơ không còn đúng trạng thái."""
+        if new_status not in {"pending", "confirmed", "dismissed", "resolved"}:
             return False
-            
-        conn = self.get_connection()
-        try:
-            cursor = conn.cursor()
+        with closing(self.get_connection()) as conn, conn:
+            conn.execute("BEGIN IMMEDIATE")
+            row = conn.execute("SELECT * FROM violations WHERE id = ?", (violation_id,)).fetchone()
+            if not row or (expected_status is not None and row["status"] != expected_status):
+                return False
+            old_status = row["status"]
+            if new_status == old_status:
+                return False
+            if new_status in ("confirmed", "resolved"):
+                check = self._check_evidence(row)
+                if not check["valid"]:
+                    raise EvidenceIntegrityError(check)
             reviewed_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            cursor.execute(
-                """
-                UPDATE violations 
-                SET status = ?, 
-                    reviewed_by = COALESCE(?, reviewed_by), 
-                    dismiss_reason = ?, 
-                    reviewed_at = ?
-                WHERE id = ? AND (? IS NULL OR status = ?)
-                """,
-                (new_status, reviewed_by, dismiss_reason, reviewed_at, violation_id,
-                 expected_status, expected_status)
-            )
-            conn.commit()
-            return cursor.rowcount > 0
-        finally:
-            conn.close()
+            changed = conn.execute("""
+                UPDATE violations
+                SET status = ?, reviewed_by = COALESCE(?, reviewed_by),
+                    dismiss_reason = ?, reviewed_at = ?
+                WHERE id = ? AND status = ?
+            """, (new_status, reviewed_by, dismiss_reason, reviewed_at, violation_id, old_status))
+            if changed.rowcount != 1:
+                return False
+            actor = actor or dict(username="system", full_name=reviewed_by, role="system")
+            details = f"{old_status} -> {new_status}"
+            if dismiss_reason:
+                details += f" | Lý do: {dismiss_reason}"
+            self.log_audit(actor["username"], actor["full_name"], actor["role"], "STATUS_UPDATE",
+                           "violation", f"#{violation_id}", details, client_ip,
+                           connection=conn, timestamp=reviewed_at)
+        return True
 
     def get_violations(self, camera_id: str = None, date_str: str = None, status: str = None, limit: int = 100) -> list:
         """
         Truy vấn danh sách vi phạm có lọc theo camera, ngày hoặc trạng thái.
         """
-        query = "SELECT * FROM violations WHERE 1=1"
+        query = """SELECT v.*,
+                   (SELECT newer.id FROM violations newer WHERE newer.supplements_id = v.id
+                    ORDER BY newer.id DESC LIMIT 1) AS supplemented_by
+                   FROM violations v WHERE 1=1"""
         params = []
 
         if camera_id:
@@ -582,32 +604,33 @@ class ViolationDatabase:
         target_id: str = "",
         details: str = "",
         client_ip: str = "",
+        *,
+        connection=None,
+        timestamp=None,
     ):
-        """Ghi nhận 1 dòng nhật ký kiểm toán (Audit Log — chỉ ghi thêm)."""
-        conn = self.get_connection()
-        try:
-            cursor = conn.cursor()
-            now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            cursor.execute(
-                """
-                INSERT INTO audit_logs (timestamp, username, full_name, role, action, target_type, target_id, details, client_ip)
+        """Nếu có kết nối, bên gọi chịu trách nhiệm commit hoặc rollback cả giao dịch."""
+        values = (
+            timestamp or datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            str(username or "system")[:40], str(full_name or "")[:80],
+            str(role or "")[:20], str(action or "")[:40],
+            str(target_type or "")[:30], str(target_id or "")[:60],
+            str(details or "")[:300], str(client_ip or "")[:45],
+        )
+
+        def insert(conn):
+            cursor = conn.execute("""
+                INSERT INTO audit_logs (timestamp, username, full_name, role, action,
+                                        target_type, target_id, details, client_ip)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                (
-                    now_str,
-                    str(username or "system")[:40],
-                    str(full_name or "")[:80],
-                    str(role or "")[:20],
-                    str(action or "")[:40],
-                    str(target_type or "")[:30],
-                    str(target_id or "")[:60],
-                    str(details or "")[:300],
-                    str(client_ip or "")[:45],
-                ),
-            )
-            conn.commit()
-        finally:
-            conn.close()
+            """, values)
+            if cursor.rowcount != 1:
+                raise sqlite3.IntegrityError("Không ghi được nhật ký")
+
+        if connection is not None:
+            insert(connection)
+        else:
+            with closing(self.get_connection()) as conn, conn:
+                insert(conn)
 
     def get_audit_logs(self, limit: int = 120) -> list:
         """Truy vấn lịch sử kiểm toán mới nhất."""

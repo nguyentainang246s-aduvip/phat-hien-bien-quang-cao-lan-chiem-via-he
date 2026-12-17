@@ -1,0 +1,171 @@
+{
+  "metadata": {
+    "python": "3.12.16",
+    "platform": "win32",
+    "packages": {
+      "numpy": "2.5.3",
+      "ultralytics": "8.4.152",
+      "onnxruntime": "1.30.0"
+    },
+    "scene": "gemini_generated_video_144e1ad8",
+    "m18": {
+      "total": 106,
+      "differences": [
+        "main.py",
+        "src/dashboard/review.js",
+        "src/dashboard/web_app.py",
+        "src/database/db.py",
+        "src/evidence/recorder.py",
+        "src/evidence/saver.py",
+        "src/tracking/verifier.py"
+      ]
+    },
+    "base_revision": "fa45fa2b7d0981eadbd3d4edaf698329e715e7a1",
+    "sha256": {
+      "main.py": "bcbc5dc2a621246c50e922f225d1cab4c63d5e9f6334e59841061b7b58cb4892",
+      "src/dashboard/review.js": "8da7ff659af6206e80ebb35b40b4698ad9745cd145b332244abe4b698683dc54",
+      "src/dashboard/web_app.py": "c95ba2e8059958f02370a0ac5694e0625d4b7b2e80a9595476319a85d1990303",
+      "src/database/db.py": "59b6b117ad0fc06a609edf7336274b716253ee8cd28798f78ab5730841e500c5",
+      "src/evidence/recorder.py": "2155c621021455d1794bbccc64290b82709ea944d96536e5713d948f8f719595",
+      "src/evidence/saver.py": "ac447fbf844d12ab403fe48fa72b8c5a5cee6bcb97f2ebb936646c4105dc3ee6",
+      "src/tracking/verifier.py": "60c2ec266017589ed0ed7ddfd331e0174d3651b2bac797ad270585fc63ceeb00"
+    }
+  },
+  "control_edge": {
+    "exit_code": 0,
+    "edge_roi": true,
+    "renamed": false,
+    "roi_argument": "gemini_generated_video_144e1ad8",
+    "unresolved_alerts": 0,
+    "blocked": false,
+    "roi_auto_scaled": false,
+    "fallback_used": false,
+    "storage_errors": 0,
+    "records": 4,
+    "pending": 4,
+    "cameras": [
+      "gemini_generated_video_144e1ad8"
+    ],
+    "jpegs": 12,
+    "hashes_verified": 4,
+    "verified_layers": {
+      "full": 4,
+      "crop": 4,
+      "raw": 4
+    }
+  },
+  "evidence": {
+    "control": {
+      "before": "VERIFIED_INTACT",
+      "after": "VERIFIED_INTACT",
+      "failed_layer": null,
+      "supplements_id": null,
+      "new_bundle_valid": null,
+      "delivered_again": true,
+      "saved": 1,
+      "duplicates": 1,
+      "review_code": 200,
+      "status_after_review": "confirmed",
+      "retry_code": 409,
+      "status_logs": 1
+    },
+    "audit_failure": {
+      "before": "VERIFIED_INTACT",
+      "after": "VERIFIED_INTACT",
+      "failed_layer": null,
+      "supplements_id": null,
+      "new_bundle_valid": null,
+      "delivered_again": true,
+      "saved": 1,
+      "duplicates": 1,
+      "review_code": 500,
+      "status_after_review": "pending",
+      "retry_code": 500,
+      "status_logs": 0
+    },
+    "full_missing": {
+      "before": "VERIFIED_INTACT",
+      "after": "FILE_MISSING",
+      "failed_layer": "full",
+      "supplements_id": 1,
+      "new_bundle_valid": true,
+      "delivered_again": true,
+      "saved": 2,
+      "duplicates": 0,
+      "review_code": 422,
+      "status_after_review": "pending",
+      "retry_code": 422,
+      "status_logs": 0
+    },
+    "raw_missing": {
+      "before": "VERIFIED_INTACT",
+      "after": "FILE_MISSING",
+      "failed_layer": "raw",
+      "supplements_id": 1,
+      "new_bundle_valid": true,
+      "delivered_again": true,
+      "saved": 2,
+      "duplicates": 0,
+      "review_code": 422,
+      "status_after_review": "pending",
+      "retry_code": 422,
+      "status_logs": 0
+    },
+    "crop_missing": {
+      "before": "VERIFIED_INTACT",
+      "after": "FILE_MISSING",
+      "failed_layer": "crop",
+      "supplements_id": 1,
+      "new_bundle_valid": true,
+      "delivered_again": true,
+      "saved": 2,
+      "duplicates": 0,
+      "review_code": 422,
+      "status_after_review": "pending",
+      "retry_code": 422,
+      "status_logs": 0
+    },
+    "full_changed": {
+      "before": "VERIFIED_INTACT",
+      "after": "HASH_MISMATCH_TAMPERED",
+      "failed_layer": "full",
+      "supplements_id": 1,
+      "new_bundle_valid": true,
+      "delivered_again": true,
+      "saved": 2,
+      "duplicates": 0,
+      "review_code": 422,
+      "status_after_review": "pending",
+      "retry_code": 422,
+      "status_logs": 0
+    },
+    "raw_changed": {
+      "before": "VERIFIED_INTACT",
+      "after": "HASH_MISMATCH_TAMPERED",
+      "failed_layer": "raw",
+      "supplements_id": 1,
+      "new_bundle_valid": true,
+      "delivered_again": true,
+      "saved": 2,
+      "duplicates": 0,
+      "review_code": 422,
+      "status_after_review": "pending",
+      "retry_code": 422,
+      "status_logs": 0
+    },
+    "crop_changed": {
+      "before": "VERIFIED_INTACT",
+      "after": "HASH_MISMATCH_TAMPERED",
+      "failed_layer": "crop",
+      "supplements_id": 1,
+      "new_bundle_valid": true,
+      "delivered_again": true,
+      "saved": 2,
+      "duplicates": 0,
+      "review_code": 422,
+      "status_after_review": "pending",
+      "retry_code": 422,
+      "status_logs": 0
+    }
+  }
+}

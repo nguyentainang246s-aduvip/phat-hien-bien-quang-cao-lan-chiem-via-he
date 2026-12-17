@@ -235,8 +235,10 @@ def test_dashboard_reports_actual_crop_per_tab(tmp_path, monkeypatch, requested,
     (tmp_path / "data/videos/clip.mp4").touch()
     (tmp_path / "models/best.onnx").touch()
     if has_roi:
-        (tmp_path / "configs/roi_clip.json").write_text(
-            json.dumps({"resolution": [400, 200], "polygons": [ROI]}), encoding="utf-8")
+        from roi.source import FileROI
+        from roi.storage import write_roi
+        clip = FileROI.open("data/videos/clip.mp4")
+        write_roi(clip.local, [ROI], 400, 200, "clip", source_sha256=clip.digest)
     monkeypatch.setattr("tracking.tracker.YOLO", Detector)
     capture = Mock()
     capture.get.return_value = 24

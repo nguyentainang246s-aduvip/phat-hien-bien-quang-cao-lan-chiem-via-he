@@ -42,7 +42,10 @@ if os.path.exists(_venv_py) and os.path.normcase(sys.executable) != os.path.norm
         sys.exit(result.returncode)
 
 from database import ViolationDatabase
+from database.db import EvidenceIntegrityError
 from roi import ROIManager
+from roi.source import FileROI, resolve_roi
+from roi.storage import ROIConflict, ROIError, write_roi
 from utils.config_loader import (
     ConfigError, build_evidence_from_settings, load_settings, resolve_model_path, with_overrides,
 )
@@ -1631,7 +1634,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             <div class="workflow-banner" style="border-left-color: #10b981;">
                 <div class="workflow-banner-text">
                     <i class="fa-solid fa-compass-drafting" style="color: var(--success); margin-right: 6px;"></i>
-                    <strong>Vùng vỉa hè (ROI).</strong> Chọn video rồi vẽ đa giác trên khung hình. Chỉ quản trị viên được lưu cấu hình. Trình phát sử dụng các vùng đã lưu.
+                    <strong>Vùng vỉa hè (ROI).</strong> Chọn video rồi vẽ vùng. Chỉ quản trị viên được lưu. Bản chỉnh sửa dùng cho lần phát AI tiếp theo và giữ nguyên vùng đối chứng.
                 </div>
                 <div class="roi-header-stats">
                     <span class="badge-pill-stat"><i class="fa-solid fa-video"></i> <span id="roi-video-count-badge">0</span> Video</span>
@@ -2159,16 +2162,15 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 const data = await res.json();
                 badge.classList.remove('ok', 'fail', 'warn');
                 badge.classList.add('show');
-                if (data.valid && data.reason === 'VERIFIED_INTACT') {
+                const layers = Object.keys(data.layers || {});
+                const names = {full: 'ảnh có lớp phủ', raw: 'ảnh gốc', crop: 'ảnh cắt'};
+                if (data.valid && layers.length) {
                     badge.classList.add('ok');
-                    const h = (data.actual_sha256 || '').slice(0, 16);
-                    badge.innerHTML = `<i class="fa-solid fa-circle-check"></i> <span><strong>Ảnh có lớp phủ</strong> &bull; Khớp SHA-256 (<code>${escapeHtml(h)}…</code>)</span>`;
-                } else if (data.reason === 'NO_HASH_RECORDED') {
-                    badge.classList.add('warn');
-                    badge.innerHTML = `<i class="fa-solid fa-circle-info"></i> <span>Hồ sơ cũ chưa có mã băm gốc trong DB.</span>`;
+                    badge.textContent = 'Khớp SHA-256 · ' + layers.map(k => names[k]).join(', ');
                 } else {
-                    badge.classList.add('fail');
-                    badge.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> <span><strong>CẢNH BÁO TOÀN VẸN (${escapeHtml(data.reason || 'FAILED')})</strong> &bull; Tệp ảnh đã bị thay đổi hoặc không tồn tại!</span>`;
+                    badge.classList.add(data.reason === 'NO_HASH_RECORDED' ? 'warn' : 'fail');
+                    const full = data.layers?.full?.valid ? 'Ảnh có lớp phủ khớp SHA-256. ' : '';
+                    badge.textContent = full + (data.error || 'Chưa xác minh được bộ ảnh.');
                 }
             } catch (err) {
                 badge.classList.remove('ok', 'warn');
@@ -2556,6 +2558,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
                 if (!imgRes.ok) throw new Error("Không thể trích xuất khung hình từ video");
 
+                if (imgRes.headers.get('X-Source-SHA256') !== configRes.source_sha256) {
+                    throw new Error('Nguồn đã thay đổi. Hãy mở lại video.');
+                }
                 const blob = await imgRes.blob();
                 const imgUrl = URL.createObjectURL(blob);
                 const img = new Image();
@@ -2570,7 +2575,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 currentImage = img;
                 canvas.width = img.naturalWidth || vid.width || 1280;
                 canvas.height = img.naturalHeight || vid.height || 720;
-                completedPolygons = configRes?.polygons || [];
+                vid.has_roi = configRes.has_existing;
+                vid.source_sha256 = configRes.source_sha256;
+                vid.revision = configRes.revision;
+                completedPolygons = configRes.polygons || [];
                 byId('roi-current-meta').innerText = `${canvas.width} × ${canvas.height} px (${vid.fps} FPS)`;
                 byId('roi-canvas-placeholder').style.display = 'none';
                 canvas.style.display = 'block';
@@ -2579,7 +2587,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             } catch (err) {
                 if (requestId !== roiRequestId) return;
                 byId('roi-current-meta').textContent = 'Lỗi tải video';
-                showToast('Không thể mở video. Hãy chọn lại tệp.', true);
+                showToast(err.message || 'Không thể mở video. Hãy chọn lại tệp.', true);
             } finally {
                 if (loader && requestId === roiRequestId) loader.style.display = 'none';
             }
@@ -2766,11 +2774,16 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 return;
             }
             const video = currentVideo;
+            const requestId = roiRequestId;
             if (!video || !currentImage) {
                 showToast('Chờ tải xong khung hình trước khi lưu.', true);
                 return;
             }
 
+            if (activePolygon.length && activePolygon.length < 3) {
+                showToast("Vùng đang vẽ chưa đủ ba đỉnh. Hãy hoàn tất hoặc xóa vùng dở.", true);
+                return;
+            }
             if (activePolygon.length >= 3) {
                 completedPolygons.push([...activePolygon]);
                 activePolygon = [];
@@ -2783,7 +2796,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
             try {
                 const payload = {
-                    video: currentVideo.filename,
+                    video: video.filename,
+                    source_sha256: video.source_sha256,
+                    revision: video.revision,
                     polygons: completedPolygons,
                     resolution: {
                         width: canvas.width,
@@ -2804,7 +2819,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 }
                 const data = await res.json();
                 if (res.ok && data.ok) {
-                    showToast(`Đã lưu thành công ${data.total_regions} vùng vào ${data.config_filename}!`);
+                    if (requestId !== roiRequestId) return;
+                    video.revision = data.revision;
+                    showToast(`Đã lưu ${data.total_regions} vùng riêng cho ${video.filename}. Mở lại phiên AI để áp dụng.`);
 
                     // Cập nhật trạng thái trong video list
                     video.has_roi = true;
@@ -3050,6 +3067,13 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     const tabSid = window.__playerTabSid || (window.__playerTabSid = Math.random().toString(36).slice(2, 10));
                     const forceSaveEl = document.getElementById('player-force-save');
                     const forceSaveFlag = (forceSaveEl && forceSaveEl.checked) ? 1 : 0;
+                    const token = currentStreamToken;
+                    imgPlayer.onerror = () => {
+                        if (token !== currentStreamToken || currentPlayerMode !== 'ai') return;
+                        stopLiveStream();
+                        byId('player-status-text').textContent = 'Không mở được phiên AI';
+                        byId('player-live-chips').textContent = 'Kiểm tra ROI trong Studio hoặc chọn Video Gốc để xem.';
+                    };
                     imgPlayer.style.display = 'block';
                     imgPlayer.src = `/api/stream/video?name=${encodeURIComponent(currentStreamVideo)}&token=${currentStreamToken}&sid=${encodeURIComponent(tabSid)}&skip=${currentFrameSkip}&overlay=1&conf=${currentConfidence}&imgsz=${currentImgsz}&roi_crop=${cropSwitch.checked ? 1 : 0}&force_save=${forceSaveFlag}`;
                 }
@@ -3197,7 +3221,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 }
 
                 const chipsContainer = document.getElementById('player-live-chips');
-                if (chipsContainer && data.events && data.events.length > 0) {
+                if (chipsContainer && data.roi_ready === false) {
+                    chipsContainer.textContent = 'Chỉ xem · Chưa có ROI đúng nguồn · Không xét vi phạm hoặc lưu hồ sơ';
+                } else if (chipsContainer && data.events && data.events.length > 0) {
                     chipsContainer.innerHTML = data.events.map(ev => {
                         let badgeClass = 'chip-normal';
                         let icon = 'fa-check';
@@ -3244,6 +3270,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         function testCurrentVideoFromRoi() {
             if (!currentVideo || !currentImage) {
                 showToast('Chưa chọn video nào trong ROI Studio để test!', true);
+                return;
+            }
+            if (!currentVideo.has_roi) {
+                showToast('Cần lưu ROI trước khi thử giám sát.', true);
                 return;
             }
             switchMainTab('eval');
@@ -3621,70 +3651,59 @@ HTML_TEMPLATE = HTML_TEMPLATE.replace(
 # ==============================================================================
 # BỘ TRỢ GIÚP QUẢN LÝ & XỬ LÝ KHUNG HÌNH CHO STUDIO CẤU HÌNH VỈA HÈ (ROI STUDIO)
 # ==============================================================================
-_FRAME_CACHE = {}
+VIDEO_EXTENSIONS = {".mp4", ".avi", ".mov", ".mkv", ".flv", ".wmv"}
+
+
+def _video_path(name):
+    if not isinstance(name, str) or not name or "\x00" in name or name != os.path.basename(name):
+        raise ROIError("Tên video không hợp lệ.")
+    folder = Path("data/videos").resolve()
+    path = folder / name
+    if (path.suffix.lower() not in VIDEO_EXTENSIONS or not path.is_file()
+            or path.resolve().parent != folder):
+        raise ROIError("Không tìm thấy video trong thư mục data/videos.")
+    return path
 
 
 def get_roi_videos_list():
     """Quét và trả về danh sách tất cả các tệp video kèm trạng thái cấu hình ROI."""
     video_dir = os.path.abspath("data/videos")
-    config_dir = os.path.abspath("configs")
     if not os.path.exists(video_dir):
         return []
 
     videos = []
-    valid_exts = ('.mp4', '.avi', '.mov', '.mkv', '.flv', '.wmv')
     for fname in sorted(os.listdir(video_dir)):
-        if fname.lower().endswith(valid_exts) and not fname.startswith('.'):
-            fpath = os.path.join(video_dir, fname)
+        if Path(fname).suffix.lower() in VIDEO_EXTENSIONS and not fname.startswith('.'):
+            try:
+                fpath = str(_video_path(fname))
+            except (ROIError, OSError):
+                continue
             try:
                 size_mb = round(os.path.getsize(fpath) / (1024 * 1024), 2)
             except Exception:
                 size_mb = 0
 
             w, h, fps, total_frames = 1280, 720, 24.0, 0
+            cap = None
             try:
                 cap = cv2.VideoCapture(fpath)
                 vw = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
                 vh = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
                 vfps = round(cap.get(cv2.CAP_PROP_FPS), 1)
                 vframes = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-                cap.release()
                 if vw > 0 and vh > 0:
                     w, h, fps, total_frames = vw, vh, vfps, vframes
-            except Exception:
+            except (ValueError, OverflowError, cv2.error):
                 pass
+            finally:
+                if cap is not None:
+                    cap.release()
 
             base_name = os.path.splitext(fname)[0]
             clean_name = base_name.replace(" ", "_").replace(",", "").replace("-", "_")
 
-            candidate_files = [
-                f"roi_{clean_name}.json",
-                f"roi_{base_name}.json"
-            ]
-            cfg_file = None
-            for c in candidate_files:
-                p = os.path.join(config_dir, c)
-                if os.path.exists(p):
-                    cfg_file = c
-                    break
-
-            has_roi = False
-            regions_count = 0
-            points_count = 0
-            created_at = ""
-            if cfg_file:
-                try:
-                    with open(os.path.join(config_dir, cfg_file), "r", encoding="utf-8") as cf:
-                        cdata = json.load(cf)
-                        polys = cdata.get("polygons", [])
-                        if not polys and "polygon_points" in cdata and len(cdata["polygon_points"]) >= 3:
-                            polys = [cdata["polygon_points"]]
-                        regions_count = len(polys)
-                        points_count = sum(len(p) for p in polys)
-                        has_roi = regions_count > 0
-                        created_at = cdata.get("created_at", "")
-                except Exception:
-                    pass
+            info = get_roi_config(fname, preview=True)
+            polygons = info.get("polygons", [])
 
             videos.append({
                 "filename": fname,
@@ -3694,140 +3713,77 @@ def get_roi_videos_list():
                 "height": h,
                 "fps": fps,
                 "total_frames": total_frames,
-                "has_roi": has_roi,
-                "config_filename": cfg_file or f"roi_{clean_name}.json",
-                "regions_count": regions_count,
-                "points_count": points_count,
-                "created_at": created_at
+                "has_roi": bool(polygons),
+                "config_filename": info.get("config_path"),
+                "regions_count": len(polygons),
+                "points_count": sum(map(len, polygons)),
+                "created_at": info.get("created_at", "")
             })
 
     return videos
 
 
-def extract_video_frame(video_name: str) -> bytes:
-    """Trích xuất khung hình đầu tiên (frame 0) của video và trả về bytes JPEG."""
-    video_name = os.path.basename(video_name)
-    video_path = os.path.abspath(os.path.join("data", "videos", video_name))
-
-    data_dir = os.path.abspath("data/videos")
-    if os.path.commonpath([data_dir, video_path]) != data_dir or not os.path.exists(video_path):
-        return None
-
-    if video_path in _FRAME_CACHE:
-        return _FRAME_CACHE[video_path]
-
+def _first_frame(path):
+    cap = cv2.VideoCapture(str(path))
     try:
-        cap = cv2.VideoCapture(video_path)
-        ret, frame = cap.read()
+        ok, frame = cap.read()
+        if not ok or frame is None:
+            raise ROIError("Không đọc được khung đầu video.")
+        return frame
+    finally:
         cap.release()
-        if not ret or frame is None:
-            return None
-
-        success, buf = cv2.imencode('.jpg', frame, [cv2.IMWRITE_JPEG_QUALITY, 85])
-        if success:
-            jpeg_bytes = buf.tobytes()
-            _FRAME_CACHE[video_path] = jpeg_bytes
-            return jpeg_bytes
-    except Exception as e:
-        print(f"[ERROR] Không thể đọc frame từ video {video_name}: {e}")
-
-    return None
 
 
-def get_roi_config(video_name: str) -> dict:
-    """Lấy dữ liệu cấu hình ROI JSON hiện có của video nếu tồn tại."""
-    video_name = os.path.basename(video_name)
-    base_name = os.path.splitext(video_name)[0]
-    clean_name = base_name.replace(" ", "_").replace(",", "").replace("-", "_")
-    config_dir = os.path.abspath("configs")
-
-    candidate_paths = [
-        os.path.join(config_dir, f"roi_{clean_name}.json"),
-        os.path.join(config_dir, f"roi_{base_name}.json")
-    ]
-
-    for cpath in candidate_paths:
-        if os.path.exists(cpath):
-            try:
-                with open(cpath, "r", encoding="utf-8") as f:
-                    data = json.load(f)
-                    data["has_existing"] = True
-                    data["config_path"] = os.path.basename(cpath)
-                    if "polygons" not in data or not data["polygons"]:
-                        if "polygon_points" in data and len(data["polygon_points"]) >= 3:
-                            data["polygons"] = [data["polygon_points"]]
-                        else:
-                            data["polygons"] = []
-                    return data
-            except Exception as e:
-                print(f"[WARN] Lỗi đọc cấu hình {cpath}: {e}")
-
-    return {
-        "camera_id": base_name,
-        "description": "Vung via he co dinh (Ho tro Multi-ROI: Via he trai, phai)",
-        "resolution": {"width": 1280, "height": 720},
-        "total_regions": 0,
-        "total_points": 0,
-        "polygons": [],
-        "polygon_points": [],
-        "has_existing": False,
-        "config_path": f"roi_{clean_name}.json"
-    }
+def get_roi_config(video_name: str, *, preview=False) -> dict:
+    """Danh sách, trình vẽ và monitor cùng nhận dạng theo nội dung tệp."""
+    try:
+        source = FileROI.open(_video_path(video_name), preview=preview)
+        target, version, camera, manager = source.editor()
+        polygons = manager.polygons if manager else []
+        return dict(
+            camera_id=camera, source_sha256=source.digest, revision=version,
+            config_path=str(Path(manager.config_path if manager else target).relative_to("configs")),
+            created_at=manager.created_at if manager else "",
+            polygon_points=polygons[0] if polygons else [],
+            has_existing=bool(polygons), polygons=polygons,
+            total_regions=len(polygons), total_points=sum(map(len, polygons)),
+            resolution=dict(width=manager.orig_width, height=manager.orig_height) if manager else None,
+        )
+    except (ROIError, OSError) as exc:
+        return dict(has_existing=False, polygons=[], error=str(exc))
 
 
 def save_roi_config(data: dict) -> dict:
-    """Lưu danh sách đa giác vỉa hè ra tệp JSON chuẩn ROIManager."""
-    video_name = os.path.basename(data.get("video", ""))
-    if not video_name:
-        return {"ok": False, "error": "Tên video không hợp lệ"}
-
-    base_name = os.path.splitext(video_name)[0]
-    clean_name = base_name.replace(" ", "_").replace(",", "").replace("-", "_")
-    config_dir = os.path.abspath("configs")
-    os.makedirs(config_dir, exist_ok=True)
-
-    raw_polygons = data.get("polygons", [])
-    valid_polygons = []
-    for poly in raw_polygons:
-        if isinstance(poly, list) and len(poly) >= 3:
-            valid_polygons.append([[int(pt[0]), int(pt[1])] for pt in poly if len(pt) >= 2])
-
-    res = data.get("resolution", {})
-    width = int(res.get("width", 1280)) if isinstance(res, dict) else 1280
-    height = int(res.get("height", 720)) if isinstance(res, dict) else 720
-
-    out_filename = f"roi_{clean_name}.json"
-    out_path = os.path.join(config_dir, out_filename)
-
-    total_pts = sum(len(p) for p in valid_polygons)
-    save_data = {
-        "camera_id": base_name,
-        "description": "Vung via he co dinh (Ho tro Multi-ROI: Via he trai, phai)",
-        "resolution": {"width": width, "height": height},
-        "total_regions": len(valid_polygons),
-        "total_points": total_pts,
-        "polygons": valid_polygons,
-        "polygon_points": valid_polygons[0] if valid_polygons else [],
-        "created_at": time.strftime("%Y-%m-%d %H:%M:%S")
-    }
-
-    with open(out_path, "w", encoding="utf-8") as f:
-        json.dump(save_data, f, indent=4, ensure_ascii=False)
-
-    print(f"[WEB ROI STUDIO] Đã lưu cấu hình {len(valid_polygons)} vùng ({total_pts} đỉnh) vào {out_filename}")
-
-    return {
-        "ok": True,
-        "config_filename": out_filename,
-        "total_regions": len(valid_polygons),
-        "total_points": total_pts,
-        "video": video_name
-    }
+    """Chỉ lưu cho khung vừa mở, từ chối bản sửa trên video hoặc ROI đã cũ."""
+    try:
+        if not isinstance(data, dict):
+            raise ROIError("Thiếu dữ liệu ROI.")
+        source = FileROI.open(_video_path(data.get("video")))
+        if data.get("source_sha256") != source.digest:
+            raise ROIConflict("Nguồn video đã thay đổi. Hãy mở lại video trước khi lưu.")
+        target, version, camera, _ = source.editor()
+        if data.get("revision") != version:
+            raise ROIConflict("ROI đã thay đổi. Hãy mở lại video trước khi lưu.")
+        res = data.get("resolution")
+        if not isinstance(res, dict):
+            raise ROIError("Thiếu kích thước khung hình.")
+        width, height = res.get("width"), res.get("height")
+        if _first_frame(source.source).shape[:2] != (height, width):
+            raise ROIError("Kích thước ROI không khớp khung hình gốc.")
+        saved = write_roi(target, data.get("polygons"), width, height, camera,
+                          source_sha256=source.digest, expected_revision=version)
+        return dict(ok=True, config_filename=str(target.relative_to("configs")),
+                    revision=saved["revision"], total_regions=saved["total_regions"],
+                    total_points=saved["total_points"], video=data["video"])
+    except ROIConflict as exc:
+        return dict(ok=False, conflict=True, error=str(exc))
+    except (ROIError, cv2.error) as exc:
+        return dict(ok=False, error=str(exc))
+    except OSError:
+        return dict(ok=False, storage_error=True, error="Lỗi đọc hoặc ghi ROI. Hãy kiểm tra quyền và dung lượng.")
 
 
-# ==============================================================================
-# HỆ THỐNG QUẢN LÝ TIẾN TRÌNH KIỂM THỬ VIDEO TRỰC TUYẾN (EVALUATION RUNNER)
-# ==============================================================================
+# Tiến trình đánh giá video
 _EVAL_LOCK = threading.Lock()
 _EVAL_STATE = {
     "status": "idle",       # "idle", "running", "completed", "error"
@@ -3949,6 +3905,17 @@ def _player_tab_key(session_id):
     return f"sid:{sid}" if sid else None
 
 
+def evidence_problem(layer, reason):
+    name = {"full": "Ảnh có lớp phủ", "raw": "Ảnh gốc", "crop": "Ảnh cắt"}.get(layer, "Bằng chứng")
+    issue = {
+        "FILE_MISSING": "bị thiếu",
+        "FILE_UNREADABLE": "không đọc được",
+        "NO_HASH_RECORDED": "chưa có SHA-256 đối chiếu",
+        "HASH_MISMATCH_TAMPERED": "không khớp SHA-256",
+    }.get(reason, "chưa xác minh được")
+    return f"{name} {issue}. Cần kiểm tra hoặc bổ sung bằng chứng."
+
+
 class DashboardHandler(BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         # Giảm thiểu log rác ra console
@@ -4009,14 +3976,19 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
     def stream_ai_video(self, video_name, token, overlay=True, session_id=None, force_save=False, cfg=None, *, save_evidence=True):
         """Truyền phát trực tiếp luồng video AI (MJPEG Stream) kèm nhận diện YOLO & bám vết ByteTrack."""
-        video_name = os.path.basename(video_name)
-        video_path = os.path.abspath(os.path.join("data", "videos", video_name))
-        data_dir = os.path.abspath("data/videos")
-
-        if os.path.commonpath([data_dir, video_path]) != data_dir or not os.path.exists(video_path):
-            self.send_response(404)
-            self.end_headers()
+        try:
+            video_path = str(_video_path(video_name))
+        except (ROIError, OSError):
+            self.send_error(404, "Video unavailable")
             return
+        try:
+            roi_manager = resolve_roi(video_path)
+        except (ROIError, OSError):
+            if save_evidence:
+                self.send_error(422, "Missing or mismatched ROI. Open ROI Studio or view original video.")
+                return
+            # Khách vẫn xem được toàn khung, không xét vùng và không tạo hồ sơ.
+            roi_manager = ROIManager("", data={})
 
         cfg = cfg if cfg is not None else dashboard_settings()
         frame_skip = cfg["performance"]["frame_skip"]
@@ -4064,7 +4036,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
         from evidence.recorder import EvidenceRecorder
         from tracking import TrackState
-        from roi import ROIManager
         from utils import (
             FPSTracker,
             draw_fps_badge,
@@ -4074,9 +4045,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
             build_verifier_from_settings,
         )
 
-        roi_info = get_roi_config(video_name)
-        config_path = os.path.join("configs", roi_info.get("config_path", ""))
-        roi_manager = ROIManager(config_path if os.path.exists(config_path) else "configs/roi_camera1.json")
         camera_clean_id = roi_manager.camera_id or os.path.splitext(video_name)[0]
         checker = build_checker_from_settings(cfg)
         # Đồng bộ logic FPS hiệu dụng với main.py và evaluate_videos.py (fps_source / (frame_skip + 1))
@@ -4088,7 +4056,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             cfg,
             model_path=stream_model,
             roi_polygons=roi_manager.polygons,
-            allow_roi_crop=bool(roi_info.get("has_existing")) and roi_manager.has_resolution,
+            allow_roi_crop=roi_manager.has_resolution,
             effective_fps=effective_fps,
         )
         evidence_saver = build_evidence_from_settings(cfg) if save_evidence else None
@@ -4120,7 +4088,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 frame_idx += 1
                 fh, fw = frame.shape[:2]
                 if not roi_validated:
-                    roi_manager.validate_resolution(fw, fh)
+                    if roi_manager.polygons:
+                        roi_manager.validate_resolution(fw, fh)
                     tracker.set_roi_polygons(roi_manager.polygons)
                     roi_validated = True
 
@@ -4180,6 +4149,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                             "current_frame": frame_idx,
                             "total_frames": total_frames,
                             "roi_crop_active": tracker.last_roi_crop is not None,
+                            "roi_ready": bool(roi_manager.polygons),
                             "fps": round(curr_fps, 1),
                             "objects_count": len(last_results),
                             "violations_count": len(confirmed_ids),
@@ -4320,17 +4290,20 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(b"Missing video parameter")
                 return
-            jpeg_bytes = extract_video_frame(video_name)
-            if jpeg_bytes:
-                self.send_response(200)
-                self.send_header("Content-Type", "image/jpeg")
-                self.send_header("Cache-Control", "public, max-age=3600")
-                self.end_headers()
-                self.wfile.write(jpeg_bytes)
-            else:
-                self.send_response(404)
-                self.end_headers()
-                self.wfile.write(b"Video frame not found or cannot be read")
+            try:
+                source = FileROI.open(_video_path(video_name), preview=True)
+                ok, buf = cv2.imencode(".jpg", _first_frame(source.source), [cv2.IMWRITE_JPEG_QUALITY, 85])
+                if not ok:
+                    raise ROIError("Không mã hóa được ảnh.")
+            except (OSError, ROIError, cv2.error):
+                self.send_error(404, "Video frame unavailable")
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "image/jpeg")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Source-SHA256", source.digest)
+            self.end_headers()
+            self.wfile.write(buf.tobytes())
 
         elif path == "/api/roi/config":
             query_params = urllib.parse.parse_qs(parsed.query)
@@ -4341,7 +4314,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.wfile.write(b"Missing video parameter")
                 return
             cfg_data = get_roi_config(video_name)
-            self.send_response(200)
+            self.send_response(400 if "error" in cfg_data else 200)
+            self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.end_headers()
             self.wfile.write(json.dumps(cfg_data, ensure_ascii=False).encode("utf-8"))
@@ -4541,6 +4515,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
         elif re.match(r"^/api/violations/(\d+)/verify$", path):
             v_id = int(re.match(r"^/api/violations/(\d+)/verify$", path).group(1))
             verify_res = db.verify_evidence_integrity(v_id)
+            if verify_res.get("found") and not verify_res["valid"]:
+                verify_res["error"] = evidence_problem(verify_res["layer"], verify_res["reason"])
             code = 200 if verify_res.get("found", False) else 404
             self.send_response(code)
             self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -4813,7 +4789,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     new_status=new_status,
                     reviewed_by=reviewed_by,
                     dismiss_reason=dismiss_reason,
-                    expected_status=old_status,
+                    expected_status=old_status, actor=actor, client_ip=client_host,
                 )
                 if not success and new_status in ("pending", "confirmed", "dismissed", "resolved"):
                     self.send_response(409)
@@ -4824,26 +4800,26 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         "error": "Hồ sơ đã thay đổi. Hãy hủy thao tác và làm mới danh sách.",
                     }, ensure_ascii=False).encode("utf-8"))
                     return
-                if success:
-                    db.log_audit(
-                        actor["username"],
-                        actor["full_name"],
-                        actor["role"],
-                        "STATUS_UPDATE",
-                        "violation",
-                        f"#{violation_id}",
-                        f"{old_status} -> {new_status}" + (f" | Lý do: {dismiss_reason}" if dismiss_reason else ""),
-                        client_host,
-                    )
                 self.send_response(200 if success else 400)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
                 self.end_headers()
                 self.wfile.write(json.dumps({"ok": success, "reviewed_by": reviewed_by}, ensure_ascii=False).encode("utf-8"))
-            except Exception as e:
-                self.send_response(500)
-                self.send_header("Content-Type", "application/json")
+            except EvidenceIntegrityError as exc:
+                self.send_response(422)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
                 self.end_headers()
-                self.wfile.write(json.dumps({"error": str(e)}).encode("utf-8"))
+                self.wfile.write(json.dumps({
+                    "ok": False, "reason": exc.reason, "layer": exc.layer,
+                    "error": evidence_problem(exc.layer, exc.reason),
+                }, ensure_ascii=False).encode("utf-8"))
+            except Exception as exc:
+                print(f"[LỖI DUYỆT] Hồ sơ #{violation_id}: {exc}")
+                self.send_response(500)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(json.dumps({
+                    "ok": False, "error": "Không lưu được quyết định và nhật ký. Hãy làm mới hồ sơ trước khi thử lại.",
+                }, ensure_ascii=False).encode("utf-8"))
 
         elif path == "/api/roi/save":
             if client_host not in ("127.0.0.1", "::1", "localhost") or not self._is_local_request():
@@ -4872,7 +4848,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         f"Lưu {res.get('total_regions', 0)} vùng ({res.get('total_points', 0)} đỉnh) -> {res.get('config_filename', '')}",
                         client_host,
                     )
-                self.send_response(200 if res.get("ok") else 400)
+                self.send_response(200 if res.get("ok") else
+                                   409 if res.get("conflict") else
+                                   500 if res.get("storage_error") else 400)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
                 self.end_headers()
                 self.wfile.write(json.dumps(res, ensure_ascii=False).encode("utf-8"))

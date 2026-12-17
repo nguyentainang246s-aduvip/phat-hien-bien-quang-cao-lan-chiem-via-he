@@ -26,11 +26,13 @@ Thao tác chuột & bàn phím:
 
 import os
 import sys
-import json
-import time
+from pathlib import Path
 import argparse
 import cv2
 import numpy as np
+
+from roi.source import FileROI
+from roi.storage import ROIError, write_roi
 
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
@@ -39,15 +41,6 @@ if hasattr(sys.stdout, 'reconfigure'):
 all_polygons = []
 # Đa giác hiện tại đang chấm dở
 current_polygon = []
-CONFIG_DIR = "configs"
-CONFIG_FILE = os.path.join(CONFIG_DIR, "roi_camera1.json")
-
-
-def get_default_config_for_source(source_path: str) -> str:
-    """Tự động sinh đường dẫn file JSON ROI chuẩn tương ứng với tên file nguồn."""
-    base_name = os.path.splitext(os.path.basename(source_path))[0]
-    clean_name = base_name.replace(" ", "_").replace(",", "").replace("-", "_")
-    return os.path.join(CONFIG_DIR, f"roi_{clean_name}.json")
 
 
 def mouse_handler(event, x, y, flags, param):
@@ -105,66 +98,30 @@ def draw_multi_roi_overlay(frame, completed_polys, active_pts):
     return vis_frame
 
 
-def save_roi_config(polygons_list, width, height, camera_id="camera_01", target_path=None):
-    """Lưu danh sách tất cả các đa giác vỉa hè ra file JSON chuẩn."""
-    os.makedirs(CONFIG_DIR, exist_ok=True)
-    out_file = target_path if target_path else CONFIG_FILE
-    
-    total_pts = sum(len(p) for p in polygons_list)
-    data = {
-        "camera_id": camera_id,
-        "description": "Vung via he co dinh (Ho tro Multi-ROI: Via he trai, phai)",
-        "resolution": {"width": width, "height": height},
-        "total_regions": len(polygons_list),
-        "total_points": total_pts,
-        "polygons": polygons_list,
-        "polygon_points": polygons_list[0] if polygons_list else [],
-        "created_at": time.strftime("%Y-%m-%d %H:%M:%S")
-    }
-    
-    with open(out_file, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=4, ensure_ascii=False)
-        
-    print("=" * 65)
-    print(f"[THÀNH CÔNG] ĐÃ LƯU CẤU HÌNH {len(polygons_list)} VÙNG VỈA HÈ VÀO: {out_file}")
-    for i, p in enumerate(polygons_list):
-        print(f"  • Vỉa hè #{i+1} : {len(p)} đỉnh -> {p}")
-    print("=" * 65)
-    return out_file
+def save_roi_config(polygons_list, width, height, camera_id="camera_01", target_path=None,
+                    *, source_sha256=None, expected_revision=None):
+    """Cùng quy tắc hình học và ghi tệp với Web ROI Studio."""
+    if not target_path:
+        raise ROIError("Cần chọn tệp đích cho ROI.")
+    return write_roi(target_path, polygons_list, width, height, camera_id,
+                     source_sha256=source_sha256, expected_revision=expected_revision)
 
 
 def run_roi_tool(source_path: str = None, output_config: str = None):
     """Khởi chạy công cụ vẽ ROI tương tác bằng chuột cho 1 ảnh hoặc 1 video."""
-    global all_polygons, current_polygon, CONFIG_FILE
+    global all_polygons, current_polygon
+    all_polygons = []
+    current_polygon = []
+    if not source_path or not Path(source_path).is_file():
+        print("[LỖI] Cần chọn tệp nguồn có thật để vẽ ROI.")
+        return False
 
-    all_polygons.clear()
-    current_polygon.clear()
-
-    if source_path is None or not os.path.exists(source_path):
-        video_dir = "data/videos"
-        files = [f for f in os.listdir(video_dir) if f.lower().endswith(('.mp4', '.avi', '.mov'))] if os.path.exists(video_dir) else []
-        source_path = os.path.join(video_dir, files[0]) if files else "data/videos/sample_cctv.mp4"
-
-    if output_config:
-        CONFIG_FILE = output_config
-    else:
-        CONFIG_FILE = get_default_config_for_source(source_path)
-
-    os.makedirs(os.path.dirname(CONFIG_FILE) or ".", exist_ok=True)
-
-    # Nạp cấu hình ROI đã có trước đó nếu file tồn tại
-    if os.path.exists(CONFIG_FILE):
-        try:
-            with open(CONFIG_FILE, "r", encoding="utf-8") as f:
-                saved_data = json.load(f)
-                if "polygons" in saved_data and isinstance(saved_data["polygons"], list):
-                    all_polygons = [p for p in saved_data["polygons"] if len(p) >= 3]
-                elif "polygon_points" in saved_data and len(saved_data["polygon_points"]) >= 3:
-                    all_polygons = [saved_data["polygon_points"]]
-            if all_polygons:
-                print(f"[TẢI LẠI] Đã nạp {len(all_polygons)} vùng vỉa hè đã lưu từ trước tại: {CONFIG_FILE}")
-        except Exception:
-            pass
+    try:
+        source = FileROI.open(source_path)
+        target, version, camera, manager = source.editor(output_config)
+    except (OSError, ROIError) as exc:
+        print(f"[LỖI ROI] {exc}")
+        return False
 
     is_image = source_path.lower().endswith(('.jpg', '.jpeg', '.png', '.bmp', '.webp'))
 
@@ -176,16 +133,19 @@ def run_roi_tool(source_path: str = None, output_config: str = None):
         height, width = base_frame.shape[:2]
     else:
         cap = cv2.VideoCapture(source_path)
-        if not cap.isOpened():
-            print(f"[LỖI] Không thể mở video: {source_path}")
-            return False
-        width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
-        height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-        ret, base_frame = cap.read()
-        cap.release()
+        try:
+            ret, base_frame = cap.read()
+        finally:
+            cap.release()
         if not ret or base_frame is None:
             print("[LỖI] Không thể đọc frame từ video.")
             return False
+        height, width = base_frame.shape[:2]
+
+    if manager:
+        manager.validate_resolution(width, height)
+        all_polygons = manager.polygons
+        print(f"[TẢI LẠI] Đã nạp {len(all_polygons)} vùng từ {manager.config_path}")
 
     window_name = f"ROI Tool - {os.path.basename(source_path)} (Nhan 's' de luu, 'q' de thoat)"
     cv2.namedWindow(window_name, cv2.WINDOW_NORMAL)
@@ -195,7 +155,7 @@ def run_roi_tool(source_path: str = None, output_config: str = None):
     print("=" * 70)
     print("CÔNG CỤ THIẾT LẬP ĐA VÙNG VỈA HÈ (MULTI-ROI TOOL)")
     print(f"  Nguồn dữ liệu : {source_path} ({width}x{height})")
-    print(f"  File cấu hình : {CONFIG_FILE}")
+    print(f"  File cấu hình : {target}")
     print("=" * 70)
     print("HƯỚNG DẪN SỬ DỤNG:")
     print(" 1. Click CHUỘT TRÁI : Chấm các đỉnh của vỉa hè (tối thiểu 3 điểm)")
@@ -206,7 +166,7 @@ def run_roi_tool(source_path: str = None, output_config: str = None):
     print(" 6. Nhấn phím 'q'    : Thoát công cụ (hoặc chuyển sang ảnh tiếp theo)")
     print("-" * 70)
 
-    has_saved = False
+    save_failed = False
 
     while True:
         display_frame = draw_multi_roi_overlay(base_frame, all_polygons, current_polygon)
@@ -230,18 +190,21 @@ def run_roi_tool(source_path: str = None, output_config: str = None):
         # Phím 's' hoặc 'S': Lưu cấu hình JSON
         elif key == ord('s') or key == ord('S'):
             to_save = list(all_polygons)
-            if len(current_polygon) >= 3:
+            if current_polygon:
                 to_save.append(list(current_polygon))
+            try:
+                if FileROI.open(source_path).digest != source.digest:
+                    raise ROIError("Nguồn đã thay đổi, hãy mở lại trước khi lưu.")
+                saved = save_roi_config(to_save, width, height, camera_id=camera,
+                                        target_path=target, source_sha256=source.digest,
+                                        expected_revision=version)
+                version = saved["revision"]
+                save_failed = False
+                print(f"[THÀNH CÔNG] Đã lưu {len(to_save)} vùng vào {target}.")
+            except (ROIError, OSError) as exc:
+                save_failed = True
+                print(f"[LỖI ROI] {exc}")
 
-            if not to_save:
-                print("[CẢNH BÁO] Chưa có vỉa hè nào có từ 3 điểm trở lên để lưu!")
-            else:
-                cam_name = os.path.splitext(os.path.basename(source_path))[0]
-                save_roi_config(to_save, width, height, camera_id=cam_name, target_path=CONFIG_FILE)
-                has_saved = True
-                print("[THÔNG BÁO] Đã lưu thành công. Bạn có thể nhấn 'q' để tiếp tục.")
-
-        # Phím 'c' hoặc 'C': Xóa
         elif key == ord('c') or key == ord('C'):
             if current_polygon:
                 current_polygon.clear()
@@ -252,15 +215,11 @@ def run_roi_tool(source_path: str = None, output_config: str = None):
 
         # Phím 'q' hoặc ESC: Thoát
         elif key == ord('q') or key == 27:
-            # Tự động lưu nếu người dùng đã vẽ xong mà chưa bấm 's'
-            if not has_saved and len(current_polygon) >= 3:
-                all_polygons.append(list(current_polygon))
-                cam_name = os.path.splitext(os.path.basename(source_path))[0]
-                save_roi_config(all_polygons, width, height, camera_id=cam_name, target_path=CONFIG_FILE)
+            # Chỉ phím S xác nhận ghi. Không tự lưu lại vùng lỗi khi thoát.
             break
 
     cv2.destroyAllWindows()
-    return True
+    return not save_failed
 
 
 def run_batch_roi_drawer(img_dir: str = "data/images"):
@@ -282,10 +241,9 @@ def run_batch_roi_drawer(img_dir: str = "data/images"):
 
     for idx, img_name in enumerate(images, start=1):
         img_path = os.path.join(img_dir, img_name)
-        cfg_path = get_default_config_for_source(img_path)
         print(f"\n [ẢNH {idx}/{len(images)}]: {img_name}")
         print(f"   Lưu file cấu hình tại: {cfg_path}")
-        run_roi_tool(img_path, cfg_path)
+        run_roi_tool(img_path)
 
     print("\n" + "=" * 70)
     print(" ĐÃ HOÀN TẤT VẼ ROI CHO TẤT CẢ CÁC ẢNH!")
@@ -307,4 +265,5 @@ if __name__ == "__main__":
     elif args.source and os.path.isdir(args.source):
         run_batch_roi_drawer(args.source)
     else:
-        run_roi_tool(args.source, args.output)
+        if not run_roi_tool(args.source, args.output):
+            sys.exit(1)

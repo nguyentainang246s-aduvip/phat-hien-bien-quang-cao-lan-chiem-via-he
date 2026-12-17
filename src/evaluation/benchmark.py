@@ -21,9 +21,9 @@ if hasattr(sys.stderr, 'reconfigure'):
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from camera import StreamReader
-from roi import ROIManager
+from roi.source import ROIError, resolve_roi
 from video_catalog import identify_video
-from utils.config_loader import pipeline_metadata
+from utils.config_loader import ConfigError, pipeline_metadata
 from utils import (
     mask_source_url,
     load_settings,
@@ -51,51 +51,15 @@ class SystemBenchmark:
         num_frames: int = 100,
         cfg: dict = None,
     ):
-        # 1. Xác định nguồn video (ưu tiên video có sẵn file ROI chuẩn hóa configs/roi_<slug>.json)
         if source is None:
             video_dir = "data/videos"
-            files = sorted(
-                f for f in os.listdir(video_dir)
-                if f.lower().endswith(('.mp4', '.avi', '.mov'))
-            ) if os.path.exists(video_dir) else []
-            matched_with_roi = []
-            for f in files:
-                stem = os.path.splitext(f)[0].lower()
-                clean_stem = stem.replace(" ", "_").replace(",", "").replace("-", "_")
-                if os.path.exists(os.path.join("configs", f"roi_{clean_stem}.json")) or os.path.exists(os.path.join("configs", f"roi_{stem}.json")):
-                    matched_with_roi.append(f)
-            if matched_with_roi:
-                self.source = os.path.join(video_dir, matched_with_roi[0])
-            elif files:
-                self.source = os.path.join(video_dir, files[0])
-                print(f"[BENCHMARK CẢNH BÁO] Chưa có file ROI khớp tên cho {files[0]}, sẽ dùng cấu hình ROI dự phòng.")
-            else:
-                self.source = "data/videos/sample_cctv.mp4"
-        else:
-            self.source = source
-
-        # 2. Auto-match ROI config theo tên video (đồng bộ quy tắc với main.py)
-        self.allow_roi_crop = True
-        if config_path is None:
-            source_name = os.path.basename(str(self.source)).lower()
-            base_no_ext = os.path.splitext(source_name)[0]
-            clean_no_ext = base_no_ext.replace(" ", "_").replace(",", "").replace("-", "_")
-            cand_1 = os.path.join("configs", f"roi_{clean_no_ext}.json")
-            cand_2 = os.path.join("configs", f"roi_{base_no_ext}.json")
-            self.allow_roi_crop = os.path.exists(cand_1) or os.path.exists(cand_2)
-            if os.path.exists(cand_1):
-                self.config_path = cand_1
-            elif os.path.exists(cand_2):
-                self.config_path = cand_2
-            elif os.path.exists("configs/roi_pho_bang.json") and any(kw in source_name for kw in ['bang', 'pho']):
-                self.config_path = "configs/roi_pho_bang.json"
-            elif os.path.exists("configs/roi_moi.json"):
-                self.config_path = "configs/roi_moi.json"
-            else:
-                self.config_path = "configs/roi_camera1.json"
-        else:
-            self.config_path = config_path
-
+            files = sorted(f for f in os.listdir(video_dir)
+                           if f.lower().endswith((".mp4", ".avi", ".mov"))) if os.path.isdir(video_dir) else []
+            if not files:
+                raise ConfigError("Không có video để đo.")
+            source = os.path.join(video_dir, files[0])
+        self.source = source
+        self.config_path = config_path
         self.cfg = cfg if cfg is not None else load_settings()
         self.model_path = resolve_model_path(self.cfg, model_path)
         self.num_frames = num_frames
@@ -182,11 +146,16 @@ class SystemBenchmark:
         """
         Thực hiện đo đạc chi tiết trên số lượng num_frames khung hình.
         """
+        live = str(self.source).isdigit() or str(self.source).lower().startswith(("rtsp://", "http://", "https://"))
+        try:
+            roi_mgr = resolve_roi(self.source, self.config_path, live=live)
+        except (OSError, ROIError) as exc:
+            raise ConfigError(f"Benchmark cần ROI đúng nguồn. {exc}") from exc
         if verbose:
             print("=" * 78)
             print(" BẮT ĐẦU ĐO ĐẠC HIỆU NĂNG THỰC NGHIỆM (SYSTEM BENCHMARK)")
             print(f"   • Nguồn kiểm thử     : {mask_source_url(self.source)}")
-            print(f"   • Cấu hình ROI       : {self.config_path}")
+            print(f"   • Cấu hình ROI       : {roi_mgr.config_path}")
             print(f"   • Mô hình AI         : {self.model_path}")
             print(f"   • Số khung hình đo   : {self.num_frames} frames")
             print("=" * 78)
@@ -196,11 +165,11 @@ class SystemBenchmark:
         reader = StreamReader(self.source, reconnect_delay=cfg["camera"]["reconnect_delay"],
                               max_retries=cfg["camera"]["max_retries"])
         try:
-            return self._measure(reader, verbose)
+            return self._measure(reader, verbose, roi_mgr)
         finally:
             reader.release()
 
-    def _measure(self, reader, verbose):
+    def _measure(self, reader, verbose, roi_mgr):
         cfg = self.cfg
 
         def next_frame():
@@ -210,13 +179,12 @@ class SystemBenchmark:
                 if ok or not reader.pending:
                     return ok, image
 
-        roi_mgr = ROIManager(self.config_path)
         roi_ready = roi_mgr.validate_resolution(reader.width, reader.height)
         tracker = build_tracker_from_settings(
             cfg,
             model_path=self.model_path,
             roi_polygons=roi_mgr.polygons,
-            allow_roi_crop=self.allow_roi_crop and roi_ready,
+            allow_roi_crop=roi_ready,
             effective_fps=reader.fps,
         )
         checker = build_checker_from_settings(cfg)

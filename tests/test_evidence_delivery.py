@@ -90,7 +90,7 @@ def test_failed_rename_removes_only_current_files(recorder, monkeypatch):
     assert_bundles(recorder, 1)
 
 
-@pytest.mark.parametrize("layer", ["raw", "records"])
+@pytest.mark.parametrize("layer", ["raw", "crops", "records"])
 def test_required_hash_missing(recorder, monkeypatch, layer):
     digest = images._file_sha256
     monkeypatch.setattr(images, "_file_sha256", lambda p: "" if layer in Path(p).parts else digest(p))
@@ -119,6 +119,61 @@ def test_disabled_layers_and_empty_crop(tmp_path):
     assert result["sha256"] and not result["crop_path"] and not result["raw_path"]
     assert not saver.save_evidence(FRAME, (-30, 4, -2, 90), 2)
     assert len(list(tmp_path.rglob("*.jpg"))) == 1
+
+
+@pytest.mark.parametrize("enabled", ["full", "raw", "crop"])
+def test_only_enabled_layers_are_required(recorder, enabled):
+    for name in ("raw", "full", "crop"):
+        setattr(recorder.saver, "save_" + name, name == enabled)
+    assert recorder.record(detection(), FRAME)
+    check = recorder.db.verify_evidence_integrity(1)
+    assert check["valid"] and list(check["layers"]) == [enabled]
+    assert recorder.db.update_violation_status(1, "confirmed", reviewed_by="demo")
+
+
+@pytest.mark.parametrize("state", ["pending", "confirmed"])
+@pytest.mark.parametrize("layer", ["raw", "full", "crop"])
+def test_damaged_bundle_gets_one_linked_replacement(recorder, state, layer):
+    db = recorder.db
+    assert recorder.record(detection(), FRAME)
+    if state == "confirmed":
+        assert db.update_violation_status(1, state)
+    original = db.get_violation_by_id(1)
+    path = Path(original[layer + "_image_path"])
+    path.write_bytes(path.read_bytes() + b"changed")
+    assert not db.is_duplicate_violation("cam", BOX)
+    assert recorder.record(detection(2), FRAME)
+    assert recorder.record(detection(3), FRAME)
+    assert recorder.saved_count == 2 and recorder.duplicate_count == 1
+    assert db.get_violation_by_id(1) == original
+    assert not db.verify_evidence_integrity(1)["valid"]
+    replacement = db.get_violation_by_id(2)
+    assert replacement["status"] == "pending" and replacement["supplements_id"] == 1
+    assert next(r for r in db.get_violations() if r["id"] == 1)["supplemented_by"] == 2
+    assert db.verify_evidence_integrity(2)["valid"]
+    assert db.update_violation_status(2, "resolved")
+    assert recorder.record(detection(4), FRAME)
+    assert db.get_violation_by_id(3)["supplements_id"] is None
+
+
+def test_two_writers_replace_missing_evidence_once(recorder, monkeypatch):
+    assert recorder.record(detection(), FRAME)
+    Path(rows(recorder)[0]["raw_image_path"]).unlink()
+    other = EvidenceRecorder(ViolationDatabase(recorder.db.db_path), recorder.saver, "cam")
+    barrier = Barrier(2, timeout=10)
+    save = recorder.saver.save_evidence
+
+    def concurrent_save(*args, **kwargs):
+        bundle = save(*args, **kwargs)
+        barrier.wait()
+        return bundle
+
+    monkeypatch.setattr(recorder.saver, "save_evidence", concurrent_save)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        jobs = [pool.submit(r.record, detection(2), FRAME) for r in (recorder, other)]
+        assert all(job.result(timeout=15) for job in jobs)
+    assert [r["supplements_id"] for r in rows(recorder)] == [None, 1]
+    assert len(list(Path(recorder.saver.base_dir).rglob("*.jpg"))) == 5
 
 
 @pytest.mark.parametrize("state", ["pending", "confirmed", "dismissed"])
@@ -245,6 +300,89 @@ def test_real_lock_then_retry_same_id_without_false_cooldown(recorder):
     assert_bundles(recorder, 1)
 
 
+@pytest.mark.parametrize("end", ["reset", "gap", "expired"])
+def test_reused_id_cannot_recover_an_old_failure(end):
+    v = verifier()
+    assert observe(v, 0, detection())
+    v.finish_alert(1, False)
+    if end == "reset":
+        v.reset()
+        now = 0
+    elif end == "gap":
+        now = v.max_observation_gap_seconds + 1
+    else:
+        v.max_missing_frames = 1
+        observe(v, 0.125)
+        observe(v, 0.25)
+        assert 1 not in v.track_records
+        now = 0.375
+    assert observe(v, now, detection())
+    v.finish_alert(1, True)
+    assert v.unresolved_alerts == 1
+
+
+@pytest.mark.parametrize("fault, expected_exit, saved, unresolved", [
+    ("blocked", 1, 0, 2),
+    ("partial", 1, 1, 1),
+    ("transient", 0, 2, 0),
+    ("healthy", 0, 2, 0),
+])
+def test_monitor_delivery_exit_and_summary(
+        recorder, tmp_path, monkeypatch, capsys, fault, expected_exit, saved, unresolved):
+    """Luồng giả lập 8 Hz, hai biển, dùng thật verifier, recorder, JPEG và SQLite."""
+    import json
+    import camera
+    import main
+    import utils
+
+    roi = tmp_path / "roi.json"
+    roi.write_text(json.dumps(dict(camera_id="cam", resolution=[200, 120], polygons=ROI)))
+    reader = Mock(is_live_stream=True, fps=8, width=200, height=120, looped=False, discontinuity=False)
+    tracker = Mock(model_path="models/best.onnx", imgsz=640, device="cpu", spatial_adaptive=False,
+                   conf_threshold=0.25, activation_conf=0.22, retention_conf=0.08)
+    tracker.track.return_value = [detection(1), detection(2, (120, 10, 155, 70))]
+    ticks = iter(range(25))
+
+    def read():
+        reader.captured_at = next(ticks) / 8
+        return True, FRAME.copy()
+
+    reader.read.side_effect = read
+    monkeypatch.setattr(camera, "StreamReader", lambda **kw: reader)
+    monkeypatch.setattr(utils, "build_tracker_from_settings", lambda *a, **kw: tracker)
+    monkeypatch.setattr(utils, "build_verifier_from_settings", lambda *a, **kw: verifier())
+    monkeypatch.setattr(main, "build_evidence_from_settings", lambda cfg: recorder.saver)
+    save = recorder.saver.save_evidence
+
+    def save_with_fault(*args, track_id, **kwargs):
+        if fault == "blocked" or (fault == "partial" and track_id == 1):
+            return None
+        if fault == "transient" and reader.captured_at < 3:
+            return None
+        return save(*args, track_id=track_id, **kwargs)
+
+    monkeypatch.setattr(recorder.saver, "save_evidence", save_with_fault)
+    args = ["--source", "0", "--config", str(roi), "--headless", "--max-frames", "25",
+            "--skip-frames", "0", "--db", recorder.db.db_path]
+    if expected_exit:
+        with pytest.raises(SystemExit) as exc:
+            main.main(args)
+        assert exc.value.code == expected_exit
+    else:
+        main.main(args)
+    out = capsys.readouterr().out
+    assert f"Sự kiện chưa lưu được: {unresolved}" in out
+    assert out.count("[CẢNH BÁO LƯU TRỮ]") == {
+        "blocked": 6, "partial": 3, "transient": 4, "healthy": 0,
+    }[fault]
+    assert out.count("[LƯU TRỮ GIÁN ĐOẠN]") == int(fault != "healthy")
+    assert out.count("[LƯU TRỮ PHỤC HỒI]") == int(fault == "transient")
+    assert ("[LỖI THOÁT]" in out) == bool(expected_exit)
+    assert reader.read.call_count == 25
+    reader.release.assert_called_once()
+    assert_bundles(recorder, saved)
+
+
 def test_two_narrow_signs_survive_both_filters(recorder):
     v = verifier()
     objects = [detection(1, (10, 10, 18, 50)), detection(2, (22, 10, 30, 50)),
@@ -317,6 +455,7 @@ def test_web_stream_survives_storage_error_and_counts_once(recorder, monkeypatch
 
 def test_unknown_commit_never_deletes_potentially_linked_images(recorder, monkeypatch, capsys):
     real = recorder.db.insert_violation
+    v = verifier()
 
     def lost_reply(**kwargs):
         real(**kwargs)
@@ -324,10 +463,18 @@ def test_unknown_commit_never_deletes_potentially_linked_images(recorder, monkey
 
     monkeypatch.setattr(recorder.db, "insert_violation", lost_reply)
     monkeypatch.setattr(recorder.db, "find_evidence_record", Mock(side_effect=sqlite3.OperationalError()))
-    assert not recorder.record(detection(), FRAME)
+    first, = observe(v, 0, detection())
+    delivered = recorder.record(first, FRAME)
+    assert not delivered
+    v.finish_alert(1, delivered)
+    assert v.unresolved_alerts == 1
     assert "giữ ảnh để đối chiếu" in capsys.readouterr().out
     assert recorder.saved_count == 0 and recorder.failed_count == 1
     assert_bundles(recorder, 1)
-    assert recorder.record(detection(), FRAME)
+    retry, = observe(v, 1, detection())
+    delivered = recorder.record(retry, FRAME)
+    assert delivered
+    v.finish_alert(1, delivered)
+    assert v.unresolved_alerts == 0
     assert recorder.duplicate_count == 1
     assert_bundles(recorder, 1)

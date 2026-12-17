@@ -107,7 +107,7 @@ def run_monitor_mode(args):
     print("-" * 78)
 
     from camera import StreamReader
-    from roi import ROIManager
+    from roi.source import ROIError, resolve_roi
     from tracking import TrackState
     from database import ViolationDatabase
     from evidence.recorder import EvidenceRecorder
@@ -142,36 +142,17 @@ def run_monitor_mode(args):
     is_image = isinstance(source, str) and source.lower().endswith(('.jpg', '.jpeg', '.png', '.bmp', '.webp'))
 
     # 2. Quản lý cấu hình ROI vỉa hè
-    config_path = args.config
-    fallback_roi = False
-    if config_path is None:
-        source_name = os.path.basename(str(source)).lower()
-        base_no_ext = source_name.rsplit('.', 1)[0]
-        clean_no_ext = base_no_ext.replace(" ", "_").replace(",", "").replace("-", "_")
-        candidate_1 = os.path.join("configs", f"roi_{clean_no_ext}.json")
-        candidate_2 = os.path.join("configs", f"roi_{base_no_ext}.json")
-        if os.path.exists(candidate_1):
-            config_path = candidate_1
-        elif os.path.exists(candidate_2):
-            config_path = candidate_2
-        elif is_live_stream:
-            print(f"[LỖI CẤU HÌNH] Nguồn camera trực tiếp '{mask_source_url(source)}' chưa được chỉ định cấu hình ROI.")
-            print("Vui lòng truyền tường minh tham số: --config configs/roi_<camera_id>.json")
-            return False
-        elif os.path.exists("configs/roi_camera1.json"):
-            config_path = "configs/roi_camera1.json"
-            fallback_roi = True
-        else:
-            print(f"[LỖI CẤU HÌNH] Không tìm thấy tệp cấu hình ROI vỉa hè cho '{mask_source_url(source)}'. Vui lòng dùng tham số --config.")
-            return False
-
-    roi_manager = ROIManager(config_path)
-    if args.edge_roi and (fallback_roi or not roi_manager.has_resolution):
-        raise ConfigError("--edge-roi cần ROI đúng nguồn và có resolution. Kiểm tra --config.")
-    total_pts = sum(len(p) for p in roi_manager.polygons)
-    if total_pts == 0:
-        print(f"[LỖI CẤU HÌNH] Tệp ROI '{config_path}' không chứa đa giác vỉa hè nào! Hệ thống từ chối chạy ở trạng thái mù.")
+    if is_live_stream and not args.config:
+        print(f"[LỖI CẤU HÌNH] Nguồn camera trực tiếp '{mask_source_url(source)}' chưa được chỉ định cấu hình ROI.")
+        print("Vui lòng truyền tường minh tham số: --config configs/roi_<camera_id>.json")
         return False
+    try:
+        roi_manager = resolve_roi(source, args.config, live=is_live_stream, image=is_image)
+    except (OSError, ROIError) as exc:
+        mode = "--edge-roi" if args.edge_roi else "monitor"
+        raise ConfigError(f"{mode} cần ROI đúng nguồn. {exc}") from exc
+    config_path = roi_manager.config_path
+    total_pts = sum(len(p) for p in roi_manager.polygons)
 
     cfg = settings_for_cli(args)
     perf = cfg["performance"]
@@ -180,7 +161,7 @@ def run_monitor_mode(args):
     target_fps = perf["target_fps"]
     tracker = build_tracker_from_settings(
         cfg, roi_polygons=roi_manager.polygons,
-        allow_roi_crop=not fallback_roi and roi_manager.has_resolution,
+        allow_roi_crop=roi_manager.has_resolution,
     )
 
     def track_frame(frame):
@@ -386,7 +367,13 @@ def run_monitor_mode(args):
 
                         if is_new_alert:
                             delivered = recorder.record(item, clean_frame, base_roi_frame)
+                            had_unresolved = bool(verifier.unresolved_alerts)
                             verifier.finish_alert(track_id, delivered)
+                            if not had_unresolved and verifier.unresolved_alerts:
+                                print("[LƯU TRỮ GIÁN ĐOẠN] Chưa lưu đủ bằng chứng. "
+                                      "Tiếp tục giám sát và thử lại khi còn theo dõi được biển.", flush=True)
+                            elif had_unresolved and not verifier.unresolved_alerts:
+                                print("[LƯU TRỮ PHỤC HỒI] Tất cả sự kiện đã có hồ sơ.", flush=True)
 
                     elif item.get("is_moving", False) or temporal_status == TrackState.MOVING:
                         current_frame_moving += 1
@@ -424,6 +411,9 @@ def run_monitor_mode(args):
             hud_color = (0, 0, 255) if current_frame_confirmed > 0 else ((0, 165, 255) if current_frame_suspected > 0 else (0, 255, 0))
             cv2.putText(frame, hud_text, (max(10, reader.width - 560), 32),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.60, hud_color, 2, cv2.LINE_AA)
+            if verifier.unresolved_alerts and not args.headless:
+                cv2.putText(frame, f"CHUA LUU BANG CHUNG: {verifier.unresolved_alerts}", (15, 65),
+                            cv2.FONT_HERSHEY_SIMPLEX, 0.65, (0, 0, 255), 2, cv2.LINE_AA)
 
             if args.max_frames and frame_count >= args.max_frames:
                 print(f"[INFO] Đã đạt giới hạn {args.max_frames} frames chỉ định. Dừng giám sát.")
@@ -458,13 +448,16 @@ def run_monitor_mode(args):
         print(f"  • Tổng số sự kiện vi phạm được ghi nhận  : {recorder.saved_count}")
         print(f"  • Lượt bỏ qua do trùng hồ sơ             : {recorder.duplicate_count}")
         print(f"  • Lượt lưu thất bại sau khi thử lại      : {recorder.failed_count}")
-        print("[OK] Đã giải phóng tài nguyên an toàn.")
+        print(f"  • Sự kiện chưa lưu được: {verifier.unresolved_alerts}")
+        print("[INFO] Đã giải phóng tài nguyên.")
         print("=" * 78)
 
     if stream_failed:
         print("[LỖI THOÁT] Kết thúc tiến trình với trạng thái thất bại do mất luồng camera (Exit Code: 1 để Supervisor khởi động lại).")
-        return False
-    return True
+    if verifier.unresolved_alerts:
+        print(f"[LỖI THOÁT] Còn {verifier.unresolved_alerts} sự kiện chưa lưu được bằng chứng. "
+              "Kiểm tra thư mục ảnh và cơ sở dữ liệu.")
+    return not stream_failed and verifier.unresolved_alerts == 0
 
 
 def run_dashboard_mode(args):
@@ -486,9 +479,8 @@ def run_roi_mode(args):
             files = [f for f in os.listdir(video_dir) if f.lower().endswith(('.mp4', '.avi', '.mov'))] if os.path.exists(video_dir) else []
             source = os.path.join(video_dir, files[0]) if files else "data/videos/sample_cctv.mp4"
 
-        cfg = args.config if args.config else "configs/roi_camera1.json"
         from roi_drawer import run_roi_tool
-        run_roi_tool(source, cfg)
+        return run_roi_tool(source, args.config)
     else:
         print(">> ĐANG KHỞI ĐỘNG WEB ROI STUDIO (TRỰC QUAN - QUẢN LÝ TẤT CẢ VIDEO)...")
         print(">> Chuyển đổi video và lưu cấu hình trực tiếp trên Web Dashboard mà không cần gõ lệnh terminal.")
@@ -524,14 +516,14 @@ def main(argv=None):
         epilog="""
 Ví dụ sử dụng:
   # 1. Giám sát từ video mẫu hoặc camera RTSP:
-  python main.py --mode monitor --source data/videos/sample_cctv.mp4 --config configs/roi_moi.json
-  python main.py --mode monitor --source rtsp://admin:pass@192.168.1.10:554/stream1
+  python main.py --mode monitor --source data/videos/videotesst2.mp4
+  python main.py --mode monitor --source rtsp://192.168.1.10:554/stream1 --config configs/roi_cam1.json
 
   # 2. Khởi chạy Web Dashboard xem lịch sử & bằng chứng vi phạm:
   python main.py --mode dashboard --port 8501
 
   # 3. Vẽ cấu hình vỉa hè mới cho camera:
-  python main.py --mode roi --source data/videos/sample_cctv.mp4 --config configs/roi_cam1.json
+  python main.py --mode roi --opencv --source data/videos/sample_cctv.mp4
         """
     )
 
@@ -603,7 +595,7 @@ Ví dụ sử dụng:
         elif args.mode == "dashboard":
             run_dashboard_mode(args)
         elif args.mode == "roi":
-            run_roi_mode(args)
+            success = run_roi_mode(args)
         elif args.mode == "benchmark":
             run_benchmark_mode(args)
     except ConfigError as exc:

@@ -122,6 +122,9 @@ class TemporalVerifier:
         self.track_records: dict = {}
         self.current_frame_index = 0
         self._last_time = None
+        # Tổng sự kiện chưa giao trong phiên, kể cả khi track đã mất hoặc ID bị dùng lại.
+        # Chỉ giữ bộ đếm, không giữ ảnh hay lịch sử của các track đã bị dọn.
+        self.unresolved_alerts = 0
 
     # ------------------------------------------------------------------
     # helpers
@@ -197,11 +200,18 @@ class TemporalVerifier:
         if rec is None or "pending_alert" not in rec:
             return
         location = rec.pop("pending_alert")
+        # retry_after chỉ tồn tại trong cùng chuỗi xác nhận. Khi chuỗi kết thúc,
+        # lần ghi của sự kiện mới không thể bù cho hồ sơ cũ đã mất.
+        retry = "retry_after" in rec
         if not delivered:
+            if not retry:
+                self.unresolved_alerts += 1
             # Giãn lần thử theo thời gian nguồn. Chỉ một quan sát CONFIRMED mới được thử lại.
             delay = min(8.0, rec.get("retry_delay", 0.5) * 2)
             rec.update(retry_delay=delay, retry_after=location["time"] + delay)
             return
+        if retry:
+            self.unresolved_alerts -= 1
         rec.pop("retry_delay", None)
         rec.pop("retry_after", None)
         rec.update(alerted=True, last_alert_time=location["time"])
@@ -438,7 +448,7 @@ class TemporalVerifier:
         return enriched_results
 
     def reset(self):
-        """Xóa toàn bộ bản ghi trạng thái (khi tua video hoặc đổi camera)."""
+        """Đặt lại theo vết, giữ số sự kiện chưa giao để tổng kết cả phiên."""
         self.track_records.clear()
         self.confirmed_locations.clear()
         self.current_frame_index = 0

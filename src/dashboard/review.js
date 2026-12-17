@@ -187,10 +187,12 @@ function renderCardHtml(v) {
             </div>
             <div class="case-proof">
                 <button data-action="compare" ${v.raw_image_path && full ? '' : 'disabled'}><i class="fa-solid fa-images"></i>${v.raw_image_path && full ? 'So ảnh gốc' : 'Thiếu ảnh đối chiếu'}</button>
-                <button data-action="verify" title="Kiểm tra mã băm của ảnh có lớp phủ"><i class="fa-solid fa-shield-check"></i>Kiểm tra SHA-256</button>
+                <button data-action="verify" title="Đối chiếu SHA-256 của từng ảnh đã lưu"><i class="fa-solid fa-shield-check"></i>Kiểm tra SHA-256</button>
             </div>
             <div class="integrity-badge" role="status" id="integrity-badge-${id}"></div>
             <div class="case-actions">${reviewActions(status)}</div>
+            ${v.supplements_id ? `<div class="case-audit">Bổ sung cho hồ sơ #${Number(v.supplements_id)}</div>` : ''}
+            ${v.supplemented_by ? `<div class="case-audit">Có bằng chứng bổ sung tại hồ sơ #${Number(v.supplemented_by)}</div>` : ''}
             ${audit}
         </div>
     </article>`;
@@ -274,6 +276,14 @@ reviewForm.onsubmit = async event => {
         const result = await response.json().catch(() => ({}));
         if (!response.ok || !result.ok) {
             error.textContent = result.error || 'Chưa xác nhận được kết quả. Hãy làm mới hồ sơ trước khi thử lại.';
+            if (response.status === 422) {
+                const badge = byId(`integrity-badge-${record.id}`);
+                if (badge) {
+                    badge.classList.remove('ok', 'warn');
+                    badge.classList.add('show', 'fail');
+                    badge.textContent = error.textContent;
+                }
+            }
             if (response.status === 401) {
                 sessionStorage.removeItem('dashboard_officer_pin');
                 currentUser = null;

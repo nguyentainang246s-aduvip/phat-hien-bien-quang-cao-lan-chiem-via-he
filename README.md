@@ -25,7 +25,7 @@ flowchart LR
   C --> F
   F --> D{"Cảnh báo mới và cho phép ghi?"}
   D -->|Có| E["Ghi raw, crops, records"]
-  E --> B["SQLite WAL · pending và SHA-256 của records"]
+  E --> B["SQLite WAL · pending và SHA-256 từng lớp ảnh"]
   B --> H["Dashboard · người duyệt và nhật ký"]
   D -->|Không| P["Hiển thị"]
   F --> P
@@ -61,10 +61,13 @@ Khi không kích hoạt môi trường, thay `python` trong các lệnh sau bằ
 
 ```powershell
 python main.py --mode monitor --source data/videos/videotesst2.mp4 --config configs/roi_videotesst2.json --onnx --skip-frames 2 --sync-fps --headless --db data/demo_cli.db --evidence-dir artifacts/demo_cli
+$LASTEXITCODE
 python main.py --mode dashboard --port 8501 --db data/demo_cli.db --evidence-dir artifacts/demo_cli
 ```
 
-Sau khi monitor kết thúc, mở Dashboard tại `http://127.0.0.1:8501`. Dùng cùng cặp đường dẫn để xem kết quả vừa ghi. Trong lần chạy mới có thể chọn cặp đường dẫn trống khác để tránh chống trùng với hồ sơ cũ. Bỏ `--headless` nếu muốn xem cửa sổ kết quả monitor. Lệnh `python main.py --mode roi --port 8501` mở giao diện ROI. Không lưu đè đa giác của bộ đối chiếu khi tập demo.
+Sau khi monitor kết thúc, mở Dashboard tại `http://127.0.0.1:8501`. Dùng cùng cặp đường dẫn để xem kết quả vừa ghi. Trong lần chạy mới có thể chọn cặp đường dẫn trống khác để tránh chống trùng với hồ sơ cũ. Bỏ `--headless` nếu muốn xem cửa sổ kết quả monitor. Lệnh `python main.py --mode roi --port 8501` mở giao diện ROI. Mỗi bản lưu mới của Studio nằm trong thư mục riêng theo nội dung video.
+
+**Kết quả lưu bằng chứng từ mục 20.1.** Xem `$LASTEXITCODE` ngay sau lệnh monitor. Nếu kết thúc mà còn sự kiện chưa lưu được, chương trình trả mã `1` và in số sự kiện còn thiếu. Nhiều lần thử lỗi cho cùng một cảnh báo chỉ tính một sự kiện. Nếu thử lại thành công trong cùng chuỗi quan sát và phiên kết thúc bình thường, mã thoát là `0`. Khi có lỗi, kiểm tra thư mục ảnh và SQLite trước khi chạy lại clip. [ĐÃ XÁC MINH TRONG CODE: main.py:368–376,450–460,604–605, src/tracking/verifier.py:197–218]
 
 ### Thử trực tiếp trên Dashboard
 
@@ -75,11 +78,26 @@ python main.py --mode dashboard --port 8501 --db data/demo_dashboard.db --eviden
 - **Chỉ xem** cho phép xem hồ sơ và phát video. Luồng AI mở khi chưa đăng nhập sẽ không ghi hồ sơ. Xem [tài liệu tài khoản mẫu](taikhoan%26terminal/Tai_Khoan_RBAC_va_Lenh_Terminal_Trien_Khai.docx) nếu cần đăng nhập để trình diễn. Không công khai máy chủ demo có tài khoản mặc định.
 - **Video AI** phát tệp trong `data/videos`. Chọn chế độ và thông số trước khi bấm vào tệp. Video gốc chỉ phát hình. Lớp phủ AI khi đã đăng nhập có thể ghi hồ sơ chờ duyệt. Tùy chọn **Ghi nhận lại** bỏ qua chống trùng, chỉ dùng khi chủ động thử trên dữ liệu tách riêng. Rời tab sẽ dừng trình phát. MJPEG không hỗ trợ tạm dừng tại cùng một khung như video gốc.
 - **Cấu hình trình diễn** lấy mặc định từ YAML. Có thể thử bỏ qua 3 khung trên CPU theo mục 09. Các mức 0, 1, 2, 3, 5, 11 chỉ áp dụng cho trình phát. Chưa có phép đo xác nhận trên Pi 4.
-- **Hồ sơ** cho phép lọc theo ngày và trạng thái. Gõ `#5` để tìm đúng mã hồ sơ hoặc nhập tên camera hay `track 5`. Ô tìm kiếm áp dụng cho tối đa 300 hồ sơ vừa tải, hiển thị 12 thẻ mỗi lượt. Bấm ảnh để phóng to, **So ảnh gốc** để đối chiếu và **Kiểm tra SHA-256** để so mã băm của ảnh có lớp phủ với CSDL.
+- **Hồ sơ** cho phép lọc theo ngày và trạng thái. Gõ `#5` để tìm đúng mã hồ sơ hoặc nhập tên camera hay `track 5`. Ô tìm kiếm áp dụng cho tối đa 300 hồ sơ vừa tải, hiển thị 12 thẻ mỗi lượt. Bấm ảnh để phóng to, **So ảnh gốc** để đối chiếu và **Kiểm tra SHA-256** để đối chiếu từng lớp ảnh đã lưu. Hồ sơ bổ sung và hồ sơ ban đầu hiển thị mã của nhau để tra cứu bằng ô tìm kiếm.
 - **Phân quyền** cho phép cán bộ và đội trưởng duyệt, bác bỏ hoặc đánh dấu đã xử lý. Chỉ đội trưởng được mở lại hồ sơ đã đóng. Quản trị viên quản lý tài khoản và lưu ROI, không duyệt hồ sơ. Nhật ký dành cho đội trưởng và quản trị viên. Khi có xung đột, hủy thao tác rồi làm mới để xem quyết định trước đó.
 - **Tài nguyên ngoại tuyến** gồm `src/dashboard/dashboard.css` và `src/dashboard/review.js`. Giữ hai tệp này bên cạnh `web_app.py` khi sao chép dự án. Khởi động lại Dashboard sau khi cập nhật.
 
 Xem [ảnh giao diện, kịch bản trình diễn và biên bản kiểm tra mục 10](docs/reports/muc_10_bd187e2/bao_cao.md).
+
+#### Duyệt hồ sơ từ mục 20.2
+
+Khi bấm **Xác nhận** hoặc **Đánh dấu đã xử lý**, máy chủ kiểm tra lại từng ảnh đã đăng ký. Nếu thiếu ảnh, thiếu mã băm hoặc nội dung ảnh đã đổi, hồ sơ giữ nguyên trạng thái. Khi ghi nhật ký thất bại, SQLite cũng hoàn tác quyết định. Người duyệt vẫn có thể bác bỏ hồ sơ không đủ bằng chứng. [ĐÃ XÁC MINH TRONG CODE: src/database/db.py:279–309,359–395,597–634] [ĐÃ XÁC MINH TRONG CODE: src/dashboard/web_app.py:4783–4821]
+
+**Hồ sơ cũ.** Khi mở CSDL, chương trình bổ sung các cột còn thiếu. Ảnh gốc và ảnh cắt cũ có đường dẫn nhưng thiếu SHA-256 sẽ cần bằng chứng bổ sung. Khi hệ thống phát hiện lại tại cùng vị trí và hồ sơ đang chờ hoặc đã xác nhận bị lỗi, nó lưu một hồ sơ mới chờ duyệt và liên kết về bản cũ. Ảnh và quyết định cũ được giữ nguyên. [ĐÃ XÁC MINH TRONG CODE: src/database/db.py:149–176,226–267,311–347] [SỐ LIỆU THỰC NGHIỆM: [đối chứng mục 20.2](docs/reports/muc_20/ket_qua_20_2.json)]
+
+#### Chọn và lưu vùng vỉa hè từ mục 20.3
+
+- **13 clip có sẵn.** Monitor và Dashboard nhận dạng nội dung video bằng SHA-256, kể cả khi đổi tên. Nếu chưa chỉnh sửa, chương trình lấy ROI từ [danh mục đối chiếu](configs/source_rois.json). Clip `video test.mp4` mặc định dùng B, có thể truyền tường minh ROI A. Danh mục có thêm mã của bản lặp 10 phút đã kiểm ở mục 15. [ĐÃ XÁC MINH TRONG CODE: src/roi/source.py:52–89]
+- **Video mới hoặc đã mã hóa lại.** Đặt tệp vào `data/videos/`, mở ROI Studio với quyền quản trị, chọn video, kiểm tra ảnh nền, vẽ các vùng rồi lưu. Đóng và mở lại phiên AI. Có thể xem **Video Gốc** trước khi vẽ. Khi chưa có ROI khớp, monitor trả mã `2`, luồng AI có quyền ghi trả HTTP `422`. Tùy chọn **Ghi nhận lại** vẫn tuân thủ kiểm tra nguồn. [ĐÃ XÁC MINH TRONG CODE: main.py:145–155,600–605, src/dashboard/web_app.py:3977–3992]
+- **Muốn dùng vùng đã chỉnh.** Bỏ `--config` để tự chọn `configs/local_roi/<SHA-256 của video>.json`. Sao chép thư mục này khi chuyển sang máy khác vì Git bỏ qua nó. Dùng `--config` với tệp đối chứng đúng nguồn để chạy lại vùng gốc. Phép đánh giá từng clip có nhãn vẫn dùng bản quy định trong danh mục chấm. Camera trực tiếp cần chỉ định ROI thủ công bằng `--config`. [ĐÃ XÁC MINH TRONG CODE: src/roi/source.py:62–122, src/evaluation/evaluate_videos.py:863–874]
+- **Vẽ bằng OpenCV.** Chạy `python main.py --mode roi --opencv --source "data/videos/ten_clip.mp4"` với đường dẫn thật. Bấm **S** để ghi, **Q** hoặc **Esc** để thoát. Vùng vẽ dở, đỉnh trùng, vùng tự cắt hoặc vượt biên đều bị từ chối. Nếu một tab khác đã lưu, mở lại video trước khi sửa tiếp. [ĐÃ XÁC MINH TRONG CODE: src/roi_drawer.py:191–218, src/roi/storage.py:25–44,70–105]
+
+Xem [kết quả kiểm tra mục 20.3](docs/reports/muc_20/bao_cao.md) và [dữ liệu đối chứng](docs/reports/muc_20/ket_qua_20_3.json).
 
 ### Cấu hình thử trên CPU và thiết bị biên
 
@@ -101,7 +119,7 @@ Mặc định `enhancements.roi_crop.enabled` trong `configs/settings.yaml` là 
 
 Khi cần xử lý thiếu sáng, hệ thống áp dụng CLAHE trên toàn khung trước khi cắt. YOLO dùng một hình chữ nhật bao mọi ROI, đệm mỗi phía theo `padding_ratio` (mặc định 8% chiều rộng hoặc chiều cao ảnh gốc). Hộp được đưa về tọa độ gốc trước ByteTrack. Vùng xét vi phạm và cách lưu ảnh giữ nguyên.
 
-Tracker dùng toàn khung nếu vùng cắt không hợp lệ, vượt biên hoặc phủ toàn ảnh. Thiếu độ phân giải gốc cũng vô hiệu hóa việc cắt khi nạp ROI. Chế độ `monitor` vẫn cần đa giác để xét vi phạm. Biển ngoài phần ảnh cắt có thể mất dấu. Xem [kết quả thử 7 video mô phỏng và chi phí CPU](docs/reports/muc_13_4/bao_cao.md) trước khi bật thường xuyên.
+Tracker dùng toàn khung nếu vùng cắt không hợp lệ, vượt biên hoặc phủ toàn ảnh. Từ mục 20.3, `monitor` kiểm tra nguồn, đa giác và kích thước tham chiếu trước khi tạo tracker. Cờ `--edge-roi` yêu cầu cắt thành công. Biển ngoài phần ảnh cắt có thể mất dấu. Xem [kết quả thử 7 video mô phỏng và chi phí CPU](docs/reports/muc_13_4/bao_cao.md) trước khi bật thường xuyên.
 
 #### Raspberry Pi 4
 
@@ -129,7 +147,7 @@ Chế độ thời lượng tự lặp clip tại cuối tệp. Để tạo vide
 
 [SỐ LIỆU THỰC NGHIỆM: [kết quả chấm và thử tải](docs/reports/muc_18/evaluation.json), [29 vị trí](docs/reports/muc_18/signs.csv), [10 phút](docs/reports/muc_18/skip11/summary.json), [duyệt hồ sơ](docs/reports/muc_18/review.json)]
 
-**Lưu ý về FPS** · Dòng tổng kết monitor in FPS làm trơn ở cuối phiên. Để báo cáo tốc độ toàn phiên, dùng số khung chia thời gian từ lần đọc đầu đến hết tệp. [ĐÃ XÁC MINH TRONG CODE: main.py:350,456–457, src/utils/fps_tracker.py:11–25, docs/reports/muc_15/soak.py:81–91,119,178–187]
+**Lưu ý về FPS** · Dòng tổng kết monitor in FPS làm trơn ở cuối phiên. Để báo cáo tốc độ toàn phiên, dùng số khung chia thời gian từ lần đọc đầu đến hết tệp. [ĐÃ XÁC MINH TRONG CODE: main.py:350,465–466, src/utils/fps_tracker.py:11–25, docs/reports/muc_15/soak.py:81–91,119,178–187]
 
 ### Số liệu các mốc trước để đối chiếu
 
@@ -170,7 +188,7 @@ Clip AI 01 lặp 60 lần, mỗi lượt đọc đủ 14.400 khung. Trên CPU i5
 python main.py --mode monitor --edge-roi --source data/videos/gemini_generated_video_144e1ad8.mp4 --config configs/roi_gemini_generated_video_144e1ad8.json --db artifacts/muc16/demo.db --evidence-dir artifacts/muc16/evidence
 ```
 
-`--edge-roi` chọn ONNX, đồng bộ khi phát tệp, cắt ROI và lấy `performance.pi4_frame_skip` từ YAML (hiện là 11). Cần ROI đúng nguồn có độ phân giải tham chiếu và cắt được ảnh. Mặc định vẫn là toàn khung, `skip=2`. Cờ `--edge` hiện có giữ nguyên hành vi. [ĐÃ XÁC MINH TRONG CODE: main.py:66–91,169–190,562–565,595–596]
+`--edge-roi` chọn ONNX, đồng bộ khi phát tệp, cắt ROI và lấy `performance.pi4_frame_skip` từ YAML (hiện là 11). Cần ROI đúng nguồn có độ phân giải tham chiếu và cắt được ảnh. Mặc định vẫn là toàn khung, `skip=2`. Cờ `--edge` hiện có giữ nguyên hành vi. [ĐÃ XÁC MINH TRONG CODE: main.py:66–91,145–171,554–557,587–588]
 
 Trên i5-10300H, lượt 10 phút đạt 23,36 khung nguồn/s, 1,95 lượt AI/s, 34,42% CPU và lưu 4/4 hồ sơ. Trên 7 video AI, cả mặc định và Edge cắt ROI cùng báo 16/16 vị trí dự kiến. Biển nhỏ `01.7` giữ xác nhận tốt hơn. Biển đêm `05.2` chỉ còn 3/14 lượt xác nhận thật từ giây thứ 3. Dùng tùy chọn theo từng camera. Chưa đo trên Pi 4.
 
@@ -182,7 +200,7 @@ Trên i5-10300H, lượt 10 phút đạt 23,36 khung nguồn/s, 1,95 lượt AI/
 
 Đã xử lý sai số số thực ở biên 1,5 giây cho cả bộ xác nhận và bộ lọc chuyển động. Khi đang cắt ROI và áp dụng CLAHE, tracker có thể nâng lượt kế tiếp lên 960 px để tìm lại biển vừa mất dấu. Không cộng thời gian cho hộp tạm hoặc khoảng bị che. Cấu hình cũ và lệnh `--edge-roi` vẫn dùng được.
 
-[ĐÃ XÁC MINH TRONG CODE: src/tracking/motion_filter.py:17–22,91,165–167, src/tracking/verifier.py:155–163,245–251, src/tracking/tracker.py:202–225,329–337]
+[ĐÃ XÁC MINH TRONG CODE: src/tracking/motion_filter.py:17–22,91,165–167, src/tracking/verifier.py:158–166,255–261, src/tracking/tracker.py:202–225,329–337]
 
 Biển đêm `05.2` tăng từ 3/14 lên 10/14 lượt xác nhận thật sau mốc 3 giây. Với 7 video AI, Edge cắt ROI vẫn báo đúng 16/16 vị trí dự kiến. Chuỗi dài nhất thiếu xác nhận ở `05.2` giảm từ 11 xuống 3 lượt, số lần gián đoạn tăng từ 1 lên 2. Trung vị thời gian chạy tracker trên clip 05 tăng 7,1% so với chỉ sửa thời gian. Chưa đo trên Pi 4.
 

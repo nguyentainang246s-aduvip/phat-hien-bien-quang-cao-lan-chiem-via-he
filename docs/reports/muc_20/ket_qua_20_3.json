@@ -1,0 +1,203 @@
+{
+  "metadata": {
+    "commit": "fa45fa2b7d0981eadbd3d4edaf698329e715e7a1",
+    "python": "3.12.16",
+    "platform": "win32",
+    "packages": {
+      "numpy": "2.5.3",
+      "ultralytics": "8.4.152",
+      "onnxruntime": "1.30.0"
+    },
+    "scene": "gemini_generated_video_144e1ad8",
+    "m18": {
+      "total": 106,
+      "differences": [
+        "main.py",
+        "src/dashboard/review.js",
+        "src/dashboard/web_app.py",
+        "src/database/db.py",
+        "src/evaluation/benchmark.py",
+        "src/evaluation/evaluate_videos.py",
+        "src/evidence/recorder.py",
+        "src/evidence/saver.py",
+        "src/roi/roi_manager.py",
+        "src/roi_drawer.py",
+        "src/tracking/verifier.py"
+      ]
+    }
+  },
+  "source_matches": {
+    "video test.mp4": true,
+    "videotesst2.mp4": true,
+    "video test3.mp4": true,
+    "videotest4.mp4": true,
+    "videotest5.mp4": true,
+    "videotest6.mp4": true,
+    "gemini_generated_video_144e1ad8.mp4": true,
+    "gemini_generated_video_1b48ceb7.mp4": true,
+    "gemini_generated_video_bb75d25e.mp4": true,
+    "gemini_generated_video_77101ae7.mp4": true,
+    "gemini_generated_video_60106543.mp4": true,
+    "gemini_generated_video_50ff49cc.mp4": true,
+    "5fd65760-ce17-4e81-90e9-d14a45b1e021-1080p.mp4": true
+  },
+  "clips": {
+    "control_edge": {
+      "exit_code": 0,
+      "edge_roi": true,
+      "renamed": false,
+      "roi_argument": "gemini_generated_video_144e1ad8",
+      "db_created": true,
+      "changed": false,
+      "roi_rejected": false,
+      "unresolved_alerts": 0,
+      "blocked": false,
+      "roi_auto_scaled": false,
+      "fallback_used": false,
+      "storage_errors": 0,
+      "records": 4,
+      "pending": 4,
+      "cameras": [
+        "gemini_generated_video_144e1ad8"
+      ],
+      "jpegs": 12,
+      "hashes_verified": 4
+    },
+    "wrong_roi": {
+      "exit_code": 2,
+      "edge_roi": true,
+      "renamed": false,
+      "roi_argument": "gemini_generated_video_1b48ceb7",
+      "db_created": false,
+      "changed": false,
+      "roi_rejected": true,
+      "unresolved_alerts": null,
+      "blocked": false,
+      "roi_auto_scaled": false,
+      "fallback_used": false,
+      "storage_errors": 0,
+      "records": 0,
+      "pending": 0,
+      "cameras": [],
+      "jpegs": 0,
+      "hashes_verified": 0
+    },
+    "wrong_full": {
+      "exit_code": 2,
+      "edge_roi": false,
+      "renamed": false,
+      "roi_argument": "gemini_generated_video_1b48ceb7",
+      "db_created": false,
+      "changed": false,
+      "roi_rejected": true,
+      "unresolved_alerts": null,
+      "blocked": false,
+      "roi_auto_scaled": false,
+      "fallback_used": false,
+      "storage_errors": 0,
+      "records": 0,
+      "pending": 0,
+      "cameras": [],
+      "jpegs": 0,
+      "hashes_verified": 0
+    },
+    "control_full": {
+      "exit_code": 0,
+      "edge_roi": false,
+      "renamed": true,
+      "roi_argument": "gemini_generated_video_144e1ad8",
+      "db_created": true,
+      "changed": false,
+      "roi_rejected": false,
+      "unresolved_alerts": 0,
+      "blocked": false,
+      "roi_auto_scaled": false,
+      "fallback_used": false,
+      "storage_errors": 0,
+      "records": 3,
+      "pending": 3,
+      "cameras": [
+        "gemini_generated_video_144e1ad8"
+      ],
+      "jpegs": 9,
+      "hashes_verified": 3
+    },
+    "implicit_roi": {
+      "exit_code": 0,
+      "edge_roi": false,
+      "renamed": true,
+      "roi_argument": null,
+      "db_created": true,
+      "changed": false,
+      "roi_rejected": false,
+      "unresolved_alerts": 0,
+      "blocked": false,
+      "roi_auto_scaled": false,
+      "fallback_used": false,
+      "storage_errors": 0,
+      "records": 3,
+      "pending": 3,
+      "cameras": [
+        "gemini_generated_video_144e1ad8"
+      ],
+      "jpegs": 9,
+      "hashes_verified": 3
+    },
+    "implicit_edge": {
+      "exit_code": 0,
+      "edge_roi": true,
+      "renamed": true,
+      "roi_argument": null,
+      "db_created": true,
+      "changed": false,
+      "roi_rejected": false,
+      "unresolved_alerts": 0,
+      "blocked": false,
+      "roi_auto_scaled": false,
+      "fallback_used": false,
+      "storage_errors": 0,
+      "records": 4,
+      "pending": 4,
+      "cameras": [
+        "gemini_generated_video_144e1ad8"
+      ],
+      "jpegs": 12,
+      "hashes_verified": 4
+    },
+    "changed_same_name": {
+      "exit_code": 2,
+      "edge_roi": false,
+      "renamed": false,
+      "roi_argument": null,
+      "db_created": false,
+      "changed": true,
+      "roi_rejected": true,
+      "unresolved_alerts": null,
+      "blocked": false,
+      "roi_auto_scaled": false,
+      "fallback_used": false,
+      "storage_errors": 0,
+      "records": 0,
+      "pending": 0,
+      "cameras": [],
+      "jpegs": 0,
+      "hashes_verified": 0
+    }
+  },
+  "studio": {
+    "initial_loaded": 1,
+    "response_ok": false,
+    "rejected": {
+      "collinear": true,
+      "empty": true,
+      "mixed": true,
+      "crossed": true,
+      "outside": true
+    },
+    "reloaded": 1,
+    "preserved": true,
+    "stale_rejected": true,
+    "cli_reads_edit": true,
+    "reference_preserved": true
+  }
+}
