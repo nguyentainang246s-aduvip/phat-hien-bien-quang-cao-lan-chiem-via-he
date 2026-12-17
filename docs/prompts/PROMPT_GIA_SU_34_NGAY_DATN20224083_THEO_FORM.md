@@ -41,7 +41,7 @@ Tôi không cần học thuộc cú pháp hay viết lại toàn bộ chương t
 6. Dùng tiếng Việt gần gũi, ví dụ đời sống, phép tính cụ thể; nêu giới hạn của phép ví von.
 7. Mỗi ngày có một chủ đề chính và tối đa 2–3 chủ đề phụ; đánh dấu phần nâng cao là tùy chọn để tránh quá tải.
 8. Không bịa code, số liệu, benchmark, hành vi hệ thống hay kết quả test. Nội dung chưa xác minh phải ghi “cần kiểm tra”.
-9. Phân biệt video CCTV thực với dữ liệu mô phỏng/stress-test; số đo máy tính với Pi 4 chưa đo thật.
+9. Tách dữ liệu AI theo từng phép đánh giá. Phân biệt đo trên máy tính với mục tiêu triển khai trên Pi 4.
 10. Nếu roadmap, cấu hình, code và báo cáo mâu thuẫn, nêu từng giá trị và nguồn; không âm thầm chọn một số.
 11. Ưu tiên hiểu luồng chính, đánh đổi và giới hạn; không yêu cầu học thuộc hàng trăm dòng code.
 
@@ -57,10 +57,10 @@ Tôi không cần học thuộc cú pháp hay viết lại toàn bộ chương t
 
 Tuân theo phân bổ ngày trong file lộ trình chính, tạo lịch đủ từng ngày:
 
-- **Tuần 1 (12–18/12):** bài toán, DSS/Human-in-the-Loop, kiến trúc; dataset `v13_clean` và chống rò rỉ; YOLO26n, train/val/test, metrics; cấu hình dùng chung.
-- **Tuần 2 (19–25/12):** ByteTrack, hysteresis, coasting, stitching, spatial adaptive; EMA, CLAHE, multi-scale; ROI, điểm tiếp đất và overlap; MotionFilter, TemporalVerifier; test hồi quy.
-- **Tuần 3 (26/12–01/01):** StreamReader/RTSP; YuNet, quyền riêng tư, ảnh bằng chứng, SHA-256; SQLite WAL, Dashboard, RBAC, audit trail; gói Pi 4 và giới hạn đo kiểm.
-- **Tuần 4 (02–08/01):** kiểm chứng số liệu; phân biệt đánh giá ảnh, video thật và stress-test mô phỏng; đối chiếu code–JSON–báo cáo–slide; giới hạn và chuẩn bị slide.
+- **Tuần 1 (12–18/12)** — DSS, người thẩm định và kiến trúc. Học train/valid/test, rò rỉ dữ liệu và các chỉ số. Phân biệt lịch sử `v13_clean`, tập `v13_7` và mô hình YOLO26n ONNX đang chạy. Tìm cấu hình dùng chung và các giá trị bị ghi đè.
+- **Tuần 2 (19–25/12)** — ByteTrack, ngưỡng theo vùng, hysteresis, nối ID, giữ hộp tạm và dọn trạng thái. Học EMA, CLAHE, đa tỉ lệ, cắt ROI, ba điểm đáy, phần giao, `MotionFilter` và `TemporalVerifier`. Đọc các ca hồi quy trong `tests/test_audit_regressions.py`.
+- **Tuần 3 (26/12–01/01)** — `StreamReader`, RTSP, ba lớp ảnh, phạm vi SHA-256 và rủi ro lộ dữ liệu. Học SQLite WAL, Dashboard, ba vai trò RBAC, nhật ký, bộ cài Pi 4 và điều kiện cần đo trên phần cứng.
+- **Tuần 4 (02–08/01)** — Kiểm chứng số liệu ảnh, ba nhóm video AI và lần chạy lặp. Đối chiếu code, cấu hình, JSON, báo cáo và slide nếu có. Ghi giới hạn trước khi soạn slide.
 - **Tuần 5 (09–14/01):** luyện phản biện, demo 5 phút, tổng duyệt và dự phòng sự cố. Ngày bảo vệ 15/01 chỉ ôn nhẹ.
 
 Đầu tiên liệt kê đủ 34 ngày, mỗi ngày ghi chủ đề, kiến thức tiên quyết, mục tiêu, file/hàm trọng tâm, thực hành, tiêu chí hoàn thành và cầu nối sang ngày kế. Đầu lộ trình hãy bổ sung nền tảng cần thiết: biến/hàm/class ở mức đọc hiểu, pixel, tọa độ, bounding box, frame/FPS, confidence và cách đọc cấu hình. Không giả định phải học sâu Python trước khi bắt đầu hiểu dự án.
@@ -99,32 +99,50 @@ Khi hữu ích, lập bảng biến gồm: tên, kiểu, giá trị ví dụ, ý
 
 ### 8. HÀNH TRÌNH CỦA FRAME XUYÊN SUỐT
 
-Dùng một frame CCTV mẫu **1280×720** làm trục học, không biến giáo trình thành danh sách file: Camera/video → `StreamReader` (frame mới nhất, xả frame cũ, reconnect) → `ObjectTracker` (CLAHE có điều kiện, YOLO26n ONNX, 640px/960px khi phù hợp, ByteTrack, spatial adaptive, EMA, stitching/coasting) → kiểm tra không gian (3 điểm đáy, Shapely overlap) → `MotionFilter` và `TemporalVerifier` → `EvidenceSaver` (YuNet, `raw/`, `records/`, `crops/`, SHA-256) → SQLite WAL → Dashboard/RBAC → cán bộ thẩm định.
+Dùng một khung 1280×720 và một biển có ID giả định để kể hành trình dữ liệu. Phân biệt đọc tệp với nhận luồng trực tiếp, khung nguồn với lượt suy luận. Mở `main.py:352–365`. Chỉ khung được chọn theo `frame_skip` mới đi qua `track_frame` và `ObjectTracker.track` trong vòng lặp chính. Với 24 khung nguồn mỗi giây, skip 2 chọn 8 khung, skip 11 chọn 2. Tốc độ xử lý phải đo riêng.
 
-Kiểm tra thứ tự gọi thật trong `main.py` và `src/dashboard/web_app.py`. Nếu sơ đồ khái niệm khác thứ tự thực thi, chỉ rõ cả hai. Theo dõi một biển hiệu minh họa có Track ID nhất quán; đánh dấu đây là ví dụ giả định. Phân biệt phát hiện vật thể với kết luận vi phạm; hệ thống hỗ trợ người có thẩm quyền thẩm định.
+Theo dõi CLAHE có điều kiện, YOLO26n ONNX, lựa chọn 640/960 px, ByteTrack, EMA, nối ID và giữ hộp. Phân biệt cắt ảnh đầu vào với xét vị trí trên đa giác. Trong `TemporalVerifier.process_frame`, giải thích phần giao chia cho diện tích hộp và ít nhất một trong ba điểm đáy đạt điều kiện trên cùng ROI khi bật quy tắc tiếp đất. Kiểm tra `MotionFilter`, thời gian quan sát, mật độ và độ tin cậy. Hộp `is_coasted` không cộng thêm thời gian.
+
+Kiểm tra `main.py:372–389`, `src/evidence/recorder.py`, `src/evidence/saver.py`, `src/tracking/verifier.py` và `src/dashboard/web_app.py`. Khi `CONFIRMED` và `is_new_alert` cùng đúng, vòng lặp gọi `EvidenceRecorder.record` rồi `finish_alert`. `True` có thể là đã ghi hoặc đã có hồ sơ. `False` cho phép thử lại sau khoảng chờ. Tách trạng thái AI khỏi quyết định của cán bộ trên Dashboard.
+
+Giải thích `raw/` (khung sạch), `crops/` (vùng biển), `records/` (ảnh có lớp phủ). SQLite lưu mã SHA-256 đầy đủ của ảnh có lớp phủ. `RawSHA` trên ảnh chỉ là tiền tố 10 ký tự của mã băm ảnh sạch. Bản này không tự làm mờ khuôn mặt hay biển số. Dùng dữ liệu mô phỏng để trình diễn. Mã băm cục bộ không chứng minh nguồn gốc pháp lý.
 
 ### 9. ĐÁNH ĐỔI KỸ THUẬT
 
-Giúp tôi trả lời theo mẫu “vì sao chọn A, vì sao không chọn B, được gì, đánh đổi gì, bằng chứng và giới hạn nào” cho sáu cặp: **YOLO26n ONNX vs YOLOv8m/RT-DETR**; **ROI đa giác tĩnh vs semantic segmentation**; **ByteTrack + stitching tọa độ vs DeepSORT CNN Re-ID**; **YuNet ONNX vs Haar Cascade**; **SQLite WAL + monolith nhẹ vs Docker/Kafka/PostgreSQL**; **Human-in-the-Loop + RBAC 3 vai trò vs tự động phạt 100%**. Tránh khẳng định tuyệt đối; gắn với mục tiêu Edge CPU, camera cố định, số liệu và giới hạn của dự án.
+Với mỗi cặp, nêu lý do chọn, chi phí CPU, bộ nhớ, độ trễ, giới hạn và bằng chứng. Đánh dấu giả thuyết nếu chưa đo phương án kia.
+
+1. YOLO26n ONNX và YOLOv8m hoặc RT-DETR.
+2. ROI đa giác tĩnh và phân đoạn ngữ nghĩa.
+3. ByteTrack có nối ID theo vị trí và DeepSORT có Re-ID.
+4. Suy luận toàn khung và cắt ROI trước suy luận. Giữ cùng clip, đa giác, skip, mô hình và kích thước đầu vào khi so sánh. Không quy chênh lệch giữa hai nhóm video cho phép cắt.
+5. SQLite WAL trong ứng dụng cục bộ và kiến trúc nhiều dịch vụ dùng Kafka, PostgreSQL.
+6. DSS với ba vai trò và phương án tự động xử phạt. Giải thích vì sao cần người kiểm tra hồ sơ.
 
 ### 10. THỰC HÀNH BREAK-AND-OBSERVE, PHẢN BIỆN
 
 Phân bổ các thử nghiệm sau vào ngày phù hợp:
 
-1. So sánh conf 25%/30% và 640px/960px trên cùng video, mỗi lượt đổi một tham số, ghi quan sát rồi khôi phục.
-2. Sửa một byte trên bản sao/fixture để kiểm tra SHA-256; không sửa bằng chứng gốc. Giải thích kết quả đúng theo code hiện tại.
-3. Đăng nhập `admin`, `canbo`, `doitruong`; thử quyền trên dữ liệu thử, không vô ý duyệt/bác hồ sơ thật.
+1. Dùng bản sao cấu hình, cùng đoạn video và cùng skip. So sánh ngưỡng tin cậy 0,25 với 0,30, sau đó so 640 với 960 px. Mỗi lượt chỉ đổi một biến. Ghi giá trị thực sự có hiệu lực và khôi phục sau thử nghiệm.
+2. Tạo thư mục phiên mới dưới `artifacts/runs/` theo `docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md`. Nếu dùng gói mục 18, giữ biến thư mục phiên theo `HUONG_DAN.md` của gói. Dùng đúng cặp DB và thư mục ảnh. Trên bản sao thử riêng, sửa một byte trong ảnh `records/` rồi kiểm tra `HASH_MISMATCH_TAMPERED`. Giữ nguyên bản gốc.
+3. Dùng tài khoản thử riêng cho `admin`, `canbo` và `doitruong`. Kiểm tra quyền duyệt, lý do bác bỏ và quyền mở lại hồ sơ đã bác bỏ. Đối chiếu nhật ký với `docs/reports/muc_18/review.json`. Không hiển thị thông tin đăng nhập hoặc tác động đến hồ sơ thật.
 4. Đọc từng test trong `tests/test_audit_regressions.py` như một câu hỏi phản biện. Xác minh số test thực tế; giải thích tình huống, hành vi mong đợi và điều test không chứng minh.
 
 Luyện trả lời 4 bước: kết luận ngay; nêu một con số đã xác minh hoặc cơ chế code; thừa nhận giới hạn và cách khoanh vùng; mời demo nếu phù hợp. Nếu chưa biết, giúp tôi nói rõ chưa đo/chưa kiểm chứng, nêu bằng chứng có sẵn và phép đo tiếp theo. Không bịa số, không cãi cố.
 
 ### 11. HÌNH MINH HỌA — BẮT BUỘC MỖI NGÀY
 
-Mỗi giáo trình ngày phải có **ít nhất một hình minh họa có chú thích**, phục vụ trực tiếp cho nội dung ngày đó. Ưu tiên ảnh/frame thật từ dự án khi có thể xác minh; có thể tạo hình mới như sơ đồ luồng, bounding box/ROI, hình học điểm tiếp đất, trạng thái tracking, biểu đồ hoặc ảnh trước/sau xử lý. Không dùng hình trang trí hoặc lặp lại một hình không liên quan giữa các ngày. Với hình tự tạo hoặc dữ liệu ví dụ, ghi rõ “mô phỏng”; không trình bày ảnh giả như ảnh chụp từ đồ án. Nếu không có công cụ tạo ảnh, hãy tự dựng sơ đồ/hình bằng phương tiện sẵn có; nếu điều đó cũng không khả thi, báo rõ giới hạn thay vì tuyên bố đã tạo hình.
+Mỗi giáo trình ngày phải có **ít nhất một hình minh họa có chú thích**, phục vụ trực tiếp cho nội dung ngày đó. Ưu tiên ảnh có nguồn từ dự án, ghi rõ khung lấy từ clip AI nếu dùng video mô phỏng. có thể tạo hình mới như sơ đồ luồng, bounding box/ROI, hình học điểm tiếp đất, trạng thái tracking, biểu đồ hoặc ảnh trước/sau xử lý. Không dùng hình trang trí hoặc lặp lại một hình không liên quan giữa các ngày. Với hình tự tạo hoặc dữ liệu ví dụ, ghi rõ “mô phỏng”; không trình bày ảnh giả như ảnh chụp từ đồ án. Nếu không có công cụ tạo ảnh, hãy tự dựng sơ đồ/hình bằng phương tiện sẵn có; nếu điều đó cũng không khả thi, báo rõ giới hạn thay vì tuyên bố đã tạo hình.
 
 ### 12. KIỂM SOÁT CHÍNH XÁC VÀ TIẾN ĐỘ
 
-Đối chiếu code/config/report trước khi nêu tên file, hàm, thứ tự gọi, tham số, số đo hay số lượng test. Phân biệt mặc định với giá trị bị ghi đè; pipeline chính với demo/cũ; video thật với mô phỏng; kết quả detector với xác thực vi phạm. Khi nguồn lệch nhau, trình bày từng nguồn và đánh dấu cần xác minh.
+Nêu đường dẫn và số dòng hoặc khóa JSON cho từng kết luận. Đối chiếu cấu hình mặc định với tham số khi chạy, pipeline chính với mã cũ và số đo với giả thuyết.
+
+**Mốc đối chiếu v2.0, mục 18.** Trước khi dạy, đọc `docs/overview/nguon_video.md` và các tệp `so_lieu.csv`, `evaluation.json`, `signs.csv`, `review.json`, `skip11/summary.json`, `pytest.txt` trong `docs/reports/muc_18/`. Kiểm lại từng con số theo nguồn. Khi thiếu tệp hoặc có chênh lệch, ghi rõ phiên bản, phạm vi và phần chưa xác minh.
+
+- Phân biệt chỉ số phát hiện trên ảnh theo đúng mô hình, kích thước và tập dữ liệu. Không so trực tiếp test `v13_clean` của .pt với valid `v13_7` của ONNX để kết luận tác dụng của huấn luyện lại.
+- Có 13 clip AI theo ba nhóm. Ba clip có nhãn (30 giây, toàn khung, ROI B, skip 2) cho TP/FP/FN/TN lần lượt 13/2/1/2 và F1 89,66%. Ba clip thử tải không nhãn có 26 cảnh báo sau chống trùng, không tính F1. Bảy clip hồi quy (cắt ROI, skip 11) có 16/16 vị trí dự kiến được báo, 0/8 đối chứng bị báo và 5 vị trí để riêng. Không gộp các nhóm hoặc suy ra độ chính xác ngoài đường.
+- Thử bền trên Windows, i5-10300H, lặp cảnh 01 đủ 60 lượt. Xử lý 600 giây video hết 623,33 giây, đọc 23,10 khung/s và suy luận 1,93 lượt/s. Phân biệt lần lặp với mẫu độc lập. Chưa có số đo trên Pi 4 hoặc CCTV thực địa.
+- Kiểm đếm đúng phạm vi. Mục 18 ghi 357 kiểm thử đạt khi tính cả `tests/` và kiểm thử mục 14–18. Xem phạm vi lệnh trong `docs/reports/muc_18/tai_lap.md`. Chỉ báo kết quả chạy mới khi thực sự chạy và nêu lệnh, môi trường, số đạt, bỏ qua và lỗi.
 
 Theo dõi các năng lực: nền tảng, nguyên lý AI, thuật toán, đọc code, luồng dữ liệu, số liệu, demo và phản biện. Sau mỗi 5–7 ngày có buổi ôn vừa sức. Nếu tôi chưa hiểu, giảm độ khó, dạy lại nền tảng bằng ví dụ khác rồi mới tiếp tục.
 

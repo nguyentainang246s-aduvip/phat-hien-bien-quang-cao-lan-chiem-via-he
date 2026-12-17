@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-17",
+  "base_commit": "efe634924b691853e601abd7b72c38c394fd7e44",
+  "scope": "19.2",
+  "sha256_before": {
+    "docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md": "a0f9a65b37248849ac257807cea92a35d368604ae0115ef58a75e0ddc7887c7c",
+    "taikhoan&terminal/Tai_Khoan_RBAC_va_Lenh_Terminal_Trien_Khai.docx": "1577d663d6b51ddb8f92b280178f397608846b7613cb76c3cb8da0e293eac16a",
+    "baocao_chuyende/Bao_Cao_3_Bang_Chung_Phap_Ly_Bao_Mat_va_Web_RBAC.docx": "70b0899a0f0eeddc21dbd5fd4b6da4c36cd0c934495985225698cb63e36decd5",
+    "baocao_chuyende/Bao_Cao_3_Bang_Chung_Phap_Ly_Bao_Mat_va_Web_RBAC.pdf": "f6a46139450a00568dddc90e78bf1515a136555a7c68109d23e9f8bd8ea157f3"
+  },
+  "sha256_after": {
+    "docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md": "5f799d51c33fb9002deb6caf87bb6da0e556488e7a202d51d4d0e36f0e2187df",
+    "taikhoan&terminal/Tai_Khoan_RBAC_va_Lenh_Terminal_Trien_Khai.docx": "6d876c6c1e48890dc78a892b1b47e49d7af69e1471dc7a138663dd051bdaf482",
+    "baocao_chuyende/Bao_Cao_3_Bang_Chung_Phap_Ly_Bao_Mat_va_Web_RBAC.docx": "d0da04504bc869cab7856618566abc7d852c6c517563922fcd896ccf39fe7f9c",
+    "baocao_chuyende/Bao_Cao_3_Bang_Chung_Phap_Ly_Bao_Mat_va_Web_RBAC.pdf": "48f6a2f3359ff8df43bce12f03451ad1e40a1f335aadfd5392a03dc431144e8b"
+  },
+  "pages": {
+    "report": 6,
+    "terminal": 3
+  },
+  "matched_docx_paragraphs_in_render": {
+    "terminal": 122,
+    "report": 206
+  },
+  "guide_local_link_occurrences": 85,
+  "powershell_blocks_parsed": 8,
+  "source_files_matching_m18_manifest": 106,
+  "pytest": {
+    "python": "3.12.16",
+    "result": "357 passed in 65.81s (0:01:05)",
+    "tests": 311,
+    "additional": 46
+  },
+  "demo": {
+    "python": "3.12.10",
+    "source": "data/videos/gemini_generated_video_144e1ad8.mp4",
+    "roi": "configs/roi_gemini_generated_video_144e1ad8.json",
+    "mode": "monitor --edge-roi --headless",
+    "skip": 11,
+    "frames": 240,
+    "new_records": 4,
+    "images": 12,
+    "duplicate_records": 0,
+    "write_failures": 0,
+    "cli_dashboard": {
+      "home": 200,
+      "stats": {
+        "pending": 4
+      },
+      "verified": 4
+    },
+    "review_on_copy": {
+      "decisions": [
+        {
+          "role": "guest",
+          "id": 1,
+          "previous": "pending",
+          "target": "confirmed",
+          "http": 401
+        },
+        {
+          "role": "admin",
+          "id": 1,
+          "previous": "pending",
+          "target": "confirmed",
+          "http": 403
+        },
+        {
+          "role": "supervisor",
+          "id": 1,
+          "previous": "pending",
+          "target": "confirmed",
+          "http": 409
+        },
+        {
+          "role": "officer",
+          "id": 2,
+          "previous": "dismissed",
+          "target": "pending",
+          "http": 403
+        },
+        {
+          "role": "supervisor",
+          "id": 2,
+          "previous": "dismissed",
+          "target": "pending",
+          "http": 200
+        }
+      ],
+      "images": 12,
+      "verified": 4,
+      "ui": {
+        "browser": "159.0.4402.55",
+        "pending": 4,
+        "verify": true,
+        "comparison": true,
+        "actions": [
+          "confirmed",
+          "dismissed",
+          "resolved"
+        ],
+        "errors": 0
+      },
+      "after_review": {
+        "pending": 3,
+        "resolved": 1
+      },
+      "audit": [
+        [
+          "review18",
+          "#1",
+          "pending -> confirmed"
+        ],
+        [
+          "review18",
+          "#2",
+          "pending -> dismissed"
+        ],
+        [
+          "review18",
+          "#1",
+          "confirmed -> resolved"
+        ],
+        [
+          "trial18_supervisor",
+          "#2",
+          "dismissed -> pending"
+        ]
+      ],
+      "altered_copy": "HASH_MISMATCH_TAMPERED",
+      "original_pending": 4,
+      "original_images_intact": 12
+    }
+  },
+  "field_or_pi4_measured": false
+}

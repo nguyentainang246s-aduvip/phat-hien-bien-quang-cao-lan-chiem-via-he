@@ -1,0 +1,209 @@
+{
+  "head": "efe634924b691853e601abd7b72c38c394fd7e44",
+  "runtime": "9c931ce1",
+  "files": {
+    "tailieuhoc30ngay/Tài liệu Bổ trợ Ngày 01 V3 - Giải mã từng dòng code cho người từ con số 0.pdf": {
+      "before": "a0ec27ceb87f59481b7fa7c751ab27357a69ecc2d3aca110fa414e849e8e2e70",
+      "after": "783d1973d72e5e59d4d96ecb28bcd091ad53845a38483859f51de32c0efe1354"
+    },
+    "tailieuhocgemini/DATN20224083_Ngay_01_V5_Local_9c931ce1.pdf": {
+      "before": "65bc08c521e54a3d56eaba2d2310a1a7316bb1a6bec961ef30de1137a2021817",
+      "after": "c0cba28be349d883162ac4fe1aab7852f953fd7bba5f35e1da16de7a4595d331"
+    },
+    "docs/prompts/PROMPT_GIA_SU_34_NGAY_DATN20224083_THEO_FORM.md": {
+      "before": "b02639ce21e805ceb300dd90042e8f9c993a103550fb95de3531041aeca0c077",
+      "after": "ae3043dfbddf0b024f55fe772c6f75cf9524f0b86e009fcc6d1f5f992a297530"
+    },
+    "docs/prompts/PROMPT_GIA_SU_ON_THI_BAO_VE_TUNG_NGAY_15_01.md": {
+      "before": "215b9f85ffc61a32b6be96039bb6bc0aadb2104e583507ccb84756f54e1d7c23",
+      "after": "91e3aca7457dd3aac44303b55db1fb8e730743b58fca5425a89a5846eb271959"
+    },
+    "docs/prompts/PROMPT_NHAN_XET_BAO_CAO_TUAN_9_11.md": {
+      "before": "f328fc83d77775dd52aa846a9160222c59c631cc51c4ad88ec833d7e3eb79a11",
+      "after": "336fbd33219845bcebdaf670b778fff57809fce31be57f79b75748dcdcd91f45"
+    },
+    "docs/prompts/PROMPT_REVIEW_AI_CHO_FILE_ZIP.md": {
+      "before": "646a33eb07a2377df4638dc20faf5bcb925db9177999901d72903ecfd33b8930",
+      "after": "e583e301a490d055d572c2ca8289ac010f81f672b84039bf7889e87fda3f0928"
+    }
+  },
+  "V3": {
+    "pages": 5,
+    "code_blocks": 15,
+    "nonempty_code_lines": 46,
+    "sources": [
+      [
+        2,
+        "main.py",
+        304,
+        304
+      ],
+      [
+        2,
+        "main.py",
+        352,
+        356
+      ],
+      [
+        2,
+        "src/tracking/verifier.py",
+        255,
+        257
+      ],
+      [
+        2,
+        "main.py",
+        125,
+        127
+      ],
+      [
+        3,
+        "src/tracking/motion_filter.py",
+        101,
+        103
+      ],
+      [
+        3,
+        "src/tracking/verifier.py",
+        254,
+        258
+      ],
+      [
+        3,
+        "src/violation/checker.py",
+        83,
+        84
+      ],
+      [
+        4,
+        "main.py",
+        372,
+        376
+      ],
+      [
+        4,
+        "main.py",
+        302,
+        306
+      ],
+      [
+        4,
+        "main.py",
+        317,
+        319
+      ],
+      [
+        4,
+        "main.py",
+        186,
+        187
+      ],
+      [
+        4,
+        "src/tracking/tracker.py",
+        467,
+        467
+      ],
+      [
+        5,
+        "main.py",
+        362,
+        365
+      ],
+      [
+        5,
+        "main.py",
+        380,
+        382
+      ],
+      [
+        5,
+        "main.py",
+        387,
+        389
+      ]
+    ]
+  },
+  "V5": {
+    "pages": 17,
+    "changed_pages": [
+      9,
+      10,
+      13
+    ],
+    "other_pages_pixel_identical_96dpi": 14,
+    "difference_outside_edited_areas": {
+      "9": null,
+      "10": null,
+      "13": null
+    }
+  },
+  "release": {
+    "zip_entries": 107,
+    "hash_matches": 106,
+    "pytest_log": true,
+    "tests_directory": false,
+    "workspace_hash_matches": 106
+  },
+  "muc_19_2_unchanged": 4,
+  "prompts": {
+    "updated": 4,
+    "tutor_prompts": 2,
+    "weekly_sections": 5,
+    "zip_sections": 6,
+    "zip_rubric_pct": [
+      20,
+      25,
+      25,
+      15,
+      15
+    ],
+    "verified_zip_paths": [
+      "HUONG_DAN.md",
+      "alerts.csv",
+      "bao_cao.md",
+      "configs/bytetrack_custom.yaml",
+      "configs/settings.yaml",
+      "deploy/pi4",
+      "evaluation.json",
+      "main.py",
+      "manifest.json",
+      "models/best.onnx",
+      "pytest.txt",
+      "review.json",
+      "signs.csv",
+      "skip11/summary.json",
+      "so_lieu.csv",
+      "src/camera/stream_reader.py",
+      "src/dashboard/web_app.py",
+      "src/database/db.py",
+      "src/evaluation",
+      "src/evidence/recorder.py",
+      "src/evidence/saver.py",
+      "src/roi/geometry.py",
+      "src/roi/roi_manager.py",
+      "src/tracking/motion_filter.py",
+      "src/tracking/tracker.py",
+      "src/tracking/verifier.py",
+      "src/utils/config_loader.py",
+      "src/violation/checker.py"
+    ]
+  },
+  "date": "2026-12-17",
+  "pytest": {
+    "python": "3.12.16",
+    "passed": 357,
+    "seconds": 65.83,
+    "scope": [
+      "tests/",
+      "docs/reports/muc_14/test_stage14.py",
+      "docs/reports/muc_15/test_soak.py",
+      "docs/reports/muc_16/test_edge_eval.py",
+      "docs/reports/muc_17/test_stage17.py",
+      "docs/reports/muc_18/test_release.py"
+    ],
+    "log": "pytest.txt"
+  },
+  "field_or_pi4_measured": false,
+  "prompt_review": "static"
+}

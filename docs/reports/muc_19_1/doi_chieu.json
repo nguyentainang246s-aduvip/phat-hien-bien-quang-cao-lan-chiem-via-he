@@ -1,0 +1,327 @@
+{
+  "head": "efe634924b691853e601abd7b72c38c394fd7e44",
+  "app_delta_from_m18": [],
+  "formats": {
+    ".docx": 3,
+    ".md": 54,
+    ".pdf": 19,
+    ".txt": 1,
+    ".html": 10
+  },
+  "pdf_pages": 398,
+  "pdf_no_extract": [],
+  "links": {
+    "ok": 483,
+    "file_ok": 46,
+    "file_missing": 41,
+    "external": 5
+  },
+  "categories": {
+    "Chỉ là mẫu": 3,
+    "Dùng chính": 9,
+    "Lưu lịch sử": 24,
+    "Tham chiếu có điều kiện": 25,
+    "Sửa trước khi dùng": 10,
+    "Tài liệu học": 16
+  },
+  "archived_documents": 12,
+  "equal_to_direct": 5,
+  "release": {
+    "file": "DATN20224083_v2.0_M18.zip",
+    "bytes": 141514573,
+    "sha256": "78bcf414c7cfb3e198a42c7ada51f1d5793949b3bec5fd686a8369b52fe8c207",
+    "files_checked": 106,
+    "video_count": 13,
+    "manifest_sha256": "12d196d8b3f1f1f2952567d3d74a961b304695138eadf55da7dae95631203cfd",
+    "verified_against_workspace_and_zip": 106
+  },
+  "video_files": {
+    "tracked": 20,
+    "unique_sha256": 13,
+    "also_in_7_mau_test_video": 7,
+    "catalog": {
+      "labeled_evaluation": 3,
+      "stress_test": 3
+    },
+    "preset_clips": 7,
+    "preset_seconds": 68.0,
+    "preset_source_hashes_checked": 24
+  },
+  "labeled_video": {
+    "counts": {
+      "TP": 13,
+      "TN": 2,
+      "FN": 1,
+      "FP": 2
+    },
+    "labels": 16,
+    "scored_rows": 18,
+    "B": {
+      "precision": 0.8667,
+      "recall": 0.9286,
+      "f1_score": 0.8966,
+      "total_tracks": 21,
+      "unmatched_tn_count": 1
+    },
+    "A_f1": 0.8571,
+    "frame_skip": 2,
+    "roi_crop": false
+  },
+  "stress_old_vs_m18": [
+    {
+      "num_videos": 3,
+      "total_frames": 720,
+      "total_duration_sec": 30.0,
+      "throughput_fps_min": 42.1,
+      "throughput_fps_max": 52.7,
+      "tracker_mean_ms": 47.4,
+      "tracker_p50_ms": 41.59,
+      "total_confirmed_tracks": 27,
+      "total_unique_alerts_after_spatial_cooldown": 26,
+      "duplicate_alerts_suppressed_by_spatial_cooldown": 1
+    },
+    {
+      "num_videos": 3,
+      "total_frames": 720,
+      "total_duration_sec": 30.0,
+      "throughput_fps_min": 67.5,
+      "throughput_fps_max": 79.2,
+      "tracker_mean_ms": 33.1,
+      "tracker_p50_ms": 30.89,
+      "total_confirmed_tracks": 26,
+      "total_unique_alerts_after_spatial_cooldown": 26,
+      "duplicate_alerts_suppressed_by_spatial_cooldown": 0
+    }
+  ],
+  "replay": {
+    "groups": {
+      "review": 5,
+      "outside": 7,
+      "inside": 16,
+      "moving": 1
+    },
+    "alerts_by_scene": {
+      "01": 4,
+      "02": 1,
+      "03": 4,
+      "05": 1,
+      "06": 2,
+      "07": 4
+    },
+    "confirmed_after_3s": {
+      "01.4": [
+        14,
+        14
+      ],
+      "01.5": [
+        14,
+        14
+      ],
+      "01.6": [
+        14,
+        14
+      ],
+      "01.7": [
+        14,
+        14
+      ],
+      "02.1": [
+        14,
+        14
+      ],
+      "03.1": [
+        4,
+        14
+      ],
+      "03.2": [
+        14,
+        14
+      ],
+      "03.3": [
+        14,
+        14
+      ],
+      "03.4": [
+        14,
+        14
+      ],
+      "05.2": [
+        10,
+        14
+      ],
+      "06.1": [
+        14,
+        14
+      ],
+      "06.2": [
+        14,
+        14
+      ],
+      "07.1": [
+        10,
+        10
+      ],
+      "07.2": [
+        10,
+        10
+      ],
+      "07.3": [
+        10,
+        10
+      ],
+      "07.4": [
+        10,
+        10
+      ]
+    },
+    "alerts": 16
+  },
+  "loop": {
+    "frames": 14400,
+    "steps": 1200,
+    "elapsed_s": 623.3290894997772,
+    "new": 4,
+    "duplicate": 0,
+    "failed": 0,
+    "cpu_pct": 32.31702316534868,
+    "rss": {
+      "first": 421.4296875,
+      "last": 477.59375,
+      "minimum": 421.4296875,
+      "sample_max": 478.3828125,
+      "minute_2": 474.474609375,
+      "minute_10": 475.896484375,
+      "delta": 1.421875,
+      "slope_mib_per_wall_minute": 0.09698645813224578
+    },
+    "fps": 23.101761561546933,
+    "ai_hz": 1.9251467967955778,
+    "clahe_steps": 0
+  },
+  "weights": {
+    "pt": "76f8787dd4c76690b45a8fa66d88b1d213d0ef03e437cfab3ddf6ee926487a12",
+    "onnx": "8c3b397d354b47a26cbb63239180bfaec616013ac0dd1e4ac58daf5f9f7ec958"
+  },
+  "pytorch_test_v13_clean": {
+    "imgsz_960": {
+      "model_name": "YOLO26n",
+      "imgsz": 960,
+      "split": "test",
+      "images": 267,
+      "unique_base_stems": 146,
+      "instances": 718,
+      "precision": 0.8539,
+      "recall": 0.8386,
+      "f1": 0.8462,
+      "map50": 0.8865,
+      "map50_95": 0.6356,
+      "eval_time_sec": 33.08
+    },
+    "imgsz_640": {
+      "model_name": "YOLO26n",
+      "imgsz": 640,
+      "split": "test",
+      "images": 267,
+      "unique_base_stems": 146,
+      "instances": 718,
+      "precision": 0.8885,
+      "recall": 0.8099,
+      "f1": 0.8474,
+      "map50": 0.8633,
+      "map50_95": 0.5769,
+      "eval_time_sec": 14.19
+    }
+  },
+  "onnx_valid_v13_7": {
+    "640": {
+      "images": 257,
+      "labels": 704,
+      "mAP50_95": 0.5822638854214545
+    },
+    "960": {
+      "images": 257,
+      "labels": 704,
+      "mAP50_95": 0.6276159327831021
+    }
+  },
+  "dataset": {
+    "v13_clean": {
+      "splits": {
+        "train": {
+          "images": 2140,
+          "labels": 2140,
+          "boxes": 6655,
+          "background": 164,
+          "prefixes_before_rf": 1042
+        },
+        "valid": {
+          "images": 267,
+          "labels": 267,
+          "boxes": 724,
+          "background": 17,
+          "prefixes_before_rf": 139
+        },
+        "test": {
+          "images": 267,
+          "labels": 267,
+          "boxes": 718,
+          "background": 20,
+          "prefixes_before_rf": 146
+        }
+      },
+      "images": 2674,
+      "boxes": 8097,
+      "shared_prefixes": {
+        "train_valid": 0,
+        "train_test": 0,
+        "valid_test": 0
+      }
+    },
+    "v13_7": {
+      "splits": {
+        "train": {
+          "images": 2042,
+          "labels": 2042,
+          "boxes": 6254,
+          "background": 161,
+          "prefixes_before_rf": 1016
+        },
+        "valid": {
+          "images": 257,
+          "labels": 257,
+          "boxes": 704,
+          "background": 17,
+          "prefixes_before_rf": 135
+        },
+        "test": {
+          "images": 267,
+          "labels": 267,
+          "boxes": 718,
+          "background": 20,
+          "prefixes_before_rf": 146
+        }
+      },
+      "images": 2566,
+      "boxes": 7676,
+      "shared_prefixes": {
+        "train_valid": 0,
+        "train_test": 0,
+        "valid_test": 0
+      }
+    }
+  },
+  "pytest": {
+    "date": "2026-12-17",
+    "python": "3.12.16",
+    "scopes": {
+      "tests": 311,
+      "muc_14": 6,
+      "muc_15": 12,
+      "muc_16": 12,
+      "muc_17": 6,
+      "muc_18": 10
+    },
+    "included_in_tests_audit_regressions": 13,
+    "last_line": "357 passed in 96.99s (0:01:36)"
+  }
+}

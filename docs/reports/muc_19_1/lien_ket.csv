@@ -1,0 +1,576 @@
+﻿Tài liệu,Dòng,Phân loại,Đích trong dự án,Lưu ý
+README.md,7,Đích tồn tại,docs/reports/muc_18/HUONG_DAN.md,Chỉ kiểm tra đường dẫn tệp
+README.md,7,Đích tồn tại,docs/reports/muc_18/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+README.md,7,Đích tồn tại,docs/reports/muc_18/report.html,Chỉ kiểm tra đường dẫn tệp
+README.md,7,Đích tồn tại,docs/reports/muc_18/so_lieu.csv,Chỉ kiểm tra đường dẫn tệp
+README.md,7,Đích tồn tại,docs/reports/muc_18/tai_lap.md,Chỉ kiểm tra đường dẫn tệp
+README.md,11,Đích tồn tại,docs/reports/muc_12_6f5cbfe/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+README.md,11,Đích tồn tại,docs/reports/muc_12_6f5cbfe/bao_ve.md,Chỉ kiểm tra đường dẫn tệp
+README.md,11,Đích tồn tại,docs/reports/muc_12_6f5cbfe/demo_du_phong.html,Chỉ kiểm tra đường dẫn tệp
+README.md,11,Đích tồn tại,docs/overview/known_limitations.md,Chỉ kiểm tra đường dẫn tệp
+README.md,34,Đích tồn tại,docs/overview/AI_PROJECT_OVERVIEW.md,Chỉ kiểm tra đường dẫn tệp
+README.md,34,Đích tồn tại,docs/overview/Bang_tra_cuu_kien_thuc.md,Chỉ kiểm tra đường dẫn tệp
+README.md,58,Đích tồn tại,configs/video_catalog.json,Chỉ kiểm tra đường dẫn tệp
+README.md,58,Đích tồn tại,docs/reports/muc_18/preset/monitor.json,Chỉ kiểm tra đường dẫn tệp
+README.md,58,Đích tồn tại,docs/overview/nguon_video.md,Chỉ kiểm tra đường dẫn tệp
+README.md,75,Đích tồn tại,taikhoan&terminal/Tai_Khoan_RBAC_va_Lenh_Terminal_Trien_Khai.docx,Chỉ kiểm tra đường dẫn tệp
+README.md,82,Đích tồn tại,docs/reports/muc_10_bd187e2/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+README.md,98,Đích tồn tại,docs/reports/muc_13_5/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+README.md,98,Đích tồn tại,docs/reports/muc_13_6/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+README.md,104,Đích tồn tại,docs/reports/muc_13_4/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+README.md,108,Đích tồn tại,deploy/pi4/README_PI4.md,Chỉ kiểm tra đường dẫn tệp
+README.md,116,Đích tồn tại,docs/reports/muc_11_6f5cbfe/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+README.md,130,Đích tồn tại,docs/reports/muc_18/evaluation.json,Chỉ kiểm tra đường dẫn tệp
+README.md,130,Đích tồn tại,docs/reports/muc_18/signs.csv,Chỉ kiểm tra đường dẫn tệp
+README.md,130,Đích tồn tại,docs/reports/muc_18/skip11/summary.json,Chỉ kiểm tra đường dẫn tệp
+README.md,130,Đích tồn tại,docs/reports/muc_18/review.json,Chỉ kiểm tra đường dẫn tệp
+README.md,144,Đích tồn tại,docs/reports/muc_13_4/kiem_thu_dashboard.txt,Chỉ kiểm tra đường dẫn tệp
+README.md,145,Đích tồn tại,docs/reports/muc_13_6/pytest.txt,Chỉ kiểm tra đường dẫn tệp
+README.md,147,Đích tồn tại,docs/reports/muc_12_6f5cbfe/ket_qua_video.json,Chỉ kiểm tra đường dẫn tệp
+README.md,147,Đích tồn tại,docs/reports/muc_12_6f5cbfe/cli_dashboard.json,Chỉ kiểm tra đường dẫn tệp
+README.md,147,Đích tồn tại,docs/reports/muc_12_6f5cbfe/kiem_chung.json,Chỉ kiểm tra đường dẫn tệp
+README.md,151,Đích tồn tại,docs/reports/muc_14/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+README.md,151,Đích tồn tại,docs/reports/muc_14/signs.csv,Chỉ kiểm tra đường dẫn tệp
+README.md,151,Đích tồn tại,docs/reports/muc_14/alerts.csv,Chỉ kiểm tra đường dẫn tệp
+README.md,151,Đích tồn tại,docs/reports/muc_14/pytest.txt,Chỉ kiểm tra đường dẫn tệp
+README.md,155,Đích tồn tại,docs/reports/muc_14/summary.json,Chỉ kiểm tra đường dẫn tệp
+README.md,155,Đích tồn tại,docs/reports/muc_14/dashboard.json,Chỉ kiểm tra đường dẫn tệp
+README.md,155,Đích tồn tại,docs/reports/muc_14/checks.json,Chỉ kiểm tra đường dẫn tệp
+README.md,159,Đích tồn tại,docs/reports/muc_15/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+README.md,159,Đích tồn tại,docs/reports/muc_15/skip2/summary.json,Chỉ kiểm tra đường dẫn tệp
+README.md,159,Đích tồn tại,docs/reports/muc_15/skip11/summary.json,Chỉ kiểm tra đường dẫn tệp
+README.md,159,Đích tồn tại,docs/reports/muc_15/pytest.txt,Chỉ kiểm tra đường dẫn tệp
+README.md,163,Đích tồn tại,docs/reports/muc_15/skip2/samples.csv,Chỉ kiểm tra đường dẫn tệp
+README.md,163,Đích tồn tại,docs/reports/muc_15/skip11/samples.csv,Chỉ kiểm tra đường dẫn tệp
+README.md,163,Đích tồn tại,docs/reports/muc_15/skip11/diag_crop.json,Chỉ kiểm tra đường dẫn tệp
+README.md,167,Đích tồn tại,docs/reports/muc_16/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+README.md,167,Đích tồn tại,docs/reports/muc_16/report.html,Chỉ kiểm tra đường dẫn tệp
+README.md,167,Đích tồn tại,docs/reports/muc_16/clips/signs.csv,Chỉ kiểm tra đường dẫn tệp
+README.md,167,Đích tồn tại,docs/reports/muc_16/pytest.txt,Chỉ kiểm tra đường dẫn tệp
+README.md,177,Đích tồn tại,docs/reports/muc_16/skip11/summary.json,Chỉ kiểm tra đường dẫn tệp
+README.md,177,Đích tồn tại,docs/reports/muc_16/clips/metrics.json,Chỉ kiểm tra đường dẫn tệp
+README.md,177,Đích tồn tại,docs/reports/muc_16/clips/probe_05.json,Chỉ kiểm tra đường dẫn tệp
+README.md,181,Đích tồn tại,docs/reports/muc_17/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+README.md,181,Đích tồn tại,docs/reports/muc_17/report.html,Chỉ kiểm tra đường dẫn tệp
+README.md,181,Đích tồn tại,docs/reports/muc_17/clips/signs.csv,Chỉ kiểm tra đường dẫn tệp
+README.md,181,Đích tồn tại,docs/reports/muc_17/pytest.txt,Chỉ kiểm tra đường dẫn tệp
+README.md,189,Đích tồn tại,docs/reports/muc_17/night.json,Chỉ kiểm tra đường dẫn tệp
+README.md,189,Đích tồn tại,docs/reports/muc_17/clips/metrics.json,Chỉ kiểm tra đường dẫn tệp
+README.md,189,Đích tồn tại,docs/reports/muc_17/preset/check.json,Chỉ kiểm tra đường dẫn tệp
+README.md,195,Đích tồn tại,docs/reports/muc_13_7/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+README.md,195,Đích tồn tại,data/datasets/v13_7/data.yaml,Chỉ kiểm tra đường dẫn tệp
+README.md,197,Đích tồn tại,docs/reports/muc_13_8/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+README.md,199,Đích tồn tại,docs/reports/muc_13_8/validation.json,Chỉ kiểm tra đường dẫn tệp
+README.md,199,Đích tồn tại,docs/reports/muc_13_8/analysis.json,Chỉ kiểm tra đường dẫn tệp
+README.md,201,Đích tồn tại,docs/reports/muc_13_9/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+README.md,203,Đích tồn tại,docs/reports/muc_13_9/validation.json,Chỉ kiểm tra đường dẫn tệp
+README.md,203,Đích tồn tại,docs/reports/muc_13_9/comparison.json,Chỉ kiểm tra đường dẫn tệp
+README.md,205,Đích tồn tại,docs/reports/muc_13_10/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+README.md,207,Đích tồn tại,docs/reports/muc_13_10/summary.json,Chỉ kiểm tra đường dẫn tệp
+README.md,207,Đích tồn tại,docs/reports/muc_13_10/cases.csv,Chỉ kiểm tra đường dẫn tệp
+README.md,220,Đích tồn tại,artifacts/experiments/model_comparison/results/all_models_test_direct.json,Chỉ kiểm tra đường dẫn tệp
+README.md,220,Đích tồn tại,artifacts/experiments/model_comparison/results/all_models_val_direct.json,Chỉ kiểm tra đường dẫn tệp
+README.md,220,Đích tồn tại,docs/reports/muc_12_6f5cbfe/kiem_chung.json,Chỉ kiểm tra đường dẫn tệp
+README.md,222,Đích tồn tại,docs/reports/muc_12_6f5cbfe/doi_chieu_tai_lieu.md,Chỉ kiểm tra đường dẫn tệp
+README.md,226,Đích tồn tại,docs/reports/muc_12_6f5cbfe/ket_qua_video.json,Chỉ kiểm tra đường dẫn tệp
+README.md,236,Đích tồn tại,docs/overview/nguon_video.md,Chỉ kiểm tra đường dẫn tệp
+README.md,236,Đích tồn tại,docs/reports/muc_08_ec61cf0/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+README.md,236,Đích tồn tại,docs/reports/muc_09_ec61cf0/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+README.md,236,Đích tồn tại,docs/reports/muc_12_6f5cbfe/nhat_ky.txt,Chỉ kiểm tra đường dẫn tệp
+artifacts/evaluation/system_eval_report.md,49,Đích tồn tại,artifacts/evaluation/ground_truth_events_cctv.csv,Chỉ kiểm tra đường dẫn tệp
+artifacts/evaluation/system_eval_report.md,49,Đích tồn tại,artifacts/evaluation/system_eval_results.json,Chỉ kiểm tra đường dẫn tệp
+artifacts/experiments/model_comparison/README.md,3,Đích tồn tại,docs/overview/nguon_video.md,Chỉ kiểm tra đường dẫn tệp
+deploy/pi4/README_PI4.md,3,Đích tồn tại,docs/reports/muc_11_6f5cbfe/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+deploy/pi4/README_PI4.md,42,Đích tồn tại,docs/reports/muc_16/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+docs/overview/AI_PROJECT_OVERVIEW.md,3,Đích tồn tại,README.md,Chỉ kiểm tra đường dẫn tệp
+docs/overview/AI_PROJECT_OVERVIEW.md,3,Đích tồn tại,docs/overview/Bang_tra_cuu_kien_thuc.md,Chỉ kiểm tra đường dẫn tệp
+docs/overview/AI_PROJECT_OVERVIEW.md,3,Đích tồn tại,docs/reports/muc_12_6f5cbfe/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,3,Đích tồn tại,docs/reports/muc_12_6f5cbfe/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,9,Đích tồn tại,src/utils/config_loader.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,9,Đích tồn tại,main.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,9,Đích tồn tại,tests/test_configuration.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,10,Đích tồn tại,src/camera/stream_reader.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,10,Đích tồn tại,tests/test_live_stream.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,11,Đích tồn tại,src/tracking/tracker.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,11,Đích tồn tại,tests/test_enhancements_pipeline.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,12,Đích tồn tại,src/tracking/session_bytetrack.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,12,Đích tồn tại,src/tracking/tracker.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,12,Đích tồn tại,tests/test_tracking_identity.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,13,Đích tồn tại,src/violation/checker.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,13,Đích tồn tại,tests/test_violation_checker.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,14,Đích tồn tại,src/tracking/verifier.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,14,Đích tồn tại,src/tracking/verifier.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,14,Đích tồn tại,src/tracking/motion_filter.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,14,Đích tồn tại,tests/test_observation_time.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,15,Đích tồn tại,src/incident.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,15,Đích tồn tại,src/database/db.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,15,Đích tồn tại,tests/test_database.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,16,Đích tồn tại,src/evidence/recorder.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,16,Đích tồn tại,src/tracking/verifier.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,16,Đích tồn tại,tests/test_evidence_delivery.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,17,Đích tồn tại,src/evidence/saver.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,17,Đích tồn tại,src/database/db.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,17,Đích tồn tại,tests/test_evidence_saver.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,18,Đích tồn tại,src/dashboard/web_app.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,18,Đích tồn tại,src/dashboard/web_app.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,18,Đích tồn tại,tests/test_dashboard_review.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,19,Đích tồn tại,src/evaluation/scoring.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,19,Đích tồn tại,src/evaluation/scoring.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,19,Đích tồn tại,tests/test_evaluation_scoring.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,20,Đích tồn tại,src/evaluation/benchmark.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,20,Đích tồn tại,src/evaluation/benchmark.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,20,Đích tồn tại,tests/test_benchmark.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,21,Đích tồn tại,configs/video_catalog.json,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,21,Đích tồn tại,docs/overview/nguon_video.md,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,21,Đích tồn tại,tests/test_video_provenance.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,22,Đích tồn tại,deploy/pi4/README_PI4.md,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,22,Đích tồn tại,docs/reports/muc_11_6f5cbfe/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,22,Đích tồn tại,tests/test_pi4_deployment.py,Chỉ kiểm tra đường dẫn tệp
+docs/overview/Bang_tra_cuu_kien_thuc.md,24,Đích tồn tại,docs/reports/muc_12_6f5cbfe/nhat_ky.txt,Chỉ kiểm tra đường dẫn tệp
+docs/overview/known_limitations.md,7,Đích tồn tại,docs/reports/muc_18/signs.csv,Chỉ kiểm tra đường dẫn tệp
+docs/overview/known_limitations.md,7,Đích tồn tại,docs/reports/muc_18/evaluation.json,Chỉ kiểm tra đường dẫn tệp
+docs/overview/known_limitations.md,7,Đích tồn tại,docs/reports/muc_18/skip11/summary.json,Chỉ kiểm tra đường dẫn tệp
+docs/overview/known_limitations.md,13,Đích tồn tại,docs/reports/muc_12_6f5cbfe/ket_qua_video.json,Chỉ kiểm tra đường dẫn tệp
+docs/overview/known_limitations.md,13,Đích tồn tại,docs/overview/nguon_video.md,Chỉ kiểm tra đường dẫn tệp
+docs/overview/known_limitations.md,13,Đích tồn tại,docs/reports/muc_08_ec61cf0/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+docs/overview/known_limitations.md,21,Đích tồn tại,docs/reports/muc_12_6f5cbfe/final_onnx.md,Chỉ kiểm tra đường dẫn tệp
+docs/overview/known_limitations.md,23,Đích tồn tại,docs/reports/muc_12_6f5cbfe/kiem_chung.json,Chỉ kiểm tra đường dẫn tệp
+docs/overview/known_limitations.md,43,Đích tồn tại,docs/reports/muc_11_6f5cbfe/ben_300s/pi4_hardware_benchmark.json,Chỉ kiểm tra đường dẫn tệp
+docs/overview/known_limitations.md,43,Đích tồn tại,docs/reports/muc_12_6f5cbfe/final_onnx.md,Chỉ kiểm tra đường dẫn tệp
+docs/overview/nguon_video.md,14,Đích tồn tại,configs/video_catalog.json,Chỉ kiểm tra đường dẫn tệp
+docs/overview/nguon_video.md,14,Đích tồn tại,configs/video_ground_truth.json,Chỉ kiểm tra đường dẫn tệp
+docs/overview/nguon_video.md,15,Đích tồn tại,artifacts/evaluation/system_eval_results.json,Chỉ kiểm tra đường dẫn tệp
+docs/overview/nguon_video.md,15,Đích tồn tại,artifacts/evaluation/synthetic_stress_test_results.json,Chỉ kiểm tra đường dẫn tệp
+docs/overview/nguon_video.md,15,Đích tồn tại,artifacts/evaluation/ground_truth_events_simulated.csv,Chỉ kiểm tra đường dẫn tệp
+docs/overview/nguon_video.md,15,Đích tồn tại,artifacts/evaluation/ground_truth_events_cctv.csv,Chỉ kiểm tra đường dẫn tệp
+docs/overview/nguon_video.md,15,Đích tồn tại,artifacts/evaluation/system_eval_report.md,Chỉ kiểm tra đường dẫn tệp
+docs/overview/nguon_video.md,16,Đích tồn tại,docs/reports/muc_07_2bdafb0/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+docs/overview/nguon_video.md,20,Đích tồn tại,docs/reports/muc_18/preset/monitor.json,Chỉ kiểm tra đường dẫn tệp
+docs/overview/nguon_video.md,20,Đích tồn tại,docs/reports/muc_17/clips/signs.csv,Chỉ kiểm tra đường dẫn tệp
+docs/overview/nguon_video.md,20,Đích tồn tại,docs/reports/muc_18/restored.json,Chỉ kiểm tra đường dẫn tệp
+docs/overview/nguon_video.md,41,Đích tồn tại,configs/video_intake_plan.json,Chỉ kiểm tra đường dẫn tệp
+docs/overview/tong_quan_nghien_cuu.md,45,Đích tồn tại,docs/reports/muc_12_6f5cbfe/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+docs/overview/tong_quan_nghien_cuu.md,73,Đích tồn tại,docs/overview/AI_PROJECT_OVERVIEW.md,Chỉ kiểm tra đường dẫn tệp
+docs/overview/tong_quan_nghien_cuu.md,116,Đích tồn tại,README.md,Chỉ kiểm tra đường dẫn tệp
+docs/overview/tong_quan_nghien_cuu.md,116,Đích tồn tại,docs/overview/AI_PROJECT_OVERVIEW.md,Chỉ kiểm tra đường dẫn tệp
+docs/overview/tong_quan_nghien_cuu.md,126,Đích tồn tại,docs/reports/muc_12_6f5cbfe/ket_qua_video.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/BAO_CAO_STRESS_TEST_MULTI_ROI_SYNTHETIC.md,9,Đích tồn tại,docs/reports/BAO_CAO_DANH_GIA_VIDEO_MO_PHONG.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/BAO_CAO_TIEN_DO_DATN_FINAL.md,17,Đường dẫn tuyệt đối,models/best.pt,Đổi sang đường dẫn tương đối
+docs/reports/BAO_CAO_TIEN_DO_DATN_FINAL.md,17,Không thấy đích,models/best_v8.pt,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/BAO_CAO_TIEN_DO_DATN_FINAL.md,17,Không thấy đích,runs/train_v8,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/BAO_CAO_TIEN_DO_DATN_FINAL.md,17,Không thấy đích,runs/test_v8,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/BAO_CAO_TIEN_DO_DATN_FINAL.md,60,Không thấy đích,runs/train_v8/results.png,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/BAO_CAO_TIEN_DO_DATN_FINAL.md,67,Không thấy đích,runs/test_v8/confusion_matrix.png,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/BAO_CAO_TIEN_DO_DATN_FINAL.md,68,Không thấy đích,runs/test_v8/confusion_matrix_normalized.png,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/BAO_CAO_TIEN_DO_DATN_FINAL.md,72,Không thấy đích,reports/figures/cm_v8_test_conf0.424.png,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/BAO_CAO_TIEN_DO_DATN_FINAL.md,73,Không thấy đích,reports/figures/cm_v8_test_conf0.424_norm.png,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/BAO_CAO_TIEN_DO_DATN_FINAL.md,78,Không thấy đích,runs/train_v8/confusion_matrix.png,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/BAO_CAO_TIEN_DO_DATN_FINAL.md,82,Không thấy đích,reports/figures/cm_v8_val_conf0.472.png,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/BAO_CAO_TIEN_DO_DATN_FINAL.md,83,Không thấy đích,reports/figures/cm_v8_val_conf0.472_norm.png,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/BAO_CAO_TIEN_DO_DATN_FINAL.md,86,Không thấy đích,runs/train_v8/BoxPR_curve.png,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/BAO_CAO_TIEN_DO_DATN_FINAL.md,87,Không thấy đích,runs/train_v8/BoxF1_curve.png,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/BAO_CAO_TIEN_DO_DATN_FINAL.md,95,Không thấy đích,data/images/output_test_v8/v8_detected_1.png,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/BAO_CAO_TIEN_DO_DATN_FINAL.md,96,Không thấy đích,data/images/output_test_v8/v8_detected_2.png,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/BAO_CAO_TIEN_DO_DATN_FINAL.md,97,Không thấy đích,data/images/output_test_v8/v8_detected_3.png,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/BAO_CAO_TIEN_DO_DATN_FINAL.md,135,Không thấy đích,reports/Bao_cao_tien_do_YOLOv8n_DATN_v8_final.docx,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/BAO_CAO_TIEN_DO_DATN_FINAL.md,135,Không thấy đích,reports/Bao_cao_tien_do_YOLOv8n_DATN.docx,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/audit_v2_2026-12-12/bao_cao_kiem_toan.md,9,Đích tồn tại,docs/reports/audit_v2_2026-12-12/kiem_chung.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/baseline_01_16e2e2d0/bao_cao.md,13,Đích tồn tại,docs/reports/baseline_01_16e2e2d0/baseline.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/baseline_01_16e2e2d0/bao_cao.md,14,Đích tồn tại,docs/reports/baseline_01_16e2e2d0/doi_chieu.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/baseline_01_16e2e2d0/bao_cao.md,15,Đích tồn tại,docs/reports/baseline_01_16e2e2d0/nhat_ky.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/baseline_01_16e2e2d0/bao_cao.md,16,Đích tồn tại,docs/reports/baseline_01_16e2e2d0/inputs.sha256,Chỉ kiểm tra đường dẫn tệp
+docs/reports/kiem_tra_so_lieu_train_moi_nhat.md,7,Không thấy đích,reports/Bao_cao_tien_do_Tuan_9_11_DATN_20224083_ban_cap_nhat.docx,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/kiem_tra_so_lieu_train_moi_nhat.md,8,Không thấy đích,reports/Bao_cao_tien_do_Tuan_9_11_DATN_20224083_ban_cap_nhat.md,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/kiem_tra_so_lieu_train_moi_nhat.md,31,Đường dẫn tuyệt đối,models/best.pt,Đổi sang đường dẫn tương đối
+docs/reports/kiem_tra_so_lieu_train_moi_nhat.md,31,Đường dẫn tuyệt đối,models/best.onnx,Đổi sang đường dẫn tương đối
+docs/reports/kiem_tra_so_lieu_train_moi_nhat.md,39,Không thấy đích,datasets/v13_clean/data.yaml,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/kiem_tra_so_lieu_train_moi_nhat.md,40,Không thấy đích,scripts/validate_leakage.py,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/kiem_tra_so_lieu_train_moi_nhat.md,43,Không thấy đích,reports/train_v13_clean/content/runs/detect/runs/detect/train_v13_clean/results.csv,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/kiem_tra_so_lieu_train_moi_nhat.md,45,Không thấy đích,reports/train_v13_clean/content/runs/detect/runs/detect/train_v13_clean/args.yaml,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/kiem_tra_so_lieu_train_moi_nhat.md,46,Không thấy đích,reports/train_v13_clean/content/runs/detect/runs/detect/train_v13_clean/results.csv,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/kiem_tra_so_lieu_train_moi_nhat.md,47,Không thấy đích,reports/train_v13_clean/content/runs/detect/runs/detect/train_v13_clean/results.csv,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/kiem_tra_so_lieu_train_moi_nhat.md,50,Ngoài dự án,[nhật ký ngoài kho],Không kiểm tra tệp riêng ngoài dự án
+docs/reports/kiem_tra_so_lieu_train_moi_nhat.md,51,Ngoài dự án,[nhật ký ngoài kho],Không kiểm tra tệp riêng ngoài dự án
+docs/reports/kiem_tra_so_lieu_train_moi_nhat.md,52,Ngoài dự án,[nhật ký ngoài kho],Không kiểm tra tệp riêng ngoài dự án
+docs/reports/kiem_tra_so_lieu_train_moi_nhat.md,53,Ngoài dự án,[nhật ký ngoài kho],Không kiểm tra tệp riêng ngoài dự án
+docs/reports/kiem_tra_so_lieu_train_moi_nhat.md,54,Ngoài dự án,[nhật ký ngoài kho],Không kiểm tra tệp riêng ngoài dự án
+docs/reports/kiem_tra_so_lieu_train_moi_nhat.md,55,Không thấy đích,reports/test_subset_breakdown.csv,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/kiem_tra_so_lieu_train_moi_nhat.md,56,Đích tồn tại,artifacts/evaluation/system_eval_report.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/kiem_tra_so_lieu_train_moi_nhat.md,56,Đích tồn tại,docs/reports/BAO_CAO_DANH_GIA_VIDEO_MO_PHONG.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/kiem_tra_so_lieu_train_moi_nhat.md,57,Không thấy đích,reports/BAO_CAO_TIEN_DO_TUAN_9_11_DATN.md,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/kiem_tra_so_lieu_train_moi_nhat.md,58,Không thấy đích,reports/benchmark_report.md,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/kiem_tra_so_lieu_train_moi_nhat.md,59,Đích tồn tại,artifacts/evaluation/system_eval_report.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/kiem_tra_so_lieu_train_moi_nhat.md,59,Không thấy đích,reports/ground_truth_events_cctv.csv,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/kiem_tra_so_lieu_train_moi_nhat.md,60,Đường dẫn tuyệt đối,data/images/output_v13_clean,Đổi sang đường dẫn tương đối
+docs/reports/kiem_tra_so_lieu_train_moi_nhat.md,62,Không thấy đích,reports/benchmark_report.md,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/kiem_tra_so_lieu_train_moi_nhat.md,62,Không thấy đích,reports/system_eval_report.md,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/kiem_tra_so_lieu_train_moi_nhat.md,72,Không thấy đích,reports/train_v13_clean/content/runs/detect/runs/detect/train_v13_clean/args.yaml,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/kiem_tra_so_lieu_train_moi_nhat.md,85,Không thấy đích,reports/test_subset_breakdown.csv,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/reports/kiem_tra_so_lieu_train_moi_nhat.md,86,Đường dẫn tuyệt đối,data/images/output_v13_clean/cctv_camera1_video_test_clean.jpg,Đổi sang đường dẫn tương đối
+docs/reports/kiem_tra_so_lieu_train_moi_nhat.md,86,Đường dẫn tuyệt đối,"data/images/output_v13_clean/clean_detected_ChatGPT Image Sep 30, 2026, 09_49_42 PM.png",Đổi sang đường dẫn tương đối
+docs/reports/muc_02_16e2e2d0/bao_cao.md,5,Đích tồn tại,docs/reports/baseline_01_16e2e2d0/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_02_16e2e2d0/bao_cao.md,5,Đích tồn tại,docs/reports/muc_02_16e2e2d0/kiem_chung.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_02_16e2e2d0/bao_cao.md,5,Đích tồn tại,docs/reports/muc_02_16e2e2d0/pytest.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_03_61cee6d5/bao_cao.md,5,Đích tồn tại,docs/reports/muc_02_16e2e2d0/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_03_61cee6d5/bao_cao.md,5,Đích tồn tại,docs/reports/muc_03_61cee6d5/kiem_chung.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_03_61cee6d5/bao_cao.md,5,Đích tồn tại,docs/reports/muc_03_61cee6d5/nhat_ky.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_04_61cee6d5/bao_cao.md,5,Đích tồn tại,docs/reports/muc_03_61cee6d5/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_04_61cee6d5/bao_cao.md,5,Đích tồn tại,docs/reports/muc_04_61cee6d5/kiem_chung.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_04_61cee6d5/bao_cao.md,5,Đích tồn tại,docs/reports/muc_04_61cee6d5/nhat_ky.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_07_2bdafb0/bao_cao.md,15,Đích tồn tại,configs/video_catalog.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_07_2bdafb0/bao_cao.md,19,Đích tồn tại,artifacts/evaluation/ground_truth_events_simulated.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_07_2bdafb0/bao_cao.md,20,Đích tồn tại,configs/video_intake_plan.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_07_2bdafb0/bao_cao.md,24,Đích tồn tại,docs/reports/muc_07_2bdafb0/kiem_chung.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_07_2bdafb0/bao_cao.md,24,Đích tồn tại,docs/reports/muc_06_2bdafb0/kiem_chung.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_07_2bdafb0/bao_cao.md,24,Đích tồn tại,docs/reports/muc_07_2bdafb0/nhat_ky.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_07_2bdafb0/bao_cao.md,39,Đích tồn tại,artifacts/evaluation/system_eval_report.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_07_2bdafb0/bao_cao.md,39,Đích tồn tại,docs/reports/BAO_CAO_DANH_GIA_VIDEO_MO_PHONG.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_07_2bdafb0/bao_cao.md,39,Đích tồn tại,artifacts/evaluation/ground_truth_events_cctv.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_07_2bdafb0/bao_cao.md,40,Đích tồn tại,docs/reports/muc_07_2bdafb0/luu_tru_goc.zip,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_07_2bdafb0/bao_cao.md,42,Đích tồn tại,docs/reports/muc_07_2bdafb0/lan_chay_lai/system_eval_results.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_07_2bdafb0/bao_cao.md,42,Đích tồn tại,docs/reports/muc_07_2bdafb0/lan_chay_lai/synthetic_stress_test_results.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_07_2bdafb0/bao_cao.md,48,Đích tồn tại,docs/overview/nguon_video.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_08_ec61cf0/bao_cao.md,7,Đích tồn tại,docs/reports/muc_08_ec61cf0/kiem_chung.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_08_ec61cf0/bao_cao.md,7,Đích tồn tại,docs/reports/BAO_CAO_DANH_GIA_VIDEO_MO_PHONG.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_08_ec61cf0/bao_cao.md,7,Đích tồn tại,artifacts/evaluation/ground_truth_events_simulated.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_08_ec61cf0/bao_cao.md,23,Đích tồn tại,artifacts/evaluation/system_eval_results.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_08_ec61cf0/bao_cao.md,23,Đích tồn tại,docs/reports/muc_08_ec61cf0/kiem_chung.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_08_ec61cf0/bao_cao.md,35,Đích tồn tại,docs/reports/muc_08_ec61cf0/kiem_chung.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_08_ec61cf0/bao_cao.md,43,Đích tồn tại,docs/reports/muc_08_ec61cf0/kiem_chung.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_08_ec61cf0/bao_cao.md,43,Đích tồn tại,artifacts/evaluation/ground_truth_events_simulated.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_08_ec61cf0/bao_cao.md,65,Đích tồn tại,docs/reports/muc_08_ec61cf0/nhat_ky.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_08_ec61cf0/bao_cao.md,65,Đích tồn tại,docs/reports/muc_07_2bdafb0/kiem_chung.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_08_ec61cf0/bao_cao.md,65,Đích tồn tại,docs/reports/muc_08_ec61cf0/kiem_chung.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_08_ec61cf0/bao_cao.md,70,Đích tồn tại,docs/reports/muc_08_ec61cf0/truoc_muc_08.zip,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_09_ec61cf0/bao_cao.md,15,Đích tồn tại,docs/reports/muc_09_ec61cf0/sang_loc.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_09_ec61cf0/bao_cao.md,15,Đích tồn tại,docs/reports/muc_08_ec61cf0/kiem_chung.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_09_ec61cf0/bao_cao.md,32,Đích tồn tại,docs/reports/muc_09_ec61cf0/sang_loc.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_09_ec61cf0/bao_cao.md,32,Đích tồn tại,docs/reports/muc_07_2bdafb0/kiem_chung.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_09_ec61cf0/bao_cao.md,51,Đích tồn tại,docs/reports/muc_09_ec61cf0/lap_lai.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_09_ec61cf0/bao_cao.md,51,Đích tồn tại,docs/reports/muc_09_ec61cf0/kiem_chung.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_09_ec61cf0/bao_cao.md,68,Đích tồn tại,docs/reports/muc_09_ec61cf0/kiem_chung.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_09_ec61cf0/bao_cao.md,68,Đích tồn tại,docs/reports/muc_09_ec61cf0/nhat_ky.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_09_ec61cf0/bao_cao.md,68,Đích tồn tại,docs/reports/muc_08_ec61cf0/kiem_chung.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_09_ec61cf0/bao_cao.md,80,Đích tồn tại,README.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_09_ec61cf0/bao_cao.md,80,Đích tồn tại,docs/reports/muc_09_ec61cf0/nhat_ky.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_10_bd187e2/bao_cao.md,9,Đích tồn tại,docs/reports/muc_10_bd187e2/ho_so.png,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_10_bd187e2/bao_cao.md,11,Đích tồn tại,docs/reports/muc_10_bd187e2/truoc.png,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_10_bd187e2/bao_cao.md,11,Đích tồn tại,docs/reports/muc_10_bd187e2/sau.png,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_10_bd187e2/bao_cao.md,11,Đích tồn tại,docs/reports/muc_10_bd187e2/dien_thoai.png,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_10_bd187e2/bao_cao.md,11,Đích tồn tại,docs/reports/muc_10_bd187e2/video_ai.png,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_11_6f5cbfe/bao_cao.md,11,Đích tồn tại,docs/reports/muc_11_6f5cbfe/ben_300s/BAO_CAO_DO_PHAN_CUNG_PI4.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_11_6f5cbfe/bao_cao.md,11,Đích tồn tại,docs/reports/muc_11_6f5cbfe/ben_300s/pi4_hardware_benchmark.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_11_6f5cbfe/bao_cao.md,11,Đích tồn tại,docs/reports/muc_11_6f5cbfe/kiem_chung.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_11_6f5cbfe/bao_cao.md,41,Đích tồn tại,docs/reports/muc_11_6f5cbfe/ngan_240/BAO_CAO_DO_PHAN_CUNG_PI4.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_11_6f5cbfe/bao_cao.md,41,Đích tồn tại,docs/reports/muc_11_6f5cbfe/ngan_240/pi4_hardware_benchmark.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_11_6f5cbfe/bao_cao.md,57,Đích tồn tại,docs/reports/muc_11_6f5cbfe/arm64-resolved.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_11_6f5cbfe/bao_cao.md,61,Đích tồn tại,deploy/pi4/README_PI4.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_cao.md,7,Đích tồn tại,docs/reports/muc_12_6f5cbfe/bao_ve.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_cao.md,7,Đích tồn tại,docs/reports/muc_12_6f5cbfe/demo_du_phong.html,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_cao.md,7,Đích tồn tại,docs/reports/muc_12_6f5cbfe/doi_chieu_tai_lieu.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_cao.md,7,Đích tồn tại,docs/overview/AI_PROJECT_OVERVIEW.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_cao.md,11,Đích tồn tại,docs/reports/baseline_01_16e2e2d0/baseline.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_cao.md,11,Đích tồn tại,docs/reports/baseline_01_16e2e2d0/doi_chieu.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_cao.md,11,Đích tồn tại,docs/reports/muc_12_6f5cbfe/ket_qua_video.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_cao.md,11,Đích tồn tại,docs/reports/muc_12_6f5cbfe/kiem_chung.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_cao.md,45,Đích tồn tại,docs/reports/muc_12_6f5cbfe/cli_dashboard.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_cao.md,45,Đích tồn tại,docs/reports/muc_12_6f5cbfe/kiem_chung.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_cao.md,50,Đích tồn tại,docs/reports/muc_10_bd187e2/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_cao.md,56,Đích tồn tại,docs/reports/muc_12_6f5cbfe/final_pt.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_cao.md,56,Đích tồn tại,docs/reports/muc_12_6f5cbfe/final_onnx.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_cao.md,56,Đích tồn tại,docs/reports/muc_12_6f5cbfe/nhat_ky.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_cao.md,73,Đích tồn tại,docs/reports/muc_11_6f5cbfe/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_cao.md,77,Đích tồn tại,docs/reports/muc_12_6f5cbfe/kiem_chung.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_cao.md,80,Đích tồn tại,README.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_cao.md,80,Đích tồn tại,docs/reports/muc_12_6f5cbfe/doi_chieu_tai_lieu.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_cao.md,82,Đích tồn tại,docs/reports/muc_12_6f5cbfe/ket_qua_video.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_cao.md,82,Đích tồn tại,docs/reports/muc_12_6f5cbfe/demo_du_phong.html,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_cao.md,84,Đích tồn tại,docs/overview/known_limitations.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_ve.md,5,Đích tồn tại,docs/reports/muc_12_6f5cbfe/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_ve.md,5,Đích tồn tại,docs/reports/muc_12_6f5cbfe/demo_du_phong.html,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_ve.md,5,Đích tồn tại,docs/overview/AI_PROJECT_OVERVIEW.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_ve.md,5,Đích tồn tại,docs/reports/muc_12_6f5cbfe/doi_chieu_tai_lieu.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_ve.md,18,Đích tồn tại,docs/reports/muc_12_6f5cbfe/kiem_chung.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_ve.md,18,Đích tồn tại,docs/reports/muc_12_6f5cbfe/cli_dashboard.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_ve.md,29,Đích tồn tại,docs/reports/muc_12_6f5cbfe/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_ve.md,29,Đích tồn tại,docs/reports/muc_12_6f5cbfe/demo_du_phong.html,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_ve.md,34,Đích tồn tại,docs/reports/muc_12_6f5cbfe/ket_qua_video.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_ve.md,34,Đích tồn tại,docs/reports/muc_12_6f5cbfe/final_pt.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_ve.md,34,Đích tồn tại,docs/reports/muc_12_6f5cbfe/final_onnx.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_ve.md,45,Đích tồn tại,docs/reports/muc_12_6f5cbfe/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_ve.md,45,Đích tồn tại,docs/reports/muc_12_6f5cbfe/cli_dashboard.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_ve.md,67,Đích tồn tại,docs/reports/muc_08_ec61cf0/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_ve.md,97,Đích tồn tại,docs/reports/muc_11_6f5cbfe/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/bao_ve.md,102,Đích tồn tại,docs/reports/muc_12_6f5cbfe/doi_chieu_tai_lieu.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/doi_chieu_tai_lieu.md,9,Đích tồn tại,baocao_chuyende/Bao_Cao_3_Bang_Chung_Phap_Ly_Bao_Mat_va_Web_RBAC.docx,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/doi_chieu_tai_lieu.md,9,Đích tồn tại,baocao_chuyende/Bao_Cao_3_Bang_Chung_Phap_Ly_Bao_Mat_va_Web_RBAC.pdf,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/doi_chieu_tai_lieu.md,24,Đích tồn tại,docs/reports/muc_12_6f5cbfe/nhat_ky.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/doi_chieu_tai_lieu.md,24,Đích tồn tại,docs/reports/baseline_01_16e2e2d0/baseline.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/doi_chieu_tai_lieu.md,24,Đích tồn tại,docs/reports/muc_12_6f5cbfe/ket_qua_video.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/doi_chieu_tai_lieu.md,24,Đích tồn tại,docs/reports/muc_12_6f5cbfe/final_onnx.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/doi_chieu_tai_lieu.md,24,Đích tồn tại,docs/reports/muc_12_6f5cbfe/cli_dashboard.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/doi_chieu_tai_lieu.md,36,Đích tồn tại,Bang_ket_qua_de_xuat_DATN_CCTV.docx,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/doi_chieu_tai_lieu.md,37,Đích tồn tại,taikhoan&terminal/Tai_Khoan_RBAC_va_Lenh_Terminal_Trien_Khai.docx,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/doi_chieu_tai_lieu.md,38,Đích tồn tại,deploy/pi4/README_PI4.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/doi_chieu_tai_lieu.md,44,Đích tồn tại,docs/overview/Bang_tra_cuu_kien_thuc.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/doi_chieu_tai_lieu.md,45,Đích tồn tại,artifacts/evaluation/test_eval_v13_clean.log,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/doi_chieu_tai_lieu.md,45,Đích tồn tại,docs/reports/kiem_tra_so_lieu_train_moi_nhat.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/doi_chieu_tai_lieu.md,46,Đích tồn tại,artifacts/experiments/model_comparison/results/all_models_test_direct.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/doi_chieu_tai_lieu.md,46,Đích tồn tại,artifacts/experiments/model_comparison/results/all_models_val_direct.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/doi_chieu_tai_lieu.md,47,Đích tồn tại,artifacts/experiments/model_comparison/results/yolo26n_960/weights/best.pt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/doi_chieu_tai_lieu.md,47,Đích tồn tại,docs/reports/muc_12_6f5cbfe/kiem_chung.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_12_6f5cbfe/doi_chieu_tai_lieu.md,48,Đích tồn tại,docs/reports/muc_12_6f5cbfe/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_10/bao_cao.md,5,Đích tồn tại,docs/reports/muc_13_10/summary.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_10/bao_cao.md,5,Đích tồn tại,docs/reports/muc_13_10/cases.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_10/bao_cao.md,5,Đích tồn tại,docs/reports/muc_13_10/tiles_timing.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_10/bao_cao.md,9,Đích tồn tại,docs/reports/muc_13_9/small.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_10/bao_cao.md,9,Đích tồn tại,docs/reports/muc_13_10/measurements.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_10/bao_cao.md,22,Đích tồn tại,docs/reports/muc_13_10/observations.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_10/bao_cao.md,79,Đích tồn tại,docs/reports/muc_13_10/checks.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_10/bao_cao.md,79,Đích tồn tại,docs/reports/muc_13_10/pytest.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_4/bao_cao.md,25,Đích tồn tại,docs/reports/muc_13_4/ket_qua.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_4/bao_cao.md,25,Đích tồn tại,docs/reports/muc_13_4/inputs.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_4/bao_cao.md,25,Đích tồn tại,docs/reports/muc_13_4/anchors.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_4/bao_cao.md,40,Đích tồn tại,docs/reports/muc_13_4/ket_qua.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_4/bao_cao.md,40,Đích tồn tại,docs/reports/muc_13_4/anchors.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_4/bao_cao.md,52,Đích tồn tại,docs/reports/muc_13_4/kiem_thu.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_4/bao_cao.md,53,Đích tồn tại,docs/reports/muc_13_4/eval07.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_4/bao_cao.md,53,Đích tồn tại,docs/reports/muc_13_4/dashboard07.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_4/bao_cao.md,54,Đích tồn tại,docs/reports/muc_13_4/smoke.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_4/bao_cao.md,58,Đích tồn tại,docs/reports/muc_13_4/kiem_thu_dashboard.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_5/bao_cao.md,20,Đích tồn tại,docs/reports/muc_13_4/ket_qua.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_5/bao_cao.md,98,Đích tồn tại,docs/reports/muc_13_5/doi_chieu.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_5/bao_cao.md,98,Đích tồn tại,docs/reports/muc_13_5/canh_bao.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_5/bao_cao.md,99,Đích tồn tại,docs/reports/muc_13_5/ket_qua.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_5/bao_cao.md,99,Đích tồn tại,docs/reports/muc_13_5/references.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_5/bao_cao.md,99,Đích tồn tại,docs/reports/muc_13_4/anchors.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_5/bao_cao.md,99,Đích tồn tại,docs/reports/muc_13_5/run_summary.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_6/bao_cao.md,19,Đích tồn tại,docs/reports/muc_13_5/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_6/bao_cao.md,58,Đích tồn tại,docs/reports/muc_13_6/doi_chieu.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_6/bao_cao.md,58,Đích tồn tại,docs/reports/muc_13_6/canh_bao.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_6/bao_cao.md,58,Đích tồn tại,docs/reports/muc_13_6/kiem_chung.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_6/bao_cao.md,58,Đích tồn tại,docs/reports/muc_13_6/nhan_chan_bien.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_7/bao_cao.md,3,Đích tồn tại,data/datasets/v13_7/data.yaml,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_7/bao_cao.md,5,Đích tồn tại,docs/reports/muc_13_7/result.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_7/bao_cao.md,5,Đích tồn tại,docs/reports/muc_13_7/decisions.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_7/bao_cao.md,16,Đích tồn tại,docs/reports/muc_13_6/nhan_chan_bien.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_7/bao_cao.md,16,Đích tồn tại,docs/reports/muc_13_7/decisions.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_7/bao_cao.md,41,Đích tồn tại,docs/reports/muc_13_7/result.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_7/bao_cao.md,41,Đích tồn tại,docs/reports/muc_13_7/ultralytics.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_8/bao_cao.md,5,Đích tồn tại,docs/reports/muc_13_8/analysis.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_8/bao_cao.md,5,Đích tồn tại,docs/reports/muc_13_8/feet.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_8/bao_cao.md,5,Đích tồn tại,docs/reports/muc_13_8/small_misses.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_8/bao_cao.md,5,Đích tồn tại,docs/reports/muc_13_7/decisions.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_8/bao_cao.md,11,Đích tồn tại,docs/reports/muc_13_8/validation.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_8/bao_cao.md,11,Đích tồn tại,docs/reports/muc_13_7/result.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_8/bao_cao.md,85,Đích tồn tại,docs/reports/muc_13_6/ket_qua.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_8/bao_cao.md,85,Đích tồn tại,docs/reports/muc_13_7/result.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_8/bao_cao.md,102,Đích tồn tại,docs/reports/muc_13_8/verification.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_8/bao_cao.md,104,Đích tồn tại,docs/reports/muc_13_8/pytest.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_9/bao_cao.md,5,Đích tồn tại,docs/reports/muc_13_9/validation.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_9/bao_cao.md,5,Đích tồn tại,docs/reports/muc_13_9/comparison.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_9/bao_cao.md,5,Đích tồn tại,docs/reports/muc_13_9/runtime.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_9/bao_cao.md,32,Đích tồn tại,docs/reports/muc_13_9/small.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_9/bao_cao.md,55,Đích tồn tại,docs/reports/muc_13_9/preprocess.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_9/bao_cao.md,63,Đích tồn tại,docs/reports/muc_13_9/feet.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_13_9/bao_cao.md,101,Đích tồn tại,docs/reports/muc_13_9/pytest.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_14/bao_cao.md,5,Đích tồn tại,docs/reports/muc_14/summary.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_14/bao_cao.md,5,Đích tồn tại,docs/reports/muc_14/alerts.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_14/bao_cao.md,5,Đích tồn tại,docs/reports/muc_14/signs.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_14/bao_cao.md,9,Đích tồn tại,docs/reports/muc_14/monitor.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_14/bao_cao.md,10,Đích tồn tại,docs/reports/muc_14/monitor.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_14/bao_cao.md,10,Đích tồn tại,docs/reports/muc_14/environment.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_14/bao_cao.md,12,Đích tồn tại,docs/reports/muc_13_5/references.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_14/bao_cao.md,32,Đích tồn tại,docs/reports/muc_14/summary.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_14/bao_cao.md,32,Đích tồn tại,docs/reports/muc_14/signs.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_14/bao_cao.md,32,Đích tồn tại,docs/reports/muc_14/monitor.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_14/bao_cao.md,44,Đích tồn tại,docs/reports/muc_14/alerts.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_14/bao_cao.md,44,Đích tồn tại,docs/reports/muc_14/signs.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_14/bao_cao.md,44,Đích tồn tại,docs/reports/muc_14/summary.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_14/bao_cao.md,44,Đích tồn tại,docs/reports/muc_14/checks.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_14/bao_cao.md,46,Đích tồn tại,docs/reports/muc_14/signs.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_14/bao_cao.md,48,Đích tồn tại,docs/reports/muc_14/checks.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_14/bao_cao.md,52,Đích tồn tại,docs/reports/muc_14/evidence.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_14/bao_cao.md,52,Đích tồn tại,docs/reports/muc_14/checks.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_14/bao_cao.md,53,Đích tồn tại,docs/reports/muc_14/dashboard.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_14/bao_cao.md,54,Đích tồn tại,docs/reports/muc_14/dashboard.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_14/bao_cao.md,55,Đích tồn tại,docs/reports/muc_14/dashboard_ui.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_14/bao_cao.md,56,Đích tồn tại,docs/reports/muc_14/dashboard.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_14/bao_cao.md,62,Đích tồn tại,docs/reports/muc_14/pytest.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_14/bao_cao.md,62,Đích tồn tại,docs/reports/muc_14/ui_result.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_15/bao_cao.md,5,Đích tồn tại,docs/reports/muc_15/skip2/summary.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_15/bao_cao.md,5,Đích tồn tại,docs/reports/muc_15/skip11/summary.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_15/bao_cao.md,26,Đích tồn tại,docs/reports/muc_15/skip2/samples.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_15/bao_cao.md,26,Đích tồn tại,docs/reports/muc_15/skip11/samples.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_15/bao_cao.md,26,Đích tồn tại,docs/reports/muc_15/environment.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_15/bao_cao.md,28,Đích tồn tại,docs/reports/muc_15/skip2/samples.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_15/bao_cao.md,43,Đích tồn tại,docs/reports/muc_15/skip2/summary.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_15/bao_cao.md,43,Đích tồn tại,docs/reports/muc_15/skip11/summary.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_15/bao_cao.md,51,Đích tồn tại,docs/reports/muc_15/skip2/summary.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_15/bao_cao.md,51,Đích tồn tại,docs/reports/muc_15/skip11/summary.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_15/bao_cao.md,51,Đích tồn tại,docs/reports/muc_15/skip2/detail_7.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_15/bao_cao.md,70,Đích tồn tại,docs/reports/muc_15/skip11/crop_probe.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_15/bao_cao.md,70,Đích tồn tại,docs/reports/muc_15/skip11/diag_full.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_15/bao_cao.md,70,Đích tồn tại,docs/reports/muc_15/skip11/diag_full.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_15/bao_cao.md,70,Đích tồn tại,docs/reports/muc_15/skip11/diag_crop.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_15/bao_cao.md,70,Đích tồn tại,docs/reports/muc_15/skip11/diag_crop.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_15/bao_cao.md,78,Đích tồn tại,docs/reports/muc_15/skip2/summary.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_15/bao_cao.md,78,Đích tồn tại,docs/reports/muc_15/skip11/summary.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_15/bao_cao.md,78,Đích tồn tại,docs/reports/muc_15/skip2/restart.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_15/bao_cao.md,78,Đích tồn tại,docs/reports/muc_15/skip11/restart.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_15/bao_cao.md,83,Đích tồn tại,docs/reports/muc_15/pytest.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_15/bao_cao.md,84,Đích tồn tại,docs/reports/muc_15/ui_check.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_15/bao_cao.md,84,Đích tồn tại,docs/reports/muc_15/pytest.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_15/bao_cao.md,84,Đích tồn tại,docs/reports/muc_15/ui_check.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_15/bao_cao.md,90,Đích tồn tại,docs/reports/muc_15/input.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_15/bao_cao.md,94,Đích tồn tại,docs/reports/muc_15/environment.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_15/bao_cao.md,94,Đích tồn tại,docs/reports/muc_15/skip2/run.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_15/bao_cao.md,94,Đích tồn tại,docs/reports/muc_15/skip11/run.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,5,Đích tồn tại,docs/reports/muc_16/decision.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,5,Đích tồn tại,docs/reports/muc_16/clips/signs.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,5,Đích tồn tại,docs/reports/muc_16/preset/check.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,7,Đích tồn tại,docs/reports/muc_16/report.html,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,7,Đích tồn tại,docs/reports/muc_16/clips/clips.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,7,Đích tồn tại,docs/reports/muc_16/clips/alerts.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,7,Đích tồn tại,docs/reports/muc_16/clips/evidence.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,7,Đích tồn tại,docs/reports/muc_16/pytest.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,19,Đích tồn tại,docs/reports/muc_15/environment.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,19,Đích tồn tại,docs/reports/muc_15/input.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,19,Đích tồn tại,docs/reports/muc_15/skip2/summary.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,19,Đích tồn tại,docs/reports/muc_15/skip11/summary.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,19,Đích tồn tại,docs/reports/muc_16/skip11/summary.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,19,Đích tồn tại,docs/reports/muc_16/skip11/run.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,25,Đích tồn tại,docs/reports/muc_16/skip11/samples.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,25,Đích tồn tại,docs/reports/muc_16/skip11/events.jsonl,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,25,Đích tồn tại,docs/reports/muc_16/skip11/summary.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,30,Đích tồn tại,docs/reports/muc_16/skip11/summary.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,30,Đích tồn tại,docs/reports/muc_15/skip11/summary.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,30,Đích tồn tại,docs/reports/muc_15/skip2/summary.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,47,Đích tồn tại,docs/reports/muc_16/clips/metrics.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,47,Đích tồn tại,docs/reports/muc_16/clips/signs.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,47,Đích tồn tại,docs/reports/muc_16/clips/clips.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,47,Đích tồn tại,docs/reports/muc_13_5/references.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,57,Đích tồn tại,docs/reports/muc_16/clips/probe_05.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,57,Đích tồn tại,docs/reports/muc_16/clips/signs.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,57,Đích tồn tại,docs/reports/muc_16/clips/alerts.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,62,Đích tồn tại,docs/reports/muc_16/compare_edge.py,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,64,Đích tồn tại,docs/reports/muc_16/decision.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,75,Đích tồn tại,docs/reports/muc_16/clips/monitor.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,75,Đích tồn tại,docs/reports/muc_16/preset/monitor.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,75,Đích tồn tại,docs/reports/muc_16/preset/check.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,75,Đích tồn tại,docs/reports/muc_16/pytest.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_16/bao_cao.md,75,Đích tồn tại,docs/reports/muc_16/ui_check.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_17/bao_cao.md,5,Đích tồn tại,docs/reports/muc_17/night.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_17/bao_cao.md,5,Đích tồn tại,docs/reports/muc_17/clips/signs.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_17/bao_cao.md,5,Đích tồn tại,docs/reports/muc_17/clips/monitor.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_17/bao_cao.md,7,Đích tồn tại,docs/reports/muc_17/report.html,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_17/bao_cao.md,7,Đích tồn tại,docs/reports/muc_17/clips/alerts.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_17/bao_cao.md,7,Đích tồn tại,docs/reports/muc_17/clips/evidence.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_17/bao_cao.md,7,Đích tồn tại,docs/reports/muc_17/pytest.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_17/bao_cao.md,16,Đích tồn tại,docs/reports/muc_16/clips/probe_05.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_17/bao_cao.md,16,Đích tồn tại,docs/reports/muc_17/night.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_17/bao_cao.md,31,Đích tồn tại,docs/reports/muc_17/night.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_17/bao_cao.md,31,Đích tồn tại,docs/reports/muc_17/clips/edge/traces/05_B.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_17/bao_cao.md,39,Đích tồn tại,docs/reports/muc_17/night.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_17/bao_cao.md,39,Đích tồn tại,docs/reports/muc_17/clips/alerts.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_17/bao_cao.md,43,Đích tồn tại,docs/reports/muc_17/night.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_17/bao_cao.md,59,Đích tồn tại,docs/reports/muc_17/clips/metrics.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_17/bao_cao.md,59,Đích tồn tại,docs/reports/muc_17/clips/clips.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_17/bao_cao.md,59,Đích tồn tại,docs/reports/muc_17/clips/signs.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_17/bao_cao.md,59,Đích tồn tại,docs/reports/muc_17/clips/edge/traces/03_B.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_17/bao_cao.md,59,Đích tồn tại,docs/reports/muc_17/preset/monitor.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_17/bao_cao.md,59,Đích tồn tại,docs/reports/muc_17/preset/check.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_17/bao_cao.md,83,Đích tồn tại,docs/reports/muc_17/pytest.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_17/bao_cao.md,83,Đích tồn tại,docs/reports/muc_17/ui_check.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/HUONG_DAN.md,47,Đích tồn tại,docs/reports/muc_18/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/bao_cao.md,5,Đích tồn tại,docs/reports/muc_18/report.html,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/bao_cao.md,5,Đích tồn tại,docs/reports/muc_18/so_lieu.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/bao_cao.md,5,Đích tồn tại,docs/reports/muc_18/HUONG_DAN.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/bao_cao.md,5,Đích tồn tại,docs/reports/muc_18/pytest.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/bao_cao.md,9,Đích tồn tại,docs/reports/muc_18/evaluation.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/bao_cao.md,9,Đích tồn tại,docs/reports/muc_18/preset/check.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/bao_cao.md,9,Đích tồn tại,docs/reports/muc_18/signs.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/bao_cao.md,24,Đích tồn tại,docs/reports/muc_18/restored.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/bao_cao.md,28,Đích tồn tại,docs/reports/muc_18/preset/monitor.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/bao_cao.md,28,Đích tồn tại,docs/reports/muc_18/signs.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/bao_cao.md,28,Đích tồn tại,docs/reports/muc_18/alerts.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/bao_cao.md,44,Đích tồn tại,docs/reports/muc_18/skip11/run.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/bao_cao.md,44,Đích tồn tại,docs/reports/muc_18/skip11/samples.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/bao_cao.md,44,Đích tồn tại,docs/reports/muc_18/skip11/summary.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/bao_cao.md,65,Đích tồn tại,docs/reports/muc_18/demo.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/bao_cao.md,65,Đích tồn tại,docs/reports/muc_18/review.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/bao_cao.md,65,Đích tồn tại,docs/reports/muc_18/Dashboard_18.png,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/bao_cao.md,65,Đích tồn tại,docs/reports/muc_18/So_anh_18.png,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/bao_cao.md,76,Đích tồn tại,docs/reports/muc_18/pytest.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/report.html,32,Đích tồn tại,docs/reports/muc_18/signs.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/report.html,47,Đích tồn tại,docs/reports/muc_18/Dashboard_18.png,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/report.html,47,Đích tồn tại,docs/reports/muc_18/Dashboard_18.png,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/report.html,48,Đích tồn tại,docs/reports/muc_18/So_anh_18.png,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/report.html,48,Đích tồn tại,docs/reports/muc_18/So_anh_18.png,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/report.html,49,Đích tồn tại,docs/reports/muc_18/so_lieu.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/report.html,49,Đích tồn tại,docs/reports/muc_18/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/report.html,49,Đích tồn tại,docs/reports/muc_18/HUONG_DAN.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/report.html,49,Đích tồn tại,docs/reports/muc_18/pytest.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/tai_lap.md,3,Đích tồn tại,docs/reports/muc_18/HUONG_DAN.md,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/tai_lap.md,5,Đích tồn tại,docs/reports/muc_18/release.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/tai_lap.md,5,Đích tồn tại,docs/reports/muc_18/manifest.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/tai_lap.md,5,Đích tồn tại,docs/reports/muc_18/unpacked.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/tai_lap.md,7,Đích tồn tại,docs/reports/muc_18/dashboard_cli.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/tai_lap.md,7,Đích tồn tại,docs/reports/muc_18/pytest_after_docs.txt,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/tai_lap.md,19,Đích tồn tại,docs/reports/muc_15/input.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/tai_lap.md,20,Đích tồn tại,docs/reports/muc_18/evaluation/system_eval_results.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/tai_lap.md,20,Đích tồn tại,docs/reports/muc_18/evaluation/synthetic_stress_test_results.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/tai_lap.md,20,Đích tồn tại,docs/reports/muc_18/images.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/tai_lap.md,21,Đích tồn tại,docs/reports/muc_13_9/validation.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/tai_lap.md,21,Đích tồn tại,docs/reports/muc_17/clips/monitor.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/tai_lap.md,21,Đích tồn tại,docs/reports/muc_18/preset/monitor.json,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/tai_lap.md,21,Đích tồn tại,docs/reports/muc_18/signs.csv,Chỉ kiểm tra đường dẫn tệp
+docs/reports/muc_18/tai_lap.md,21,Đích tồn tại,docs/reports/muc_18/alerts.csv,Chỉ kiểm tra đường dẫn tệp
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,27,Đường dẫn tuyệt đối,README.md,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,27,Đường dẫn tuyệt đối,docs/overview/AI_PROJECT_OVERVIEW.md,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,29,Không thấy đích,src/detection/detector.py,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,30,Đường dẫn tuyệt đối,configs/settings.yaml,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,30,Đường dẫn tuyệt đối,src/utils/config_loader.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,30,Đường dẫn tuyệt đối,main.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,42,Đường dẫn tuyệt đối,src/tracking/tracker.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,42,Đường dẫn tuyệt đối,configs/bytetrack_custom.yaml,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,43,Đường dẫn tuyệt đối,src/tracking/tracker.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,43,Đường dẫn tuyệt đối,src/tracking/verifier.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,44,Đường dẫn tuyệt đối,src/roi/roi_manager.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,44,Đường dẫn tuyệt đối,src/violation/checker.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,45,Đường dẫn tuyệt đối,src/tracking/motion_filter.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,45,Đường dẫn tuyệt đối,src/tracking/verifier.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,46,Đường dẫn tuyệt đối,tests/test_audit_regressions.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,58,Đường dẫn tuyệt đối,src/camera/stream_reader.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,59,Đường dẫn tuyệt đối,src/evidence/saver.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,59,Đường dẫn tuyệt đối,src/database/db.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,60,Đường dẫn tuyệt đối,src/database/db.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,60,Đường dẫn tuyệt đối,src/dashboard/web_app.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,61,Đường dẫn tuyệt đối,deploy/pi4/README_PI4.md,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,61,Đường dẫn tuyệt đối,deploy/pi4/benchmark_pi4.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,77,Đích tồn tại,docs/reports/muc_08_ec61cf0/bao_cao.md,Chỉ kiểm tra đường dẫn tệp
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,92,Đường dẫn tuyệt đối,docs/overview/known_limitations.md,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,149,Đường dẫn tuyệt đối,main.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,150,Đường dẫn tuyệt đối,src/utils/config_loader.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,151,Không thấy đích,src/detection/detector.py,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,152,Đường dẫn tuyệt đối,src/tracking/tracker.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,153,Đường dẫn tuyệt đối,src/tracking/motion_filter.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,154,Đường dẫn tuyệt đối,src/tracking/verifier.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,155,Đường dẫn tuyệt đối,src/roi/roi_manager.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,156,Đường dẫn tuyệt đối,src/violation/checker.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,157,Đường dẫn tuyệt đối,src/camera/stream_reader.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,158,Đường dẫn tuyệt đối,src/evidence/saver.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,159,Đường dẫn tuyệt đối,src/database/db.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,160,Đường dẫn tuyệt đối,src/dashboard/web_app.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,161,Đường dẫn tuyệt đối,src/evaluation/evaluate_videos.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,162,Đường dẫn tuyệt đối,src/evaluation/benchmark.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,163,Đường dẫn tuyệt đối,src/evaluation/stress_test_synthetic.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,167,Đường dẫn tuyệt đối,src/utils/visualizer.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,168,Đường dẫn tuyệt đối,src/utils/fps_tracker.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,169,Đường dẫn tuyệt đối,src/utils/security.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,170,Không thấy đích,src/camera/video_reader.py,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,172,Đường dẫn tuyệt đối,src/roi_drawer.py,Đổi sang đường dẫn tương đối
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,173,Không thấy đích,src/dashboard/app.py,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,174,Không thấy đích,src/evaluation/sweep_threshold.py,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,174,Không thấy đích,src/evaluation/eval_system.py,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
+docs/study_guides/LO_TRINH_ON_THI_BAO_VE_15_01.md,174,Không thấy đích,src/evaluation/run_system_eval.py,Đối chiếu lại tên hoặc ghi rõ mốc lịch sử
