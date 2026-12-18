@@ -4124,7 +4124,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
             from tracking import TrackState
             from utils import (
                 FPSTracker,
-                draw_fps_badge,
                 draw_detection,
                 build_tracker_from_settings,
                 build_checker_from_settings,
@@ -4255,22 +4254,22 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         is_mov = obj.get("is_moving", False)
 
                         if stat == TrackState.CONFIRMED:
-                            lbl = f"ID #{tid} CANH BAO {ov_pct:.0f}%"
+                            lbl = f"CANH BAO {ov_pct:.0f}%"
                             draw_stat = TrackState.CONFIRMED
                         elif is_mov or stat == TrackState.MOVING:
                             reason = obj.get("suspect_reason", "DI CHUYEN")
-                            lbl = f"ID #{tid} [BO QUA] {reason}"
+                            lbl = f"[BO QUA] {reason}"
                             draw_stat = "MOVING"
                         elif stat == TrackState.SUSPECTED:
-                            lbl = f"ID #{tid} NGHI VAN {ov_pct:.0f}%"
+                            lbl = f"NGHI VAN {ov_pct:.0f}%"
                             draw_stat = TrackState.SUSPECTED
                         else:
-                            lbl = f"ID #{tid} BINH THUONG {ov_pct:.0f}%"
+                            lbl = f"BINH THUONG {ov_pct:.0f}%"
                             draw_stat = TrackState.NORMAL
 
                         draw_detection(frame, box, lbl, is_violation=(stat == TrackState.CONFIRMED), track_id=tid, status=draw_stat)
 
-                    draw_fps_badge(frame, curr_fps, fps_source, estimated=video.fps_estimated)
+                    # Trình phát Web hiển thị FPS nguồn, tốc độ xử lý và tần suất AI từ telemetry.
                     hud_title = f"{video_name} | Khung {frame_idx}/{total_frames or '?'} | Canh bao: {verifier.alert_count}"
                     cv2.putText(frame, hud_title, (20, fh - 20), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (0, 0, 0), 4)
                     cv2.putText(frame, hud_title, (20, fh - 20), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (56, 189, 248), 2)
@@ -5030,6 +5029,16 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.end_headers()
 
 
+def _open_roi_tab(url):
+    import webbrowser
+    try:
+        if webbrowser.open(url):
+            return
+    except (OSError, webbrowser.Error):
+        pass
+    print(f"[ROI] Không tự mở được trình duyệt. Hãy truy cập {url}")
+
+
 def run_dashboard(port: int = PORT, host: str = "127.0.0.1", initial_tab: str = None,
                   db_path: str = None, cfg: dict = None):
     global DB_PATH, db, _dashboard_cfg
@@ -5037,11 +5046,13 @@ def run_dashboard(port: int = PORT, host: str = "127.0.0.1", initial_tab: str = 
     DB_PATH = _dashboard_cfg["database"]["db_path"]
     db = ViolationDatabase(DB_PATH)
     server = ThreadingHTTPServer((host, port), DashboardHandler)
+    port = server.server_port
     print("=" * 75)
     print(" DASHBOARD GIÁM SÁT CCTV, STUDIO VẼ ROI & PHÁT VIDEO AI ĐÃ KHỞI ĐỘNG THÀNH CÔNG!")
     print(" Truy cập an toàn tại trình duyệt:")
     if initial_tab == "roi":
-        print(f"    http://127.0.0.1:{port}/?tab=roi   (Studio Cấu Hình ROI Vỉa Hè)")
+        roi_url = f"http://127.0.0.1:{port}/?tab=roi"
+        print(f"    {roi_url}   (Studio Cấu Hình ROI Vỉa Hè)")
     elif initial_tab == "eval":
         print(f"    http://127.0.0.1:{port}/?tab=eval  (Phát & Kiểm Thử Video AI Trực Tiếp)")
     else:
@@ -5051,9 +5062,13 @@ def run_dashboard(port: int = PORT, host: str = "127.0.0.1", initial_tab: str = 
     print("=" * 75)
     print("Nhấn 'Ctrl + C' trong Terminal để dừng máy chủ Dashboard.")
     try:
+        if initial_tab == "roi":
+            # Socket đã lắng nghe. Không để trình duyệt chặn vòng lặp phục vụ HTTP.
+            threading.Thread(target=_open_roi_tab, args=(roi_url,), daemon=True).start()
         server.serve_forever()
     except KeyboardInterrupt:
         print("\n[OK] Đã dừng máy chủ Web Dashboard an toàn.")
+    finally:
         server.server_close()
 
 

@@ -1,0 +1,24 @@
+Python 3.12.10 | .venv\Scripts\python.exe | demo
+Đã đối chiếu 12 gói trong requirements.txt.
+[LỖI] pip check thất bại
+roboflow 1.4.2 requires opencv-python-headless, which is not installed.
+roboflow 1.4.2 has requirement numpy<2.4,>=1.18.5, but you have numpy 2.5.3.
+Kiểm tra lại môi trường dành cho requirements.txt. Xem README mục 2.
+exit_code=1
+Python 3.12.10 | .venv-demo\Scripts\python.exe | demo
+Đã đối chiếu 12 gói trong requirements.txt.
+[OK] Đủ gói, nạp được các thư viện và pip check đạt.
+exit_code=0
+Python 3.12.10 | .venv-demo\Scripts\python.exe | test
+Đã đối chiếu 13 gói trong requirements-test.txt.
+[OK] Đủ gói, nạp được các thư viện và pip check đạt.
+exit_code=0
+Python 3.12.10 | .venv-data\Scripts\python.exe | data
+Đã đối chiếu 3 gói trong requirements-data.txt.
+[OK] Đủ gói, nạp được các thư viện và pip check đạt.
+exit_code=0
+venv_demo=True roboflow=None OpenCV_UI=WIN32
+ONNX providers=['CPUExecutionProvider']
+lap=0.5.13
+venv_data=True ultralytics=None torch=None cv2=4.12.0
+node=v24.18.0

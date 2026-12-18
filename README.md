@@ -46,16 +46,37 @@ CLI và trình phát AI của Dashboard là hai điểm vào. Mỗi phiên có t
 
 ## 2. Chạy từ thư mục gốc
 
-Dùng môi trường đã cài nếu có. Các lượt trên Windows 11 với CPU i5-10300H dùng Python 3.12.10 ở mục 12 và 3.12.16 ở mục 18. Với môi trường mới trên PowerShell, chạy các lệnh sau. `pytest` là phụ thuộc để kiểm thử.
+### Bộ cài Windows từ mục 21.2
+
+Dùng **Python 3.12 64 bit** trong PowerShell. Máy kiểm tra dùng Python 3.12.10. Tạo môi trường riêng cho demo và tải dữ liệu để mỗi môi trường chỉ có một gói cung cấp `cv2`. Trên máy đã có `.venv-demo`, bắt đầu bằng lệnh kiểm tra ở dòng cuối.
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python -m pip install pytest==9.1.1
+py -3.12 -m venv .venv-demo
+.\.venv-demo\Scripts\python.exe -m pip install --only-binary=:all: -r requirements.txt
+.\.venv-demo\Scripts\python.exe scripts/check_env.py --profile demo
 ```
 
-Khi không kích hoạt môi trường, thay `python` trong các lệnh sau bằng `.\.venv\Scripts\python.exe`. Kiểm tra hai mô hình, sáu video trong [danh mục chấm và thử tải](configs/video_catalog.json) và bảy video trong [danh sách hồi quy](docs/reports/muc_18/preset/monitor.json). Xem [nguồn dữ liệu](docs/overview/nguon_video.md) để phân biệt các nhóm.
+Khi thấy `[OK]`, chạy `.\.venv-demo\Scripts\Activate.ps1` để dùng các lệnh `python` bên dưới. Nếu PowerShell chặn kích hoạt, thay `python` bằng `.\.venv-demo\Scripts\python.exe`. Gọi trực tiếp đường dẫn này cũng tránh chọn nhầm `.venv` cũ. Công cụ kiểm tra trả mã 1 khi thiếu gói, sai phiên bản, lỗi nạp thư viện hoặc `pip check` thất bại. Xem [biên bản kiểm tra bộ cài](docs/reports/muc_21_2/bao_cao.md).
+
+**Kiểm thử** dùng chung môi trường demo. Cài thêm pytest và kiểm tra Node.js trên PATH để chạy cả các bài JavaScript. Máy thử dùng Node.js 24.18.0.
+
+```powershell
+.\.venv-demo\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-test.txt
+.\.venv-demo\Scripts\python.exe scripts/check_env.py --profile test
+```
+
+**Tải dữ liệu Roboflow** là bước tùy chọn. Chỉ cài bộ này trong `.venv-data`. Roboflow 1.4.2 yêu cầu NumPy dưới 2.4 và OpenCV headless, trong khi demo dùng NumPy 2.5.3 cùng OpenCV có giao diện. Lệnh cuối chỉ hiện trợ giúp. Khi cần tải thật, đặt biến môi trường `ROBOFLOW_API_KEY` và thay `--help` bằng `--version 13`.
+
+```powershell
+py -3.12 -m venv .venv-data
+.\.venv-data\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-data.txt
+.\.venv-data\Scripts\python.exe scripts/check_env.py --profile data
+.\.venv-data\Scripts\python.exe scripts/dataset/download_dataset.py --help
+```
+
+Các tiện ích xuất Word cũ trong `artifacts/experiments/model_comparison/` cần thêm `python-docx==1.2.0` khi sử dụng. Raspberry Pi 4 có [bộ cài riêng](deploy/pi4/README_PI4.md).
+
+Trước khi chạy demo, kiểm tra hai mô hình, sáu video trong [danh mục chấm và thử tải](configs/video_catalog.json) và bảy video trong [danh sách hồi quy](docs/reports/muc_18/preset/monitor.json). Xem [nguồn dữ liệu](docs/overview/nguon_video.md) để phân biệt các nhóm.
 
 ### Chạy một clip với hồ sơ riêng
 

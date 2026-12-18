@@ -1,0 +1,265 @@
+{
+  "python": "3.12.10",
+  "bits": 64,
+  "os": "Windows",
+  "arch": "AMD64",
+  "project_venv": true,
+  "pip": "25.0.1",
+  "node": "v24.18.0",
+  "sqlite": "3.49.1",
+  "pip_check": {
+    "code": 1,
+    "messages": [
+      "roboflow 1.4.2 requires opencv-python-headless, which is not installed.",
+      "roboflow 1.4.2 has requirement numpy<2.4,>=1.18.5, but you have numpy 2.5.3."
+    ]
+  },
+  "distributions_in_venv": 81,
+  "direct": {
+    "opencv-python": {
+      "pinned": "==5.0.0.93",
+      "version": "5.0.0.93",
+      "matches": true,
+      "import_ok": true,
+      "from_venv": true
+    },
+    "numpy": {
+      "pinned": "==2.5.3",
+      "version": "2.5.3",
+      "matches": true,
+      "import_ok": true,
+      "from_venv": true
+    },
+    "Pillow": {
+      "pinned": "==12.3.0",
+      "version": "12.3.0",
+      "matches": true,
+      "import_ok": true,
+      "from_venv": true
+    },
+    "torch": {
+      "pinned": "==2.14.0",
+      "version": "2.14.0",
+      "matches": true,
+      "import_ok": true,
+      "from_venv": true
+    },
+    "torchvision": {
+      "pinned": "==0.29.0",
+      "version": "0.29.0",
+      "matches": true,
+      "import_ok": true,
+      "from_venv": true
+    },
+    "ultralytics": {
+      "pinned": "==8.4.152",
+      "version": "8.4.152",
+      "matches": true,
+      "import_ok": true,
+      "from_venv": true
+    },
+    "onnxruntime": {
+      "pinned": "==1.30.0",
+      "version": "1.30.0",
+      "matches": true,
+      "import_ok": true,
+      "from_venv": true
+    },
+    "shapely": {
+      "pinned": "==2.1.2",
+      "version": "2.1.2",
+      "matches": true,
+      "import_ok": true,
+      "from_venv": true
+    },
+    "scipy": {
+      "pinned": "==1.18.1",
+      "version": "1.18.1",
+      "matches": true,
+      "import_ok": true,
+      "from_venv": true
+    },
+    "roboflow": {
+      "pinned": "==1.4.2",
+      "version": "1.4.2",
+      "matches": true,
+      "import_ok": true,
+      "from_venv": true
+    },
+    "PyYAML": {
+      "pinned": "==6.0.3",
+      "version": "6.0.3",
+      "matches": true,
+      "import_ok": true,
+      "from_venv": true
+    },
+    "psutil": {
+      "pinned": "==7.2.2",
+      "version": "7.2.2",
+      "matches": true,
+      "import_ok": true,
+      "from_venv": true
+    },
+    "python-docx": {
+      "pinned": "==1.2.0",
+      "version": "1.2.0",
+      "matches": true,
+      "import_ok": true,
+      "from_venv": true
+    }
+  },
+  "additional": {
+    "lap": {
+      "pinned": null,
+      "version": "0.5.13",
+      "import_ok": true,
+      "from_venv": true
+    },
+    "pytest": {
+      "pinned": null,
+      "version": "9.1.1",
+      "import_ok": true,
+      "from_venv": true
+    },
+    "packaging": {
+      "pinned": null,
+      "version": "26.3",
+      "import_ok": true,
+      "from_venv": true
+    }
+  },
+  "relevant_dependencies": {
+    "roboflow": [
+      "numpy<2.4,>=1.18.5",
+      "opencv-python-headless>=4.10.0"
+    ],
+    "ultralytics": [
+      "numpy>=1.23.0; platform_system != \"Darwin\"",
+      "opencv-python!=4.13.0.90,>=4.7.0",
+      "lap>=0.5.12; extra == \"solutions\""
+    ],
+    "opencv-python": [
+      "numpy>=2; python_version >= \"3.9\""
+    ]
+  },
+  "requires_lap_default": [],
+  "opencv_variants": [
+    "opencv-python"
+  ],
+  "colab_only": "scripts/train_colab.py",
+  "direct_imports_by_area": {
+    "main.py": [
+      "cv2",
+      "numpy",
+      "ultralytics"
+    ],
+    "src/": [
+      "cv2",
+      "numpy",
+      "psutil",
+      "scipy",
+      "shapely",
+      "torch",
+      "ultralytics",
+      "yaml"
+    ],
+    "scripts/": [
+      "cv2",
+      "numpy",
+      "roboflow",
+      "ultralytics",
+      "yaml"
+    ],
+    "tests/": [
+      "cv2",
+      "deploy",
+      "numpy",
+      "pytest",
+      "scripts",
+      "torch",
+      "ultralytics",
+      "yaml"
+    ]
+  },
+  "roboflow_import_sites": [
+    "scripts/dataset/download_dataset.py"
+  ],
+  "lap_test": true,
+  "torchvision_cpu_nms": true,
+  "opencv_ui_backend": "WIN32",
+  "opencv_decode": {
+    "file": "data/videos/gemini_generated_video_144e1ad8.mp4",
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "jpeg": true
+  },
+  "model_sha256_matches_m18": {
+    "models/best.onnx": true,
+    "models/best.pt": true
+  },
+  "onnx_cpu": {
+    "providers": [
+      "CPUExecutionProvider"
+    ],
+    "input": [
+      1,
+      3,
+      640,
+      640
+    ],
+    "output": [
+      [
+        1,
+        300,
+        6
+      ]
+    ],
+    "finite": true
+  },
+  "git_commit": "fc75a48ef61fc9c28a09d496ccb5ef2ce58661e7",
+  "launchers": {
+    "outside_sandbox": {
+      "python": "3.12.10",
+      "py": "3.14.3",
+      "py -3.12": "3.12.10",
+      "global_python_find_spec": {
+        "ultralytics": false,
+        "cv2": true,
+        "onnxruntime": true,
+        "lap": false
+      },
+      ".venv/Scripts/python.exe --version": 0,
+      ".venv/Scripts/python.exe main.py --help": 0,
+      ".venv/Scripts/python.exe scripts/check_env.py": 0
+    },
+    "sandbox": {
+      "base_interpreter_test_path": "Access denied",
+      "venv_exit_code": 103
+    }
+  },
+  "pip_simulation": {
+    "options": "--dry-run --no-index --no-cache-dir --disable-pip-version-check --quiet",
+    "base": "installed .venv packages",
+    "requirements_txt": {
+      "exit_code": 1,
+      "error": "ResolutionImpossible"
+    },
+    "candidate_in_memory": {
+      "exclude": [
+        "roboflow==1.4.2"
+      ],
+      "add": [
+        "lap==0.5.13",
+        "pytest==9.1.1"
+      ],
+      "exit_code": 0
+    },
+    "installed_or_removed_packages": 0
+  },
+  "pytest": {
+    "command": ".\\.venv\\Scripts\\python.exe -B -m pytest -q -p no:cacheprovider --tb=short tests/test_tracker.py tests/test_main_cli.py::TestMainCLI::test_main_help tests/test_main_cli.py::TestMainCLI::test_main_monitor_image_headless tests/test_main_cli.py::TestMainCLI::test_main_monitor_video_max_frames tests/test_configuration.py tests/test_tracking_identity.py tests/test_stream_lifecycle.py::test_player_reports_actual_session_status_and_ignores_late_errors",
+    "exit_code": 0,
+    "summary": "81 passed in 18.18s"
+  }
+}

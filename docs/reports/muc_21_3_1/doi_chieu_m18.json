@@ -1,0 +1,19 @@
+{
+  "archive": "DATN20224083_v2.0_M18.zip",
+  "zip_sha256": "78bcf414c7cfb3e198a42c7ada51f1d5793949b3bec5fd686a8369b52fe8c207",
+  "crc_and_file_hashes_verified": 106,
+  "videos": 13,
+  "differences_from_stage17": [
+    "src/tracking/verifier.py",
+    "src/roi/roi_manager.py",
+    "main.py",
+    "src/dashboard/web_app.py",
+    "src/evaluation/evaluate_videos.py",
+    "src/evaluation/benchmark.py",
+    "src/camera/stream_reader.py",
+    "src/database/db.py",
+    "src/evidence/recorder.py",
+    "src/evidence/saver.py",
+    "src/utils/visualizer.py"
+  ]
+}

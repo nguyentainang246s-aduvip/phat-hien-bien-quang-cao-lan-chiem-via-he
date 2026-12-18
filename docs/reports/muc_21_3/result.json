@@ -1,0 +1,177 @@
+{
+  "python": "3.12.10",
+  "environment": ".venv-demo",
+  "monitor": {
+    "video": "data/videos/gemini_generated_video_144e1ad8.mp4",
+    "summary": {
+      "Tổng số khung hình đã xử lý": "240",
+      "Nhịp phát": "Đồng bộ",
+      "FPS nguồn gần nhất": "24 FPS",
+      "Thời gian đo toàn phiên": "10.598341 s",
+      "Tốc độ xử lý trung bình": "22.645 FPS",
+      "Số lượt suy luận AI": "20",
+      "Tần suất suy luận AI": "1.887 Hz",
+      "Tổng số sự kiện vi phạm được ghi nhận": "4",
+      "Lượt bỏ qua do trùng hồ sơ": "0",
+      "Lượt lưu thất bại sau khi thử lại": "0",
+      "Sự kiện chưa lưu được": "0"
+    },
+    "jpeg_checked": 12,
+    "sha256": {
+      "1": {
+        "full": "3fe237ce6ef4c16b634f73652d8e36388ac9576ea0c979b0b3e5f8004646e710",
+        "raw": "1283088fde8e417a2dea27e07e4c0ef8bd42e0d0bc5ba0c978cbd609d42dd1b8",
+        "crop": "a0f422228eca8a5605326611d8057243d56508117b4ae5ff9d33ba68d5e6e9d3"
+      },
+      "2": {
+        "full": "ae3f98c9abdf8a6a0f682ff862f6b7174a57aff45e9d1c9bf02cc7aa2c948eb0",
+        "raw": "1283088fde8e417a2dea27e07e4c0ef8bd42e0d0bc5ba0c978cbd609d42dd1b8",
+        "crop": "51b0371dcc5ef2a4e2c408ce66a28c29811142fecdf5a9151e2be7dc0c37b9bf"
+      },
+      "3": {
+        "full": "217beedc5f5cd3b8b4f9fdf0b9c09511784ee0de9439a2a45ba0ea951f7c6de9",
+        "raw": "1283088fde8e417a2dea27e07e4c0ef8bd42e0d0bc5ba0c978cbd609d42dd1b8",
+        "crop": "38715057116b46a5695d084a34cad6049004e1361d19a0fd9c9f8c5aaf26cb96"
+      },
+      "4": {
+        "full": "96930043f054504c4f8094eeb4d3574d7e710ddd2afd66d04cf9233cf0a4d7e8",
+        "raw": "1283088fde8e417a2dea27e07e4c0ef8bd42e0d0bc5ba0c978cbd609d42dd1b8",
+        "crop": "72198faebb1e3a3f31670b77091ca6fa2566f4eb881875b49588314983893e0a"
+      }
+    }
+  },
+  "benchmark": {
+    "video": "data/videos/video test.mp4",
+    "frames": 100,
+    "calls": 100,
+    "seconds": 3.520986,
+    "processing_fps": 28.4,
+    "inference_hz": 28.4,
+    "report_sha256": "7e231c70caf0dc9a5992432c7e5e916b19771e391aa67173d4074952dedfcfba"
+  },
+  "dashboard": {
+    "logins": [
+      "admin",
+      "officer",
+      "supervisor"
+    ],
+    "checks": {
+      "guest_decide": 401,
+      "admin_decide": 403,
+      "officer_audit": 403,
+      "officer_reopen": 403,
+      "stale_status": 409,
+      "supervisor_reopen": 200
+    },
+    "edge": "159.0.4402.55",
+    "guest_preview": {
+      "hud": "Nguồn 24.0 FPS · Xử lý 22.2 FPS · AI 1.9 Hz",
+      "status": "stopped",
+      "frames": 221,
+      "ai_calls": 19,
+      "alerts": 4,
+      "saved": 0,
+      "crop": true,
+      "source_fps": 24
+    },
+    "mp4": {
+      "width": 1280,
+      "height": 720,
+      "error": null,
+      "seconds": 0.413561,
+      "pause_resume": true
+    },
+    "roi_via_dashboard": true,
+    "verified_images": 12,
+    "compare": true,
+    "javascript_errors": 0
+  },
+  "roi": {
+    "logins": [
+      "admin",
+      "officer"
+    ],
+    "checks": {
+      "officer_save_roi": 403,
+      "stale_save": 409,
+      "self_crossing": 400
+    },
+    "edge": "159.0.4402.55",
+    "polygons": [
+      [
+        [
+          664,
+          65
+        ],
+        [
+          800,
+          711
+        ],
+        [
+          1029,
+          704
+        ],
+        [
+          1254,
+          710
+        ],
+        [
+          718,
+          60
+        ]
+      ]
+    ],
+    "revision": "62b18fe785f4eaffbd7302b06018b1e2ee1c1f671d60c3af3033a16dd795e05e",
+    "resolution": {
+      "width": 1280,
+      "height": 720
+    },
+    "original_points": 4,
+    "save_http": 200,
+    "reloaded": true,
+    "javascript_errors": 0,
+    "auto_open": {
+      "tab": "tab=roi",
+      "listening": false
+    },
+    "source_sha256": "203327b6b1eb82223e71c76fccc6f474db3dad7167ecf170eaa5c00fda229bf9"
+  },
+  "audit": [
+    [
+      "officer",
+      "STATUS_UPDATE",
+      "#1",
+      "pending -> confirmed"
+    ],
+    [
+      "officer",
+      "STATUS_UPDATE",
+      "#2",
+      "pending -> dismissed | Lý do: Nhận diện nhầm vật thể"
+    ],
+    [
+      "officer",
+      "STATUS_UPDATE",
+      "#1",
+      "confirmed -> resolved"
+    ],
+    [
+      "supervisor",
+      "STATUS_UPDATE",
+      "#2",
+      "dismissed -> pending"
+    ],
+    [
+      "admin",
+      "ROI_SAVE",
+      "gemini_generated_video_144e1ad8.mp4",
+      "Lưu 1 vùng (5 đỉnh) -> local_roi\\203327b6b1eb82223e71c76fccc6f474db3dad7167ecf170eaa5c00fda229bf9.json"
+    ]
+  ],
+  "final_status": {
+    "1": "resolved",
+    "2": "pending",
+    "3": "pending",
+    "4": "pending"
+  }
+}

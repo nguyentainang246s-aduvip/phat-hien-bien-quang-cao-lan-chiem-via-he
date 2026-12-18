@@ -1,0 +1,32 @@
+.venv-demo | tests/ + 14–17
+........................................................................ [ 13%]
+........................................................................ [ 27%]
+........................................................................ [ 40%]
+........................................................................ [ 54%]
+........................................................................ [ 67%]
+........................................................................ [ 81%]
+........................................................................ [ 94%]
+............................                                             [100%]
+532 passed in 75.90s (0:01:15)
+
+.venv | 13.9 + 13.10
+...............                                                          [100%]
+15 passed in 7.22s
+
+.venv-demo | Mục 18 trên workspace 21.3.1
+F.........                                                               [100%]
+================================== FAILURES ===================================
+_______________ test_thirteen_distinct_sources_and_restoration ________________
+docs\reports\muc_18\test_release.py:19: in test_thirteen_distinct_sources_and_restoration
+    files = inventory()
+            ^^^^^^^^^^^
+docs\reports\muc_18\snapshot.py:53: in inventory
+    raise ValueError(f"{name} khác dữ liệu tham chiếu")
+E   ValueError: src/tracking/verifier.py khác dữ liệu tham chiếu
+=========================== short test summary info ===========================
+FAILED docs/reports/muc_18/test_release.py::test_thirteen_distinct_sources_and_restoration
+1 failed, 9 passed in 1.15s
+
+.venv-demo | test_thirteen_distinct_sources_and_restoration trên ZIP M18 đã kiểm tra SHA-256
+.                                                                        [100%]
+1 passed in 0.80s

@@ -1,0 +1,3 @@
+# Dùng cùng môi trường demo. Các bài kiểm tra JavaScript còn cần Node.js.
+-r requirements.txt
+pytest==9.1.1

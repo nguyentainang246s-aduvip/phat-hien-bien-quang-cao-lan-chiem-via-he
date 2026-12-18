@@ -1,6 +1,6 @@
 # ==============================================================================
 # ĐỒ ÁN TỐT NGHIỆP: PHÁT HIỆN BIỂN HIỆU/BIỂN QUẢNG CÁO LẤN CHIẾM VỈA HÈ QUA CCTV
-# DANH MỤC THƯ VIỆN & PHỤ THUỘC (DEPENDENCIES)
+# Chạy demo Windows x64, Python 3.12. Bộ cài Pi 4 nằm ở deploy/pi4/.
 # ==============================================================================
 
 # 1. Nền tảng Thị giác máy tính & Xử lý ảnh
@@ -13,13 +13,12 @@ torch==2.14.0
 torchvision==0.29.0
 ultralytics==8.4.152
 onnxruntime==1.30.0
+lap==0.5.13
 
 # 3. Tính toán Hình học không gian & Ghép cặp tối ưu Hungarian (Bipartite Matching)
 shapely==2.1.2
 scipy==1.18.1
 
-# 4. Thu thập dữ liệu, Cấu hình hệ thống & Đo đạc tài nguyên phần cứng
-roboflow==1.4.2
+# 4. Cấu hình và đo tài nguyên
 PyYAML==6.0.3
 psutil==7.2.2
-python-docx==1.2.0

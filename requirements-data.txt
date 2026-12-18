@@ -1,0 +1,4 @@
+# Chỉ cho scripts/dataset/download_dataset.py trong môi trường riêng.
+roboflow==1.4.2
+numpy==2.2.6
+opencv-python-headless==4.12.0.88

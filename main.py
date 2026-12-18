@@ -518,14 +518,8 @@ def run_roi_mode(args):
     else:
         print(">> ĐANG KHỞI ĐỘNG WEB ROI STUDIO (TRỰC QUAN - QUẢN LÝ TẤT CẢ VIDEO)...")
         print(">> Chuyển đổi video và lưu cấu hình trực tiếp trên Web Dashboard mà không cần gõ lệnh terminal.")
-        port = args.port if hasattr(args, "port") else 8501
-        import webbrowser
-        try:
-            webbrowser.open(f"http://127.0.0.1:{port}/?tab=roi")
-        except Exception:
-            pass
         from dashboard.web_app import run_dashboard
-        run_dashboard(port=port, initial_tab="roi", cfg=settings_for_cli(args))
+        run_dashboard(port=getattr(args, "port", 8501), initial_tab="roi", cfg=settings_for_cli(args))
 
 
 def run_benchmark_mode(args):

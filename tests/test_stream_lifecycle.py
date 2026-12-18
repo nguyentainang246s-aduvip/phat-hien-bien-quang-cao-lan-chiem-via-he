@@ -43,11 +43,33 @@ def stream(monkeypatch):
     handler = Mock()
     cfg = web.with_overrides(utils.load_settings(), skip_frames=0)
 
-    def run(save=False):
+    def run(save=False, overlay=False):
         web.DashboardHandler.stream_ai_video(handler, VIDEO, 42, session_id="a", cfg=cfg,
-                                             overlay=False, save_evidence=save)
+                                             overlay=overlay, save_evidence=save)
 
     return SimpleNamespace(run=run, cap=cap, handler=handler, tracker=tracker)
+
+
+def test_web_overlay_draws_each_id_once_and_leaves_fps_to_player(stream, monkeypatch):
+    verifier = Mock(alert_count=1)
+    verifier.process_frame.return_value = [
+        dict(track_id=i, box=(10, 30 * i, 70, 30 * i + 20), temporal_status=status,
+             spatial_res={"overlap_pct": 85})
+        for i, status in enumerate(("CONFIRMED", "SUSPECTED", "MOVING", "NORMAL"), 1)
+    ]
+    monkeypatch.setattr(utils, "build_verifier_from_settings", Mock(return_value=verifier))
+    put_text = Mock(wraps=cv2.putText)
+    monkeypatch.setattr(cv2, "putText", put_text)
+    stream.run(overlay=True)
+    stream.handler.wfile.write.assert_called_once()
+    texts = [call.args[1] for call in put_text.call_args_list]
+    assert [text for text in texts if text.startswith("ID")] == [
+        "ID:1 | CANH BAO 85%", "ID:2 | NGHI VAN 85%",
+        "ID:3 | [BO QUA] DI CHUYEN", "ID:4 | BINH THUONG 85%",
+    ]
+    assert not any("FPS" in text for text in texts)
+    info = poll()
+    assert info["source_fps"] == 8 and info["processing_fps"] > 0 and info["inference_hz"] > 0
 
 
 @pytest.mark.parametrize("fault", ["open", "metadata", "checker", "verifier", "tracker", "saver",

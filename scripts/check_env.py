@@ -1,62 +1,112 @@
-"""
-Script kiểm tra môi trường chạy cho Đồ án Tốt nghiệp
-Hệ thống: Phát hiện biển quảng cáo/biển hiệu lấn chiếm vỉa hè qua CCTV cố định
-Module: System Environment Verification
-"""
+"""Kiểm tra môi trường Python Windows của DATN20224083, không tự cài gói."""
+import argparse
+from importlib import import_module, metadata
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
 import sys
 
-# Cấu hình UTF-8 cho console trên Windows
-if hasattr(sys.stdout, 'reconfigure'):
-    sys.stdout.reconfigure(encoding='utf-8')
 
-def verify_environment():
-    print("=" * 60)
-    print("  KIỂM TRA MÔI TRƯỜNG THỰC THI (TASK 01)")
-    print("=" * 60)
-    
-    # 1. Kiểm tra Python Interpreter
-    python_path = sys.executable
-    python_ver = sys.version.split()[0]
-    print(f"[+] Trình thông dịch Python: {python_path}")
-    print(f"[+] Phiên bản Python       : {python_ver}")
-    
-    # Đảm bảo đang chạy trong môi trường ảo (.venv)
-    is_venv = hasattr(sys, 'real_prefix') or (hasattr(sys, 'base_prefix') and sys.base_prefix != sys.prefix)
-    if is_venv:
-        print("[OK] Môi trường ảo (venv)   : ĐÃ KÍCH HOẠT CHÍNH XÁC")
-    else:
-        print("[CẢNH BÁO] Chưa kích hoạt venv! Đang dùng Python toàn cục.")
+ROOT = Path(__file__).resolve().parents[1]
+PROFILES = {"demo": "requirements.txt", "test": "requirements-test.txt",
+            "data": "requirements-data.txt"}
+OPENCV = ("opencv-python", "opencv-python-headless", "opencv-contrib-python",
+          "opencv-contrib-python-headless")
+MODULES = {"pillow": "PIL", "pyyaml": "yaml", **dict.fromkeys(OPENCV, "cv2")}
 
-    all_passed = True
 
-    # 2. Kiểm tra OpenCV
+def read_pins(path, parents=()):
+    """Đọc hai dạng dòng dùng trong bộ cài, kể cả khi pip chưa hoạt động."""
+    path = path.resolve()
+    if path in parents:
+        raise ValueError(f"Tham chiếu vòng tại {path.name}")
+    pins = {}
+    for index, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
+        line = line.partition("#")[0].strip()
+        if not line:
+            continue
+        if line.startswith("-r "):
+            entries = read_pins(path.parent / line[3:].strip(), parents + (path,))
+        elif match := re.fullmatch(r"([\w.-]+)==([\w.+-]+)", line):
+            entries = {re.sub(r"[-_.]+", "-", match[1]).lower(): match[2]}
+        else:
+            raise ValueError(f"{path.name} dòng {index} cần tên==phiên_bản hoặc -r tệp")
+        for name, version in entries.items():
+            if name in pins and pins[name] != version:
+                raise ValueError(f"Hai phiên bản khác nhau của {name} trong {path.name}")
+            pins[name] = version
+    return pins
+
+
+def installed(name):
     try:
-        import cv2
-        print(f"[OK] OpenCV Version        : {cv2.__version__}")
-    except ImportError as e:
-        print(f"[FAIL] Lỗi OpenCV          : {e}")
-        all_passed = False
+        return metadata.version(name)
+    except metadata.PackageNotFoundError:
+        return None
 
-    # 3. Kiểm tra NumPy
+
+def check_packages(pins):
+    errors = []
+    variants = [name for name in OPENCV if installed(name)]
+    if len(variants) > 1:
+        errors.append("Nhiều gói cùng cung cấp cv2: " + ", ".join(variants))
+    for name, expected in pins.items():
+        actual = installed(name)
+        if actual != expected:
+            errors.append(f"{name} cần {expected}, hiện có {actual or 'chưa cài'}")
+            continue
+        try:
+            module = import_module(MODULES.get(name, name))
+            if name == "onnxruntime" and "CPUExecutionProvider" not in module.get_available_providers():
+                errors.append("ONNX Runtime thiếu CPUExecutionProvider")
+            elif name == "roboflow" and not hasattr(module, "Roboflow"):
+                errors.append("Thiếu lớp Roboflow dùng để tải dữ liệu")
+        except Exception as exc:
+            errors.append(f"Không nạp được {name} ({type(exc).__name__}): {exc}")
+    return errors
+
+
+def verify_environment(profile="demo"):
+    print(f"Python {sys.version.split()[0]} | {sys.executable} | {profile}")
+    errors = []
+    if sys.prefix == sys.base_prefix and not hasattr(sys, "real_prefix"):
+        errors.append("Cần gọi Python trong môi trường ảo của bộ cài đã chọn.")
+    if sys.maxsize <= 2**32:
+        errors.append("Cần Python 64 bit.")
+    if sys.version_info[:2] != (3, 12):
+        print("[LƯU Ý] Bộ cài Windows đã được kiểm tra với Python 3.12.")
     try:
-        import numpy as np
-        print(f"[OK] NumPy Version         : {np.__version__}")
-    except ImportError as e:
-        print(f"[FAIL] Lỗi NumPy           : {e}")
-        all_passed = False
+        pins = read_pins(ROOT / PROFILES[profile])
+        if not pins:
+            raise ValueError("Danh sách phụ thuộc trống")
+        errors.extend(check_packages(pins))
+        print(f"Đã đối chiếu {len(pins)} gói trong {PROFILES[profile]}.")
+    except (OSError, ValueError) as exc:
+        errors.append(str(exc))
+    if profile == "test" and not shutil.which("node"):
+        errors.append("Cần Node.js trên PATH để chạy đủ kiểm thử JavaScript.")
+    try:
+        result = subprocess.run([sys.executable, "-B", "-m", "pip", "check"],
+                                capture_output=True, text=True, errors="replace", timeout=60)
+        if result.returncode:
+            errors.append("pip check thất bại\n" + (result.stdout + result.stderr).strip())
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        errors.append(f"Không chạy được pip check: {exc}")
+    for error in errors:
+        print(f"[LỖI] {error}")
+    if errors:
+        print(f"Kiểm tra lại môi trường dành cho {PROFILES[profile]}. Xem README mục 2.")
+        return False
+    print("[OK] Đủ gói, nạp được các thư viện và pip check đạt.")
+    return True
 
-    print("=" * 60)
-    if all_passed and is_venv:
-        print(">> KẾT QUẢ: TẤT CẢ TIÊU CHÍ ĐỀU ĐẠT CHUẨN!")
-        print(">> HỆ THỐNG SẴN SÀNG CHO TASK 02.")
-    elif all_passed and not is_venv:
-        print(">> LƯU Ý: Thư viện đã cài nhưng cần kích hoạt .venv trước khi chạy.")
-    else:
-        print(">> KẾT QUẢ: MÔI TRƯỜNG CHƯA ĐẠT. VUI LÒNG KIỂM TRA CÁC MỤC [FAIL].")
-    print("=" * 60)
-    
-    return all_passed and is_venv
 
 if __name__ == "__main__":
-    success = verify_environment()
-    sys.exit(0 if success else 1)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    os.environ.update(YOLO_AUTOINSTALL="false", YOLO_OFFLINE="true", PIP_DISABLE_PIP_VERSION_CHECK="1")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--profile", choices=PROFILES, default="demo")
+    sys.exit(0 if verify_environment(parser.parse_args().profile) else 1)

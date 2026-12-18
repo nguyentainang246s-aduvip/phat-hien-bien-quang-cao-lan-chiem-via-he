@@ -169,6 +169,8 @@ def test_metadata_uses_real_objects(monkeypatch, tmp_path):
 def test_dashboard_uses_config_for_player_and_paths(tmp_path, monkeypatch):
     from dashboard import web_app as web
 
+    open_tab = Mock()
+    monkeypatch.setattr("webbrowser.open", open_tab)
     cfg = with_overrides(load_settings(), conf=0.36, imgsz=512, skip_frames=5,
                          db=str(tmp_path / "demo.sqlite"), evidence_dir=str(tmp_path / "ảnh"))
     server, database = Mock(), Mock()
@@ -177,6 +179,7 @@ def test_dashboard_uses_config_for_player_and_paths(tmp_path, monkeypatch):
     for key in ("db", "DB_PATH", "_dashboard_cfg"):
         monkeypatch.setattr(web, key, None)
     web.run_dashboard(cfg=cfg)
+    open_tab.assert_not_called()
     database.assert_called_once_with(str(tmp_path / "demo.sqlite"))
     html = web.player_html(web.dashboard_settings())
     for number in ("0.36", "512", "5"):
@@ -190,6 +193,48 @@ def test_dashboard_uses_config_for_player_and_paths(tmp_path, monkeypatch):
         web.player_settings(cfg, {"conf": ["nan"]})
     root = tmp_path / "ảnh"
     assert web.evidence_url(root / "raw" / "a b.jpg", root) == "/configured-evidence/raw/a%20b.jpg"
+
+
+def test_roi_opens_tab_on_listening_port(monkeypatch, tmp_path):
+    import socket
+    from threading import Event
+    from urllib.parse import urlsplit
+    from dashboard import web_app as web
+
+    for key in ("db", "DB_PATH", "_dashboard_cfg"):
+        monkeypatch.setattr(web, key, None)
+    opened = Event()
+    attempts = []
+
+    def probe(url):
+        target = urlsplit(url)
+        with socket.socket() as sock:
+            sock.settimeout(1)
+            attempts.append((url, sock.connect_ex((target.hostname, target.port))))
+        opened.set()
+        return True
+
+    def serve(server):
+        assert opened.wait(3)
+        assert attempts == [(f"http://127.0.0.1:{server.server_port}/?tab=roi", 0)]
+
+    monkeypatch.setattr("webbrowser.open", probe)
+    monkeypatch.setattr(web.ThreadingHTTPServer, "serve_forever", serve)
+    main.main(["--mode", "roi", "--port", "0", "--db", str(tmp_path / "roi.db")])
+
+
+def test_roi_port_in_use_does_not_open_unrelated_site(monkeypatch):
+    from dashboard import web_app as web
+
+    for key in ("db", "DB_PATH", "_dashboard_cfg"):
+        monkeypatch.setattr(web, key, None)
+    open_tab = Mock()
+    monkeypatch.setattr("webbrowser.open", open_tab)
+    monkeypatch.setattr(web, "ViolationDatabase", Mock())
+    monkeypatch.setattr(web, "ThreadingHTTPServer", Mock(side_effect=OSError("port in use")))
+    with pytest.raises(OSError, match="port in use"):
+        main.main(["--mode", "roi"])
+    open_tab.assert_not_called()
 
 
 @pytest.mark.parametrize("available", [3, 2])
