@@ -1,0 +1,121 @@
+{
+  "source": "simulated_frames_and_detections",
+  "segments": [
+    [
+      1280,
+      720
+    ],
+    [
+      1920,
+      1080
+    ],
+    [
+      2560,
+      1440
+    ],
+    [
+      1280,
+      720
+    ]
+  ],
+  "hz": 8,
+  "frames_per_segment": 32,
+  "events": [
+    {
+      "track_id": 1,
+      "width": 1280,
+      "height": 720,
+      "saved": 1,
+      "duplicates": 0,
+      "failed": 0
+    },
+    {
+      "track_id": 2,
+      "width": 1280,
+      "height": 720,
+      "saved": 2,
+      "duplicates": 0,
+      "failed": 0
+    },
+    {
+      "track_id": 3,
+      "width": 1920,
+      "height": 1080,
+      "saved": 2,
+      "duplicates": 1,
+      "failed": 0
+    },
+    {
+      "track_id": 4,
+      "width": 1920,
+      "height": 1080,
+      "saved": 2,
+      "duplicates": 2,
+      "failed": 0
+    },
+    {
+      "track_id": 5,
+      "width": 2560,
+      "height": 1440,
+      "saved": 2,
+      "duplicates": 3,
+      "failed": 0
+    },
+    {
+      "track_id": 6,
+      "width": 2560,
+      "height": 1440,
+      "saved": 2,
+      "duplicates": 4,
+      "failed": 0
+    },
+    {
+      "track_id": 7,
+      "width": 1280,
+      "height": 720,
+      "saved": 2,
+      "duplicates": 5,
+      "failed": 0
+    },
+    {
+      "track_id": 8,
+      "width": 1280,
+      "height": 720,
+      "saved": 2,
+      "duplicates": 6,
+      "failed": 0
+    }
+  ],
+  "frames": 128,
+  "resets": 3,
+  "records": 2,
+  "jpeg": 6,
+  "original_boxes": [
+    [
+      400,
+      200,
+      470,
+      320
+    ],
+    [
+      480,
+      200,
+      550,
+      320
+    ]
+  ],
+  "original_dimensions": [
+    [
+      1280,
+      720
+    ],
+    [
+      1280,
+      720
+    ]
+  ],
+  "valid_sha256": [
+    true,
+    true
+  ]
+}

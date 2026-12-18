@@ -22,6 +22,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from camera import StreamReader
 from camera.video_file import VideoReadError
+from evaluation.observations import OBSERVATION_PROTOCOL, is_observation
 from roi.source import ROIError, resolve_roi
 from video_catalog import identify_video
 from utils.fps_tracker import session_rates
@@ -45,14 +46,18 @@ class SystemBenchmark:
       3. Đếm số lần hộp thỏa điều kiện không gian và số sự kiện mới trong cùng một lượt.
     """
 
+    DEFAULT_FRAMES = 100
+
     def __init__(
         self,
         source: str = None,
         config_path: str = None,
         model_path: str = None,
-        num_frames: int = 100,
+        num_frames: int = DEFAULT_FRAMES,
         cfg: dict = None,
     ):
+        if type(num_frames) is not int or num_frames <= 0:
+            raise ConfigError("Số khung benchmark phải là số nguyên dương.")
         if source is None:
             video_dir = "data/videos"
             files = sorted(f for f in os.listdir(video_dir)
@@ -204,6 +209,7 @@ class SystemBenchmark:
 
         # Chỉ số so sánh Ablation (Single-frame raw vs Temporal confirmed)
         raw_violation_alerts_count = 0
+        coasted_spatial_hits = 0
         temporal_confirmed_alerts_count = 0
 
         # Khởi động (Warmup) 3 frames trước khi tính giờ
@@ -248,7 +254,10 @@ class SystemBenchmark:
                 sp = checker.check_multi(obj["box"], roi_mgr.polygons)
                 spatial_results.append(sp)
                 if sp["is_violation"]:
-                    raw_violation_alerts_count += 1
+                    if is_observation(obj):
+                        raw_violation_alerts_count += 1
+                    else:
+                        coasted_spatial_hits += 1
             t3 = time.perf_counter()
 
             # 4. Bộ lọc xác minh thời gian (Temporal Verifier)
@@ -257,7 +266,7 @@ class SystemBenchmark:
                 tracked_objs, checker, roi_mgr.polygons, current_timestamp=simulated_ts, precomputed_spatial=spatial_results
             )
             for item in verified_objs:
-                if item.get("is_new_alert"):
+                if is_observation(item) and item.get("is_new_alert"):
                     temporal_confirmed_alerts_count += 1
             t4 = time.perf_counter()
 
@@ -275,9 +284,9 @@ class SystemBenchmark:
 
             processed_frames += 1
 
+        if not processed_frames:
+            raise VideoReadError("Không có khung hình nào để đo sau bước khởi động. Không xuất báo cáo.")
         rates = session_rates(processed_frames, len(latencies_yolo_track), time.perf_counter() - started_at)
-        if not processed_frames and reader.is_live_stream:
-            raise RuntimeError("Không có khung camera hợp lệ để đo hiệu năng.")
 
         # Tính toán thống kê
         total_lat_avg = statistics.mean(latencies_total) if latencies_total else 0.0
@@ -319,6 +328,8 @@ class SystemBenchmark:
                 "is_realtime_ready": bool(not reader.fps_estimated and 0 < reader.fps <= fps_avg)
             },
             "ablation_study": {
+                "observation_protocol": OBSERVATION_PROTOCOL,
+                "coasted_spatial_hits": coasted_spatial_hits,
                 "raw_single_frame_alerts": raw_violation_alerts_count,
                 "temporal_verified_alerts": temporal_confirmed_alerts_count,
                 "false_alarm_reduction_pct": round(
@@ -365,7 +376,8 @@ class SystemBenchmark:
         print(f"   => TỔNG ĐỘ TRỄ KHUNG HÌNH (Latency)  : {lat['total_end_to_end_avg']:6.2f} ms (±{lat['total_std_dev']} ms)")
         print("-" * 78)
         print("5. Từ lượt thỏa điều kiện không gian đến sự kiện mới")
-        print(f"   • Lượt hộp theo khung: {abl['raw_single_frame_alerts']}")
+        print(f"   • Lượt quan sát thỏa điều kiện: {abl['raw_single_frame_alerts']}")
+        print(f"   • Hộp tạm thỏa điều kiện đã loại: {abl['coasted_spatial_hits']}")
         print(f"   • Sự kiện mới sau ngưỡng {gate}: {abl['temporal_verified_alerts']}")
         print(f"   • Chênh lệch hai số đếm: {self._count_difference(abl)}. Không đo FP hoặc số hồ sơ SQLite.")
         print("=" * 78)
@@ -382,13 +394,16 @@ class SystemBenchmark:
         Tự động xuất báo cáo thực nghiệm định dạng Markdown chuẩn học thuật
         để nạp trực tiếp vào Chương 7 Báo cáo Đồ án tốt nghiệp.
         """
-        os.makedirs(os.path.dirname(output_file) or ".", exist_ok=True)
+        # Benchmark chạy AI trên từng khung. Kiểm tra trước khi tạo thư mục hoặc mở báo cáo cũ.
+        src = results.get("source_info", {})
+        fps = results.get("throughput_fps", {})
+        counts = (src.get("frames_evaluated"), fps.get("frames_processed"), fps.get("inference_count"))
+        if any(type(n) is not int or n <= 0 for n in counts) or len(set(counts)) != 1:
+            raise VideoReadError("Thiếu mẫu hoặc số khung và số lượt suy luận không khớp. Không xuất báo cáo.")
 
         hw = results["hardware"]
-        src = results["source_info"]
         run = results["configuration"]
         lat = results["latency_breakdown_ms"]
-        fps = results["throughput_fps"]
         abl = results["ablation_study"]
         v_cfg = results.get("verifier_config", {})
         c_frames = v_cfg.get("confirm_frames", 20)
@@ -447,13 +462,15 @@ Vòng đo không khóa nhịp phát và loại các khung khởi động. Chưa 
 
 ## 7.3. Từ lượt thỏa điều kiện không gian đến sự kiện mới
 
+Quy tắc `{abl['observation_protocol']}` đếm riêng hộp tạm khi mất dấu.
 Trong cùng lượt chạy, một đối tượng có thể thỏa điều kiện không gian trên nhiều khung.
 Bộ xác minh dùng ngưỡng {gate}, tỷ lệ hiện diện tối thiểu {run['min_observation_ratio']:.0%},
 giới hạn khoảng cách quan sát {run['max_observation_gap_seconds']:g} s và thời gian chờ {cool_secs:g} s.
 
 | Đại lượng | Số đếm |
 | :--- | ---: |
-| Lượt hộp thỏa điều kiện không gian theo khung | {abl['raw_single_frame_alerts']} |
+| Lượt quan sát thỏa điều kiện không gian | {abl['raw_single_frame_alerts']} |
+| Hộp tạm thỏa điều kiện không gian đã loại khỏi phép tính | {abl['coasted_spatial_hits']} |
 | Sự kiện mới do bộ xác minh phát ra | {abl['temporal_verified_alerts']} |
 
 Chênh lệch số đếm so với lượt thỏa điều kiện không gian là {reduction}.
@@ -461,6 +478,7 @@ Hai đại lượng có đơn vị đếm khác nhau. Phép đo không ghi hồ 
 Không dùng tỷ lệ này để kết luận mức giảm báo sai hoặc thời gian làm việc của cán bộ.
 Để tính FP theo đối tượng, dùng báo cáo đánh giá trên video có nhãn.
 """
+        os.makedirs(os.path.dirname(output_file) or ".", exist_ok=True)
         with open(output_file, "w", encoding="utf-8") as f:
             f.write(md_content)
 
@@ -474,21 +492,26 @@ def main():
     parser.add_argument("--source", type=str, default=None, help="Nguồn video để benchmark")
     parser.add_argument("--config", type=str, default=None, help="File cấu hình ROI")
     parser.add_argument("--model", default=None, help="Trọng số cụ thể, mặc định chọn theo settings.yaml")
-    parser.add_argument("--frames", type=int, default=100, help="Số khung hình đo đạc (mặc định: 100)")
+    parser.add_argument("--frames", type=int, default=SystemBenchmark.DEFAULT_FRAMES,
+                        help="Số khung hình đo, số nguyên dương (mặc định: %(default)s)")
     parser.add_argument("--report", type=str, default="artifacts/evaluation/benchmark_report.md", help="File xuất báo cáo Markdown")
     args = parser.parse_args()
 
-    bench = SystemBenchmark(
-        source=args.source,
-        config_path=args.config,
-        model_path=args.model,
-        num_frames=args.frames
-    )
+    if args.frames <= 0:
+        parser.error("--frames phải là số nguyên dương.")
     try:
+        bench = SystemBenchmark(
+            source=args.source,
+            config_path=args.config,
+            model_path=args.model,
+            num_frames=args.frames,
+        )
         res = bench.run_benchmark(verbose=True)
+        bench.export_markdown_report(res, output_file=args.report)
+    except ConfigError as exc:
+        parser.error(str(exc))
     except VideoReadError as exc:
         parser.exit(1, f"[LỖI VIDEO] {exc}\n")
-    bench.export_markdown_report(res, output_file=args.report)
 
 
 if __name__ == "__main__":

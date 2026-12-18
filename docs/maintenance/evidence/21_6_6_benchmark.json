@@ -1,0 +1,89 @@
+{
+  "video": "data/videos/video test.mp4",
+  "source_type": "AI_GENERATED",
+  "cli": [
+    {
+      "entry": "main.py",
+      "limit": -1,
+      "exit_code": 2,
+      "existing_report_unchanged": true
+    },
+    {
+      "entry": "main.py",
+      "limit": 0,
+      "exit_code": 2,
+      "existing_report_unchanged": true
+    },
+    {
+      "entry": "main.py",
+      "limit": "unreadable",
+      "exit_code": 1,
+      "existing_report_unchanged": true
+    },
+    {
+      "entry": "main.py",
+      "limit": 1,
+      "exit_code": 0,
+      "frames": 1,
+      "sha256": "f5bcda26e97dbe25d00db39b1a16cb28781c88430b756a6768bf1bc6edf5f22c"
+    },
+    {
+      "entry": "main.py",
+      "limit": null,
+      "exit_code": 0,
+      "frames": 100,
+      "sha256": "eee406d2582fb0aca0111ce56ca84a502a4e193aa9a83d3d5dda977e73fe6194"
+    },
+    {
+      "entry": "src/evaluation/benchmark.py",
+      "limit": -1,
+      "exit_code": 2,
+      "existing_report_unchanged": true
+    },
+    {
+      "entry": "src/evaluation/benchmark.py",
+      "limit": 0,
+      "exit_code": 2,
+      "existing_report_unchanged": true
+    },
+    {
+      "entry": "src/evaluation/benchmark.py",
+      "limit": "unreadable",
+      "exit_code": 1,
+      "existing_report_unchanged": true
+    },
+    {
+      "entry": "src/evaluation/benchmark.py",
+      "limit": 1,
+      "exit_code": 0,
+      "frames": 1,
+      "sha256": "3af1a727869e1a4932927774a52c27fab30c10243c911ffe5d50a12ce8d32e45"
+    },
+    {
+      "entry": "src/evaluation/benchmark.py",
+      "limit": null,
+      "exit_code": 0,
+      "frames": 100,
+      "sha256": "637efbc4df4bf6666fda5dc76ccf28bca8564a5a89213e825c178184c6a2db3f"
+    }
+  ],
+  "video_sha256": "d37cb2f5605cebde85bb7b03213628753ed9305ba2626a5447e584608593e94e",
+  "demo": {
+    "fixed_clock": true,
+    "parallel_processes": 2,
+    "existing_report_unchanged": true,
+    "temporary_directories_left": 0,
+    "reports": [
+      {
+        "name": "benchmark_20261218_220009_087121_1.md",
+        "frames": 100,
+        "sha256": "31de2fca59b3f87ac92607fddef65aaafddf25d33fb993b91177673d2639b8b0"
+      },
+      {
+        "name": "benchmark_20261218_220009_087121_2.md",
+        "frames": 100,
+        "sha256": "2b4ad2401654265f08ea80aa6dc5eb793d7a8144f0715b1e26531fbb2cdaf7e5"
+      }
+    ]
+  }
+}

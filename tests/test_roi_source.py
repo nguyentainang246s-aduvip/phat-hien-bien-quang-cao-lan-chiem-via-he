@@ -1,7 +1,10 @@
 """Mục 20.3. Nhận dạng nguồn, quản lý vùng tự vẽ và từ chối lưu một phần."""
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from io import BytesIO
 import json
+import multiprocessing
+import os
 from pathlib import Path
 import shutil
 from threading import Barrier
@@ -117,7 +120,7 @@ def test_copied_or_tampered_config_cannot_borrow_identity(scene):
     assert not web.get_roi_config(scene.name)["has_existing"]
 
 
-def test_replaced_file_cannot_reuse_previous_roi_or_stale_tab(scene, monkeypatch):
+def test_replaced_file_cannot_reuse_previous_roi_or_stale_tab(scene, roi_db):
     old = payload(scene)
     assert web.save_roi_config(old)["ok"]
     previous = FileROI.open(scene).local
@@ -131,9 +134,8 @@ def test_replaced_file_cannot_reuse_previous_roi_or_stale_tab(scene, monkeypatch
         resolve_roi(scene)
     with pytest.raises(ROIError):
         resolve_roi(scene, previous)
-    monkeypatch.setattr(web, "db", Mock())
     assert post(old)[0] == 409
-    web.db.log_audit.assert_not_called()
+    assert not roi_db.get_audit_logs()
     assert previous.read_bytes() == before
     assert web.save_roi_config(payload(scene))["ok"]
     assert resolve_roi(scene).camera_id != SCENE
@@ -186,8 +188,109 @@ def test_web_checks_actual_decoded_size(scene, res):
     assert not FileROI.open(scene).local.exists()
 
 
-def test_post_permissions_audit_conflict_and_frame_digest(scene, monkeypatch):
-    monkeypatch.setattr(web, "db", Mock())
+@pytest.fixture
+def roi_db(scene, monkeypatch):
+    database = web.ViolationDatabase("data/roi.db")
+    monkeypatch.setattr(web, "db", database)
+    return database
+
+
+def block_roi_log(database):
+    with closing(database.get_connection()) as conn, conn:
+        conn.execute("""CREATE TRIGGER block_log BEFORE INSERT ON audit_logs
+                        WHEN NEW.action='ROI_SAVE'
+                        BEGIN SELECT RAISE(ABORT, 'audit unavailable'); END""")
+
+
+def test_saved_roi_survives_failed_audit_and_reconciles_once(scene, roi_db, monkeypatch):
+    data = payload(scene)
+    block_roi_log(roi_db)
+    status, saved = post(data)
+    target = FileROI.open(scene).local
+    assert resolve_roi(scene).polygons == [GOOD]
+    assert status == 202 and saved["ok"] and saved["audit_pending"]
+    assert saved["revision"] == sha256(target)
+    assert web.get_roi_config(scene.name)["audit_pending"]
+    assert post(data)[0] == 409
+    blocked, reply = post(payload(scene, [OTHER]))
+    assert blocked == 503 and not reply["ok"]
+    assert sha256(target) == saved["revision"]
+    assert not roi_db.get_audit_logs()
+    with closing(roi_db.get_connection()) as conn, conn:
+        conn.execute("DROP TRIGGER block_log")
+    reopened = web.ViolationDatabase(roi_db.db_path)
+    monkeypatch.setattr(web, "db", reopened)
+    for _ in range(2):
+        config = web.get_roi_config(scene.name)
+        assert not config["audit_pending"] and config["revision"] == saved["revision"]
+    assert post(data)[0] == 409
+    log, = reopened.get_audit_logs()
+    assert (log["username"], log["action"], log["target_id"]) == ("tester", "ROI_SAVE", scene.name)
+    assert saved["revision"] in log["details"]
+
+
+def test_read_only_audit_store_prevents_replacement(scene, roi_db, monkeypatch):
+    assert post(payload(scene))[0] == 200
+    target = FileROI.open(scene).local
+    old = target.read_bytes()
+    connect = roi_db.get_connection
+
+    def readonly():
+        conn = connect()
+        conn.execute("PRAGMA query_only=ON")
+        return conn
+
+    monkeypatch.setattr(roi_db, "get_connection", readonly)
+    status, result = post(payload(scene, [OTHER]))
+    assert target.read_bytes() == old
+    assert status == 500 and not result["ok"]
+    assert len(roi_db.get_audit_logs()) == 1
+
+
+def test_interrupted_save_recovered_at_startup_without_editor(scene, roi_db, monkeypatch):
+    def interrupted(*args, **kwargs):
+        raise SystemExit
+
+    with monkeypatch.context() as patch:
+        patch.setattr(roi_db, "log_audit", interrupted)
+        with pytest.raises(SystemExit):
+            post(payload(scene))
+    assert resolve_roi(scene).polygons == [GOOD] and not roi_db.get_audit_logs()
+    monkeypatch.setattr(web, "ThreadingHTTPServer", Mock())
+    monkeypatch.setattr(web, "_dashboard_cfg", None)
+    monkeypatch.setattr(web, "DB_PATH", None)
+    shutil.copyfile(ROOT / "configs/bytetrack_custom.yaml", "configs/bytetrack_custom.yaml")
+    for _ in range(2):
+        web.run_dashboard(db_path=roi_db.db_path, cfg=main.load_settings(str(ROOT / "configs/settings.yaml")))
+    assert [r["action"] for r in roi_db.get_audit_logs()] == ["ROI_SAVE"]
+
+
+def test_interruption_before_replace_never_logs_success_and_allows_retry(scene, roi_db, monkeypatch):
+    data = payload(scene)
+    with monkeypatch.context() as patch:
+        patch.setattr(storage.os, "replace", Mock(side_effect=SystemExit))
+        with pytest.raises(SystemExit):
+            post(data)
+    assert not FileROI.open(scene).local.exists()
+    assert not web.get_roi_config(scene.name)["audit_pending"]
+    assert not roi_db.get_audit_logs()
+    assert post(data)[0] == 200
+    assert [r["action"] for r in roi_db.get_audit_logs()] == ["ROI_SAVE"]
+
+
+def test_recovery_does_not_claim_or_overwrite_another_revision(scene, roi_db):
+    block_roi_log(roi_db)
+    post(payload(scene))
+    src = FileROI.open(scene)
+    newer = write_roi(src.local, [OTHER], 1280, 720, SCENE, source_sha256=src.digest)
+    with closing(roi_db.get_connection()) as conn, conn:
+        conn.execute("DROP TRIGGER block_log")
+    config = web.get_roi_config(scene.name)
+    assert config["revision"] == newer["revision"] and config["polygons"] == [OTHER]
+    assert [r["action"] for r in roi_db.get_audit_logs()] == ["ROI_SAVE_UNVERIFIED"]
+
+
+def test_post_permissions_audit_conflict_and_frame_digest(scene, roi_db):
     data = payload(scene)
     handler = Mock(path="/api/roi/frame?video=renamed.mp4", wfile=BytesIO())
     web.DashboardHandler.do_GET(handler)
@@ -196,24 +299,24 @@ def test_post_permissions_audit_conflict_and_frame_digest(scene, monkeypatch):
     assert handler.wfile.getvalue().startswith(b"\xff\xd8")
     assert post(data, role="officer")[0] == 403
     assert post({**data, "polygons": [GOOD, LINE]})[0] == 400
-    web.db.log_audit.assert_not_called()
+    assert not roi_db.get_audit_logs()
     status, saved = post(data)
     assert status == 200 and saved["total_regions"] == 1
     assert post({**data, "polygons": [OTHER]})[0] == 409
     assert resolve_roi(scene).polygons == [GOOD]
     assert post({**data, "revision": saved["revision"], "polygons": [OTHER]})[0] == 200
     assert resolve_roi(scene).polygons == [OTHER]
-    assert web.db.log_audit.call_count == 2
-    assert all(call.args[3] == "ROI_SAVE" for call in web.db.log_audit.call_args_list)
+    logs = roi_db.get_audit_logs()
+    assert [row["action"] for row in logs] == ["ROI_SAVE", "ROI_SAVE"]
+    assert saved["revision"] in logs[0]["details"]
 
 
 @pytest.mark.parametrize("fault", ["sync", "verify", "replace"])
-def test_storage_failure_preserves_old_bytes_and_cleans_temp(scene, monkeypatch, fault):
+def test_storage_failure_preserves_old_bytes_and_cleans_temp(scene, roi_db, monkeypatch, fault):
     src = FileROI.open(scene)
     write_roi(src.local, [GOOD], 1280, 720, SCENE, source_sha256=src.digest)
     prev = src.local.read_bytes()
     data = payload(scene, [OTHER])
-    monkeypatch.setattr(web, "db", Mock())
     if fault == "verify":
         monkeypatch.setattr(storage, "ROIManager", Mock(return_value=Mock(polygons=[])))
     else:
@@ -221,7 +324,8 @@ def test_storage_failure_preserves_old_bytes_and_cleans_temp(scene, monkeypatch,
         monkeypatch.setattr(storage.os, method, Mock(side_effect=PermissionError("unavailable")))
     status, response = post(data)
     assert status == (400 if fault == "verify" else 500) and not response["ok"]
-    web.db.log_audit.assert_not_called()
+    assert not web.get_roi_config(scene.name)["audit_pending"]
+    assert not roi_db.get_audit_logs()
     assert src.local.read_bytes() == prev
     assert not list(src.local.parent.glob("*.tmp"))
 
@@ -242,6 +346,161 @@ def test_two_writers_cannot_commit_same_revision(tmp_path):
         assert sum(pool.map(attempt, [GOOD, OTHER])) == 1
     assert ROIManager(str(dest)).polygons in ([GOOD], [OTHER])
     assert not list(tmp_path.glob("*.tmp"))
+
+
+def _paused_drawer(path, digest, version, pipe):
+    """Dừng đúng sau kiểm tra phiên bản, trước khi OpenCV công bố tệp thật."""
+    replace = os.replace
+
+    def pause(temp, target):
+        pipe.send("ready")
+        command = pipe.recv()
+        if command == "crash":
+            os._exit(17)
+        if command == "race":
+            pipe.poll(1.5)
+        replace(temp, target)
+
+    storage.os.replace = pause
+    try:
+        saved = roi_drawer.save_roi_config([OTHER], 1280, 720, SCENE, target_path=path,
+                                           source_sha256=digest, expected_revision=version)
+        pipe.send(saved["revision"])
+    finally:
+        storage.os.replace = replace
+        pipe.close()
+
+
+def _paused_dashboard(db_path, data, pipe):
+    """Cho Dashboard khác đọc đúng lúc ý định đã commit, tệp sắp được thay."""
+    web.db = web.ViolationDatabase(db_path)
+    connect = web.db.get_connection
+
+    def trace(statement):
+        if statement == "BEGIN IMMEDIATE":
+            pipe.send("ready")
+            pipe.recv()
+            pipe.poll(1.5)
+
+    def traced_connection():
+        conn = connect()
+        conn.set_trace_callback(trace)
+        return conn
+
+    web.db.get_connection = traced_connection
+    pipe.send(post(data))
+    pipe.close()
+
+
+@pytest.fixture
+def paused_writer(scene):
+    processes = []
+
+    def start(database=None):
+        ctx = multiprocessing.get_context("spawn")
+        parent, child = ctx.Pipe()
+        source = FileROI.open(scene)
+        path, version, _, _ = source.editor()
+        if database is None:
+            proc = ctx.Process(target=_paused_drawer, args=(path, source.digest, version, child))
+        else:
+            proc = ctx.Process(target=_paused_dashboard, args=(database.db_path, payload(scene), child))
+        proc.start()
+        child.close()
+        processes.append((parent, proc))
+        assert parent.poll(45) and parent.recv() == "ready"
+        return parent, proc
+
+    yield start
+    for pipe, proc in processes:
+        pipe.close()
+        proc.join(10)
+        assert proc.exitcode in (0, 17)
+        proc.close()
+
+
+@pytest.mark.parametrize("existing", [False, True])
+def test_web_cannot_publish_over_concurrent_opencv_save(scene, roi_db, paused_writer, existing):
+    if existing:
+        assert web.save_roi_config(payload(scene, [GOOD, OTHER]))["ok"]
+    request = payload(scene)
+    pipe, proc = paused_writer()
+    pipe.send("race")
+    status, result = post(request)
+    assert pipe.poll(10)
+    winner = pipe.recv()
+    proc.join(10)
+    assert proc.exitcode == 0
+    assert status == 409 and result["conflict"]
+    assert not roi_db.get_audit_logs()
+    src = FileROI.open(scene)
+    assert sha256(src.local) == winner and src.load().polygons == [OTHER]
+    assert not list(src.local.parent.glob("*.tmp"))
+    assert post(payload(scene))[0] == 200
+    assert [log["action"] for log in roi_db.get_audit_logs()] == ["ROI_SAVE"]
+
+
+def test_other_dashboard_cannot_cancel_active_save_on_reload(scene, roi_db, paused_writer):
+    pipe, proc = paused_writer(roi_db)
+    pipe.send("race")
+    web.get_roi_config(scene.name)
+    assert pipe.poll(10)
+    status, result = pipe.recv()
+    proc.join(10)
+    assert proc.exitcode == 0
+    assert status == 200 and not result["audit_pending"]
+    assert resolve_roi(scene).polygons == [GOOD]
+    assert [log["action"] for log in roi_db.get_audit_logs()] == ["ROI_SAVE"]
+
+
+def test_busy_roi_does_not_block_another_file_or_record_a_false_save(scene, roi_db, paused_writer):
+    data = payload(scene)
+    pipe, proc = paused_writer()
+    try:
+        other = FileROI.open(scene).local.with_name("vùng khác.json")
+        write_roi(other, [GOOD], 1280, 720, SCENE, expected_revision="")
+        assert ROIManager(str(other)).polygons == [GOOD]
+        status, result = post(data)
+        assert status == 409 and result["conflict"]
+        assert not roi_db.get_audit_logs()
+        assert not FileROI.open(scene).local.exists()
+    finally:
+        pipe.send("release")
+    assert pipe.poll(10)
+    winner = pipe.recv()
+    proc.join(10)
+    assert proc.exitcode == 0 and winner == sha256(FileROI.open(scene).local)
+
+
+def test_crashed_writer_releases_lock_and_next_save_cleans_only_its_temp(scene, paused_writer):
+    data = payload(scene)
+    src = FileROI.open(scene)
+    pipe, proc = paused_writer()
+    other_temp = src.local.parent / "unrelated.tmp"
+    other_temp.write_bytes(b"other")
+    pipe.send("crash")
+    proc.join(10)
+    assert proc.exitcode == 17
+    assert not src.local.exists()
+    assert web.save_roi_config(data)["ok"]
+    assert src.load().polygons == [GOOD]
+    assert list(src.local.parent.glob("*.tmp")) == [other_temp]
+    assert other_temp.read_bytes() == b"other"
+
+
+def test_identical_drawer_save_consumes_revision_even_in_same_second(scene, monkeypatch):
+    monkeypatch.setattr(storage.time, "strftime", lambda *args: "2026-01-01 12:00:00")
+    source = FileROI.open(scene)
+
+    def draw(version):
+        return roi_drawer.save_roi_config([GOOD], 1280, 720, SCENE, target_path=source.local,
+                                          source_sha256=source.digest, expected_revision=version)
+
+    first = draw("")["revision"]
+    second = draw(first)["revision"]
+    assert second != first
+    with pytest.raises(ROIConflict):
+        draw(first)
 
 
 @pytest.mark.parametrize("keys,saved", [("q", False), ("sq", True)])

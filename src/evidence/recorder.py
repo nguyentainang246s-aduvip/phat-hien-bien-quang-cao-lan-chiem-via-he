@@ -24,8 +24,10 @@ class EvidenceRecorder:
         spatial = item["spatial_res"]
         overlap = spatial["overlap_pct"]
         try:
+            height, width = frame.shape[:2]
+            frame_size = (width, height)
             # Bỏ qua mã hóa JPEG nếu đã có hồ sơ. Kiểm tra lại trong giao dịch khi ghi.
-            if not self.force_save and self.db.is_duplicate_violation(self.camera_id, box):
+            if not self.force_save and self.db.is_duplicate_violation(self.camera_id, box, frame_size=frame_size):
                 return self._duplicate(tid)
             for _ in range(2):
                 bundle = self.saver.save_evidence(
@@ -36,7 +38,7 @@ class EvidenceRecorder:
                     break
             if not bundle:
                 raise OSError("Không lưu đủ các lớp ảnh đã bật")
-            rec_id = self._insert(item, bundle)
+            rec_id = self._insert(item, bundle, frame_size)
         except Exception as exc:
             self.failed_count += 1
             print(f"[CẢNH BÁO LƯU TRỮ] Chưa ghi được hồ sơ ID #{tid}: {exc}")
@@ -51,13 +53,14 @@ class EvidenceRecorder:
         print(f"[BẰNG CHỨNG #{self.saved_count}] ID #{tid} -> DB record #{rec_id}")
         return True
 
-    def _insert(self, item, bundle):
+    def _insert(self, item, bundle, frame_size):
         spatial = item["spatial_res"]
         for attempt in range(2):
             try:
                 return self.db.insert_violation(
                     camera_id=self.camera_id, track_id=item["track_id"], timestamp=bundle["timestamp"],
                     confidence=item["conf"], overlap_pct=spatial["overlap_pct"], bbox=item["box"],
+                    frame_size=frame_size,
                     sidewalk_index=spatial.get("sidewalk_index", 1), full_image_path=bundle["full_path"],
                     crop_image_path=bundle["crop_path"], raw_image_path=bundle["raw_path"],
                     evidence_sha256=bundle["sha256"], raw_sha256=bundle["raw_sha256"],

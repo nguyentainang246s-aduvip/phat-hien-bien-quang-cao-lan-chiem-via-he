@@ -84,6 +84,16 @@ class EvidenceIntegrityError(ValueError):
         super().__init__(f"{self.layer}: {self.reason}")
 
 
+def _frame_dimensions(frame_size):
+    """Kích thước toàn khung (rộng, cao). API cũ không truyền thông tin này."""
+    if frame_size is None:
+        return None, None
+    if (not isinstance(frame_size, (tuple, list)) or len(frame_size) != 2
+            or any(type(value) is not int or value <= 0 for value in frame_size)):
+        raise ValueError("Kích thước khung hình cần hai số nguyên dương (rộng, cao).")
+    return tuple(frame_size)
+
+
 class ViolationDatabase:
     """
     Quản lý cơ sở dữ liệu SQLite lưu trữ lịch sử các vụ vi phạm lấn chiếm vỉa hè.
@@ -129,6 +139,8 @@ class ViolationDatabase:
                     bbox_y1 INTEGER,
                     bbox_x2 INTEGER,
                     bbox_y2 INTEGER,
+                    frame_width INTEGER,
+                    frame_height INTEGER,
                     sidewalk_index INTEGER DEFAULT 1,
                     status TEXT DEFAULT 'pending',
                     reviewed_by TEXT DEFAULT NULL,
@@ -156,6 +168,8 @@ class ViolationDatabase:
                 ("bbox_y1", "INTEGER"),
                 ("bbox_x2", "INTEGER"),
                 ("bbox_y2", "INTEGER"),
+                ("frame_width", "INTEGER"),
+                ("frame_height", "INTEGER"),
                 ("sidewalk_index", "INTEGER DEFAULT 1"),
                 ("status", "TEXT DEFAULT 'pending'"),
                 ("reviewed_by", "TEXT DEFAULT NULL"),
@@ -204,6 +218,22 @@ class ViolationDatabase:
                 )
             """)
             cursor.execute("CREATE INDEX IF NOT EXISTS idx_audit_ts ON audit_logs(timestamp)")
+            # Một ý định đã commit cho mỗi nguồn, còn lại tới khi đối soát tệp ROI.
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS roi_audit_pending (
+                    source_sha256 TEXT PRIMARY KEY,
+                    operation_id TEXT NOT NULL UNIQUE,
+                    old_revision TEXT NOT NULL,
+                    new_revision TEXT NOT NULL,
+                    video TEXT NOT NULL,
+                    timestamp TEXT NOT NULL,
+                    username TEXT NOT NULL,
+                    full_name TEXT NOT NULL,
+                    role TEXT NOT NULL,
+                    client_ip TEXT NOT NULL,
+                    summary TEXT NOT NULL
+                )
+            """)
 
             # Khởi tạo sẵn 3 tài khoản mẫu đại diện 3 vai trò nếu bảng users đang trống
             cursor.execute("SELECT COUNT(*) FROM users")
@@ -230,10 +260,11 @@ class ViolationDatabase:
                          bbox: tuple = None, sidewalk_index: int = 1,
                          raw_image_path: str = "", evidence_sha256: str = "", *,
                          raw_sha256: str = "", crop_sha256: str = "",
-                         deduplicate: bool = False) -> int | None:
+                         deduplicate: bool = False, frame_size: tuple[int, int] | None = None) -> int | None:
         """Trả ID sau commit. Khi bật kiểm tra trùng, None nghĩa là đã có hồ sơ."""
 
         x1, y1, x2, y2 = bbox if bbox else (0, 0, 0, 0)
+        width, height = _frame_dimensions(frame_size)
         computed_hash = evidence_sha256 or _compute_sha256(full_image_path)
         # Chỉ tính khi tạo hồ sơ mới. Không lấy ảnh hiện tại làm chuẩn cho hồ sơ cũ.
         raw_hash = raw_sha256 or _compute_sha256(raw_image_path)
@@ -244,8 +275,9 @@ class ViolationDatabase:
                 camera_id, track_id, timestamp, violation_type, 
                 confidence, overlap_pct, full_image_path, crop_image_path,
                 bbox_x1, bbox_y1, bbox_x2, bbox_y2, sidewalk_index,
+                frame_width, frame_height,
                 raw_image_path, evidence_sha256, raw_sha256, crop_sha256, supplements_id
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """
         conn = self.get_connection()
         try:
@@ -253,7 +285,7 @@ class ViolationDatabase:
                 # Chỉ khóa giao dịch ghi ngắn, không giữ khóa trong lúc mã hóa JPEG.
                 conn.execute("PRAGMA busy_timeout=250")
                 conn.execute("BEGIN IMMEDIATE")
-                duplicate, supplements_id = self._incident_match(conn, camera_id, bbox)
+                duplicate, supplements_id = self._incident_match(conn, camera_id, bbox, width, height)
                 if duplicate:
                     conn.rollback()
                     return None
@@ -263,6 +295,7 @@ class ViolationDatabase:
                 round(confidence, 2), round(overlap_pct, 1),
                 full_image_path, crop_image_path,
                 x1, y1, x2, y2, sidewalk_index,
+                width, height,
                 raw_image_path or "", computed_hash, raw_hash, crop_hash, supplements_id
             ))
             if cursor.rowcount != 1:
@@ -307,35 +340,47 @@ class ViolationDatabase:
             return {"found": False, "valid": False, "reason": "RECORD_NOT_FOUND"}
         return self._check_evidence(row)
 
-    def is_duplicate_violation(self, camera_id: str, bbox: tuple, time_window_minutes: int = None) -> bool:
+    def is_duplicate_violation(self, camera_id: str, bbox: tuple, time_window_minutes: int = None,
+                               *, frame_size: tuple[int, int] | None = None) -> bool:
         """Chỉ chặn nếu đã có bằng chứng hợp lệ hoặc còn trong hạn bác bỏ."""
+        width, height = _frame_dimensions(frame_size)
         conn = self.get_connection()
         try:
-            duplicate, _ = self._incident_match(conn, camera_id, bbox, time_window_minutes)
+            duplicate, _ = self._incident_match(conn, camera_id, bbox, width, height, time_window_minutes)
             return duplicate
         finally:
             conn.close()
 
-    def _incident_match(self, conn, camera_id, bbox, time_window_minutes=None):
+    def _incident_match(self, conn, camera_id, bbox, width, height, time_window_minutes=None):
         """Trả cờ trùng và ID hồ sơ hỏng cần bổ sung. Kiểm tra lại dưới khóa ghi."""
         if not bbox:
             return False, None
         x1, y1, x2, y2 = bbox
         window = (f"-{time_window_minutes} minutes" if time_window_minutes and time_window_minutes > 0
                   else "-24 hours")
+        # Chiếu hộp cũ sang khung hiện tại trước cả lọc giao nhau và so IoU.
+        # Giữ độ chính xác dưới pixel. Nếu thiếu kích thước thì so pixel như trước.
         candidates = conn.execute("""
-            SELECT v.* FROM violations v
-            WHERE camera_id = ?
-              AND bbox_x1 < ? AND bbox_x2 > ? AND bbox_y1 < ? AND bbox_y2 > ?
-              AND (status IN ('pending', 'confirmed') OR (
-                   status = 'dismissed'
-                   AND COALESCE(reviewed_at, timestamp) >= datetime('now', 'localtime', ?)))
-              AND NOT EXISTS (SELECT 1 FROM violations newer WHERE newer.supplements_id = v.id)
-            ORDER BY v.id DESC
-        """, (camera_id, x2, x1, y2, y1, window))
+            WITH projected AS (
+                SELECT v.*,
+                       COALESCE(bbox_x1 * 1.0 * :w / frame_width, bbox_x1) AS px1,
+                       COALESCE(bbox_y1 * 1.0 * :h / frame_height, bbox_y1) AS py1,
+                       COALESCE(bbox_x2 * 1.0 * :w / frame_width, bbox_x2) AS px2,
+                       COALESCE(bbox_y2 * 1.0 * :h / frame_height, bbox_y2) AS py2
+                FROM violations v
+                WHERE camera_id = :camera
+                  AND (status IN ('pending', 'confirmed') OR (
+                       status = 'dismissed'
+                       AND COALESCE(reviewed_at, timestamp) >= datetime('now', 'localtime', :window)))
+                  AND NOT EXISTS (SELECT 1 FROM violations newer WHERE newer.supplements_id = v.id)
+            )
+            SELECT * FROM projected
+            WHERE px1 < :x2 AND px2 > :x1 AND py1 < :y2 AND py2 > :y1
+            ORDER BY id DESC
+        """, dict(camera=camera_id, w=width, h=height, x1=x1, y1=y1, x2=x2, y2=y2, window=window))
         damaged_id = None
         for row in candidates:
-            other = (row["bbox_x1"], row["bbox_y1"], row["bbox_x2"], row["bbox_y2"])
+            other = (row["px1"], row["py1"], row["px2"], row["py2"])
             if not same_sign_box(bbox, other):
                 continue
             if row["status"] == "dismissed" or self._check_evidence(row)["valid"]:

@@ -13,6 +13,7 @@ import json
 import re
 import hmac
 import secrets
+import sqlite3
 import mimetypes
 import time
 import urllib.parse
@@ -44,6 +45,7 @@ if os.path.exists(_venv_py) and os.path.normcase(sys.executable) != os.path.norm
 from camera.video_file import VideoFile, VideoReadError, frame_count
 from database import ViolationDatabase
 from database.db import EvidenceIntegrityError
+from dashboard.roi_audit import AuditPending, ROISaveAudit, reconcile_roi_audits
 from roi import ROIManager
 from roi.source import FileROI, resolve_roi
 from roi.storage import ROIConflict, ROIError, write_roi
@@ -1717,6 +1719,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         </div>
                     </div>
 
+                    <div id="roi-audit-note" role="status" hidden style="color:#fbbf24;padding:8px 14px">
+                        Nhật ký ROI đang chờ đối soát. Chọn lại video để kiểm tra trước khi lưu tiếp.
+                    </div>
                     <!-- Khung Canvas -->
                     <div class="roi-canvas-container" id="roi-canvas-container">
                         <canvas id="roiCanvas"></canvas>
@@ -2537,11 +2542,17 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
         let roiRequestId = 0;
 
+        function setRoiAuditPending(pending) {
+            byId('roi-audit-note').hidden = !pending;
+            byId('save-roi').disabled = !!pending;
+        }
+
         async function selectVideo(fname) {
             const vid = allVideosList.find(v => v.filename === fname);
             if (!vid) return;
 
             const requestId = ++roiRequestId;
+            setRoiAuditPending(false);
             currentVideo = vid;
             currentImage = null;
             canvas.style.display = 'none';
@@ -2589,6 +2600,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 vid.has_roi = configRes.has_existing;
                 vid.source_sha256 = configRes.source_sha256;
                 vid.revision = configRes.revision;
+                setRoiAuditPending(configRes.audit_pending);
                 completedPolygons = configRes.polygons || [];
                 byId('roi-current-meta').innerText = `${canvas.width} × ${canvas.height} px (${vid.fps} FPS)`;
                 byId('roi-canvas-placeholder').style.display = 'none';
@@ -2780,6 +2792,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         }
 
         async function saveRoiConfigToServer() {
+            if (byId('save-roi').disabled) return;
             if (currentUser?.role !== 'admin') {
                 showToast('Chỉ quản trị viên được lưu cấu hình ROI.', true);
                 return;
@@ -2817,6 +2830,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     }
                 };
 
+                byId('save-roi').disabled = true;
                 const res = await fetch('/api/roi/save', {
                     method: 'POST',
                     headers: getOfficerHeaders(),
@@ -2829,10 +2843,15 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     return;
                 }
                 const data = await res.json();
+                if (requestId !== roiRequestId) return;
+                setRoiAuditPending(data.audit_pending);
                 if (res.ok && data.ok) {
-                    if (requestId !== roiRequestId) return;
                     video.revision = data.revision;
-                    showToast(`Đã lưu ${data.total_regions} vùng riêng cho ${video.filename}. Mở lại phiên AI để áp dụng.`);
+                    if (data.audit_pending) {
+                        showToast('Đã lưu vùng. Nhật ký đang chờ ghi. Không cần gửi lại.', true);
+                    } else {
+                        showToast(`Đã lưu ${data.total_regions} vùng riêng cho ${video.filename}. Mở lại phiên AI để áp dụng.`);
+                    }
 
                     // Cập nhật trạng thái trong video list
                     video.has_roi = true;
@@ -2850,7 +2869,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 }
             } catch (err) {
                 console.error('Lỗi lưu cấu hình:', err);
-                alert('Lỗi kết nối máy chủ khi lưu cấu hình.');
+                if (requestId === roiRequestId) alert('Chưa xác nhận được kết quả lưu. Mở lại video để kiểm tra.');
+            } finally {
+                if (requestId === roiRequestId) byId('save-roi').disabled = !byId('roi-audit-note').hidden;
             }
         }
 
@@ -3767,10 +3788,12 @@ def get_roi_config(video_name: str, *, preview=False) -> dict:
     """Danh sách, trình vẽ và monitor cùng nhận dạng theo nội dung tệp."""
     try:
         source = FileROI.open(_video_path(video_name), preview=preview)
+        pending = not preview and db is not None and reconcile_roi_audits(db, source.digest)
         target, version, camera, manager = source.editor()
         polygons = manager.polygons if manager else []
         return dict(
             camera_id=camera, source_sha256=source.digest, revision=version,
+            audit_pending=pending,
             config_path=str(Path(manager.config_path if manager else target).relative_to("configs")),
             created_at=manager.created_at if manager else "",
             polygon_points=polygons[0] if polygons else [],
@@ -3782,7 +3805,7 @@ def get_roi_config(video_name: str, *, preview=False) -> dict:
         return dict(has_existing=False, polygons=[], error=str(exc))
 
 
-def save_roi_config(data: dict) -> dict:
+def save_roi_config(data: dict, *, actor=None, client_ip="") -> dict:
     """Chỉ lưu cho khung vừa mở, từ chối bản sửa trên video hoặc ROI đã cũ."""
     try:
         if not isinstance(data, dict):
@@ -3799,11 +3822,17 @@ def save_roi_config(data: dict) -> dict:
         width, height = res.get("width"), res.get("height")
         if _first_frame(source.source).shape[:2] != (height, width):
             raise ROIError("Kích thước ROI không khớp khung hình gốc.")
+        audit = ROISaveAudit(db, actor, client_ip, data["video"]) if actor is not None else None
         saved = write_roi(target, data.get("polygons"), width, height, camera,
-                          source_sha256=source.digest, expected_revision=version)
+                          source_sha256=source.digest, expected_revision=version, audit=audit)
         return dict(ok=True, config_filename=str(target.relative_to("configs")),
+                    audit_pending=audit.pending if audit else False,
                     revision=saved["revision"], total_regions=saved["total_regions"],
                     total_points=saved["total_points"], video=data["video"])
+    except AuditPending:
+        return dict(ok=False, audit_pending=True, error="Chưa lưu thay đổi. Chọn lại video để đối soát nhật ký ROI.")
+    except sqlite3.Error:
+        return dict(ok=False, storage_error=True, error="Chưa ghi được yêu cầu lưu vào cơ sở dữ liệu. Vùng cũ được giữ nguyên.")
     except ROIConflict as exc:
         return dict(ok=False, conflict=True, error=str(exc))
     except (ROIError, cv2.error) as exc:
@@ -4953,21 +4982,13 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 actor = self._require_roles(("admin",), body_data=data)
                 if not actor:
                     return
-                res = save_roi_config(data)
-                if res.get("ok"):
-                    db.log_audit(
-                        actor["username"],
-                        actor["full_name"],
-                        actor["role"],
-                        "ROI_SAVE",
-                        "roi",
-                        str(data.get("video", "")),
-                        f"Lưu {res.get('total_regions', 0)} vùng ({res.get('total_points', 0)} đỉnh) -> {res.get('config_filename', '')}",
-                        client_host,
-                    )
-                self.send_response(200 if res.get("ok") else
-                                   409 if res.get("conflict") else
-                                   500 if res.get("storage_error") else 400)
+                res = save_roi_config(data, actor=actor, client_ip=client_host)
+                if res.get("audit_pending"):
+                    status = 202 if res["ok"] else 503
+                else:
+                    status = (200 if res["ok"] else 409 if res.get("conflict") else
+                              500 if res.get("storage_error") else 400)
+                self.send_response(status)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
                 self.end_headers()
                 self.wfile.write(json.dumps(res, ensure_ascii=False).encode("utf-8"))
@@ -5045,6 +5066,7 @@ def run_dashboard(port: int = PORT, host: str = "127.0.0.1", initial_tab: str = 
     _dashboard_cfg = with_overrides(cfg if cfg is not None else load_settings(), db=db_path)
     DB_PATH = _dashboard_cfg["database"]["db_path"]
     db = ViolationDatabase(DB_PATH)
+    reconcile_roi_audits(db)
     server = ThreadingHTTPServer((host, port), DashboardHandler)
     port = server.server_port
     print("=" * 75)

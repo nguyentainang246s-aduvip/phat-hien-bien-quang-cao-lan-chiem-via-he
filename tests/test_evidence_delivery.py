@@ -1,6 +1,7 @@
 """Kiểm tra lưu hồ sơ bằng SQLite và JPEG thật trong thư mục riêng cho từng ca."""
 
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 import hashlib
 from pathlib import Path
 import sqlite3
@@ -211,8 +212,110 @@ def test_duplicate_skip_and_force_mode(recorder):
     assert {r["sidewalk_index"] for r in rows(recorder)} == {2}
 
 
+@pytest.mark.parametrize("first,second", [(0, 1), (1, 0), (0, 2), (2, 0)])
+def test_same_sign_after_resolution_change_survives_reopen(recorder, first, second):
+    samples = [
+        (1280, 720, (400, 200, 470, 320)),
+        (1920, 1080, (600, 300, 705, 480)),
+        (2560, 1440, (800, 400, 940, 640)),
+    ]
+    width, height, box = samples[first]
+    assert recorder.record(detection(1, box), np.zeros((height, width, 3), np.uint8))
+    original = dict(rows(recorder)[0])
+    recorder.db = ViolationDatabase(recorder.db.db_path)
+    w, h, other = samples[second]
+    assert recorder.record(detection(9, other), np.zeros((h, w, 3), np.uint8))
+    assert (recorder.saved_count, recorder.duplicate_count) == (1, 1)
+    assert_bundles(recorder, 1)
+    assert dict(rows(recorder)[0]) == original
+    assert (original["frame_width"], original["frame_height"]) == (width, height)
+    assert tuple(original[k] for k in ("bbox_x1", "bbox_y1", "bbox_x2", "bbox_y2")) == box
+    assert recorder.db.verify_evidence_integrity(1)["valid"]
+
+
+def test_resolution_change_does_not_merge_distinct_signs_with_identical_pixels(recorder):
+    assert recorder.record(detection(), FRAME)
+    larger = np.zeros((240, 400, 3), np.uint8)
+    # Cùng tọa độ pixel trên khung 400×240 đã là vị trí tương đối khác.
+    assert recorder.record(detection(2, BOX), larger)
+    assert_bundles(recorder, 2)
+    assert recorder.record(detection(3, (22, 20, 62, 100)), larger)
+    assert recorder.record(detection(4, (64, 20, 104, 100)), larger)
+    assert recorder.duplicate_count == 1
+    assert_bundles(recorder, 3)
+
+
+@pytest.mark.parametrize("state", ["pending", "confirmed", "dismissed"])
+def test_dedup_before_encoding_and_independent_axes(recorder, state, monkeypatch):
+    assert recorder.record(detection(), FRAME)
+    if state != "pending":
+        assert recorder.db.update_violation_status(1, state, reviewed_by="test", dismiss_reason="test")
+    with monkeypatch.context() as patch:
+        patch.setattr(recorder.saver, "save_evidence",
+                      lambda *a, **kw: pytest.fail("Không được mã hóa lại khi đã có hồ sơ"))
+        assert recorder.record(detection(2, (20, 30, 60, 150)), np.zeros((360, 400, 3), np.uint8))
+    assert recorder.duplicate_count == 1
+    if state == "dismissed":
+        with closing(recorder.db.get_connection()) as conn, conn:
+            conn.execute("UPDATE violations SET reviewed_at=datetime('now','localtime','-25 hours')")
+    else:
+        assert recorder.db.update_violation_status(1, "resolved", reviewed_by="test")
+    assert recorder.record(detection(3, (20, 30, 60, 150)), np.zeros((360, 400, 3), np.uint8))
+    assert recorder.saved_count == 2
+
+
+def test_missing_layer_after_resize_links_replacement_without_moving_original(recorder):
+    assert recorder.record(detection(), FRAME)
+    original = dict(rows(recorder)[0])
+    Path(original["crop_image_path"]).unlink()
+    assert recorder.record(detection(2, (20, 20, 60, 100)), np.zeros((240, 400, 3), np.uint8))
+    assert recorder.record(detection(3), FRAME)
+    first, replacement = rows(recorder)
+    assert dict(first) == original and replacement["supplements_id"] == first["id"]
+    assert recorder.db.verify_evidence_integrity(replacement["id"])["valid"]
+    assert recorder.duplicate_count == 1
+
+
+def test_legacy_boxes_keep_pixels_and_hashes_without_assuming_resolution(tmp_path):
+    path = str(tmp_path / "old.db")
+    saver = EvidenceSaver(str(tmp_path / "images"))
+    bundle = saver.save_evidence(FRAME, BOX, 1)
+    with closing(sqlite3.connect(path)) as conn, conn:
+        conn.execute("""CREATE TABLE violations (
+            id INTEGER PRIMARY KEY, camera_id TEXT, track_id INTEGER, timestamp TEXT,
+            full_image_path TEXT, crop_image_path TEXT, evidence_sha256 TEXT,
+            bbox_x1 INTEGER, bbox_y1 INTEGER, bbox_x2 INTEGER, bbox_y2 INTEGER,
+            violation_type TEXT, confidence REAL, overlap_pct REAL)""")
+        conn.execute("INSERT INTO violations VALUES (1, 'cam', 1, '2026-01-01', ?, '', ?, 10, 10, 30, 50, 'test', 0.9, 95)",
+                     (bundle["full_path"], bundle["sha256"]))
+    for _ in range(2):
+        db = ViolationDatabase(path)
+        row = db.get_violation_by_id(1)
+        assert row["frame_width"] is None and row["frame_height"] is None
+        assert tuple(row[k] for k in ("bbox_x1", "bbox_y1", "bbox_x2", "bbox_y2")) == BOX
+        assert row["evidence_sha256"] == bundle["sha256"] and db.verify_evidence_integrity(1)["valid"]
+        assert db.is_duplicate_violation("cam", BOX, frame_size=(200, 120))
+        assert not db.is_duplicate_violation("cam", (20, 20, 60, 100), frame_size=(400, 240))
+    recorder = EvidenceRecorder(db, saver, "cam")
+    assert recorder.record(detection(2, (20, 20, 60, 100)), np.zeros((240, 400, 3), np.uint8))
+    reopened = ViolationDatabase(path)
+    assert reopened.get_violation_by_id(1) == row
+    assert reopened.get_violation_by_id(2)["frame_width"] == 400
+    assert reopened.get_violation_by_id(2)["frame_height"] == 240
+
+
+@pytest.mark.parametrize("invalid_size", [(0, 120), (200, -1), (200, None), (True, 120)])
+def test_reject_incomplete_frame_dimensions(recorder, invalid_size):
+    with pytest.raises(ValueError):
+        recorder.db.insert_violation("cam", 1, "2026-01-01", 0.9, 95, "", bbox=BOX, frame_size=invalid_size)
+    with pytest.raises(ValueError):
+        recorder.db.is_duplicate_violation("cam", BOX, frame_size=invalid_size)
+    assert not rows(recorder)
+
+
 @pytest.mark.parametrize("second,expected", [(BOX, 1), ((36, 10, 56, 50), 2)])
-def test_two_competing_writers_recheck_under_sqlite_lock(recorder, monkeypatch, second, expected):
+@pytest.mark.parametrize("scale", [1, 2])
+def test_two_competing_writers_recheck_under_sqlite_lock(recorder, monkeypatch, second, expected, scale):
     # Mỗi phiên có kết nối riêng. Đợi cả hai ghi JPEG xong trước khi tranh khóa ghi.
     other = EvidenceRecorder(ViolationDatabase(recorder.db.db_path), recorder.saver, "cam")
     wait = Barrier(2, timeout=10)
@@ -225,8 +328,9 @@ def test_two_competing_writers_recheck_under_sqlite_lock(recorder, monkeypatch, 
 
     monkeypatch.setattr(recorder.saver, "save_evidence", together)
     with ThreadPoolExecutor(max_workers=2) as pool:
-        jobs = [pool.submit(r.record, detection(1, box), FRAME)
-                for r, box in [(recorder, BOX), (other, second)]]
+        jobs = [pool.submit(recorder.record, detection(), FRAME),
+                pool.submit(other.record, detection(2, tuple(v * scale for v in second)),
+                            np.zeros((120 * scale, 200 * scale, 3), np.uint8))]
         assert all(j.result(timeout=15) for j in jobs)
     assert recorder.saved_count + other.saved_count == expected
     assert recorder.duplicate_count + other.duplicate_count == 2 - expected

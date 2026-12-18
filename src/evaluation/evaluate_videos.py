@@ -13,6 +13,7 @@ import time
 import json
 import platform
 import hashlib
+from collections import Counter
 import cv2
 import numpy as np
 
@@ -39,6 +40,7 @@ if sys_root not in sys.path:
 
 from video_catalog import CATALOG, GROUND_TRUTH, LABELED, identify_video, load_catalog, metadata, validate_labels, verified_group
 from camera.video_file import open_video
+from evaluation.observations import OBSERVATION_PROTOCOL, is_observation
 from tracking.verifier import TrackState
 from roi.roi_manager import ROIManager
 from roi.source import ROIError, resolve_roi
@@ -192,6 +194,7 @@ def evaluate_single_video(
             roi_crop_count = 0
 
         tracks_summary = {}
+        coasts_by_id = Counter()
         track_latencies = []       # tracker.track time (ms)
         verifier_latencies = []    # verifier.process_frame time (ms)
         infer_frame_latencies = [] # total time for inferred frames (ms)
@@ -242,12 +245,17 @@ def evaluate_single_video(
                     tid = vo["track_id"]
                     if tid <= 0:
                         continue
+                    # Không để hộp duy trì tạo track, kéo dài thời gian ghép nhãn
+                    # hoặc cạnh tranh với quan sát thật khi chọn ảnh đại diện.
+                    if not is_observation(vo):
+                        coasts_by_id[tid] += 1
+                        continue
 
                     box = vo["box"]
                     conf = vo["conf"]
                     spatial = vo["spatial_res"]
                     t_status = vo["temporal_status"]
-                    if diagnostics is not None and not vo.get("is_coasted", False):
+                    if diagnostics is not None:
                         if t_status == TrackState.CONFIRMED:
                             first_confirmed.setdefault(tid, frame_idx)
                         if vo.get("is_new_alert", False):
@@ -330,9 +338,16 @@ def evaluate_single_video(
 
         total_time = time.perf_counter() - t_start
     rates = session_rates(frame_idx, len(track_latencies), total_time)
+    counts = {
+        "observed_boxes": sum(t["total_detections"] for t in tracks_summary.values()),
+        "coasted_boxes": sum(coasts_by_id.values()),
+    }
+    for tid, track in tracks_summary.items():
+        track["coasted_boxes"] = coasts_by_id[tid]
     if diagnostics is not None:
         # Cùng cửa sổ với thông lượng, gồm giải mã, khung suy luận đầu và các luồng CPU.
         diagnostics.update(
+            **counts,
             process_cpu_sec=time.process_time() - cpu_start, wall_sec=total_time,
             inference_count=len(track_latencies), tracker_imgsz_counts=scale_counts,
             multiscale_active_at_end=tracker.enable_multiscale_confirm,
@@ -377,9 +392,10 @@ def evaluate_single_video(
         f"Mean = {latency_stats['inferred_frame_mean_ms']} ms | p50 = {latency_stats['inferred_frame_p50_ms']} ms | p95 = {latency_stats['inferred_frame_p95_ms']} ms\n"
         f"   - Do tre 1 frame bo qua (Skipped Frame Read): "
         f"Mean = {latency_stats['skipped_frame_mean_ms']} ms\n"
-        f"[TRACKS] Tong so Track ID theo doi duoc: {len(tracks_summary)}\n"
+        f"[TRACKS] {OBSERVATION_PROTOCOL} | {len(tracks_summary)} ID | "
+        f"{counts['observed_boxes']} quan sat | {counts['coasted_boxes']} hop tam\n"
         f"{'-'*75}\n"
-        f"{'Track ID':<10} | {'Frames':<8} | {'Avg Conf':<10} | {'Avg Overlap':<12} | {'Trang thai phan quyet'}\n"
+        f"{'Track ID':<10} | {'Quan sat':<8} | {'Hop tam':<7} | {'Avg Conf':<10} | {'Avg Overlap':<12} | {'Trang thai phan quyet'}\n"
         f"{'-'*75}"
     )
     print(perf_report)
@@ -405,7 +421,8 @@ def evaluate_single_video(
             normal_count += 1
             status_display = "[HOP LE] NORMAL"
 
-        line_str = f"#{tid:<9} | {info['total_detections']:<8} | {avg_c*100:>5.1f}%    | {avg_ov:>6.1f}%      | {status_display}"
+        line_str = (f"#{tid:<9} | {info['total_detections']:<8} | {info['coasted_boxes']:<7} | "
+                    f"{avg_c*100:>5.1f}%    | {avg_ov:>6.1f}%      | {status_display}")
         print(line_str)
         if log_file_handle:
             log_file_handle.write(line_str + "\n")
@@ -421,6 +438,8 @@ def evaluate_single_video(
 
     return {
         "configuration": run,
+        "observation_protocol": OBSERVATION_PROTOCOL,
+        **counts,
         "video_path": video_path,
         "video_basename": video_basename,
         "roi_config_path": roi_config_path,
@@ -622,6 +641,7 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
             "metadata": {
                 **source_meta,
                 "scoring_protocol": "object_alert_v2",
+                "observation_protocol": OBSERVATION_PROTOCOL,
                 "scoring_unit": "Mỗi nhãn và mỗi track CONFIRMED chưa ghép được tính một lần.",
                 "match_score_scale": "0–1.3, điểm ghép không phải xác suất. match_confidence là khóa cũ.",
                 "tn_definition": "Nhãn NORMAL không có cảnh báo ghép được, kể cả UNKNOWN.",
@@ -710,6 +730,8 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
                 "fps_throughput": round(r["avg_fps"], 1),
                 "latency_stats": r["latency_stats"],
                 "tracks_count": len(r["tracks"]),
+                "observed_boxes": r["observed_boxes"],
+                "coasted_boxes": r["coasted_boxes"],
                 "confirmed_count": r["confirmed_count"],
                 "suspected_count": r["suspected_count"],
                 "normal_count": r["normal_count"],
@@ -719,6 +741,9 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
                 v_data["tracks"].append({
                     "track_id": tid,
                     "detections": t["total_detections"],
+                    "coasted_boxes": t["coasted_boxes"],
+                    "first_frame": t["first_frame"],
+                    "last_frame": t["last_frame"],
                     "avg_conf": round(float(np.mean(t["conf_list"])), 3) if t["conf_list"] else 0,
                     "avg_overlap": round(float(np.mean(t["overlap_list"])), 1) if t["overlap_list"] else 0,
                     "status": t["final_status"],
@@ -755,8 +780,12 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
             mf.write("---\n\n")
 
             mf.write("## 2. Kết quả từng clip mô phỏng có nhãn\n\n")
+            mf.write(f"Quy tắc `{OBSERVATION_PROTOCOL}` chỉ dùng hộp quan sát có ID dương để "
+                     "tính trung bình, chọn ảnh và ghép nhãn. Hộp tạm khi mất dấu được đếm riêng. "
+                     "Một khung hình có thể chứa nhiều hộp.\n\n")
             for vid_key, r in results_dict_b.items():
                 mf.write(f"### Video: `{r['video_path']}`\n")
+                mf.write(f"* Có {r['observed_boxes']} lượt quan sát và {r['coasted_boxes']} lượt hộp tạm.\n")
                 mf.write(f"* **Độ dài:** {r['total_frames']} frames ({r['duration_sec']:.1f} giây) &bull; Nguồn {'~' if r['video_timing']['fps_estimated'] else ''}{r['video_timing']['source_fps']:g} FPS, xử lý không khóa nhịp **{r['avg_fps']:.1f} FPS**, AI {r['inference_hz']:.2f} Hz ({r['inference_count']} lượt / {r['elapsed_sec']:.3f} s)\n")
                 mf.write(f"* **Phân tích độ trễ:** AI+Tracker Mean = {r['latency_stats']['tracker_mean_ms']:.2f} ms (p50: {r['latency_stats']['tracker_p50_ms']:.2f} ms, p95: {r['latency_stats']['tracker_p95_ms']:.2f} ms); "
                          f"Verifier Mean = {r['latency_stats']['verifier_mean_ms']:.2f} ms; "
@@ -764,14 +793,15 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
                 mf.write(f"* Track theo trạng thái cao nhất — {r['confirmed_count']} CONFIRMED, "
                          f"{r['suspected_count']} SUSPECTED, {r['normal_count']} trạng thái khác.\n\n")
 
-                mf.write("| Track ID | Số frames | Độ tin cậy TB | % Lấn chiếm TB | Kết luận Hệ thống | File ảnh Crop |\n")
-                mf.write("| :---: | :---: | :---: | :---: | :---: | :--- |\n")
+                mf.write("| Track ID | Quan sát | Hộp tạm | Độ tin cậy TB | % Lấn chiếm TB | Kết luận Hệ thống | File ảnh Crop |\n")
+                mf.write("| :---: | :---: | :---: | :---: | :---: | :---: | :--- |\n")
                 for tid, t in sorted(r["tracks"].items()):
                     avg_c = np.mean(t["conf_list"]) if t["conf_list"] else 0
                     avg_ov = np.mean(t["overlap_list"]) if t["overlap_list"] else 0
                     st = t["final_status"]
                     crop_name = os.path.basename(t["best_crop_path"]) if t["best_crop_path"] else "N/A"
-                    mf.write(f"| **#{tid}** | {t['total_detections']} | {avg_c*100:.1f}% | {avg_ov:.1f}% | `{st}` | `{crop_name}` |\n")
+                    mf.write(f"| **#{tid}** | {t['total_detections']} | {t['coasted_boxes']} | "
+                             f"{avg_c*100:.1f}% | {avg_ov:.1f}% | `{st}` | `{crop_name}` |\n")
                 mf.write("\n---\n\n")
 
             mf.write("## 3. Đối chiếu nhãn với track ở phiên bản B\n\n")

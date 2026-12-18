@@ -57,6 +57,7 @@ artifacts/runs/
 # Log & Temp
 *.log
 *.tmp
+.*.roi.lock
 ~$*
 *.zip
 trash_review/*

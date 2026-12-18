@@ -49,6 +49,10 @@ def preview_hash(path):
     return _preview_hash(path, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns, stat.st_ino)
 
 
+def local_roi_path(digest):
+    return Path("configs/local_roi") / (digest + ".json")
+
+
 @dataclass(frozen=True)
 class FileROI:
     source: Path
@@ -61,7 +65,7 @@ class FileROI:
 
     @property
     def local(self):
-        return Path("configs/local_roi") / (self.digest + ".json")
+        return local_roi_path(self.digest)
 
     @property
     def approved(self):

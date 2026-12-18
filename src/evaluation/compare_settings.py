@@ -18,6 +18,7 @@ from scipy.optimize import linear_sum_assignment
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from evaluation.evaluate_videos import evaluate_single_video
+from evaluation.observations import OBSERVATION_PROTOCOL
 from evaluation.scoring import compute_box_iou, compute_metrics_from_ground_truth, export_metrics
 from utils.config_loader import load_settings, resolve_model_path, with_overrides
 from video_catalog import CATALOG, GROUND_TRUTH, LABELED, STRESS, sha256, verified_group
@@ -173,6 +174,7 @@ def run(names, repeats):
     videos = verified_group(LABELED) + verified_group(STRESS)
     files = [CATALOG, GROUND_TRUTH, "configs/settings.yaml", base["tracking"]["tracker_config"], model,
              "src/evaluation/scoring.py", "src/evaluation/evaluate_videos.py", "src/evaluation/compare_settings.py",
+             "src/evaluation/observations.py",
              "src/tracking/tracker.py", "src/tracking/verifier.py", "src/utils/config_loader.py"]
     files.extend(v[key] for v in videos for key in ("video_path", "roi_path"))
     hashes = {f: sha256(f) for f in files}
@@ -198,6 +200,7 @@ def run(names, repeats):
                      "packages": {p: version(p) for p in ("ultralytics", "scipy", "onnxruntime")},
                      "source_type": "AI_GENERATED", "field_recording": False,
                      "alert_iou_threshold": ALERT_IOU, "scoring_protocol": "object_alert_v2",
+                     "observation_protocol": OBSERVATION_PROTOCOL,
                      "profiles": {name: PROFILES[name] for name in names}, "sha256": hashes},
         "summary": summarize(trials), "trials": trials,
     }

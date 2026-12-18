@@ -532,15 +532,15 @@ def run_benchmark_mode(args):
         source=args.source,
         config_path=args.config,
         cfg=settings_for_cli(args),
-        num_frames=args.max_frames if args.max_frames else 100
+        num_frames=SystemBenchmark.DEFAULT_FRAMES if args.max_frames is None else args.max_frames,
     )
     try:
         res = bench.run_benchmark(verbose=True)
+        report_file = getattr(args, "report", None) or "artifacts/evaluation/benchmark_report.md"
+        bench.export_markdown_report(res, output_file=report_file)
     except VideoReadError as exc:
         print(f"[LỖI VIDEO] {exc}")
         return False
-    report_file = args.report if hasattr(args, 'report') and args.report else "artifacts/evaluation/benchmark_report.md"
-    bench.export_markdown_report(res, output_file=report_file)
 
 
 def main(argv=None):
@@ -578,7 +578,7 @@ Ví dụ sử dụng:
     parser.add_argument("--cooldown", type=float, default=None,
                         help="Ghi đè temporal.cooldown_seconds")
     parser.add_argument("--max-frames", type=int, default=None,
-                        help="Giới hạn số frames chạy (dùng cho đo đạc hiệu năng benchmark hoặc test)")
+                        help="Giới hạn số khung. Benchmark yêu cầu số nguyên dương, mặc định 100.")
     parser.add_argument("--report", type=str, default="artifacts/evaluation/benchmark_report.md",
                         help="Đường dẫn file xuất báo cáo Markdown khi chạy benchmark")
     parser.add_argument("--evidence-dir", help="Ghi đè evidence.base_dir")
@@ -626,6 +626,8 @@ Ví dụ sử dụng:
         parser.error("--edge-roi chỉ dùng cho monitor và không đi cùng --no-roi-crop")
     if args.mode == "benchmark" and args.skip_frames not in (None, 0):
         parser.error("Benchmark đo từng khung, chỉ hỗ trợ --skip-frames 0")
+    if args.mode == "benchmark" and args.max_frames is not None and args.max_frames <= 0:
+        parser.error("Benchmark yêu cầu --max-frames là số nguyên dương.")
     success = True
     try:
         if args.mode == "monitor":

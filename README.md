@@ -58,14 +58,16 @@ Mở `CHAY_DEMO.cmd` bằng File Explorer. Tệp này tự chuyển đến thư 
 | **2** | Mở Dashboard xem lại hồ sơ hoặc chọn **Video AI** để phát clip khác. |
 | **3** | Xem Monitor trực tiếp trên cảnh 01 bằng OpenCV. Nhấn **q** hoặc **Esc** trong cửa sổ video để dừng sớm. |
 | **4** | Mở ROI Studio. Đăng nhập quản trị nếu cần lưu vùng mới. |
-| **5** | Đo 100 khung của `video test.mp4` bằng ONNX, xuất báo cáo Markdown có dấu thời gian trong `artifacts/demo/`. |
+| **5** | Đo 100 khung của `video test.mp4` bằng ONNX. Khi đo thành công, lưu báo cáo Markdown trong `artifacts/demo/`. Nếu trùng dấu thời gian, thêm hậu tố `_1`, `_2`… để giữ các báo cáo cũ. |
 | **0** | Thoát menu. |
 
 **Trở về menu từ Web** · Dừng video, lưu hoặc hoàn tất thao tác trên Web, sau đó nhấn **Enter** trong cửa sổ lệnh. Đóng tab riêng lẻ vẫn để máy chủ chạy. Mỗi lượt dùng một cổng trống trên `127.0.0.1`. Nếu trình duyệt không tự mở, dùng địa chỉ vừa in trong cửa sổ lệnh.
 
 **Dữ liệu** · Các chế độ dùng chung `artifacts/demo/demo.db` và `artifacts/demo/evidence/`. Hồ sơ được giữ lại giữa các lượt. Chạy lại cùng clip có thể bị chặn lưu trùng. Vùng lưu từ ROI Studio tại `configs/local_roi/` dùng chung với ứng dụng. Monitor ưu tiên vùng đã lưu theo nội dung video và chạy `--edge-roi`. Dashboard khởi động với cắt ROI và mức bỏ khung theo `performance.pi4_frame_skip`. Benchmark dùng tệp đối chứng `configs/roi_video_test.json` và đo từng khung.
 
-Để kiểm tra trước buổi bảo vệ mà không tạo hồ sơ, chạy `.\.venv-demo\Scripts\python.exe -B -X utf8 scripts/launch_demo.py --check`. Lệnh kiểm tra môi trường, cấu hình, sự hiện diện của mô hình ONNX, tài nguyên Web và hai cặp video/ROI. Chạy **1** để kiểm chứng suy luận và ghi ảnh thực tế.
+Để kiểm tra trước buổi bảo vệ mà không tạo hồ sơ, chạy `.\.venv-demo\Scripts\python.exe -B -X utf8 scripts/launch_demo.py --check`. Ngoài kiểm tra môi trường, cấu hình, tệp ONNX, tài nguyên Web và hai cặp video/ROI, lệnh này đọc khung đầu của cảnh 01 để tính kích thước vùng cắt sau khi thêm đệm. Chọn **1** để kiểm chứng suy luận và ghi ảnh thực tế.
+
+**Nếu menu báo không cắt được cảnh 01**, chọn **4 → ROI Studio**, mở `gemini_generated_video_144e1ad8.mp4`, chỉnh vùng cho sát vỉa hè rồi lưu và thử lại **1** hoặc **3**. Khi vẽ nhiều vùng, hệ thống cắt theo một hình chữ nhật bao tất cả các vùng. Nếu khung bao cộng đệm phủ kín ảnh, hai lựa chọn này sẽ dừng trước khi chạy AI. Bạn vẫn có thể giữ vùng đó và dùng **2 → Dashboard** để xem toàn cảnh, tắt cắt ROI trong trình phát. [ĐÃ XÁC MINH TRONG CODE: scripts/launch_demo.py:35–83,91–104,145–164, src/roi/geometry.py:45–66]
 
 ### Bộ cài Windows từ mục 21.2
 
@@ -136,7 +138,7 @@ Khi bấm **Xác nhận** hoặc **Đánh dấu đã xử lý**, máy chủ ki�
 
 - **13 clip có sẵn.** Monitor và Dashboard nhận dạng nội dung video bằng SHA-256, kể cả khi đổi tên. Nếu chưa chỉnh sửa, chương trình lấy ROI từ [danh mục đối chiếu](configs/source_rois.json). Clip `video test.mp4` mặc định dùng B, có thể truyền tường minh ROI A. Danh mục có thêm mã của bản lặp 10 phút đã kiểm ở mục 15. [ĐÃ XÁC MINH TRONG CODE: src/roi/source.py:52–89]
 - **Video mới hoặc đã mã hóa lại.** Đặt tệp vào `data/videos/`, mở ROI Studio với quyền quản trị, chọn video, kiểm tra ảnh nền, vẽ các vùng rồi lưu. Đóng và mở lại phiên AI. Có thể xem **Video Gốc** trước khi vẽ. Khi chưa có ROI khớp, monitor trả mã `2`, luồng AI có quyền ghi trả HTTP `422`. Tùy chọn **Ghi nhận lại** vẫn tuân thủ kiểm tra nguồn. [ĐÃ XÁC MINH TRONG CODE: main.py:145–155,607–621, src/dashboard/web_app.py:4064–4088]
-- **Muốn dùng vùng đã chỉnh.** Bỏ `--config` để tự chọn `configs/local_roi/<SHA-256 của video>.json`. Sao chép thư mục này khi chuyển sang máy khác vì Git bỏ qua nó. Dùng `--config` với tệp đối chứng đúng nguồn để chạy lại vùng gốc. Phép đánh giá từng clip có nhãn vẫn dùng bản quy định trong danh mục chấm. Camera trực tiếp cần chỉ định ROI thủ công bằng `--config`. [ĐÃ XÁC MINH TRONG CODE: src/roi/source.py:62–122, src/evaluation/evaluate_videos.py:863–874]
+- **Muốn dùng vùng đã chỉnh.** Bỏ `--config` để tự chọn `configs/local_roi/<SHA-256 của video>.json`. Sao chép thư mục này khi chuyển sang máy khác vì Git bỏ qua nó. Dùng `--config` với tệp đối chứng đúng nguồn để chạy lại vùng gốc. Phép đánh giá từng clip có nhãn vẫn dùng bản quy định trong danh mục chấm. Camera trực tiếp cần chỉ định ROI thủ công bằng `--config`. [ĐÃ XÁC MINH TRONG CODE: src/roi/source.py:62–122, src/evaluation/evaluate_videos.py:909–924]
 - **Vẽ bằng OpenCV.** Chạy `python main.py --mode roi --opencv --source "data/videos/ten_clip.mp4"` với đường dẫn thật. Bấm **S** để ghi, **Q** hoặc **Esc** để thoát. Vùng vẽ dở, đỉnh trùng, vùng tự cắt hoặc vượt biên đều bị từ chối. Nếu một tab khác đã lưu, mở lại video trước khi sửa tiếp. [ĐÃ XÁC MINH TRONG CODE: src/roi_drawer.py:191–218, src/roi/storage.py:25–44,70–105]
 
 Xem [kết quả kiểm tra mục 20.3](docs/reports/muc_20/bao_cao.md) và [dữ liệu đối chứng](docs/reports/muc_20/ket_qua_20_3.json).
@@ -150,7 +152,9 @@ Xem [báo cáo mục 20.4](docs/reports/muc_20/bao_cao.md) và [kết quả đ�
 
 #### Biển được dời sang chỗ khác từ mục 20.5
 
-Khi một biển đã có cảnh báo di chuyển rồi dừng ở vị trí khác trong cùng vùng vỉa hè, hệ thống xét lại từ đầu dù mã bám vết (Track ID) vẫn giữ nguyên. Với cấu hình mặc định, cần tích đủ 3 giây quan sát hợp lệ tại chỗ mới. Hộp dự đoán khi bị che khuất không được cộng thời gian. Nếu biển trở về vị trí đã có hồ sơ chờ duyệt còn đủ bằng chứng, SQLite chặn ghi trùng trong chế độ thông thường. [ĐÃ XÁC MINH TRONG CODE: src/tracking/verifier.py:187–218,306–325,379–446, src/database/db.py:319–346]
+Khi một biển đã có cảnh báo di chuyển rồi dừng ở vị trí khác trong cùng vùng vỉa hè, hệ thống xét lại từ đầu dù mã bám vết (Track ID) vẫn giữ nguyên. Với cấu hình mặc định, cần tích đủ 3 giây quan sát hợp lệ tại chỗ mới. Hộp dự đoán khi bị che khuất không được cộng thời gian. Nếu biển trở về vị trí đã có hồ sơ chờ duyệt còn đủ bằng chứng, SQLite chặn ghi trùng trong chế độ thông thường. [ĐÃ XÁC MINH TRONG CODE: src/tracking/verifier.py:187–218,306–325,379–446, src/database/db.py:343–390]
+
+Từ mục 21.6.3, khi cùng camera đổi độ phân giải nhưng giữ nguyên trường nhìn, hệ thống quy đổi tọa độ hộp cũ sang kích thước toàn khung hiện tại để so trùng. Tọa độ trên ảnh gốc và các mã băm vẫn giữ nguyên. Hồ sơ cũ thiếu kích thước tiếp tục được so theo pixel, nên có thể cần người duyệt đối chiếu khi nguồn đổi độ phân giải. [ĐÃ XÁC MINH TRONG CODE: src/evidence/recorder.py:21–41,56–68, src/database/db.py:165–187,354–390]
 
 Trên Web, **cảnh báo** tính theo sự kiện trong phiên phát AI, bao gồm các lượt phát lại. Mỗi lần thử lưu lại sau lỗi thuộc cùng sự kiện chỉ tính một lần. **Lưu mới** đếm hồ sơ đã ghi thành công. [ĐÃ XÁC MINH TRONG CODE: src/dashboard/web_app.py:4172–4196,4212–4221, src/tracking/verifier.py:435–446,489–496] Xem [đối chứng khi giữ hoặc đổi ID](docs/reports/muc_20/bao_cao.md) và [kết quả 20.5](docs/reports/muc_20/ket_qua_20_5.json).
 
@@ -208,6 +212,12 @@ python deploy/pi4/benchmark_pi4.py --duration-seconds 300 --profile pi4
 Chế độ thời lượng tự lặp clip tại cuối tệp. Để tạo video MP4 5 phút riêng, dùng `python deploy/pi4/prepare_loop.py --minutes 5` khi đã có FFmpeg. Tệp được lưu ngoài danh mục đánh giá trong `artifacts/pi4/`. [Kết quả mục 11](docs/reports/muc_11_6f5cbfe/bao_cao.md) là phép thử Windows với dữ liệu mô phỏng. Chưa có số đo nhiệt độ, tốc độ hay độ bền trên Pi 4.
 
 ## 3. Đọc kết quả theo đúng đơn vị
+
+### Mục 21.6.4 · Đọc số lượt quan sát
+
+Khi mất dấu biển, tracker có thể giữ một hộp tạm trên màn hình. Quy tắc `observed_only_v1` đếm riêng các hộp này. Chỉ hộp quan sát được dùng để tính độ tin cậy trung bình, chọn ảnh và ghép nhãn. Benchmark cũng loại hộp tạm khỏi số lượt thỏa điều kiện không gian. [ĐÃ XÁC MINH TRONG CODE: src/evaluation/evaluate_videos.py:244–260,340–350, src/evaluation/benchmark.py:249–266]
+
+Ba clip mô phỏng có nhãn, toàn khung, ROI B, skip 2 cho 1.417 lượt quan sát và 112 hộp tạm. Một khung có thể chứa nhiều biển. Cả 18 dòng chấm giữ nguyên kết luận, F1 cảnh báo theo đối tượng vẫn là 89,66%. [SỐ LIỆU THỰC NGHIỆM: [đối chiếu từng dòng](docs/maintenance/evidence/21_6_4_observations.json)]
 
 ### Mục 18 · Số liệu dùng khi bảo vệ
 
@@ -315,10 +325,29 @@ Xem [phiếu đối chiếu báo cáo](docs/reports/muc_12_6f5cbfe/doi_chieu_tai
 
 ## 4. Tái lập và kiểm thử
 
-Các lệnh đánh giá có thể cập nhật đầu ra chung ở `artifacts/evaluation/` và `docs/reports/`. Dùng bản sao nếu muốn giữ nguyên lần chạy trước. Mục 12 giữ [bản trích số liệu riêng](docs/reports/muc_12_6f5cbfe/ket_qua_video.json).
+Chạy từng lệnh PowerShell từ thư mục gốc dự án theo mục đích.
+
+**Kiểm bản đang phát triển**. Lệnh mặc định chạy `tests/` và các bộ kiểm thử mục 14–17 theo [pytest.ini](pytest.ini). Không cần ZIP M18. Chỉ định riêng `tests/` sẽ bỏ qua các bộ mục 14–17.
 
 ```powershell
-python -m pytest tests/ -v
+.\.venv-demo\Scripts\python.exe -B -m pytest -q -p no:cacheprovider --tb=short
+```
+
+**Kiểm ZIP gốc M18**. Lệnh đối chiếu gói với [release.json](docs/reports/muc_18/release.json), kiểm CRC và SHA-256 từng tệp mà không giải nén.
+
+```powershell
+.\.venv-demo\Scripts\python.exe -B -X utf8 scripts/check_m18.py
+```
+
+ZIP nằm ngoài Git. Giữ bản gốc ở `artifacts/releases/DATN20224083_v2.0_M18.zip` hoặc thêm `--zip "D:\Backup\DATN20224083_v2.0_M18.zip"` vào lệnh trên. Nếu thiếu gói, lệnh kiểm ZIP sẽ báo lỗi.
+
+Chỉ chạy `test_release.py` và đóng gói lại M18 từ [bản sao đúng commit 9c931ce](docs/maintenance/TEST_BASELINE.md). Kiểm thử này so mã nguồn với mốc lịch sử. ZIP đóng gói lại có thể khác mã băm dù nội dung từng tệp trùng khớp.
+
+Các lệnh đánh giá có thể cập nhật đầu ra chung ở `artifacts/evaluation/` và `docs/reports/`. Dùng bản sao nếu muốn giữ nguyên lần chạy trước. Mục 12 giữ [bản trích số liệu riêng](docs/reports/muc_12_6f5cbfe/ket_qua_video.json).
+
+**Benchmark** dùng mặc định tối đa 100 khung khi bỏ qua `--max-frames` trong `main.py` hoặc `--frames` trong `benchmark.py`. Nếu nhập giới hạn, hãy dùng số nguyên dương. Giá trị 0 hoặc âm trả mã 2. Nếu không có khung để đo sau khi khởi động, chương trình trả mã 1 và giữ nguyên báo cáo cũ. Khi chạy thành công từ dòng lệnh, chương trình ghi vào đúng đường dẫn `--report` nên hãy chọn tên mới nếu muốn giữ kết quả trước. [ĐÃ XÁC MINH TRONG CODE: main.py:526–543,627–630, src/evaluation/benchmark.py:49–60,287–289,398–402,481–514]
+
+```powershell
 python src/evaluation/evaluate_videos.py
 python src/evaluation/stress_test_synthetic.py
 python src/evaluation/benchmark.py --source "data/videos/video test.mp4" --config configs/roi_video_test.json --frames 100 --model models/best.pt --report artifacts/evaluation/final_pt.md

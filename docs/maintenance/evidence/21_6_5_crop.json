@@ -1,0 +1,74 @@
+{
+  "source": "data/videos/gemini_generated_video_144e1ad8.mp4",
+  "source_type": "AI_GENERATED",
+  "video_sha256": "203327b6b1eb82223e71c76fccc6f474db3dad7167ecf170eaa5c00fda229bf9",
+  "padding": {
+    "blocked_choices": [
+      1,
+      3
+    ],
+    "message": "[LỖI] Monitor --edge-roi không cắt được cảnh 01 (1280x720). Phần đệm 8.0% mỗi bên làm vùng cắt phủ kín ảnh. Tệp ROI: configs\\local_roi\\203327b6b1eb82223e71c76fccc6f474db3dad7167ecf170eaa5c00fda229bf9.json. Chọn 4 (ROI Studio), mở gemini_generated_video_144e1ad8.mp4, chỉnh vùng vỉa hè, lưu rồi chạy lại.",
+    "demo_directory_created": false,
+    "roi_unchanged": true
+  },
+  "full": {
+    "blocked_choices": [
+      1,
+      3
+    ],
+    "message": "[LỖI] Monitor --edge-roi không cắt được cảnh 01 (1280x720). Khung bao chung của các vùng đã phủ kín ảnh hoặc vùng quá nhỏ sau co giãn. Tệp ROI: configs\\local_roi\\203327b6b1eb82223e71c76fccc6f474db3dad7167ecf170eaa5c00fda229bf9.json. Chọn 4 (ROI Studio), mở gemini_generated_video_144e1ad8.mp4, chỉnh vùng vỉa hè, lưu rồi chạy lại.",
+    "demo_directory_created": false,
+    "roi_unchanged": true
+  },
+  "studio": {
+    "logins": [
+      "admin",
+      "officer"
+    ],
+    "checks": {
+      "officer_save_roi": 403,
+      "stale_save": 409,
+      "self_crossing": 400
+    },
+    "edge": "159.0.4402.55",
+    "polygons": [
+      [
+        [
+          664,
+          65
+        ],
+        [
+          800,
+          711
+        ],
+        [
+          1029,
+          704
+        ],
+        [
+          1254,
+          710
+        ],
+        [
+          718,
+          60
+        ]
+      ]
+    ],
+    "revision": "fd4c14bab7d4aed11a43dfa4425a7c8cb4f1368f6209959dfeb7d61856b9cedb",
+    "resolution": {
+      "width": 1280,
+      "height": 720
+    },
+    "original_points": 4,
+    "save_http": 200,
+    "reloaded": true,
+    "javascript_errors": 0
+  },
+  "monitor_after_redraw": {
+    "exit_code": 0,
+    "records": 4,
+    "images_verified": 12,
+    "original_roi_unchanged": true
+  }
+}

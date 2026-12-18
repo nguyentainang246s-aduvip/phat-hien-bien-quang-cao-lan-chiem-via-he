@@ -173,14 +173,13 @@ def test_dashboard_uses_config_for_player_and_paths(tmp_path, monkeypatch):
     monkeypatch.setattr("webbrowser.open", open_tab)
     cfg = with_overrides(load_settings(), conf=0.36, imgsz=512, skip_frames=5,
                          db=str(tmp_path / "demo.sqlite"), evidence_dir=str(tmp_path / "ảnh"))
-    server, database = Mock(), Mock()
-    monkeypatch.setattr(web, "ThreadingHTTPServer", server)
-    monkeypatch.setattr(web, "ViolationDatabase", database)
+    monkeypatch.setattr(web, "ThreadingHTTPServer", Mock())
     for key in ("db", "DB_PATH", "_dashboard_cfg"):
         monkeypatch.setattr(web, key, None)
     web.run_dashboard(cfg=cfg)
     open_tab.assert_not_called()
-    database.assert_called_once_with(str(tmp_path / "demo.sqlite"))
+    assert web.db.db_path == str(tmp_path / "demo.sqlite")
+    assert (tmp_path / "demo.sqlite").is_file()
     html = web.player_html(web.dashboard_settings())
     for number in ("0.36", "512", "5"):
         assert f'value="{number}" selected' in html
@@ -223,17 +222,16 @@ def test_roi_opens_tab_on_listening_port(monkeypatch, tmp_path):
     main.main(["--mode", "roi", "--port", "0", "--db", str(tmp_path / "roi.db")])
 
 
-def test_roi_port_in_use_does_not_open_unrelated_site(monkeypatch):
+def test_roi_port_in_use_does_not_open_unrelated_site(monkeypatch, tmp_path):
     from dashboard import web_app as web
 
     for key in ("db", "DB_PATH", "_dashboard_cfg"):
         monkeypatch.setattr(web, key, None)
     open_tab = Mock()
     monkeypatch.setattr("webbrowser.open", open_tab)
-    monkeypatch.setattr(web, "ViolationDatabase", Mock())
     monkeypatch.setattr(web, "ThreadingHTTPServer", Mock(side_effect=OSError("port in use")))
     with pytest.raises(OSError, match="port in use"):
-        main.main(["--mode", "roi"])
+        main.main(["--mode", "roi", "--db", str(tmp_path / "roi.db")])
     open_tab.assert_not_called()
 
 

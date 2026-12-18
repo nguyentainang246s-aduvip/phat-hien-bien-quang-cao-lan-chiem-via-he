@@ -3,9 +3,10 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import tempfile
-import threading
+import secrets
+import sqlite3
 import time
+from contextlib import closing, contextmanager, nullcontext
 
 from .geometry import region
 from .roi_manager import ROIManager
@@ -19,7 +20,28 @@ class ROIConflict(ROIError):
     """Video hoặc bản ROI đã thay đổi trong lúc vẽ."""
 
 
-_WRITE_LOCK = threading.Lock()
+@contextmanager
+def roi_write_lock(path):
+    """Khóa theo tệp đích, dùng chung cho Web, OpenCV và đối soát nhật ký.
+
+    SQLite giữ khóa ghi trên một tệp riêng, không phụ thuộc DB của từng
+    Dashboard. Không xóa tệp khóa vì tiến trình khác có thể đang chờ trên nó.
+    Đóng kết nối hoặc kết thúc tiến trình sẽ nhả khóa, kể cả khi gặp lỗi.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    guard = path.with_name(f".{path.name}.roi.lock")
+    try:
+        conn = sqlite3.connect(guard, timeout=5.0)
+    except sqlite3.Error as exc:
+        raise OSError("Không mở được khóa lưu ROI.") from exc
+    with closing(conn):
+        try:
+            conn.execute("BEGIN IMMEDIATE")
+        except sqlite3.Error as exc:
+            if getattr(exc, "sqlite_errorcode", None) in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+                raise ROIConflict("ROI đang được lưu ở phiên khác. Hãy mở lại video.") from exc
+            raise OSError("Không khóa được tệp ROI.") from exc
+        yield
 
 
 def checked_polygons(polygons, width, height):
@@ -68,7 +90,7 @@ def revision(path):
 
 
 def write_roi(path, polygons, width, height, camera_id, *, source_sha256=None,
-              expected_revision=None):
+              expected_revision=None, audit=None):
     """Chỉ công bố tệp sau khi ROIManager nạp lại đúng toàn bộ vùng."""
     path = Path(path)
     polygons = checked_polygons(polygons, width, height)
@@ -81,25 +103,32 @@ def write_roi(path, polygons, width, height, camera_id, *, source_sha256=None,
     )
     if source_sha256 is not None:
         document["source_sha256"] = source_sha256
+    if audit is not None or expected_revision is not None:
+        # Cả OpenCV và Web đều tiêu thụ phiên bản cũ khi lưu lại cùng tọa độ.
+        document["operation_id"] = audit.operation_id if audit else secrets.token_hex(16)
     raw = (json.dumps(document, ensure_ascii=False, indent=2, allow_nan=False) + "\n").encode("utf-8")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temp = None
-    try:
-        with tempfile.NamedTemporaryFile(dir=path.parent, suffix=".tmp", delete=False) as stream:
-            temp = Path(stream.name)
-            stream.write(raw)
-            stream.flush()
-            os.fsync(stream.fileno())
-        manager = ROIManager(str(temp))
-        if (manager.polygons != polygons or manager.camera_id != camera_id
-                or (manager.orig_width, manager.orig_height) != (width, height)
-                or parse_config(temp.read_bytes()) != document):
-            raise ROIError("Dữ liệu đọc lại khác bản vừa vẽ. Đã giữ tệp cũ.")
-        with _WRITE_LOCK:
-            if expected_revision is not None and revision(path) != expected_revision:
-                raise ROIConflict("ROI đã thay đổi. Hãy mở lại video trước khi lưu.")
-            os.replace(temp, path)
-    finally:
-        if temp is not None:
-            temp.unlink(missing_ok=True)
-    return {**document, "revision": hashlib.sha256(raw).hexdigest()}
+    new_revision = hashlib.sha256(raw).hexdigest()
+    with roi_write_lock(path):
+        if expected_revision is not None and revision(path) != expected_revision:
+            raise ROIConflict("ROI đã thay đổi. Hãy mở lại video trước khi lưu.")
+        # Chỉ tệp tạm riêng của đích này có thể còn lại sau khi tiến trình chết.
+        temp = path.with_name(f".{path.name}.roi.pending.tmp")
+        temp.unlink(missing_ok=True)
+        fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        try:
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(raw)
+                stream.flush()
+                os.fsync(stream.fileno())
+            manager = ROIManager(str(temp))
+            if (manager.polygons != polygons or manager.camera_id != camera_id
+                    or (manager.orig_width, manager.orig_height) != (width, height)
+                    or parse_config(temp.read_bytes()) != document):
+                raise ROIError("Dữ liệu đọc lại khác bản vừa vẽ. Đã giữ tệp cũ.")
+            with audit.publishing(document, expected_revision, new_revision) if audit else nullcontext():
+                os.replace(temp, path)
+                temp = None
+        finally:
+            if temp is not None:
+                temp.unlink(missing_ok=True)
+    return {**document, "revision": new_revision}

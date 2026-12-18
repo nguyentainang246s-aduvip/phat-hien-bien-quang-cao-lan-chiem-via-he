@@ -1,0 +1,144 @@
+{
+  "syntax_exceptions": {
+    "scripts/train_colab.py": 12
+  },
+  "python_by_top_folder": {
+    ".agents": 21,
+    "artifacts": 22,
+    "deploy": 4,
+    "docs": 57,
+    "main.py": 1,
+    "scripts": 20,
+    "src": 37,
+    "tests": 28
+  },
+  "python_count": 190,
+  "configs/*.json": 23,
+  "configs/*.yaml": 2,
+  "artifacts/evaluation/*.json": 2,
+  "artifacts/evaluation/*.yaml": 0,
+  "groups": {
+    "labeled_evaluation": 3,
+    "stress_test": 3
+  },
+  "m18": {
+    "archive_sha256": "78bcf414c7cfb3e198a42c7ada51f1d5793949b3bec5fd686a8369b52fe8c207",
+    "count": 106,
+    "different": [
+      "main.py",
+      "requirements.txt",
+      "src/camera/stream_reader.py",
+      "src/dashboard/review.js",
+      "src/dashboard/web_app.py",
+      "src/database/db.py",
+      "src/evaluation/benchmark.py",
+      "src/evaluation/evaluate_videos.py",
+      "src/evaluation/stress_test_synthetic.py",
+      "src/evidence/recorder.py",
+      "src/evidence/saver.py",
+      "src/roi/roi_manager.py",
+      "src/roi_drawer.py",
+      "src/tracking/verifier.py",
+      "src/utils/fps_tracker.py",
+      "src/utils/visualizer.py",
+      "HUONG_DAN.md",
+      "bao_cao.md",
+      "so_lieu.csv",
+      "evaluation.json",
+      "review.json",
+      "skip11/summary.json",
+      "skip11/samples.csv",
+      "skip11/run.json",
+      "pytest.txt",
+      "demo.json",
+      "signs.csv",
+      "alerts.csv",
+      "preset/check.json",
+      "preset/monitor.json",
+      "Dashboard_18.png",
+      "So_anh_18.png",
+      "restored.json",
+      "report.html"
+    ]
+  },
+  "mp4": 13,
+  "mp4_matches": 13,
+  "v13_clean": {
+    "train": {
+      "images": 2140,
+      "labels": 2140,
+      "stem_difference": 0,
+      "boxes": 6655,
+      "invalid": 0,
+      "out_of_bounds": 0,
+      "empty": 164,
+      "classes": {
+        "0.0": 6655
+      }
+    },
+    "valid": {
+      "images": 267,
+      "labels": 267,
+      "stem_difference": 0,
+      "boxes": 724,
+      "invalid": 0,
+      "out_of_bounds": 0,
+      "empty": 17,
+      "classes": {
+        "0.0": 724
+      }
+    },
+    "test": {
+      "images": 267,
+      "labels": 267,
+      "stem_difference": 0,
+      "boxes": 718,
+      "invalid": 0,
+      "out_of_bounds": 0,
+      "empty": 20,
+      "classes": {
+        "0.0": 718
+      }
+    },
+    "cross_split_exact": 0
+  },
+  "v13_7": {
+    "train": {
+      "images": 2042,
+      "labels": 2042,
+      "stem_difference": 0,
+      "boxes": 6254,
+      "invalid": 0,
+      "out_of_bounds": 0,
+      "empty": 161,
+      "classes": {
+        "0.0": 6254
+      }
+    },
+    "valid": {
+      "images": 257,
+      "labels": 257,
+      "stem_difference": 0,
+      "boxes": 704,
+      "invalid": 0,
+      "out_of_bounds": 0,
+      "empty": 17,
+      "classes": {
+        "0.0": 704
+      }
+    },
+    "test": {
+      "images": 267,
+      "labels": 267,
+      "stem_difference": 0,
+      "boxes": 718,
+      "invalid": 0,
+      "out_of_bounds": 0,
+      "empty": 20,
+      "classes": {
+        "0.0": 718
+      }
+    },
+    "cross_split_exact": 0
+  }
+}

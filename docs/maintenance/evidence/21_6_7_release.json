@@ -1,0 +1,33 @@
+{
+  "stage": "21.6.7",
+  "platform": "Windows",
+  "development": {
+    "base_commit": "25cf84c",
+    "working_tree": "local changes through 21.6.7",
+    "default_suite": {
+      "passed": 606,
+      "subtests_passed": 4,
+      "seconds": 119.41
+    },
+    "included_archive_cli_tests": 10
+  },
+  "original_zip": {
+    "reference": "docs/reports/muc_18/release.json",
+    "file": "DATN20224083_v2.0_M18.zip",
+    "bytes": 141514573,
+    "sha256": "78bcf414c7cfb3e198a42c7ada51f1d5793949b3bec5fd686a8369b52fe8c207",
+    "manifest_sha256": "12d196d8b3f1f1f2952567d3d74a961b304695138eadf55da7dae95631203cfd",
+    "files_checked": 106,
+    "video_count": 13,
+    "exit_code": 0
+  },
+  "historical_source": {
+    "commit": "9c931ce11d308bf1c7d57664b5637e8dd57f5777",
+    "test": "docs/reports/muc_18/test_release.py",
+    "passed": 10,
+    "stage_files": 88,
+    "manifest_byte_match": true,
+    "trial_zip_sha256": "3a5d851671d999edd7b85d50bce49864c09fdb1b631147e40619969a3277422a",
+    "reran_video_experiments": false
+  }
+}

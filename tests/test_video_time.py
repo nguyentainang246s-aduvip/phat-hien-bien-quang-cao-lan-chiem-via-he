@@ -338,6 +338,81 @@ def test_benchmark_detects_short_read_in_warmup_and_measurement(monkeypatch, obs
     cap.release.assert_called_once()
 
 
+def test_coasted_boxes_cannot_extend_or_relocate_a_scored_track(monkeypatch, observations, tmp_path):
+    monkeypatch.setattr(cv2, "VideoCapture", lambda _: capture(4, 4))
+    tracker = evaluation.build_tracker_from_settings()
+    tracker.last_infer_imgsz = 640
+    tracker.last_lowlight_applied = False
+    tracker.last_roi_crop = None
+    real = [90, 90, 130, 130]
+    predicted = dict(track_id=3, conf=.99, box=[260, 80, 300, 120], is_coasted=True)
+    tracker.track.side_effect = [
+        [dict(track_id=3, conf=.75, box=real)], [predicted],
+        [dict(track_id=3, conf=.5, box=real)], [predicted],
+    ]
+    diagnostics = {}
+    result = evaluation.evaluate_single_video(SOURCE, ROI, frame_skip=0, crop_dir=str(tmp_path),
+                                              diagnostics=diagnostics)
+    track = result["tracks"][3]
+    assert track["total_detections"] == 2
+    assert track["coasted_boxes"] == 2
+    assert (track["first_frame"], track["last_frame"]) == (1, 3)
+    assert track["conf_list"] == [.75, .5]
+    assert track["overlap_list"] == pytest.approx([100, 100])
+    assert track["is_spatial_viol_count"] == 2
+    assert track["boxes"] == [real, real] and track["best_box"] == real
+    assert track["best_conf"] == .75 and len(list(tmp_path.rglob("*.jpg"))) == 1
+    assert diagnostics["observed_boxes"] == diagnostics["coasted_boxes"] == 2
+    label = dict(object_id="late", approx_box_xyxy=real, appearance_time_range_sec=[.8, 1.1])
+    assert evaluation.match_gt_to_tracks_robust([label], result["tracks"], fps=4) == {}
+
+
+def test_coast_only_id_does_not_become_a_ground_truth_candidate(monkeypatch, observations):
+    monkeypatch.setattr(cv2, "VideoCapture", lambda _: capture(1, 1))
+    tracker = evaluation.build_tracker_from_settings()
+    tracker.track.return_value = [dict(track_id=7, box=[90, 90, 130, 130], conf=.6, is_coasted=True)]
+    result = evaluation.evaluate_single_video(SOURCE, ROI, crop_dir=None)
+    assert result["tracks"] == {}
+    assert result["observed_boxes"] == 0 and result["coasted_boxes"] == 1
+    assert result["observation_protocol"] == "observed_only_v1"
+
+
+@pytest.mark.parametrize("include_real", [True, False])
+def test_benchmark_excludes_coasts_from_spatial_denominator(monkeypatch, observations, include_real):
+    monkeypatch.setattr(cv2, "VideoCapture", lambda _: capture(4, 4))
+    tracker = benchmark.build_tracker_from_settings()
+    box = [90, 90, 130, 130]
+    objects = [dict(track_id=1, box=box, conf=.65, is_coasted=True),
+               dict(track_id=2, box=[260, 80, 300, 120], conf=.7, is_coasted=True)]
+    if include_real:
+        objects.append(dict(track_id=3, box=box, conf=.8))
+    tracker.track.return_value = objects
+    bench = benchmark.SystemBenchmark(source=SOURCE, config_path=ROI, num_frames=2)
+    monkeypatch.setattr(bench, "get_hardware_info", lambda: {})
+    counts = bench.run_benchmark(verbose=False)["ablation_study"]
+    assert counts["raw_single_frame_alerts"] == (2 if include_real else 0)
+    assert counts["coasted_spatial_hits"] == 2
+    assert counts["temporal_verified_alerts"] == 0
+    assert counts["observation_protocol"] == "observed_only_v1"
+    if not include_real:
+        assert bench._count_difference(counts).startswith("N/A")
+
+
+@pytest.mark.parametrize("live", [False, True])
+def test_benchmark_without_samples_after_warmup_releases_reader(monkeypatch, observations, live):
+    reader = Mock(is_live_stream=live, width=320, height=180, fps=4, fps_estimated=False,
+                  pending=False, status="failed" if live else "eof")
+    frame = np.zeros((180, 320, 3), np.uint8)
+    reader.read.side_effect = [(True, frame)] * 3 + [(False, None)]
+    monkeypatch.setattr(benchmark, "StreamReader", lambda *a, **kw: reader)
+    job = benchmark.SystemBenchmark(source="0" if live else SOURCE, config_path=ROI, num_frames=1)
+    monkeypatch.setattr(job, "get_hardware_info", lambda: {})
+    with pytest.raises(VideoReadError, match="khung"):
+        job.run_benchmark(verbose=False)
+    assert observations == []
+    reader.release.assert_called_once()
+
+
 def test_benchmark_limit_after_warmup_is_intentional(monkeypatch, observations):
     cap = capture(4, 8)
     monkeypatch.setattr(cv2, "VideoCapture", lambda _: cap)

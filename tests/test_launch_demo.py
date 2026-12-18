@@ -1,5 +1,6 @@
 """Mục 21.4. Menu độc lập với DB thật, kiểm tra máy chủ trên cổng loopback do OS chọn."""
 from http.client import HTTPConnection
+from datetime import datetime
 from pathlib import Path
 from queue import Queue
 import socket
@@ -54,6 +55,87 @@ def choose(monkeypatch, *answers):
     demo.menu()
 
 
+@pytest.fixture
+def scene_roi(tmp_path, monkeypatch):
+    """Chỉ thay nơi lưu vùng cá nhân. Dùng clip thật và kiểm tra SHA như menu."""
+    from roi import source
+    from roi.storage import write_roi
+
+    local = tmp_path / "vùng cảnh 01.json"
+    monkeypatch.setattr(source, "local_roi_path", lambda digest: local)
+    monkeypatch.setattr(demo, "DEMO", tmp_path / "demo")
+    scene = source.FileROI.open(demo.SAMPLE)
+
+    def save(polygons, width=1280, height=720):
+        write_roi(local, polygons, width, height, "test", source_sha256=scene.digest)
+        return local
+
+    return save
+
+
+@pytest.mark.parametrize("polygons", [
+    [[[0, 0], [1279, 0], [1279, 719], [0, 719]]],
+    [[[60, 45], [1220, 45], [1220, 680], [60, 680]]],
+    [[[0, 0], [200, 0], [200, 150]], [[1100, 600], [1280, 600], [1280, 720]]],
+], ids=["full-frame", "padding", "combined-bounds"])
+def test_uncroppable_scene_blocks_only_monitor_and_quick_demo(scene_roi, polygons, monkeypatch, capsys):
+    path = scene_roi(polygons)
+    before = path.read_bytes()
+    run = Mock(return_value=Mock(returncode=0))
+    monkeypatch.setattr(demo.subprocess, "run", run)
+    choose(monkeypatch, "", "3", "4", "2")
+    commands = [call.args[0] for call in run.call_args_list]
+    assert [cmd[cmd.index("--mode") + 1] for cmd in commands] == ["roi", "dashboard"]
+    out = capsys.readouterr().out
+    assert out.count("[LỖI]") == 2 and str(path) in out
+    assert "4" in out and "ROI Studio" in out and "--edge-roi" in out
+    assert path.read_bytes() == before
+
+
+def test_monitor_rechecks_saved_region_with_current_padding(scene_roi, monkeypatch, capsys):
+    from utils import config_loader
+
+    # Vùng ở nửa kích thước nguồn. Khi co giãn, lề trái 128 px, trên 72 px.
+    scene_roi([[[64, 36], [576, 36], [576, 324], [64, 324]]], 640, 360)
+    cfg = config_loader.load_settings()
+    monkeypatch.setattr(config_loader, "load_settings", lambda: cfg)
+    monkeypatch.setattr(demo.subprocess, "run", Mock(return_value=Mock(returncode=0)))
+    cfg["enhancements"]["roi_crop"]["padding_ratio"] = .10
+    with pytest.raises(ValueError, match="đệm"):
+        demo.run_mode("monitor", headless=True)
+    assert not demo.DEMO.exists()
+    cfg["enhancements"]["roi_crop"]["padding_ratio"] = 0
+    demo.check_inputs("monitor")
+    assert "1025x577" in capsys.readouterr().out
+
+
+def test_monitor_rejects_unreadable_first_frame_and_releases_capture(scene_roi, monkeypatch):
+    import cv2
+
+    scene_roi([[[50, 50], [500, 50], [500, 620]]])
+    cap = Mock()
+    cap.get.return_value = 24
+    cap.read.return_value = (False, None)
+    monkeypatch.setattr(cv2, "VideoCapture", lambda _: cap)
+    with pytest.raises(ValueError, match=demo.SAMPLE.name):
+        demo.check_inputs("monitor")
+    cap.release.assert_called_once()
+
+
+def test_check_only_rejects_full_frame_then_accepts_redrawn_roi(scene_roi, monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["launch_demo.py", "--check"])
+    monkeypatch.setattr(sys, "prefix", str(demo.ROOT / ".venv-demo"))
+    monkeypatch.setattr(sys, "path", sys.path.copy())
+    monkeypatch.setattr(demo.os, "environ", dict(demo.os.environ))
+    monkeypatch.setattr(demo.subprocess, "run", Mock(return_value=Mock(returncode=0)))
+    scene_roi([[[0, 0], [1280, 0], [1280, 720], [0, 720]]])
+    assert demo.main() == 1
+    assert "[OK]" not in capsys.readouterr().out
+    scene_roi([[[50, 50], [500, 50], [500, 620]]])
+    assert demo.main() == 0
+    assert not demo.DEMO.exists()
+
+
 def test_quick_demo_shares_storage_and_uses_yaml_skip(runner, monkeypatch):
     choose(monkeypatch, "invalid", "")
     monitor, web = [call.args[0] for call in runner.call_args_list]
@@ -76,10 +158,18 @@ def test_failed_monitor_does_not_show_old_records_as_new(runner, monkeypatch, ca
 
 
 def test_menu_individual_modes_and_reports(runner, monkeypatch):
+    clock = Mock()
+    clock.now.return_value = datetime(2026, 12, 18, 22, 0, 9, 87121)
+    monkeypatch.setattr(demo, "datetime", clock)
+    demo.DEMO.mkdir()
+    previous = demo.DEMO / "benchmark_20261218_220009_087121.md"
+    previous.write_text("previous", encoding="utf8")
+    payloads = iter(["first", "second"])
+
     def run(cmd, cwd):
         assert cwd == demo.ROOT
         if "--report" in cmd:
-            Path(cmd[cmd.index("--report") + 1]).write_text("OK", encoding="utf8")
+            Path(cmd[cmd.index("--report") + 1]).write_text(next(payloads), encoding="utf8")
         return Mock(returncode=0)
 
     runner.side_effect = run
@@ -91,7 +181,20 @@ def test_menu_individual_modes_and_reports(runner, monkeypatch):
     assert "--demo-web" in calls[2]
     assert str(demo.BENCH) in calls[3] and str(demo.BENCH_ROI) in calls[3]
     assert "--skip-frames" not in calls[3] and "100" in calls[3]
-    assert len(list(demo.DEMO.glob("benchmark_*.md"))) == 2
+    assert previous.read_text(encoding="utf8") == "previous"
+    assert sorted(p.read_text(encoding="utf8") for p in demo.DEMO.glob("benchmark_*.md")) == [
+        "first", "previous", "second"]
+
+
+@pytest.mark.parametrize("exit_code,content", [(1, b"partial"), (0, b"")])
+def test_demo_does_not_publish_failed_or_empty_benchmark(runner, monkeypatch, exit_code, content):
+    def run(cmd, cwd):
+        Path(cmd[cmd.index("--report") + 1]).write_bytes(content)
+        return Mock(returncode=exit_code)
+
+    runner.side_effect = run
+    choose(monkeypatch, "5")
+    assert not list(demo.DEMO.iterdir())
 
 
 def test_missing_onnx_blocks_run_even_when_pt_available(tmp_path, monkeypatch):

@@ -1,10 +1,12 @@
 """Menu trình diễn Windows. Mọi chế độ chạy main.py trong tiến trình riêng."""
 import argparse
 from datetime import datetime
+from itertools import count
 import os
 from pathlib import Path
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,6 +32,35 @@ def require_file(path):
         raise ValueError(f"Thiếu hoặc trống tệp {path}. Kiểm tra lại bản sao dự án.")
 
 
+def check_monitor_crop(roi, padding):
+    """Kiểm tra hình học của --edge-roi trên khung đầu như Monitor, không chạy AI."""
+    import cv2
+    from camera.video_file import VideoReadError, open_video
+    from roi.geometry import inference_crop
+
+    try:
+        with open_video(SAMPLE) as video:
+            _, frame = video.read()
+            height, width = frame.shape[:2]
+    except (VideoReadError, cv2.error) as exc:
+        raise ValueError(f"Không đọc được khung đầu của {SAMPLE}. {exc}") from exc
+
+    roi.validate_resolution(width, height)
+    crop = inference_crop(roi.polygons, width, height, padding)
+    if crop is None:
+        if padding and inference_crop(roi.polygons, width, height, 0) is not None:
+            reason = f"Phần đệm {padding:.1%} mỗi bên làm vùng cắt phủ kín ảnh."
+        else:
+            reason = "Khung bao chung của các vùng đã phủ kín ảnh hoặc vùng quá nhỏ sau co giãn."
+        raise ValueError(
+            f"Monitor --edge-roi không cắt được cảnh 01 ({width}x{height}). {reason} "
+            f"Tệp ROI: {roi.config_path}. Chọn 4 (ROI Studio), mở {SAMPLE.name}, "
+            "chỉnh vùng vỉa hè, lưu rồi chạy lại."
+        )
+    x1, y1, x2, y2 = crop
+    print(f"Cảnh 01 → {width}x{height}, vùng cắt {x2-x1}x{y2-y1}, đệm {padding:.1%} mỗi bên.")
+
+
 def check_inputs(mode):
     from roi.source import resolve_roi
     from utils.config_loader import load_settings
@@ -49,6 +80,7 @@ def check_inputs(mode):
         require_file(SAMPLE)
         roi = resolve_roi(str(SAMPLE))
         print(f"Vùng dùng cho cảnh 01 → {roi.config_path}")
+        check_monitor_crop(roi, cfg["enhancements"]["roi_crop"]["padding_ratio"])
     elif mode == "benchmark":
         require_file(BENCH)
         require_file(BENCH_ROI)
@@ -71,20 +103,43 @@ def run_mode(mode, *, headless=False):
         args += ["--demo-web", "--port", "0", "--onnx", "--roi-crop",
                  "--skip-frames", str(cfg["performance"]["pi4_frame_skip"])]
     elif mode == "benchmark":
-        report = DEMO / datetime.now().strftime("benchmark_%Y%m%d_%H%M%S_%f.md")
-        args += ["--onnx", "--source", str(BENCH), "--config", str(BENCH_ROI),
-                 "--max-frames", "100", "--report", str(report)]
+        args += ["--onnx", "--source", str(BENCH), "--config", str(BENCH_ROI), "--max-frames", "100"]
+        with TemporaryDirectory(dir=DEMO, prefix=".bench-") as folder:
+            pending = Path(folder) / "report.md"
+            if not run_command(mode, [*args, "--report", str(pending)]):
+                return False
+            report = publish_report(pending)
+            print(f"[OK] Báo cáo → {report.resolve()}")
+            return True
     else:
         raise ValueError("Chế độ không hợp lệ.")
+    return run_command(mode, args)
+
+
+def run_command(mode, args):
     print(f"Đang chạy {mode}…", flush=True)
     result = subprocess.run(args, cwd=ROOT)
     if result.returncode:
         print(f"[LỖI] {mode} kết thúc với mã {result.returncode}. Xem thông báo phía trên.")
         return False
-    if mode == "benchmark":
-        require_file(report)
-        print(f"[OK] Báo cáo → {report.resolve()}")
     return True
+
+
+def publish_report(pending):
+    """Chỉ công bố báo cáo hoàn tất. Không ghi đè kể cả khi hai menu chạy đồng thời."""
+    require_file(pending)
+    stem = datetime.now().strftime("benchmark_%Y%m%d_%H%M%S_%f")
+    for index in count():
+        report = DEMO / (f"{stem}_{index}.md" if index else f"{stem}.md")
+        try:
+            # Windows từ chối rename khi đích đã có. POSIX cần tạo liên kết độc quyền.
+            if os.name == "nt":
+                pending.rename(report)
+            else:
+                os.link(pending, report)
+        except FileExistsError:
+            continue
+        return report
 
 
 def menu():
