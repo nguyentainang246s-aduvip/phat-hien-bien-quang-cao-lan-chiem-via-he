@@ -125,6 +125,9 @@ class TemporalVerifier:
         # Tổng sự kiện chưa giao trong phiên, kể cả khi track đã mất hoặc ID bị dùng lại.
         # Chỉ giữ bộ đếm, không giữ ảnh hay lịch sử của các track đã bị dọn.
         self.unresolved_alerts = 0
+        # Bộ đếm cả phiên, kể cả khi video tua lại. Mỗi chuỗi chỉ tính lần yêu cầu đầu.
+        self.alert_count = 0
+        self.suppressed_count = 0
 
     # ------------------------------------------------------------------
     # helpers
@@ -147,6 +150,8 @@ class TemporalVerifier:
 
     @staticmethod
     def _clear_candidate(record):
+        record.pop("relocation_anchor", None)
+        record.pop("suppressed", None)
         record.pop("pending_alert", None)
         record.pop("retry_after", None)
         record.pop("retry_delay", None)
@@ -179,17 +184,36 @@ class TemporalVerifier:
     # public API
     # ------------------------------------------------------------------
 
+    def _radius(self, width, other_width):
+        if not self.adaptive_spatial_cooldown:
+            return self.spatial_cooldown_radius
+        return max(self.min_spatial_cooldown_radius,
+                   min(self.spatial_cooldown_radius, self.spatial_cooldown_width_ratio * max(width, other_width)))
+
+    def _check_relocation(self, record, box, cx, cy):
+        """Sau chuyển động, chỉ mở chuỗi mới khi biển dừng rõ ràng ở vị trí khác."""
+        old = record["last_alert_box"]
+        radius = self._radius(box[2] - box[0], old[2] - old[0])
+        distance = math.hypot(cx - (old[0] + old[2]) / 2, cy - (old[1] + old[3]) / 2)
+        if distance <= radius or same_sign_box(box, old):
+            # Quay về chỗ cũ hoặc chỉ thay đổi kích thước hộp. Giữ khóa kể cả khi hết cooldown.
+            self._clear_candidate(record)
+            record["alerted"] = True
+            return
+        anchor = record["relocation_anchor"]
+        if anchor is None or not same_sign_box(box, anchor):
+            # Không chuyển thời gian đã tích ở một điểm dừng sang điểm khác.
+            self._clear_candidate(record)
+            record["relocation_anchor"] = tuple(box)
+            record["alerted"] = False
+
     def _in_cooldown(self, location, locations):
         for old in locations:
             if location["time"] - old["time"] >= self.cooldown_seconds:
                 continue
             if not same_sign_box(location["box"], old["box"]):
                 continue
-            radius = self.spatial_cooldown_radius
-            if self.adaptive_spatial_cooldown:
-                width = max(location["width"], old["width"])
-                radius = max(self.min_spatial_cooldown_radius,
-                             min(radius, self.spatial_cooldown_width_ratio * width))
+            radius = self._radius(location["width"], old["width"])
             if math.hypot(location["cx"] - old["cx"], location["cy"] - old["cy"]) <= radius:
                 return True
         return False
@@ -214,7 +238,8 @@ class TemporalVerifier:
             self.unresolved_alerts -= 1
         rec.pop("retry_delay", None)
         rec.pop("retry_after", None)
-        rec.update(alerted=True, last_alert_time=location["time"])
+        rec.pop("relocation_anchor", None)
+        rec.update(alerted=True, last_alert_time=location["time"], last_alert_box=location["box"])
         self.confirmed_locations.append(location)
 
     def process_frame(
@@ -257,6 +282,7 @@ class TemporalVerifier:
             if last is not None and exceeds_gap(current_timestamp, last, self.max_observation_gap_seconds):
                 self._clear_candidate(rec)
                 rec["alerted"] = False
+                rec.pop("last_alert_box", None)
             if exceeds_gap(current_timestamp, rec["last_seen_time"], self.max_observation_gap_seconds):
                 self.motion_filter.reset(tid)
         enriched_results: list = []
@@ -354,11 +380,17 @@ class TemporalVerifier:
                     # KỸ THUẬT 2: ĐỐI TƯỢNG ĐANG DI CHUYỂN TRÊN VỈA HÈ (Xe buýt, người bê biển)
                     # Giữ ở diện nghi vấn SUSPECTED với lý do DI CHUYEN, loại trừ hoàn toàn khỏi CONFIRMED
                     self._clear_candidate(record)
+                    if "last_alert_box" in record:
+                        # Chỉ mẫu thật qua MotionFilter mới được mở phép xét đổi vị trí.
+                        record["relocation_anchor"] = None
+                        record["alerted"] = True
                     record["status"] = TrackState.SUSPECTED
                     suspect_reason = f"DI CHUYEN ({velocity:.0f}px/s)"
 
                 else:
                     # Đối tượng đang ở vị trí vi phạm và TĨNH (không di chuyển nhanh)
+                    if "relocation_anchor" in record:
+                        self._check_relocation(record, box, cx, cy)
                     if not record["count"]:
                         record["first_step"] = self.current_frame_index
                     record["observed_seconds"] += self._credit(
@@ -400,12 +432,18 @@ class TemporalVerifier:
                             }
                             if (not self._in_cooldown(location, self.confirmed_locations)
                                     and not self._in_cooldown(location, reserved)):
+                                if "retry_after" not in record:
+                                    self.alert_count += 1
                                 record["pending_alert"] = location
                                 is_new_alert = True
                                 if defer_alerts:
                                     reserved.append(location)
                                 else:
                                     self.finish_alert(track_id, delivered=True)
+                            elif not record.get("suppressed"):
+                                # Một chuỗi có thể bị chặn qua nhiều khung liên tiếp.
+                                self.suppressed_count += 1
+                                record["suppressed"] = True
                     else:
                         record["status"] = TrackState.SUSPECTED
                         if self.confirm_seconds > 0 and record["observed_seconds"] >= self.confirm_seconds:
@@ -418,6 +456,7 @@ class TemporalVerifier:
                         or record["non_viol_streak"] >= record["count"]):
                     self._clear_candidate(record)
                     record["alerted"] = False
+                    record.pop("last_alert_box", None)
                 else:
                     record["status"] = TrackState.SUSPECTED
 
@@ -448,7 +487,7 @@ class TemporalVerifier:
         return enriched_results
 
     def reset(self):
-        """Đặt lại theo vết, giữ số sự kiện chưa giao để tổng kết cả phiên."""
+        """Đặt lại theo vết, giữ các bộ đếm sự kiện để tổng kết cả phiên."""
         self.track_records.clear()
         self.confirmed_locations.clear()
         self.current_frame_index = 0

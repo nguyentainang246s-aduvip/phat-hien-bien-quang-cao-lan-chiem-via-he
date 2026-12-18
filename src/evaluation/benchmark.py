@@ -21,8 +21,10 @@ if hasattr(sys.stderr, 'reconfigure'):
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from camera import StreamReader
+from camera.video_file import VideoReadError
 from roi.source import ROIError, resolve_roi
 from video_catalog import identify_video
+from utils.fps_tracker import session_rates
 from utils.config_loader import ConfigError, pipeline_metadata
 from utils import (
     mask_source_url,
@@ -176,6 +178,8 @@ class SystemBenchmark:
             # Tính cả thời gian chờ trong độ trễ đọc, chỉ đếm khung thực nhận.
             while True:
                 ok, image = reader.read()
+                if not ok and not reader.is_live_stream and reader.status == "failed":
+                    raise VideoReadError(reader.error_message)
                 if ok or not reader.pending:
                     return ok, image
 
@@ -210,12 +214,13 @@ class SystemBenchmark:
             _ = tracker.track(frame)
 
         # Rewind video offline và làm sạch trạng thái tracker/verifier sau warmup
-        if not reader.is_live_stream and reader.cap is not None:
-            reader.cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+        if not reader.is_live_stream:
+            reader.rewind()
         tracker.reset()
         verifier.reset()
 
         processed_frames = 0
+        started_at = time.perf_counter()
 
         while processed_frames < self.num_frames:
             t0 = time.perf_counter()
@@ -247,7 +252,7 @@ class SystemBenchmark:
             t3 = time.perf_counter()
 
             # 4. Bộ lọc xác minh thời gian (Temporal Verifier)
-            simulated_ts = reader.captured_at if reader.is_live_stream else (processed_frames + 1) / reader.fps
+            simulated_ts = reader.captured_at
             verified_objs = verifier.process_frame(
                 tracked_objs, checker, roi_mgr.polygons, current_timestamp=simulated_ts, precomputed_spatial=spatial_results
             )
@@ -270,12 +275,13 @@ class SystemBenchmark:
 
             processed_frames += 1
 
+        rates = session_rates(processed_frames, len(latencies_yolo_track), time.perf_counter() - started_at)
         if not processed_frames and reader.is_live_stream:
             raise RuntimeError("Không có khung camera hợp lệ để đo hiệu năng.")
 
         # Tính toán thống kê
         total_lat_avg = statistics.mean(latencies_total) if latencies_total else 0.0
-        fps_avg = 1000.0 / total_lat_avg if total_lat_avg > 0 else 0.0
+        fps_avg = rates["processing_fps"]
         fps_max = 1000.0 / min(latencies_total) if latencies_total and min(latencies_total) > 0 else 0.0
         fps_min = 1000.0 / max(latencies_total) if latencies_total and max(latencies_total) > 0 else 0.0
 
@@ -291,6 +297,7 @@ class SystemBenchmark:
                 "source": mask_source_url(self.source),
                 "resolution": f"{reader.width}x{reader.height}",
                 "stream_fps": reader.fps,
+                "fps_estimated": reader.fps_estimated,
                 "frames_evaluated": processed_frames
             },
             "latency_breakdown_ms": {
@@ -303,10 +310,13 @@ class SystemBenchmark:
                 "total_std_dev": round(statistics.stdev(latencies_total), 2) if len(latencies_total) > 1 else 0.0
             },
             "throughput_fps": {
+                **rates,
+                "sync_playback": False,
                 "fps_average": round(fps_avg, 1),
                 "fps_min": round(fps_min, 1),
                 "fps_max": round(fps_max, 1),
-                "is_realtime_ready": bool(fps_avg >= 15.0)
+                # Cờ tương thích chỉ so sánh với nhịp nguồn của mẫu.
+                "is_realtime_ready": bool(not reader.fps_estimated and 0 < reader.fps <= fps_avg)
             },
             "ablation_study": {
                 "raw_single_frame_alerts": raw_violation_alerts_count,
@@ -341,9 +351,10 @@ class SystemBenchmark:
         print(" BẢNG TỔNG HỢP HIỆU NĂNG THỰC NGHIỆM (BENCHMARK SUMMARY)")
         print("=" * 78)
         print(f"1. Thiết bị kiểm thử    : {res['hardware']['device_name']} | Python {res['hardware']['python_version']}")
-        print(f"2. Độ phân giải video   : {res['source_info']['resolution']} | FPS camera gốc: {res['source_info']['stream_fps']:.1f}")
+        print(f"2. Độ phân giải video   : {res['source_info']['resolution']} | FPS nguồn: {'~' if res['source_info']['fps_estimated'] else ''}{res['source_info']['stream_fps']:.1f}")
         print(f"3. Tốc độ hệ thống (FPS): {fps['fps_average']} FPS (Min: {fps['fps_min']}, Max: {fps['fps_max']})")
-        print("   Thông lượng vòng xử lý, chưa tính thời gian lưu hồ sơ.")
+        print(f"   AI {fps['inference_hz']:.2f} Hz ({fps['inference_count']} lượt trong {fps['elapsed_sec']:.3f} s).")
+        print("   Không khóa nhịp, loại phần khởi động và chưa tính thời gian lưu hồ sơ.")
         print("-" * 78)
         print("4. Phân rã độ trễ (Latency Breakdown):")
         print(f"   • Đọc khung hình (Camera/Video Read) : {lat['camera_read_avg']:6.2f} ms")
@@ -401,7 +412,7 @@ Môi trường, mô hình và nguồn đầu vào của lượt đo được ghi
 | **Mô hình và runtime** | `{run['model']}` · {run['runtime']} · {run['device']} |
 | **Tham số đo** | imgsz={run['imgsz']}, frame_skip={run['frame_skip']}, conf cấu hình={run['conf_threshold']}, kích hoạt trong/ngoài ROI={run['activation_inside_roi']}/{run['activation_outside_roi']}, overlap={run['overlap_threshold']} |
 | **ByteTrack** | `{run['tracker_config']}` |
-| **Nguồn dữ liệu thực nghiệm** | {mask_source_url(src['source'])} ({src['resolution']}, FPS gốc: {src['stream_fps']:.1f}) |
+| **Nguồn dữ liệu thực nghiệm** | {mask_source_url(src['source'])} ({src['resolution']}, FPS nguồn: {'~' if src['fps_estimated'] else ''}{src['stream_fps']:.1f}) |
 | **Nguồn gốc** | {"Video mô phỏng góc nhìn CCTV bằng AI" if src.get("source_type") == "AI_GENERATED" else "Nguồn chưa đối chiếu với danh mục"} |
 | **Số lượng khung hình đánh giá** | {src['frames_evaluated']} frames |
 
@@ -426,11 +437,13 @@ Mỗi khung được suy luận một lần. Bảng tách thời gian đọc, nh
 
 | Chỉ số | Kết quả | Cách tính |
 | :--- | :---: | :--- |
-| **FPS trung bình** | **{fps['fps_average']} FPS** | 1.000 chia độ trễ trung bình (ms) |
+| **FPS nguồn** | {src['stream_fps']:g} FPS | {'Ước lượng' if src['fps_estimated'] else 'Nhịp danh định của đầu vào'} |
+| **FPS trung bình** | **{fps['fps_average']} FPS** | {fps['frames_processed']} khung / {fps['elapsed_sec']:.6f} giây |
+| **Tần suất AI** | {fps['inference_hz']:.2f} Hz | {fps['inference_count']} lượt gọi tracker trong cùng thời gian |
 | **FPS thấp nhất** | {fps['fps_min']} FPS | Theo khung có độ trễ lớn nhất |
 | **FPS cao nhất** | {fps['fps_max']} FPS | Theo khung có độ trễ nhỏ nhất |
 
-Đây là thông lượng trong điều kiện đo trên. Chưa đo độ trễ mạng, thời gian ghi hồ sơ hoặc độ ổn định 24/7.
+Vòng đo không khóa nhịp phát và loại các khung khởi động. Chưa đo độ trễ mạng, thời gian ghi hồ sơ hoặc độ ổn định 24/7.
 
 ## 7.3. Từ lượt thỏa điều kiện không gian đến sự kiện mới
 
@@ -471,7 +484,10 @@ def main():
         model_path=args.model,
         num_frames=args.frames
     )
-    res = bench.run_benchmark(verbose=True)
+    try:
+        res = bench.run_benchmark(verbose=True)
+    except VideoReadError as exc:
+        parser.exit(1, f"[LỖI VIDEO] {exc}\n")
     bench.export_markdown_report(res, output_file=args.report)
 
 

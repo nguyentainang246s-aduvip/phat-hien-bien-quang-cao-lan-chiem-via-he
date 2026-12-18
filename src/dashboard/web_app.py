@@ -41,11 +41,13 @@ if os.path.exists(_venv_py) and os.path.normcase(sys.executable) != os.path.norm
         result = subprocess.run([_venv_py] + sys.argv)
         sys.exit(result.returncode)
 
+from camera.video_file import VideoFile, VideoReadError, frame_count
 from database import ViolationDatabase
 from database.db import EvidenceIntegrityError
 from roi import ROIManager
 from roi.source import FileROI, resolve_roi
 from roi.storage import ROIConflict, ROIError, write_roi
+from utils.fps_tracker import session_rates
 from utils.config_loader import (
     ConfigError, build_evidence_from_settings, load_settings, resolve_model_path, with_overrides,
 )
@@ -1065,6 +1067,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
         /* HUD Overlay on Screen */
         .player-hud-top {
+            flex-wrap: wrap;
+            gap: 6px;
             position: absolute;
             top: 14px;
             left: 14px;
@@ -1075,7 +1079,13 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             z-index: 10;
             pointer-events: none;
         }
+        #player-hud-title {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
         .player-hud-title-badge {
+            max-width: 100%;
             background: rgba(15, 23, 42, 0.88);
             backdrop-filter: blur(8px);
             border: 1px solid rgba(255, 255, 255, 0.12);
@@ -1107,6 +1117,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             50% { opacity: 0.5; }
         }
         .player-hud-stats-group {
+            flex-wrap: wrap;
             display: flex;
             gap: 8px;
         }
@@ -1751,7 +1762,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     </span>
                     <span class="badge-pill-stat" style="background: rgba(16, 185, 129, 0.15); color: var(--success); border-color: rgba(16, 185, 129, 0.3);">
                         <i class="fa-solid fa-circle" id="player-status-dot" style="font-size: 8px;"></i>
-                        <span id="player-status-text">Sẵn Sàng</span>
+                        <span id="player-status-text" role="status">Sẵn sàng</span>
                     </span>
                 </div>
             </div>
@@ -1791,7 +1802,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                                 <span id="player-hud-title">Chưa chọn video</span>
                             </div>
                             <div class="player-hud-stats-group">
-                                <div class="hud-stat-chip"><i class="fa-solid fa-gauge"></i> <span id="player-stat-fps">0.0 FPS</span></div>
+                                <div class="hud-stat-chip"><i class="fa-solid fa-gauge"></i> <span id="player-stat-fps">– FPS</span></div>
                                 <div class="hud-stat-chip"><i class="fa-solid fa-clock"></i> <span id="player-stat-frame">Khung 0/0</span></div>
                                 <div class="hud-stat-chip" style="color: #f87171;"><i class="fa-solid fa-triangle-exclamation"></i> <span id="player-stat-viol">0 cảnh báo</span></div>
                             </div>
@@ -2917,6 +2928,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
            ==================================================================== */
         let currentStreamVideo = null;
         let currentStreamToken = null;
+        let lastStreamToken = 0;
         let streamTelemetryInterval = null;
         let currentFrameSkip = Number(document.getElementById('player-skip-select').value);
         let currentConfidence = Number(document.getElementById('player-conf-select').value);
@@ -3002,7 +3014,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                                 <span style="font-size: 0.72rem; color: var(--text-muted);">${v.width && v.height ? v.width + ' × ' + v.height : '–'}</span>
                             </div>
                             <div class="pvc-playing-tag">
-                                <i class="fa-solid fa-circle-play"></i> Đang phát
+                                <i class="fa-solid fa-circle-play"></i> Đã chọn
                             </div>
                         </div>
                     </button>
@@ -3018,7 +3030,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
         function selectAndPlayVideo(videoName) {
             currentStreamVideo = videoName;
-            currentStreamToken = Date.now();
+            lastStreamToken = Math.max(Date.now(), lastStreamToken + 1);
+            currentStreamToken = lastStreamToken;
             byId('player-violation-alert').style.display = 'none';
             byId('player-live-chips').textContent = currentPlayerMode === 'ai' ? 'Đang tải mô hình…' : 'Đang xem video gốc';
             byId('player-stat-fps').textContent = '– FPS';
@@ -3043,7 +3056,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             const activePill = document.getElementById('player-active-video-name');
             if (activePill) activePill.textContent = videoName;
             const statusText = document.getElementById('player-status-text');
-            if (statusText) statusText.textContent = 'Đang phát';
+            if (statusText) statusText.textContent = currentPlayerMode === 'ai' ? 'Đang khởi tạo AI…' : 'Đang phát';
 
             updatePlayerSource();
 
@@ -3068,11 +3081,14 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     const forceSaveEl = document.getElementById('player-force-save');
                     const forceSaveFlag = (forceSaveEl && forceSaveEl.checked) ? 1 : 0;
                     const token = currentStreamToken;
-                    imgPlayer.onerror = () => {
+                    imgPlayer.onerror = async () => {
+                        if (token !== currentStreamToken || currentPlayerMode !== 'ai') return;
+                        // MJPEG có thể đóng trước lần thăm dò định kỳ kế tiếp.
+                        await pollStreamTelemetry();
                         if (token !== currentStreamToken || currentPlayerMode !== 'ai') return;
                         stopLiveStream();
                         byId('player-status-text').textContent = 'Không mở được phiên AI';
-                        byId('player-live-chips').textContent = 'Kiểm tra ROI trong Studio hoặc chọn Video Gốc để xem.';
+                        byId('player-live-chips').textContent = 'Kiểm tra video, vùng ROI và mô hình AI hoặc chọn Video Gốc.';
                     };
                     imgPlayer.style.display = 'block';
                     imgPlayer.src = `/api/stream/video?name=${encodeURIComponent(currentStreamVideo)}&token=${currentStreamToken}&sid=${encodeURIComponent(tabSid)}&skip=${currentFrameSkip}&overlay=1&conf=${currentConfidence}&imgsz=${currentImgsz}&roi_crop=${cropSwitch.checked ? 1 : 0}&force_save=${forceSaveFlag}`;
@@ -3114,8 +3130,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         rawVideo.onpause = () => {
             if (currentStreamToken && currentPlayerMode === 'raw') byId('player-status-text').textContent = 'Tạm dừng';
         };
-        rawVideo.onplay = () => { byId('player-status-text').textContent = 'Đang phát'; };
-        rawVideo.onended = () => stopLiveStream();
+        rawVideo.onplay = () => {
+            if (currentStreamToken && currentPlayerMode === 'raw') byId('player-status-text').textContent = 'Đang phát';
+        };
+        rawVideo.onended = () => {
+            if (currentPlayerMode === 'raw') stopLiveStream();
+        };
 
 
         function stopLiveStream() {
@@ -3162,8 +3182,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 const val = parseInt(select.value, 10);
                 if (Number.isInteger(val)) currentFrameSkip = val;
                 if (currentStreamToken && currentStreamVideo && currentPlayerMode === 'ai') {
-                    currentStreamToken = Date.now();
-                    updatePlayerSource();
+                    selectAndPlayVideo(currentStreamVideo);
                 }
             }
         }
@@ -3174,8 +3193,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             if (confSelect) currentConfidence = Number(confSelect.value);
             if (imgszSelect) currentImgsz = Number(imgszSelect.value);
             if (currentStreamToken && currentStreamVideo && currentPlayerMode === 'ai') {
-                currentStreamToken = Date.now();
-                updatePlayerSource();
+                selectAndPlayVideo(currentStreamVideo);
             }
         }
 
@@ -3187,19 +3205,23 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 if (!res.ok) return;
                 const data = await res.json();
                 if (!data || token !== currentStreamToken || data.token !== token) return;
+                if (data.status === 'starting') return;
+                if (data.status === 'streaming') byId('player-status-text').textContent = 'Đang phát';
                 updatePlayerCropStatus(data.status === 'stopped' ? null : data.roi_crop_active);
                 if (data.status === 'stopped') {
-                    clearInterval(streamTelemetryInterval);
-                    currentStreamToken = 0;
-                    byId('player-status-text').textContent = 'Đã dừng';
-                    document.querySelectorAll('.player-video-card.active').forEach(card => card.classList.remove('active'));
+                    stopLiveStream();
+                    byId('player-status-text').textContent = data.startup_failed
+                        ? 'Không mở được phiên AI' : (data.video_error ? 'Lỗi phát video' : 'Đã dừng');
                 }
 
                 const fpsStat = document.getElementById('player-stat-fps');
-                if (fpsStat) fpsStat.textContent = `${data.fps || 0.0} FPS`;
+                if (fpsStat) {
+                    const rate = value => Number.isFinite(value) ? value.toFixed(1) : '–';
+                    fpsStat.textContent = `Nguồn ${data.fps_estimated ? '~' : ''}${rate(data.source_fps)} FPS · Xử lý ${rate(data.processing_fps)} FPS · AI ${rate(data.inference_hz)} Hz`;
+                }
 
                 const frameStat = document.getElementById('player-stat-frame');
-                if (frameStat) frameStat.textContent = `Khung ${data.current_frame || 0}/${data.total_frames || 0}`;
+                if (frameStat) frameStat.textContent = `Khung ${data.current_frame || 0}/${data.total_frames || '?'}`;
 
                 const violStat = document.getElementById('player-stat-viol');
                 if (violStat) violStat.textContent = `${data.violations_count || 0} cảnh báo`;
@@ -3221,7 +3243,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 }
 
                 const chipsContainer = document.getElementById('player-live-chips');
-                if (chipsContainer && data.roi_ready === false) {
+                if (chipsContainer && (data.video_error || data.video_warning)) {
+                    chipsContainer.textContent = data.video_error || data.video_warning;
+                } else if (chipsContainer && data.roi_ready === false) {
                     chipsContainer.textContent = 'Chỉ xem · Chưa có ROI đúng nguồn · Không xét vi phạm hoặc lưu hồ sơ';
                 } else if (chipsContainer && data.events && data.events.length > 0) {
                     chipsContainer.innerHTML = data.events.map(ev => {
@@ -3249,6 +3273,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                             </div>
                         `;
                     }).join('');
+                } else if (chipsContainer && data.status === 'streaming') {
+                    chipsContainer.textContent = 'Chưa phát hiện biển trong khung hình này.';
                 }
             } catch (e) {}
         }
@@ -3550,9 +3576,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon" style="background: rgba(245, 158, 11, 0.15); color: var(--warning);"><i class="fa-solid fa-bolt"></i></div>
-                            <div class="stat-label">Throughput Pipeline</div>
+                            <div class="stat-label">Xử lý không khóa nhịp</div>
                             <div class="stat-value" style="color: var(--warning); font-size: 1.55rem;">${fpsRange}</div>
-                            <div class="stat-sub">Tần suất AI: ${mb.estimated_inference_rate_hz || 'N/A'}</div>
+                            <div class="stat-sub">Tần suất AI: ${Number.isFinite(mb.inference_hz_min) && Number.isFinite(mb.inference_hz_max)
+                                ? `${mb.inference_hz_min} – ${mb.inference_hz_max} Hz`
+                                : (mb.estimated_inference_rate_hz ? 'ước tính ' + mb.estimated_inference_rate_hz : 'N/A')}</div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon" style="background: rgba(148, 163, 184, 0.15); color: var(--text-muted);"><i class="fa-solid fa-table-cells"></i></div>
@@ -3593,9 +3621,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon" style="background: rgba(245, 158, 11, 0.15); color: var(--warning);"><i class="fa-solid fa-bolt"></i></div>
-                            <div class="stat-label">Tốc Độ Thông Lượng</div>
+                            <div class="stat-label">Xử lý không khóa nhịp</div>
                             <div class="stat-value" style="color: var(--warning);">${fps} FPS</div>
-                            <div class="stat-sub">Độ trễ p50: ${lat} ms</div>
+                            <div class="stat-sub">Nguồn ${r.video_timing?.fps_estimated ? '~' : ''}${r.video_timing?.source_fps ?? '–'} FPS · AI ${Number.isFinite(r.inference_hz) ? r.inference_hz.toFixed(2) : '–'} Hz · p50 ${lat} ms</div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon" style="background: rgba(16, 185, 129, 0.15); color: var(--success);"><i class="fa-solid fa-chart-line"></i></div>
@@ -3683,14 +3711,15 @@ def get_roi_videos_list():
             except Exception:
                 size_mb = 0
 
-            w, h, fps, total_frames = 1280, 720, 24.0, 0
+            w, h, fps, total_frames = 1280, 720, 0.0, 0
             cap = None
             try:
                 cap = cv2.VideoCapture(fpath)
                 vw = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
                 vh = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-                vfps = round(cap.get(cv2.CAP_PROP_FPS), 1)
-                vframes = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+                raw_fps = cap.get(cv2.CAP_PROP_FPS)
+                vfps = round(raw_fps, 2) if raw_fps and math.isfinite(raw_fps) and raw_fps > 0 else 0.0
+                vframes = frame_count(cap)
                 if vw > 0 and vh > 0:
                     w, h, fps, total_frames = vw, vh, vfps, vframes
             except (ValueError, OverflowError, cv2.error):
@@ -3844,7 +3873,7 @@ def _eval_worker_func(mode: str, video_name: str):
 
     def _single_cb(f_idx, f_total, fps_val):
         with _EVAL_LOCK:
-            pct = int((f_idx / max(1, f_total)) * 100)
+            pct = min(100, int(f_idx / f_total * 100)) if f_total else 0
             _EVAL_STATE["percent"] = pct
             _EVAL_STATE["current_frame"] = f_idx
             _EVAL_STATE["total_frames"] = f_total
@@ -3903,6 +3932,79 @@ _STREAM_TELEMETRY = {}
 def _player_tab_key(session_id):
     sid = re.sub(r"[^a-zA-Z0-9_-]", "", str(session_id or ""))[:32]
     return f"sid:{sid}" if sid else None
+
+
+# Giữ kết quả cuối đủ lâu cho lần thăm dò sau khi MJPEG đóng, không giữ ảnh hoặc tracker.
+_RECENT_STREAMS = {}
+_RECENT_LIMIT = 64
+_RECENT_SECONDS = 30
+
+
+class _StreamSession:
+    """Một yêu cầu MJPEG. Các yêu cầu trùng tên video hoặc token vẫn có chủ sở hữu riêng."""
+
+    def __init__(self, video_name, token, session_id):
+        self.name = video_name
+        self.tab = _player_tab_key(session_id)
+        self.key = self.tab or f"vid:{video_name}:{token}"
+        self.info = {"status": "starting", "token": token, "video": video_name,
+                     "current_frame": 0, "total_frames": 0, "fps": 0.0,
+                     "objects_count": 0, "violations_count": 0, "events": []}
+
+    def start(self):
+        with _STREAM_LOCK:
+            previous = _ACTIVE_STREAM_TOKENS.get(self.key)
+            if previous is not None:
+                previous._retire()
+            _RECENT_STREAMS.pop(self.tab, None)
+            _ACTIVE_STREAM_TOKENS[self.key] = self
+            _STREAM_TELEMETRY[self.name] = self.info
+
+    def current(self):
+        with _STREAM_LOCK:
+            return _ACTIVE_STREAM_TOKENS.get(self.key) is self
+
+    def publish(self, info):
+        with _STREAM_LOCK:
+            if _ACTIVE_STREAM_TOKENS.get(self.key) is self:
+                self.info = info
+                _STREAM_TELEMETRY[self.name] = info
+
+    def _retire(self, **details):
+        # Gọi khi đang giữ _STREAM_LOCK. Máy khách cũ không gửi sid vẫn tra theo tên.
+        del _ACTIVE_STREAM_TOKENS[self.key]
+        self.info = dict(self.info, status="stopped", **details)
+        _STREAM_TELEMETRY[self.name] = next(
+            (s.info for s in _ACTIVE_STREAM_TOKENS.values() if s.name == self.name), self.info
+        )
+
+    def finish(self, **details):
+        with _STREAM_LOCK:
+            if _ACTIVE_STREAM_TOKENS.get(self.key) is not self:
+                return False
+            self._retire(**details)
+            if self.tab:
+                if len(_RECENT_STREAMS) >= _RECENT_LIMIT:
+                    _RECENT_STREAMS.pop(next(iter(_RECENT_STREAMS)))
+                _RECENT_STREAMS[self.tab] = (time.monotonic() + _RECENT_SECONDS, self.info)
+            return True
+
+
+def _stream_snapshot(name, tab):
+    with _STREAM_LOCK:
+        if not tab:
+            return _STREAM_TELEMETRY.get(name)
+        active = _ACTIVE_STREAM_TOKENS.get(tab)
+        if active is not None:
+            return active.info if active.name == name else None
+        recent = _RECENT_STREAMS.get(tab)
+        if recent is not None:
+            expires, info = recent
+            if time.monotonic() >= expires:
+                _RECENT_STREAMS.pop(tab, None)
+            elif info["video"] == name:
+                return info
+        return None
 
 
 def evidence_problem(layer, reason):
@@ -3981,111 +4083,90 @@ class DashboardHandler(BaseHTTPRequestHandler):
         except (ROIError, OSError):
             self.send_error(404, "Video unavailable")
             return
+        session = _StreamSession(video_name, token, session_id)
+        cap = None
+        response_started = False
+        video_error = warning = ""
+        frame_idx = total_frames = 0
+        frames_processed = inference_count = 0
+        started_at = None
+        error_code = 503
+        error_message = "AI stream unavailable"
         try:
-            roi_manager = resolve_roi(video_path)
-        except (ROIError, OSError):
-            if save_evidence:
-                self.send_error(422, "Missing or mismatched ROI. Open ROI Studio or view original video.")
-                return
-            # Khách vẫn xem được toàn khung, không xét vùng và không tạo hồ sơ.
-            roi_manager = ROIManager("", data={})
+            session.start()
+            try:
+                roi_manager = resolve_roi(video_path)
+            except (ROIError, OSError):
+                if save_evidence:
+                    error_code = 422
+                    error_message = "Missing or mismatched ROI. Open ROI Studio or view original video."
+                    raise VideoReadError("Chưa có ROI đúng nguồn. Mở ROI Studio hoặc xem Video Gốc.")
+                # Khách vẫn xem được toàn khung, không xét vùng và không tạo hồ sơ.
+                roi_manager = ROIManager("", data={})
 
-        cfg = cfg if cfg is not None else dashboard_settings()
-        frame_skip = cfg["performance"]["frame_skip"]
-        try:
+            cfg = cfg if cfg is not None else dashboard_settings()
+            frame_skip = cfg["performance"]["frame_skip"]
             stream_model = resolve_model_path(cfg)
-        except ConfigError:
-            self.send_error(503, "Configured model unavailable")
-            return
-        tab_key = _player_tab_key(session_id)
-        stream_key = tab_key or f"vid:{video_name}:{token}"
-        stream_stamp = (video_name, token)
+            if not session.current():
+                return
+            cap = cv2.VideoCapture(video_path)
+            if not cap.isOpened():
+                raise VideoReadError("Không mở được nguồn video. Kiểm tra tệp và bộ giải mã.")
+            video = VideoFile(cap)
+            fps_source = video.fps
+            total_frames = video.expected
+            frame_delay = 1.0 / fps_source
+            warning = video.sampling_warning(frame_skip, cfg["temporal"]["max_observation_gap_seconds"])
+            if video.fps_estimated:
+                warning = ("FPS nguồn không hợp lệ, đang ước lượng 24 FPS. " + warning).strip()
 
-        with _STREAM_LOCK:
-            _ACTIVE_STREAM_TOKENS[stream_key] = stream_stamp
-            if tab_key:
-                _STREAM_TELEMETRY.pop(tab_key, None)
-            _STREAM_TELEMETRY[video_name] = {
-                "status": "streaming",
-                "token": token,
-                "video": video_name,
-                "current_frame": 0,
-                "total_frames": 0,
-                "fps": 0.0,
-                "objects_count": 0,
-                "violations_count": 0,
-                "events": []
-            }
+            from evidence.recorder import EvidenceRecorder
+            from tracking import TrackState
+            from utils import (
+                FPSTracker,
+                draw_fps_badge,
+                draw_detection,
+                build_tracker_from_settings,
+                build_checker_from_settings,
+                build_verifier_from_settings,
+            )
 
-        self.send_response(200)
-        self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
-        self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
-        self.send_header("Pragma", "no-cache")
-        self.send_header("Expires", "0")
-        self.send_header("Connection", "close")
-        self.end_headers()
+            camera_clean_id = roi_manager.camera_id or os.path.splitext(video_name)[0]
+            checker = build_checker_from_settings(cfg)
+            # Đồng bộ logic FPS hiệu dụng với main.py và evaluate_videos.py (fps_source / (frame_skip + 1))
+            effective_fps = fps_source / (frame_skip + 1)
+            verifier = build_verifier_from_settings(cfg, source_fps=effective_fps)
+            fps_tracker = FPSTracker(alpha=0.15)
+            # Khởi tạo ObjectTracker riêng cho mỗi luồng stream (tuân thủ Ultralytics thread-safety, tránh trộn trạng thái Kalman)
+            tracker = build_tracker_from_settings(
+                cfg,
+                model_path=stream_model,
+                roi_polygons=roi_manager.polygons,
+                allow_roi_crop=roi_manager.has_resolution,
+                effective_fps=effective_fps,
+            )
+            evidence_saver = build_evidence_from_settings(cfg) if save_evidence else None
 
-        cap = cv2.VideoCapture(video_path)
-        raw_fps = cap.get(cv2.CAP_PROP_FPS)
-        try:
-            fps_source = float(raw_fps) if (raw_fps and 5.0 <= float(raw_fps) <= 120.0 and not math.isnan(float(raw_fps))) else 24.0
-        except Exception:
-            fps_source = 24.0
-        total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) or 0
-        frame_delay = 1.0 / max(10.0, fps_source)
+            roi_validated = False
+            last_results = []
+            recorder = EvidenceRecorder(db, evidence_saver, camera_clean_id, force_save=force_save) if save_evidence else None
 
-        from evidence.recorder import EvidenceRecorder
-        from tracking import TrackState
-        from utils import (
-            FPSTracker,
-            draw_fps_badge,
-            draw_detection,
-            build_tracker_from_settings,
-            build_checker_from_settings,
-            build_verifier_from_settings,
-        )
-
-        camera_clean_id = roi_manager.camera_id or os.path.splitext(video_name)[0]
-        checker = build_checker_from_settings(cfg)
-        # Đồng bộ logic FPS hiệu dụng với main.py và evaluate_videos.py (fps_source / (frame_skip + 1))
-        effective_fps = fps_source / (frame_skip + 1) if (frame_skip > 0 and fps_source > 0) else (fps_source or 24.0)
-        verifier = build_verifier_from_settings(cfg, source_fps=effective_fps)
-        fps_tracker = FPSTracker(alpha=0.15)
-        # Khởi tạo ObjectTracker riêng cho mỗi luồng stream (tuân thủ Ultralytics thread-safety, tránh trộn trạng thái Kalman)
-        tracker = build_tracker_from_settings(
-            cfg,
-            model_path=stream_model,
-            roi_polygons=roi_manager.polygons,
-            allow_roi_crop=roi_manager.has_resolution,
-            effective_fps=effective_fps,
-        )
-        evidence_saver = build_evidence_from_settings(cfg) if save_evidence else None
-
-        frame_idx = 0
-        roi_validated = False
-        last_results = []
-        confirmed_ids = set()
-        recorder = EvidenceRecorder(db, evidence_saver, camera_clean_id, force_save=force_save) if save_evidence else None
-
-        try:
-            while True:
-                with _STREAM_LOCK:
-                    if _ACTIVE_STREAM_TOKENS.get(stream_key) != stream_stamp:
-                        break
-
+            started_at = time.perf_counter()
+            while session.current():
                 t_start = time.perf_counter()
-                ret, frame = cap.read()
-                if not ret or frame is None:
-                    # Tua lại video từ đầu để tiếp tục phát mượt mà
-                    cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
-                    frame_idx = 0
+                ret, frame = video.read()
+                if not ret:
+                    # Chỉ tua khi đã giải mã đủ một lượt có số khung kiểm chứng được.
+                    if not video.count_verified:
+                        warning = (warning + " Chưa xác minh được tổng số khung. Đã dừng sau một lượt.").strip()
+                        break
+                    video.rewind()
                     verifier.reset()
                     tracker.reset()
-                    ret, frame = cap.read()
-                    if not ret or frame is None:
-                        break
+                    ret, frame = video.read()
 
-                frame_idx += 1
+                frame_idx = video.decoded
+                frames_processed += 1  # Không đặt lại khi tua video.
                 fh, fw = frame.shape[:2]
                 if not roi_validated:
                     if roi_manager.polygons:
@@ -4097,17 +4178,20 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 curr_fps = fps_tracker.update()
                 is_infer = (frame_skip <= 0) or (frame_idx % (frame_skip + 1) == 1)
 
+                info = None
                 if is_infer:
                     # Kỹ thuật 1 & 3: Hysteresis Thresholding & Spatial Adaptive Thresholding theo ROI
                     tracked_objs = tracker.track(frame, roi_polygons=roi_manager.polygons)
-                    sim_ts = frame_idx / fps_source
+                    inference_count += 1
+                    sim_ts = video.timestamp
                     last_results = verifier.process_frame(
                         tracked_objs, checker, roi_manager.polygons, current_timestamp=sim_ts,
                         defer_alerts=True,
                     )
 
+                    if not session.current():
+                        break
                     events = []
-                    viol_count = 0
                     for obj in last_results:
                         tid = obj["track_id"]
                         stat = obj["temporal_status"]
@@ -4116,8 +4200,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         is_mov = obj.get("is_moving", False)
 
                         if stat == TrackState.CONFIRMED:
-                            viol_count += 1
-                            confirmed_ids.add(tid)
                             events.append({"track_id": tid, "status": "CONFIRMED", "overlap": sp["overlap_pct"]})
 
                             # Chế độ khách chỉ phát hình, không tạo ảnh hoặc ghi hồ sơ.
@@ -4128,6 +4210,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                 else:
                                     base_roi_frame = clean_frame.copy()
                                     roi_manager.draw_overlay(base_roi_frame, alpha=0.25)
+                                    if not session.current():
+                                        return
                                     delivered = recorder.record(obj, clean_frame, base_roi_frame)
                                     verifier.finish_alert(tid, delivered)
                         elif is_mov or stat == TrackState.MOVING:
@@ -4139,28 +4223,26 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         else:
                             events.append({"track_id": tid, "status": "NORMAL", "overlap": sp["overlap_pct"]})
 
-                    with _STREAM_LOCK:
-                        if _ACTIVE_STREAM_TOKENS.get(stream_key) != stream_stamp:
-                            break
-                        _STREAM_TELEMETRY[video_name] = {
-                            "status": "streaming",
-                            "token": token,
-                            "video": video_name,
-                            "current_frame": frame_idx,
-                            "total_frames": total_frames,
-                            "roi_crop_active": tracker.last_roi_crop is not None,
-                            "roi_ready": bool(roi_manager.polygons),
-                            "fps": round(curr_fps, 1),
-                            "objects_count": len(last_results),
-                            "violations_count": len(confirmed_ids),
-                            "saved_new_count": recorder.saved_count if recorder else 0,
-                            "dup_skipped_count": recorder.duplicate_count if recorder else 0,
-                            "save_error_count": recorder.failed_count if recorder else 0,
-                            "events": events[:8]
-                        }
-                        # Hai tab có thể so sánh cùng video với hai lựa chọn cắt khác nhau.
-                        if tab_key:
-                            _STREAM_TELEMETRY[tab_key] = _STREAM_TELEMETRY[video_name]
+                    info = {
+                        "status": "streaming",
+                        "token": token,
+                        "video": video_name,
+                        "current_frame": frame_idx,
+                        "total_frames": total_frames,
+                        "source_fps": fps_source,
+                        "fps_estimated": video.fps_estimated,
+                        "sync_playback": True,
+                        "video_warning": warning,
+                        "roi_crop_active": tracker.last_roi_crop is not None,
+                        "roi_ready": bool(roi_manager.polygons),
+                        "fps": round(curr_fps, 1),
+                        "objects_count": len(last_results),
+                        "violations_count": verifier.alert_count,
+                        "saved_new_count": recorder.saved_count if recorder else 0,
+                        "dup_skipped_count": recorder.duplicate_count if recorder else 0,
+                        "save_error_count": recorder.failed_count if recorder else 0,
+                        "events": events[:8]
+                    }
 
                 if overlay:
                     roi_manager.draw_overlay(frame, alpha=0.25)
@@ -4188,8 +4270,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
                         draw_detection(frame, box, lbl, is_violation=(stat == TrackState.CONFIRMED), track_id=tid, status=draw_stat)
 
-                    draw_fps_badge(frame, curr_fps)
-                    hud_title = f"{video_name} | Khung {frame_idx}/{total_frames} | Canh bao: {len(confirmed_ids)}"
+                    draw_fps_badge(frame, curr_fps, fps_source, estimated=video.fps_estimated)
+                    hud_title = f"{video_name} | Khung {frame_idx}/{total_frames or '?'} | Canh bao: {verifier.alert_count}"
                     cv2.putText(frame, hud_title, (20, fh - 20), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (0, 0, 0), 4)
                     cv2.putText(frame, hud_title, (20, fh - 20), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (56, 189, 248), 2)
 
@@ -4199,7 +4281,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 else:
                     render_frame = frame
 
-                _, jpeg = cv2.imencode('.jpg', render_frame, [cv2.IMWRITE_JPEG_QUALITY, 75])
+                encoded, jpeg = cv2.imencode('.jpg', render_frame, [cv2.IMWRITE_JPEG_QUALITY, 75])
+                if not encoded or jpeg is None or not jpeg.size:
+                    raise VideoReadError("Không mã hóa được khung hình JPEG.")
                 frame_bytes = jpeg.tobytes()
 
                 chunk = (
@@ -4208,28 +4292,64 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     b"Content-Length: " + str(len(frame_bytes)).encode() + b"\r\n\r\n"
                     + frame_bytes + b"\r\n"
                 )
-                self.wfile.write(chunk)
-                self.wfile.flush()
+                if not session.current():
+                    break
+                # ONNX có thể chỉ khởi tạo khi suy luận lần đầu. Chờ đủ JPEG mới mở MJPEG.
+                try:
+                    if not response_started:
+                        response_started = True
+                        self.send_response(200)
+                        self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
+                        self.send_header("Cache-Control", "no-cache, no-store, must-revalidate")
+                        self.send_header("Pragma", "no-cache")
+                        self.send_header("Expires", "0")
+                        self.send_header("Connection", "close")
+                        self.end_headers()
+                        # Đã biết vùng cắt. Chỉ báo đang phát sau khi gửi được ảnh đầu tiên.
+                        session.publish(dict(info, status="starting"))
+                    if not session.current():
+                        break
+                    self.wfile.write(chunk)
+                    self.wfile.flush()
+                except OSError:
+                    # Trình duyệt đóng kết nối. Không gửi thêm phản hồi trên cùng socket.
+                    break
+                now = time.perf_counter()
+                if info is None:
+                    info = dict(session.info, current_frame=frame_idx, fps=round(curr_fps, 1))
+                info.update(session_rates(frames_processed, inference_count, now - started_at))
+                session.publish(info)
 
-                elapsed = time.perf_counter() - t_start
+                elapsed = now - t_start
                 sleep_time = max(0.002, frame_delay - elapsed)
                 time.sleep(sleep_time)
 
-        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
-            pass
-        except Exception as e:
-            import traceback
-            print(f"[STREAM ERROR] {e}\n{traceback.format_exc()}")
+        except VideoReadError as exc:
+            video_error = str(exc)
+        except Exception as exc:
+            # Không gửi đường dẫn cục bộ hoặc nội dung ngoại lệ của thư viện cho máy khách.
+            print(f"[LỖI LUỒNG AI] {type(exc).__name__}")
+            video_error = ("Lỗi khi xử lý luồng AI." if response_started else
+                           "Không khởi tạo được phiên AI. Kiểm tra mô hình và cấu hình.")
         finally:
-            cap.release()
-            with _STREAM_LOCK:
-                if _ACTIVE_STREAM_TOKENS.get(stream_key) == stream_stamp:
-                    _ACTIVE_STREAM_TOKENS.pop(stream_key, None)
-                    if tab_key:
-                        _STREAM_TELEMETRY.pop(tab_key, None)
-                still_streaming = any(v[0] == video_name for v in _ACTIVE_STREAM_TOKENS.values())
-                if not still_streaming and video_name in _STREAM_TELEMETRY:
-                    _STREAM_TELEMETRY[video_name]["status"] = "stopped"
+            elapsed = time.perf_counter() - started_at if started_at is not None else 0.0
+            if cap is not None:
+                try:
+                    cap.release()
+                except Exception as exc:
+                    print(f"[LỖI ĐÓNG VIDEO] {type(exc).__name__}")
+            owner = session.finish(video_error=video_error, video_warning=warning,
+                                   startup_failed=bool(video_error and not response_started),
+                                   current_frame=frame_idx, total_frames=total_frames,
+                                   **session_rates(frames_processed, inference_count, elapsed))
+            if not response_started:
+                try:
+                    if owner:
+                        self.send_error(error_code, error_message)
+                    else:
+                        self.send_error(409, "Stream superseded")
+                except OSError:
+                    pass
 
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
@@ -4351,12 +4471,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
             video_name = query_params.get("video", [None])[0]
             tab_key = _player_tab_key(query_params.get("sid", [None])[0])
             self.send_response(200)
+            self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.end_headers()
-            with _STREAM_LOCK:
-                tdata = _STREAM_TELEMETRY.get(tab_key)
-                if not tdata or tdata["video"] != video_name:
-                    tdata = _STREAM_TELEMETRY.get(video_name)
+            tdata = _stream_snapshot(video_name, tab_key)
             if not tdata:
                 tdata = {
                     "status": "idle",

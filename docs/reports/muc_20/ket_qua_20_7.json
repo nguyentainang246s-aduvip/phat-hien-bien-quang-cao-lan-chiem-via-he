@@ -1,0 +1,137 @@
+{
+  "python": "3.12.16",
+  "machine": "AMD64",
+  "processor": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+  "video": "data/videos/gemini_generated_video_144e1ad8.mp4",
+  "source_type": "AI_GENERATED",
+  "preset": "--edge-roi",
+  "frame_skip": 11,
+  "intervals": {
+    "timestamps": [
+      0.0,
+      0.1,
+      0.2,
+      1.2
+    ],
+    "ewma": 8.65,
+    "intervals_per_second": 2.5
+  },
+  "monitor": [
+    {
+      "option": "--sync-fps",
+      "sync_playback": true,
+      "source_fps": 24.0,
+      "frames_processed": 240,
+      "inference_count": 20,
+      "elapsed_sec": 10.639965,
+      "processing_fps": 22.556,
+      "inference_hz": 1.88,
+      "pending": 4,
+      "hashes_verified": 4,
+      "jpegs": 12
+    },
+    {
+      "option": "--no-sync",
+      "sync_playback": false,
+      "source_fps": 24.0,
+      "frames_processed": 240,
+      "inference_count": 20,
+      "elapsed_sec": 1.980847,
+      "processing_fps": 121.16,
+      "inference_hz": 10.097,
+      "pending": 4,
+      "hashes_verified": 4,
+      "jpegs": 12
+    }
+  ],
+  "reports_skip_2_benchmark_skip_0": {
+    "benchmark": {
+      "frames_processed": 12,
+      "inference_count": 12,
+      "elapsed_sec": 0.5104524998459965,
+      "processing_fps": 23.508553692303202,
+      "inference_hz": 23.508553692303202
+    },
+    "stress": [
+      {
+        "video": "videotest4.mp4",
+        "source_fps": 24.0,
+        "frames_processed": 240,
+        "inference_count": 80,
+        "elapsed_sec": 3.5286709999199957,
+        "processing_fps": 68.01427506430649,
+        "inference_hz": 22.671425021435496
+      },
+      {
+        "video": "videotest5.mp4",
+        "source_fps": 24.0,
+        "frames_processed": 240,
+        "inference_count": 80,
+        "elapsed_sec": 2.832365300040692,
+        "processing_fps": 84.73483275499525,
+        "inference_hz": 28.244944251665085
+      },
+      {
+        "video": "videotest6.mp4",
+        "source_fps": 24.0,
+        "frames_processed": 240,
+        "inference_count": 80,
+        "elapsed_sec": 3.224303900031373,
+        "processing_fps": 74.43467099911543,
+        "inference_hz": 24.811556999705143
+      }
+    ],
+    "eval": [
+      {
+        "video": "video test.mp4",
+        "source_fps": 24.0,
+        "frames_processed": 240,
+        "inference_count": 80,
+        "elapsed_sec": 2.89656010014005,
+        "processing_fps": 82.85690325859142,
+        "inference_hz": 27.618967752863806
+      },
+      {
+        "video": "videotesst2.mp4",
+        "source_fps": 24.0,
+        "frames_processed": 240,
+        "inference_count": 80,
+        "elapsed_sec": 3.177893100073561,
+        "processing_fps": 75.52173482312685,
+        "inference_hz": 25.173911607708952
+      },
+      {
+        "video": "video test3.mp4",
+        "source_fps": 24.0,
+        "frames_processed": 240,
+        "inference_count": 80,
+        "elapsed_sec": 3.218735800124705,
+        "processing_fps": 74.56343574104515,
+        "inference_hz": 24.854478580348385
+      }
+    ],
+    "trials": [
+      {
+        "frames_processed": 720,
+        "inference_count": 240,
+        "elapsed_sec": 9.293189000338316,
+        "processing_fps": 77.47609566251032,
+        "inference_hz": 25.825365220836773
+      },
+      {
+        "frames_processed": 720,
+        "inference_count": 240,
+        "elapsed_sec": 10.393521999940276,
+        "processing_fps": 69.27391888949072,
+        "inference_hz": 23.091306296496903
+      },
+      {
+        "frames_processed": 720,
+        "inference_count": 240,
+        "elapsed_sec": 8.785768500063568,
+        "processing_fps": 81.95071381573399,
+        "inference_hz": 27.316904605244666
+      }
+    ]
+  }
+}

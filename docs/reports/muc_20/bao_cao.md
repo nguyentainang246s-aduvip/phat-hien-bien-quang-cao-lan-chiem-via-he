@@ -1,6 +1,135 @@
 # Mục 20 – Kiểm toán kỹ thuật trước bảo vệ
 
-**DATN20224083 · v2.0 · 17/12/2026 · Mốc kiểm toán `fa45fa2` · Đã cập nhật đến 20.3**
+**DATN20224083 · v2.0 · Kiểm toán ngày 17/12/2026 tại `fa45fa2` · Cập nhật 20.7 ngày 18/12/2026**
+
+### Mục 20.7 – Đã sửa lỗi 10 về FPS trung bình toàn phiên
+
+**Kết quả đối chứng.** Đồng hồ giả lập bắt đầu ở 0 giây, trả khung tại các mốc 0,05 / 0,15 / 0,25 / 1,25 giây. CLI cũ in **8,7 FPS**. Sau sửa, CLI báo đúng **4 / 1,25 = 3,2 FPS** xử lý và **2 / 1,25 = 1,6 Hz** suy luận. Phép thử độc lập ở bản kiểm toán gốc chỉ tính ba khoảng giữa bốn mốc. Khi đó 3 / 1,2 = 2,50 khoảng/giây, còn EMA cuối là 8,65 FPS. [SỐ LIỆU THỰC NGHIỆM: [trước sửa](ket_qua_truoc_20_7.json), [sau sửa](ket_qua_dong_ho_20_7.json)] [ĐÃ XÁC MINH TRONG CODE: tests/test_video_time.py:177–207, docs/reports/muc_20/check.py:316–324]
+
+**Đo trên clip AI 01.** Chạy ONNX trên CPU, `--edge-roi --headless`, bỏ 11 khung giữa hai lượt AI. Mỗi lượt đọc đủ 240 khung, gọi AI 20 lần, tạo 4 hồ sơ chờ duyệt và 12 JPEG. Kiểm tra lại 4/4 mã SHA-256 ảnh toàn cảnh đều khớp ở từng lượt. [SỐ LIỆU THỰC NGHIỆM: [ket_qua_20_7.json](ket_qua_20_7.json), trường `monitor`] [ĐÃ XÁC MINH TRONG CODE: docs/reports/muc_20/check_rates.py:24–57]
+
+| Nhịp phát | FPS nguồn | Thời gian vòng xử lý | Khung/giây thực | Lượt AI/giây thực |
+|---|---:|---:|---:|---:|
+| Đồng bộ `--sync-fps` | 24 | 10,639965 s | 22,556 | 1,880 |
+| Không khóa `--no-sync` | 24 | 1,980847 s | 121,160 | 10,097 |
+
+**Cách trình bày khi bảo vệ.** Clip dài 10 giây nên mật độ lấy mẫu của cả hai lượt là 2 mẫu trên mỗi giây **nội dung**. Thời gian chờ phát và chi phí xử lý làm thay đổi số lượt AI trên mỗi giây **thực**. Dùng số đo đồng bộ khi trình diễn. Dùng số đo không khóa nhịp để mô tả thông lượng đọc và xử lý tệp ở cấu hình đã chọn. [ĐÃ XÁC MINH TRONG CODE: main.py:68–76,270–278,299–359,440–480]
+
+**Quy ước đo**
+
+- Đếm số khung đọc thành công, gồm cả khung không gọi AI. Một lượt AI ứng với một lần `tracker.track` trả về, kể cả khi không tìm thấy biển. Việc thử lại trong nội bộ tracker vẫn tính là một lượt. Chia cả hai số đếm cho cùng khoảng thời gian thực. Nếu chưa có thời gian hợp lệ thì trả tốc độ 0. Chỉ dùng EMA để hiển thị diễn biến gần nhất. [ĐÃ XÁC MINH TRONG CODE: src/utils/fps_tracker.py:6–41, src/utils/visualizer.py:7–11, src/tracking/tracker.py:356–366]
+- CLI đo từ trước lần đọc đầu đến lúc rời vòng lặp, gồm chờ khung, xử lý, lưu hồ sơ và chờ phát nếu có. Loại thời gian dựng pipeline trước vòng lặp và đóng tài nguyên sau đó. Khi lặp video hoặc nối lại camera, bộ đếm toàn phiên vẫn tiếp tục. FPS nguồn là giá trị danh định gần nhất. Dấu `~` hoặc chữ “ước lượng” chỉ giá trị thay thế. [ĐÃ XÁC MINH TRONG CODE: main.py:299–336,352–359,440–480, src/camera/stream_reader.py:70–76,91–93,139–147]
+- Dashboard cập nhật sau khi gửi JPEG, gồm thời gian chờ ghi vào kết nối. `current_frame` là vị trí trong tệp. `frames_processed` là tổng khung đã đọc trong phiên. Trường `fps` cũ giữ EMA để tương thích, giao diện lấy `source_fps`, `processing_fps` và `inference_hz`. Báo cáo cũ dùng số ước tính được ghi rõ trên giao diện. [ĐÃ XÁC MINH TRONG CODE: src/dashboard/web_app.py:3217–3224,3579–3583,3624–3626,4154–4185,4313–4344]
+- Benchmark loại phần khởi động, chạy AI trên từng khung và không ghi hồ sơ. Cờ `is_realtime_ready` hiện so sánh trung bình phiên với FPS danh định đã biết thay cho ngưỡng cố định 15 FPS. Cờ này không đánh giá khả năng duy trì tải dài hạn. Bộ đánh giá và thử tải tính cả lần AI đầu vào thông lượng. Tần suất AI lấy từ bộ đếm thực. Tốc độ gộp mỗi lượt đánh giá bằng tổng khung chia tổng thời gian của các clip. [ĐÃ XÁC MINH TRONG CODE: src/evaluation/benchmark.py:209–225,278–285,312–319,440–446, src/evaluation/evaluate_videos.py:327–343,586–601,651–657, src/evaluation/stress_test_synthetic.py:108–129,167–173,220–223]
+
+**Kiểm tra đường xuất báo cáo.** Benchmark đếm 12 khung và 12 lượt AI sau khởi động. Với skip 2, mỗi clip trong nhóm ba clip thử tải và ba clip có nhãn ghi nhận 240 khung, 80 lượt AI. Mỗi lượt đánh giá ba clip có nhãn ghi nhận 720 khung, 240 lượt AI. Ba lượt dùng lại cùng dữ liệu, tắt ghi ảnh crop. Đã đọc lại JSON, đối chiếu công thức và kiểm tra nhãn trong Markdown xuất tạm. [SỐ LIỆU THỰC NGHIỆM: [ket_qua_20_7.json](ket_qua_20_7.json), trường `reports_skip_2_benchmark_skip_0`] [ĐÃ XÁC MINH TRONG CODE: docs/reports/muc_20/check_rates.py:60–101]
+
+**Kiểm thử hồi quy.** [SỐ LIỆU THỰC NGHIỆM: [pytest_20_7.txt](pytest_20_7.txt)] **518 bài đạt trong 94,77 giây**, gồm `tests/` và các bộ mục 14–17. Dùng Python 3.12.16 của Codex với thư viện trong `.venv` do trình thông dịch gốc của môi trường ảo không khả dụng. Tái hiện ở thư mục gốc bằng Python có đủ thư viện dự án.
+
+```powershell
+python -B -m pytest -q tests/test_video_time.py tests/test_live_stream.py tests/test_stream_lifecycle.py tests/test_benchmark.py tests/test_roi_crop.py
+python -B docs/reports/muc_20/check_rates.py --reports --out docs/reports/muc_20/kiem_tra_lai_20_7.json
+```
+
+**Giới hạn.** [RỦI RO VẬN HÀNH / CHƯA ĐO THỰC TẾ] Mỗi chế độ CLI đo một lượt trên CPU Windows x64 với clip mô phỏng. Kết quả phụ thuộc tải máy. Kiểm tra giao diện dùng JavaScript với DOM giả lập. Chưa đo trình duyệt thật, RTSP thực địa, Raspberry Pi 4 hoặc tải 24 giờ. Các mục 20.1–20.7 đã xử lý đủ 10 phát hiện trong danh sách kiểm toán ban đầu. Phạm vi kết luận giới hạn ở các kịch bản đã kiểm tra.
+
+### Mục 20.6 – Đã sửa lỗi 09 khi khởi tạo và đóng luồng AI trên Dashboard
+
+**Kết quả.** Khi giả lập lỗi dựng tracker, máy chủ trả HTTP `503`, giải phóng đối tượng đọc video và xóa phiên hoạt động. Trước sửa, máy chủ đã trả `200` rồi để lại một phiên báo đang phát. [SỐ LIỆU THỰC NGHIỆM: [trước sửa](ket_qua_truoc_20_6.json), [sau sửa](ket_qua_20_6.json), trường `probe`]
+
+| Ca kiểm tra | HTTP | Hành vi đã kiểm tra |
+|---|---|---|
+| Tệp không tồn tại hoặc tên không hợp lệ | 404 | Dừng trước khi mở video |
+| Máy khách có quyền ghi nhưng ROI không khớp | 422 | Không tạo hồ sơ. Khách chỉ xem vẫn có thể phát toàn khung |
+| Lỗi mở video, dựng tracker, suy luận hoặc mã hóa JPEG đầu tiên | 503 | Không gửi 200, dọn phiên và gọi `release()` nếu đã có đối tượng đọc |
+| Yêu cầu cũ bị thay trong khi khởi tạo | 409 | Yêu cầu cũ kết thúc và giữ nguyên phiên mới |
+| Đã có JPEG đầu tiên | 200 | Chỉ công bố `streaming` khi đã ghi ảnh đầu vào kết nối và gọi `flush()` thành công |
+| Lỗi sau khi đã mở luồng | Giữ mã đã gửi | Dừng luồng, cập nhật trạng thái, không gửi thêm mã HTTP trên kết nối cũ |
+
+[ĐÃ XÁC MINH TRONG CODE: src/dashboard/web_app.py:4064–4137,4162–4196,4262–4325] [ĐÃ XÁC MINH TRONG CODE: tests/test_stream_lifecycle.py:51–199, tests/test_roi_source.py:143–155]
+
+**Hai tab cùng xem một video.** Mỗi tab dùng mã phiên riêng. Máy chủ kiểm tra yêu cầu nào đang sở hữu phiên trước khi ghi hồ sơ, cập nhật số liệu hoặc dọn phiên. Với mã tab hợp lệ, khi không có phiên tương ứng, máy chủ không lấy số liệu của tab khác theo tên video. Để giao diện kịp đọc lỗi sau khi luồng đóng, bộ nhớ tạm chỉ lưu kết quả cuối của tối đa 64 tab. Kết quả này hết hiệu lực sau 30 giây và được dọn khi tra cứu hoặc thay thế. Mã này dùng để phân biệt luồng phát, quyền ghi hồ sơ vẫn theo tài khoản đăng nhập. [ĐÃ XÁC MINH TRONG CODE: src/dashboard/web_app.py:3912–3991,4172–4196,4420–4463]
+
+**Thử HTTP cục bộ.** Hai máy khách chỉ xem cùng mở cảnh 01, cùng token 17, khác mã tab. Kết nối thứ nhất bật cắt ROI. Khi giả lập lỗi tracker ở kết nối thứ hai, máy chủ trả `503` và kết nối thứ nhất vẫn nhận JPEG. Mở lại kết nối thứ hai ở chế độ toàn khung trả `200`. Hai kết nối báo đúng hai lựa chọn cắt. Sau khi đóng kết nối thứ hai, kết nối thứ nhất tiếp tục phát. Sau khi đóng cả hai, số phiên hoạt động bằng 0. Hai lượt thử cho kết quả giống nhau. [SỐ LIỆU THỰC NGHIỆM: [ket_qua_20_6.json](ket_qua_20_6.json), trường `http`] [ĐÃ XÁC MINH TRONG CODE: docs/reports/muc_20/check_stream.py:20–81]
+
+**Kiểm thử hồi quy.** [SỐ LIỆU THỰC NGHIỆM: [pytest_20_6.txt](pytest_20_6.txt)] **507 bài đạt trong 99,76 giây**, gồm `tests/` và các bộ mục 14–17. Trong [25 ca mới](../../../tests/test_stream_lifecycle.py), 24 ca phía máy chủ kiểm tra cả lỗi đầu vào, khởi tạo, ghi kết nối, đóng luồng và thay phiên. Ca JavaScript kiểm tra chuyển trạng thái khởi tạo, phát và dừng, hiển thị thông báo lỗi và bỏ qua phản hồi muộn của phiên cũ. [ĐÃ XÁC MINH TRONG CODE: src/dashboard/web_app.py:3021–3086,3190–3236, tests/test_stream_lifecycle.py:242–295]
+
+**Tái hiện.** Chạy từ gốc dự án với môi trường đã cài phụ thuộc, mô hình và video đi kèm. Lệnh đầu mở máy chủ tạm trên `127.0.0.1`, chọn cổng trống và đóng sau khi thử. Chọn đường dẫn JSON mới. Cần Node.js để chạy ca JavaScript trong pytest. [ĐÃ XÁC MINH TRONG CODE: docs/reports/muc_20/check_stream.py:82–105, tests/test_stream_lifecycle.py:242–252]
+
+```powershell
+python -B docs/reports/muc_20/check_stream.py --out docs/reports/muc_20/kiem_tra_lai_20_6.json
+$bt = Join-Path $env:TEMP ("datn-" + [guid]::NewGuid().ToString("N"))
+python -B -m pytest -q -p no:cacheprovider --basetemp $bt tests/ docs/reports/muc_14/test_stage14.py docs/reports/muc_15/test_soak.py docs/reports/muc_16/test_edge_eval.py docs/reports/muc_17/test_stage17.py --tb=short
+```
+
+**Giới hạn.** [RỦI RO VẬN HÀNH / CHƯA ĐO THỰC TẾ] Thử HTTP dùng kết nối thật trên máy Windows với ONNX CPU và video AI. Kiểm tra giao diện dùng Node.js với DOM giả lập. Chưa thử trình duyệt thật, Raspberry Pi 4, mạng ngoài máy hoặc chạy dài ngày. Khối dọn dẹp xử lý khi lệnh trả về hoặc phát sinh lỗi. Nếu thư viện xử lý video hoặc mô hình bị kẹt vô thời hạn, mục này chưa có cơ chế buộc dừng thư viện. Máy thử dùng Python 3.12.16 của Codex và thư viện từ `.venv` vì đường dẫn trình thông dịch gốc của môi trường ảo không còn hoạt động. Các số dòng ở mục trước ứng với phiên bản lúc kiểm tra.
+
+### Mục 20.5 – Đã sửa lỗi 08 khi dời biển trong cùng ROI
+
+**Quy tắc áp dụng cho bản trình diễn.** Một biển được đặt lại ở vị trí khác có thể tạo một hồ sơ mới chờ duyệt dù bộ bám vết vẫn giữ nguyên ID. Hệ thống yêu cầu có chuyển động được quan sát, có vị trí dừng khác biệt và đủ thời gian xác nhận lại. Người duyệt quyết định cách xử lý từng hồ sơ. [ĐÃ XÁC MINH TRONG CODE: src/tracking/verifier.py:187–218,379–446, src/database/db.py:319–346]
+
+**Đối chứng cùng quỹ đạo.** Dùng hộp rộng 100 px dịch ngang 300 px trong cùng ROI, lấy 8 mẫu/giây trong 80 giây. Hai lượt chỉ khác việc đổi ID sau khi biển tới B. [SỐ LIỆU THỰC NGHIỆM: [trước sửa](ket_qua_truoc_20_5.json), [sau sửa](ket_qua_20_5.json)] [ĐÃ XÁC MINH TRONG CODE: docs/reports/muc_20/check.py:248–251,297–312]
+
+| Trường hợp | Trước 20.5 | Sau 20.5 |
+|---|---|---|
+| Giữ ID 7 từ A đến B | Chỉ báo tại A lúc 3 giây | Báo ở A lúc 3 giây và B lúc 12,875 giây |
+| Đổi ID 7 sang 8 ở B | Báo ở A lúc 3 giây và B lúc 12,25 giây | Giữ nguyên hai cảnh báo |
+| Giữ ID 7, sau đó quay về A sau thời gian chống trùng | Chỉ lưu A, 3 ảnh | Lưu A và B, 6 ảnh. SQLite chặn lần ghi lại A lúc 72,875 giây |
+
+Chênh lệch 0,625 giây ở B xuất hiện vì ID 7 còn lịch sử chuyển động trong cửa sổ trượt. ID 8 bắt đầu với lịch sử trống. Trong phép thử A → B → A, chương trình tạo hai hồ sơ `pending`, kiểm tra thành công SHA-256 của cả sáu ảnh và không còn sự kiện chưa giao. Đây là quỹ đạo mô phỏng đi qua bộ kiểm tra không gian, thời gian, bộ ghi JPEG và SQLite. [SỐ LIỆU THỰC NGHIỆM: [ket_qua_20_5.json](ket_qua_20_5.json), các trường `same_id`, `new_id`, `sqlite`] [ĐÃ XÁC MINH TRONG CODE: src/tracking/motion_filter.py:94–142, docs/reports/muc_20/check_relocation.py:39–68]
+
+**Cơ chế chống báo lặp**
+
+- Sau khi ghi thành công hoặc xác nhận đã có hồ sơ, bộ xác nhận lưu tọa độ hộp làm mốc. Một lần ghi lỗi không đổi mốc này. Hộp dự đoán khi bị che hoặc mẫu lặp cùng thời điểm không mở lần xét mới. [ĐÃ XÁC MINH TRONG CODE: src/tracking/verifier.py:221–243,304–325, src/evidence/recorder.py:20–52]
+- Sau chuyển động, tâm hộp phải vượt bán kính chống trùng và hai hộp phải khác nhau theo `same_sign_box`. Với hai hộp rộng 100 px, bán kính mặc định là 45 px. Chuỗi quan sát ở chỗ mới cần tích lại 3 giây, đạt yêu cầu về mật độ, độ tin cậy và đứng yên. Nếu vị trí ứng viên tiếp tục đổi, thời gian tại chỗ trước bị xóa. [ĐÃ XÁC MINH TRONG CODE: src/tracking/verifier.py:152–182,187–208,379–446, src/incident.py:4–19, configs/settings.yaml:42–53,97–100]
+- Web đếm sự kiện phát ra trong toàn phiên, gồm các lượt phát lại. Thử lưu lại sau lỗi không làm tăng số cảnh báo của cùng sự kiện. Báo cáo thử tải đếm trực tiếp số chuỗi bị chặn ít nhất một lần. Cách tính cũ lấy số ID xác nhận trừ số cảnh báo có thể sai khi một ID tạo nhiều sự kiện. [ĐÃ XÁC MINH TRONG CODE: src/tracking/verifier.py:127–130,427–446, src/dashboard/web_app.py:4123–4137,4161–4165,4198, src/evaluation/stress_test_synthetic.py:198–201,225–228,257–260,300–302]
+
+**Đối chiếu với video.** [SỐ LIỆU THỰC NGHIỆM: [trước](ket_qua_truoc_20_5.json), [sau](ket_qua_20_5.json), trường `clips`] Mỗi lượt chạy ONNX trên CPU đọc 3.072 khung của 13 clip AI. Cả 57 cảnh báo trùng khớp từng khung, ID và hộp giữa hai lượt. Sáu clip toàn khung dùng skip 2 gồm 15 cảnh báo trên nhóm có nhãn và 26 trên nhóm thử tải. Bảy clip cắt ROI dùng skip 11 có 16 cảnh báo. Phép so sánh này kiểm tra tính ổn định đầu ra, chưa đo mức tăng độ chính xác ngoài đường.
+
+**Kiểm thử hồi quy.** [SỐ LIỆU THỰC NGHIỆM: [pytest_20_5.txt](pytest_20_5.txt)] **482 bài đạt trong 96,07 giây**. [22 ca mới](../../../tests/test_relocation.py) bao gồm giữ và đổi ID ở 2, 8 và 24 Hz, biên bán kính, che khuất, rung hộp, dừng tạm, trôi chậm, độ tin cậy thấp, chống trùng giữa hai ID, thử lại khi lỗi ghi và đếm cảnh báo Web.
+
+**Tái hiện.** Chạy từ thư mục gốc với tên đầu ra chưa tồn tại. Mỗi bản JSON ghi mã băm tệp `verifier.py` lúc chạy. Thư mục tạm chứa SQLite và ảnh đối chứng. [ĐÃ XÁC MINH TRONG CODE: docs/reports/muc_20/check_relocation.py:15–94]
+
+```powershell
+python -B docs/reports/muc_20/check_relocation.py --out docs/reports/muc_20/kiem_tra_lai_20_5.json
+$bt = Join-Path $env:TEMP ("datn-" + [guid]::NewGuid().ToString("N"))
+python -B -m pytest -q -p no:cacheprovider --basetemp $bt tests/ docs/reports/muc_14/test_stage14.py docs/reports/muc_15/test_soak.py docs/reports/muc_16/test_edge_eval.py docs/reports/muc_17/test_stage17.py --tb=short
+```
+
+**Giới hạn.** [RỦI RO VẬN HÀNH / CHƯA ĐO THỰC TẾ] Việc dời biển được kiểm bằng hộp giả lập. Một biển dịch quá chậm để kích hoạt bộ lọc chuyển động hoặc chỉ dịch trong bán kính có thể vẫn được coi là cùng vị trí. Khi tắt lọc chuyển động, hệ thống không tự suy ra đổi vị trí trong cùng chuỗi ID. Khoảng cách pixel phụ thuộc góc lắp. Chưa kiểm chứng trên CCTV thực địa, Pi 4 hoặc trình duyệt thật. Máy thử Windows dùng Python 3.12.16 của Codex với thư viện trong `.venv` do trình thông dịch gốc của môi trường ảo không còn hoạt động. Các mục bên dưới giữ số dòng ứng với phiên bản từng lần kiểm tra.
+
+### Mục 20.4 – Đã sửa lỗi 06 và 07 về thời gian video và đọc thiếu khung
+
+**Kết quả đối chứng.** Với cùng một biển đứng yên mô phỏng, cả hai nguồn 4 và 24 FPS đều phát cảnh báo sau 3 giây tính từ lần quan sát đầu. Khi tệp bị cắt và bộ giải mã chỉ đọc được 70 trong 144 khung khai báo, monitor báo số khung thiếu và trả mã thoát `1`. [SỐ LIỆU THỰC NGHIỆM: [trước sửa](ket_qua_truoc_20_4.json), [sau sửa](ket_qua_20_4.json)]
+
+| Ca thử | Trước sửa tại `a6f424b` | Sau sửa 20.4 |
+|---|---|---|
+| AVI 4 FPS, 24 khung, skip 2 | Đồng hồ 1 giây, tích 0,88 giây, 0 cảnh báo | Đồng hồ 6 giây, tích 5,25 giây, 1 cảnh báo |
+| AVI 24 FPS, 144 khung, skip 2 | Đồng hồ 6 giây, tích 5,88 giây, 1 cảnh báo | Giữ nguyên kết quả |
+| Bản sao AVI 24 FPS chỉ giữ nửa số byte | CLI báo hết tệp, mã `0`. Bộ đánh giá đã từ chối | CLI báo thiếu khung, mã `1`. Bộ đánh giá tiếp tục từ chối |
+| AVI 4 FPS, skip 11 | Chưa đo | Hai lần suy luận cách nhau 3 giây, vượt giới hạn 1,5 giây. Có hướng dẫn giảm skip, 0 cảnh báo vi phạm |
+
+**Vì sao 6 giây chỉ tích 5,25 giây?** Với skip 2, bộ xác nhận nhận mẫu ở khung 1, 4, 7, 10, 13, 16, 19 và 22. Từ khung 1 đến khung 22 là 21 khoảng, mỗi khoảng dài 0,25 giây. Hai khung cuối vẫn được giải mã. Phép thử dùng AVI nền xám và đưa trực tiếp hộp tĩnh vào bộ xác nhận để tách sai số thời gian khỏi độ chính xác nhận diện. [ĐÃ XÁC MINH TRONG CODE: docs/reports/muc_20/check.py:248–294,338–374,412–459]
+
+**Hành vi sau sửa**
+
+- Tệp dùng FPS hữu hạn dương, kể cả 4 FPS. Đồng hồ lấy chênh lệch mốc trình chiếu so với khung đầu, cộng một chu kỳ danh định để giữ quy ước đánh số khung từ 1. Nếu mốc thiếu, đứng hoặc lùi, đồng hồ nối tiếp theo FPS đến cuối lượt. Khi FPS không hợp lệ, chương trình cảnh báo và ước lượng 24 FPS. Camera trực tiếp vẫn lấy thời gian nhận khung. [ĐÃ XÁC MINH TRONG CODE: src/camera/video_file.py:12–86,108–116, src/camera/stream_reader.py:70–93,172–229]
+- Monitor phân biệt hết tệp, giải mã thiếu và chủ động dừng bằng `--max-frames`, Q hoặc Esc. Tùy chọn `--target-fps` điều chỉnh nhịp phát. Khi phát hiện thiếu khung, cả `--loop` và trình phát AI trên Web đều dừng. Web hiển thị nguyên nhân và số khung đã đọc. [ĐÃ XÁC MINH TRONG CODE: main.py:261–271,294–320,350–358,431–448,468–474, src/dashboard/web_app.py:3187–3230,4084–4097,4228–4249]
+- Benchmark đặt lại đồng hồ và bộ đếm sau lượt làm nóng. Bộ đánh giá và phép thử tải lấy số khung thực đọc, ghi thông tin đồng hồ vào `video_timing`. Nếu đọc thiếu khung, phép thử tải dừng trước khi xuất kết quả. [ĐÃ XÁC MINH TRONG CODE: src/evaluation/benchmark.py:173–218,249–255, src/evaluation/evaluate_videos.py:163–183,206–238,421–432, src/evaluation/stress_test_synthetic.py:79–123,166–175,212–217,262–269]
+
+**Kiểm tra trên dữ liệu dự án.** [SỐ LIỆU THỰC NGHIỆM: [ket_qua_20_4.json](ket_qua_20_4.json)] Cả 13 clip mô phỏng 24 FPS giải mã đủ **3.072 khung**. Với từng khung, thời gian sau chuẩn hóa trùng với số thứ tự khung chia cho 24. Đây là phép kiểm tra giải mã và đồng hồ trên 13 clip. Các lượt chạy mô hình gồm cảnh 01 với `--edge-roi` tạo 4 hồ sơ chờ duyệt, 12 ảnh JPEG, 4/4 mã băm ảnh toàn cảnh khớp và ba clip thử tải `videotest4–6` đọc đủ 720 khung, lần lượt ghi nhận 9, 5 và 12 cảnh báo sau chống trùng. Cả ba clip thuộc nhóm thử tải, không dùng tính F1.
+
+**Kiểm thử hồi quy.** [SỐ LIỆU THỰC NGHIỆM: [pytest_20_4.txt](pytest_20_4.txt)] **460 bài đạt trong 98,76 giây**, gồm `tests/` và các bộ mục 14–17. [43 ca mới](../../../tests/test_video_time.py) kiểm tra cả trường hợp thiếu thông tin, mốc thời gian biến đổi, lỗi giải mã, tua lại, chủ động dừng, xử lý Web và giữ nguyên báo cáo thử tải cũ khi đọc lỗi. Máy thử Windows dùng Python 3.12.16 của Codex và thư viện trong `.venv` do đường dẫn trình thông dịch gốc của môi trường ảo không còn hoạt động. Trường `metadata.commit` ghi HEAD trước khi lưu thay đổi 20.4. Các số dòng mục 20.3 trở về trước ứng với phiên bản lúc kiểm tra.
+
+**Tái hiện.** Dùng các clip và ROI đi kèm dự án, chọn tên đầu ra chưa tồn tại. Lệnh chạy đối chứng tạo tệp AVI, SQLite, ảnh và báo cáo thử tải trong thư mục tạm. [ĐÃ XÁC MINH TRONG CODE: docs/reports/muc_20/check.py:412–501]
+
+```powershell
+python -B docs/reports/muc_20/check.py --video-only --out docs/reports/muc_20/kiem_tra_lai_20_4.json
+$bt = Join-Path $env:TEMP ("datn-" + [guid]::NewGuid().ToString("N"))
+python -B -m pytest -q -p no:cacheprovider --basetemp $bt tests/ docs/reports/muc_14/test_stage14.py docs/reports/muc_15/test_soak.py docs/reports/muc_16/test_edge_eval.py docs/reports/muc_17/test_stage17.py --tb=short
+```
+
+**Giới hạn.** [RỦI RO VẬN HÀNH / CHƯA ĐO THỰC TẾ] Nếu số khung khai báo cao hơn thực tế, chương trình có thể báo thiếu dù tệp còn nguyên. Khi số khung không rõ hoặc thấp hơn số đã đọc, hệ thống cảnh báo chưa xác minh được độ đầy đủ. Web dừng sau một lượt, CLI vẫn cho lặp khi người dùng chủ động chọn `--loop`. Đọc đủ số khung không bảo đảm nội dung từng khung còn nguyên. Lỗi cuối tệp không thu hồi các hồ sơ đã ghi trước đó. Mốc biến đổi được kiểm bằng bộ giải mã giả lập, độ dài khung cuối được ước lượng theo FPS. Chưa thử camera thực địa, Pi 4 hoặc trình duyệt thật.
 
 ### Mục 20.3 – Đã sửa lỗi 04 và 05 về nguồn video và vùng vỉa hè
 

@@ -8,12 +8,14 @@ import time
 import cv2
 
 from utils.security import mask_source_url
+from .video_file import VideoFile, VideoReadError
 
 
 class StreamReader:
     """Một consumer. read() trả (ok, frame), pending phân biệt chờ với kết thúc.
 
     Trên nguồn trực tiếp, captured_at là giờ đơn điệu ngay sau khi giải mã.
+    Với tệp, captured_at là thời gian video tính từ đầu lượt hiện tại.
     discontinuity yêu cầu bỏ trạng thái cũ trước khi xử lý khung vừa nhận.
     """
 
@@ -34,8 +36,11 @@ class StreamReader:
         self.loop = loop
         self.looped = False
         self.width, self.height, self.fps = 1280, 720, 24.0
+        self.fps_estimated = True
         self.cap = None
         self.status = "waiting"
+        self.video = None
+        self.error_message = ""
         self.captured_at = None
         self.discontinuity = False
         self._previous_shape = None
@@ -53,7 +58,9 @@ class StreamReader:
         if isinstance(self.source, str) and self.source.lower().startswith("rtsp://"):
             os.environ.setdefault("OPENCV_FFMPEG_CAPTURE_OPTIONS", "rtsp_transport;tcp|timeout;2000000")
         if not self._connect():
-            self.status = "reconnecting"
+            self.status = "reconnecting" if self.is_live_stream else "failed"
+            if not self.is_live_stream:
+                self.error_message = "Không mở được tệp video."
 
     @property
     def pending(self):
@@ -61,11 +68,12 @@ class StreamReader:
         return self.status in ("waiting", "reconnecting")
 
     @staticmethod
-    def _metadata(cap):
+    def _live_metadata(cap):
         width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH) or 0) or 1280
         height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT) or 0) or 720
         fps = cap.get(cv2.CAP_PROP_FPS)
-        return width, height, float(fps) if fps and math.isfinite(fps) and 5 <= fps <= 120 else 24.0
+        valid = bool(fps and math.isfinite(fps) and 5 <= fps <= 120)
+        return width, height, float(fps) if valid else 24.0, not valid
 
     def _connect(self):
         if self._closed.is_set():
@@ -80,7 +88,11 @@ class StreamReader:
             self.cap = cv2.VideoCapture(self.source)
             if not self.cap.isOpened():
                 return False
-            self.width, self.height, self.fps = self._metadata(self.cap)
+            self.video = VideoFile(self.cap)
+            self.fps = self.video.fps
+            self.fps_estimated = self.video.fps_estimated
+            self.width = self.video.width or 1280
+            self.height = self.video.height or 720
             return True
 
         self._stop_worker_thread()
@@ -127,12 +139,12 @@ class StreamReader:
             cap = cv2.VideoCapture(self.source)
             if not cap.isOpened():
                 return
-            metadata = self._metadata(cap)
+            metadata = self._live_metadata(cap)
             with self._ready:
                 if stop.is_set():
                     return
                 self.cap = cap
-                self.width, self.height, self.fps = metadata
+                self.width, self.height, self.fps, self.fps_estimated = metadata
             while not stop.is_set():
                 ok, frame = cap.read()
                 timestamp = time.monotonic()
@@ -194,7 +206,7 @@ class StreamReader:
     def read(self):
         """Chỉ trả True một lần cho mỗi số thứ tự, kể cả sau kết nối lại."""
         self.looped = self.discontinuity = False
-        if self._closed.is_set() or self.status == "failed":
+        if self._closed.is_set() or self.status in ("failed", "eof"):
             return False, None
         if self.status == "reconnecting" and not self._reconnect():
             self.status = "closed" if self._closed.is_set() else "failed"
@@ -202,16 +214,30 @@ class StreamReader:
         if self.is_live_stream:
             return self._read_live()
 
-        ok, frame = self.cap.read()
-        if self.loop and (not ok or frame is None):
-            self.cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
-            ok, frame = self.cap.read()
-            self.looped = bool(ok and frame is not None)
-        if not ok or frame is None:
+        try:
+            ok, frame = self.video.read()
+            if not ok and self.loop:
+                self.rewind()
+                ok, frame = self.video.read()
+                self.looped = True
+        except VideoReadError as exc:
+            self.error_message = str(exc)
+            self.status = "failed"
+            return False, None
+        if not ok:
             self.status = "eof"
             return False, None
+        self.captured_at = self.video.timestamp
         self.status = "frame"
         return True, frame
+
+    def rewind(self):
+        """Bắt đầu lại tệp, kể cả bộ đếm dùng sau lượt khởi động benchmark."""
+        if self.video is None or self._closed.is_set() or self.status == "failed":
+            raise VideoReadError(self.error_message or "Không thể tua nguồn này.")
+        self.video.rewind()
+        self.status = "waiting"
+        self.captured_at = None
 
     def _reconnect(self):
         """Giữ giới hạn số lần thử và backoff. release() đánh thức cả khi đang chờ."""

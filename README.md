@@ -42,7 +42,7 @@ CLI và trình phát AI của Dashboard là hai điểm vào. Mỗi phiên có t
 | `src/evidence/`, `src/database/`, `src/dashboard/` | Ảnh, hồ sơ, quyền truy cập, giao diện |
 | `src/evaluation/`, `tests/`, `deploy/pi4/` | Đánh giá, hồi quy và công cụ thử trên thiết bị biên |
 
-[ĐÃ XÁC MINH TRONG CODE: main.py:66–87,328–365, src/utils/config_loader.py:171–258, src/dashboard/web_app.py:4071–4105,4303, src/evidence/recorder.py:17–75]
+[ĐÃ XÁC MINH TRONG CODE: main.py:66–87,328–365, src/utils/config_loader.py:171–258, src/dashboard/web_app.py:4080–4136,4180–4196, src/evidence/recorder.py:17–75]
 
 ## 2. Chạy từ thư mục gốc
 
@@ -86,18 +86,50 @@ Xem [ảnh giao diện, kịch bản trình diễn và biên bản kiểm tra m�
 
 #### Duyệt hồ sơ từ mục 20.2
 
-Khi bấm **Xác nhận** hoặc **Đánh dấu đã xử lý**, máy chủ kiểm tra lại từng ảnh đã đăng ký. Nếu thiếu ảnh, thiếu mã băm hoặc nội dung ảnh đã đổi, hồ sơ giữ nguyên trạng thái. Khi ghi nhật ký thất bại, SQLite cũng hoàn tác quyết định. Người duyệt vẫn có thể bác bỏ hồ sơ không đủ bằng chứng. [ĐÃ XÁC MINH TRONG CODE: src/database/db.py:279–309,359–395,597–634] [ĐÃ XÁC MINH TRONG CODE: src/dashboard/web_app.py:4783–4821]
+Khi bấm **Xác nhận** hoặc **Đánh dấu đã xử lý**, máy chủ kiểm tra lại từng ảnh đã đăng ký. Nếu thiếu ảnh, thiếu mã băm hoặc nội dung ảnh đã đổi, hồ sơ giữ nguyên trạng thái. Khi ghi nhật ký thất bại, SQLite cũng hoàn tác quyết định. Người duyệt vẫn có thể bác bỏ hồ sơ không đủ bằng chứng. [ĐÃ XÁC MINH TRONG CODE: src/database/db.py:279–309,359–395,597–634] [ĐÃ XÁC MINH TRONG CODE: src/dashboard/web_app.py:4844–4904]
 
 **Hồ sơ cũ.** Khi mở CSDL, chương trình bổ sung các cột còn thiếu. Ảnh gốc và ảnh cắt cũ có đường dẫn nhưng thiếu SHA-256 sẽ cần bằng chứng bổ sung. Khi hệ thống phát hiện lại tại cùng vị trí và hồ sơ đang chờ hoặc đã xác nhận bị lỗi, nó lưu một hồ sơ mới chờ duyệt và liên kết về bản cũ. Ảnh và quyết định cũ được giữ nguyên. [ĐÃ XÁC MINH TRONG CODE: src/database/db.py:149–176,226–267,311–347] [SỐ LIỆU THỰC NGHIỆM: [đối chứng mục 20.2](docs/reports/muc_20/ket_qua_20_2.json)]
 
 #### Chọn và lưu vùng vỉa hè từ mục 20.3
 
 - **13 clip có sẵn.** Monitor và Dashboard nhận dạng nội dung video bằng SHA-256, kể cả khi đổi tên. Nếu chưa chỉnh sửa, chương trình lấy ROI từ [danh mục đối chiếu](configs/source_rois.json). Clip `video test.mp4` mặc định dùng B, có thể truyền tường minh ROI A. Danh mục có thêm mã của bản lặp 10 phút đã kiểm ở mục 15. [ĐÃ XÁC MINH TRONG CODE: src/roi/source.py:52–89]
-- **Video mới hoặc đã mã hóa lại.** Đặt tệp vào `data/videos/`, mở ROI Studio với quyền quản trị, chọn video, kiểm tra ảnh nền, vẽ các vùng rồi lưu. Đóng và mở lại phiên AI. Có thể xem **Video Gốc** trước khi vẽ. Khi chưa có ROI khớp, monitor trả mã `2`, luồng AI có quyền ghi trả HTTP `422`. Tùy chọn **Ghi nhận lại** vẫn tuân thủ kiểm tra nguồn. [ĐÃ XÁC MINH TRONG CODE: main.py:145–155,600–605, src/dashboard/web_app.py:3977–3992]
+- **Video mới hoặc đã mã hóa lại.** Đặt tệp vào `data/videos/`, mở ROI Studio với quyền quản trị, chọn video, kiểm tra ảnh nền, vẽ các vùng rồi lưu. Đóng và mở lại phiên AI. Có thể xem **Video Gốc** trước khi vẽ. Khi chưa có ROI khớp, monitor trả mã `2`, luồng AI có quyền ghi trả HTTP `422`. Tùy chọn **Ghi nhận lại** vẫn tuân thủ kiểm tra nguồn. [ĐÃ XÁC MINH TRONG CODE: main.py:145–155,607–621, src/dashboard/web_app.py:4064–4088]
 - **Muốn dùng vùng đã chỉnh.** Bỏ `--config` để tự chọn `configs/local_roi/<SHA-256 của video>.json`. Sao chép thư mục này khi chuyển sang máy khác vì Git bỏ qua nó. Dùng `--config` với tệp đối chứng đúng nguồn để chạy lại vùng gốc. Phép đánh giá từng clip có nhãn vẫn dùng bản quy định trong danh mục chấm. Camera trực tiếp cần chỉ định ROI thủ công bằng `--config`. [ĐÃ XÁC MINH TRONG CODE: src/roi/source.py:62–122, src/evaluation/evaluate_videos.py:863–874]
 - **Vẽ bằng OpenCV.** Chạy `python main.py --mode roi --opencv --source "data/videos/ten_clip.mp4"` với đường dẫn thật. Bấm **S** để ghi, **Q** hoặc **Esc** để thoát. Vùng vẽ dở, đỉnh trùng, vùng tự cắt hoặc vượt biên đều bị từ chối. Nếu một tab khác đã lưu, mở lại video trước khi sửa tiếp. [ĐÃ XÁC MINH TRONG CODE: src/roi_drawer.py:191–218, src/roi/storage.py:25–44,70–105]
 
 Xem [kết quả kiểm tra mục 20.3](docs/reports/muc_20/bao_cao.md) và [dữ liệu đối chứng](docs/reports/muc_20/ket_qua_20_3.json).
+
+#### Thời gian và độ đầy đủ của video từ mục 20.4
+
+- **Chọn nhịp suy luận theo FPS nguồn.** Với clip 4 FPS, dùng `--skip-frames 2` để lấy một mẫu mỗi 0,75 giây. Nếu bỏ 11 khung, mỗi lần lấy mẫu cách nhau 3 giây, vượt giới hạn 1,5 giây. Khi thấy cảnh báo, giảm số khung bỏ qua. Đổi `--target-fps` chỉ thay nhịp phát. [ĐÃ XÁC MINH TRONG CODE: src/camera/video_file.py:28–86, main.py:261–271,350–358]
+- **Kiểm tra khi video dừng.** Nếu tệp khai báo nhiều khung hơn số đọc được, monitor báo lỗi và thoát với mã `1`. Hãy kiểm tra tệp gốc và bộ giải mã trước khi dùng kết quả. Nếu thiếu tổng số khung, Web AI dừng sau một lượt và thông báo chưa xác minh được. Dừng chủ động bằng Q, Esc hoặc `--max-frames` chỉ kiểm tra phần đã đọc. [ĐÃ XÁC MINH TRONG CODE: src/camera/video_file.py:88–116, main.py:310–319,431–448, src/dashboard/web_app.py:4137–4151,4302–4325]
+
+Xem [báo cáo mục 20.4](docs/reports/muc_20/bao_cao.md) và [kết quả đối chứng trên 13 clip](docs/reports/muc_20/ket_qua_20_4.json).
+
+#### Biển được dời sang chỗ khác từ mục 20.5
+
+Khi một biển đã có cảnh báo di chuyển rồi dừng ở vị trí khác trong cùng vùng vỉa hè, hệ thống xét lại từ đầu dù mã bám vết (Track ID) vẫn giữ nguyên. Với cấu hình mặc định, cần tích đủ 3 giây quan sát hợp lệ tại chỗ mới. Hộp dự đoán khi bị che khuất không được cộng thời gian. Nếu biển trở về vị trí đã có hồ sơ chờ duyệt còn đủ bằng chứng, SQLite chặn ghi trùng trong chế độ thông thường. [ĐÃ XÁC MINH TRONG CODE: src/tracking/verifier.py:187–218,306–325,379–446, src/database/db.py:319–346]
+
+Trên Web, **cảnh báo** tính theo sự kiện trong phiên phát AI, bao gồm các lượt phát lại. Mỗi lần thử lưu lại sau lỗi thuộc cùng sự kiện chỉ tính một lần. **Lưu mới** đếm hồ sơ đã ghi thành công. [ĐÃ XÁC MINH TRONG CODE: src/dashboard/web_app.py:4172–4196,4212–4221, src/tracking/verifier.py:435–446,489–496] Xem [đối chứng khi giữ hoặc đổi ID](docs/reports/muc_20/bao_cao.md) và [kết quả 20.5](docs/reports/muc_20/ket_qua_20_5.json).
+
+#### Khởi động trình phát AI từ mục 20.6
+
+Khi chọn video, chờ **Đang khởi tạo AI…** chuyển sang **Đang phát**. Nếu gặp lỗi, xem thông báo bên dưới khung hình. Với HTTP `422`, kiểm tra vùng vỉa hè trong ROI Studio. Với `503`, thử mở Video Gốc rồi kiểm tra tệp, mô hình và cấu hình AI. Một phiên mới trong cùng tab sẽ thay phiên cũ. Các tab khác có thể chọn cách cắt ROI riêng cho cùng video. [ĐÃ XÁC MINH TRONG CODE: src/dashboard/web_app.py:3021–3086,3190–3236,3928–3991,4064–4100,4262–4325]
+
+Xem [báo cáo 20.6](docs/reports/muc_20/bao_cao.md) và [kết quả kiểm tra HTTP cục bộ](docs/reports/muc_20/ket_qua_20_6.json).
+
+#### Đọc kết quả tốc độ từ mục 20.7
+
+| Chỉ số | Cách đọc |
+|---|---|
+| FPS nguồn | Nhịp danh định của tệp hoặc camera. Dấu `~` hoặc chữ “ước lượng” báo giá trị thay thế. |
+| FPS xử lý | Số khung đọc thành công, kể cả khung bỏ qua AI, chia cho thời gian thực của vòng xử lý. |
+| AI (Hz) | Số lần `tracker.track` hoàn thành chia cho cùng thời gian. |
+| FPS (EMA) | Tốc độ làm mượt gần nhất trên hình. Dùng để theo dõi biến động trong lúc chạy. |
+
+Dùng `--sync-fps` để trình diễn có chờ theo nhịp phát. Dùng `--no-sync` để đo thông lượng xử lý tệp khi bỏ thời gian chờ chủ động. Hai chế độ giữ nguyên cách tính thời gian quan sát biển theo mốc video. [ĐÃ XÁC MINH TRONG CODE: main.py:68–76,299–359,443–480, src/utils/fps_tracker.py:6–41]
+
+Ví dụ với cùng 240 khung ở 24 FPS và `--edge-roi` (skip 11), cả hai lượt đều gọi AI 20 lần. Khi đồng bộ, máy thử xử lý **22,556 FPS** và AI chạy **1,880 Hz**. Khi bỏ khóa nhịp, hai số tương ứng là **121,160 FPS** và **10,097 Hz**. Đây là kết quả trên CPU với một clip mô phỏng. [SỐ LIỆU THỰC NGHIỆM: [đối chiếu 20.7](docs/reports/muc_20/ket_qua_20_7.json), trường `monitor`]
 
 ### Cấu hình thử trên CPU và thiết bị biên
 

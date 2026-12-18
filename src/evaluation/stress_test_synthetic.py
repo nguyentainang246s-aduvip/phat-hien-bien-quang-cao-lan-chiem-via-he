@@ -20,7 +20,6 @@ import os
 import platform
 import sys
 import time
-import cv2
 import numpy as np
 
 if hasattr(sys.stdout, "reconfigure"):
@@ -31,8 +30,10 @@ SRC_DIR = os.path.join(ROOT_DIR, "src")
 if SRC_DIR not in sys.path:
     sys.path.insert(0, SRC_DIR)
 
+from camera.video_file import open_video
 from roi.roi_manager import ROIManager
 from tracking.verifier import TrackState
+from utils.fps_tracker import session_rates
 from utils.config_loader import (
     load_settings, pipeline_metadata,
     resolve_model_path,
@@ -68,6 +69,7 @@ def run_synthetic_stress_test() -> dict:
     total_duration_all = 0.0
     total_confirmed_tracks_all = 0
     total_unique_alerts_all = 0
+    suppressed_all = 0
 
     for item in group:
         vid_id = item["video_id"]
@@ -76,96 +78,99 @@ def run_synthetic_stress_test() -> dict:
         if not os.path.exists(vpath) or not os.path.exists(rpath):
             raise FileNotFoundError(f"Thiếu video hoặc ROI: {vpath} / {rpath}")
 
-        cap = cv2.VideoCapture(vpath)
-        fps = cap.get(cv2.CAP_PROP_FPS) or 24.0
-        total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-        w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
-        h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-        duration_sec = round(total_frames / fps, 2) if fps > 0 else 0.0
+        with open_video(vpath) as video:
+            fps = video.fps
+            w, h = video.width, video.height
+            warning = video.sampling_warning(frame_skip, cfg["temporal"]["max_observation_gap_seconds"])
+            if warning:
+                print(f"[CẢNH BÁO VIDEO] {warning}")
 
-        roi_mgr = ROIManager(rpath)
-        roi_mgr.validate_resolution(w, h)
-        eff_fps = fps / (frame_skip + 1) if frame_skip > 0 else fps
+            roi_mgr = ROIManager(rpath)
+            roi_mgr.validate_resolution(w, h)
+            eff_fps = fps / (frame_skip + 1) if frame_skip > 0 else fps
 
-        tracker = build_tracker_from_settings(
-            cfg,
-            model_path=model_path,
-            imgsz=imgsz,
-            roi_polygons=roi_mgr.polygons,
-            effective_fps=eff_fps,
-        )
-        checker = build_checker_from_settings(cfg)
-        verifier = build_verifier_from_settings(cfg, source_fps=eff_fps)
+            tracker = build_tracker_from_settings(
+                cfg,
+                model_path=model_path,
+                imgsz=imgsz,
+                roi_polygons=roi_mgr.polygons,
+                effective_fps=eff_fps,
+            )
+            checker = build_checker_from_settings(cfg)
+            verifier = build_verifier_from_settings(cfg, source_fps=eff_fps)
 
-        tracks = {}
-        tracker_lat_ms = []
-        verifier_lat_ms = []
-        unique_alerts = []
-        coasted_boxes_blocked = 0
+            tracks = {}
+            tracker_lat_ms = []
+            verifier_lat_ms = []
+            unique_alerts = []
+            coasted_boxes_blocked = 0
 
-        t_start = time.perf_counter()
-        f_idx = 0
-        while True:
-            ret, frame = cap.read()
-            if not ret or frame is None:
-                break
-            f_idx += 1
-            if frame_skip > 0 and (f_idx % (frame_skip + 1) != 1):
-                continue
-
-            sim_ts = f_idx / fps
-            t1 = time.perf_counter()
-            tracked = tracker.track(frame, imgsz=imgsz, roi_polygons=roi_mgr.polygons)
-            t2 = time.perf_counter()
-            verified = verifier.process_frame(tracked, checker, roi_mgr.polygons, current_timestamp=sim_ts)
-            t3 = time.perf_counter()
-
-            # Loại bỏ frame khởi động đầu tiên khỏi thống kê latency ổn định
-            if len(tracker_lat_ms) > 0 or f_idx > (frame_skip + 1):
-                tracker_lat_ms.append((t2 - t1) * 1000.0)
-                verifier_lat_ms.append((t3 - t2) * 1000.0)
-
-            for obj in verified:
-                if obj.get("is_coasted", False):
-                    coasted_boxes_blocked += 1
+            t_start = time.perf_counter()
+            f_idx = inference_count = 0
+            while True:
+                ret, frame = video.read()
+                if not ret or frame is None:
+                    break
+                f_idx = video.decoded
+                if frame_skip > 0 and (f_idx % (frame_skip + 1) != 1):
                     continue
-                tid = obj["track_id"]
-                if tid <= 0:
-                    continue
-                sp = obj["spatial_res"]
-                st = obj["temporal_status"]
-                if obj.get("is_new_alert", False):
-                    unique_alerts.append({
-                        "track_id": tid,
-                        "timestamp_sec": round(sim_ts, 2),
-                        "box": list(obj["box"]),
-                        "overlap_pct": sp["overlap_pct"],
-                    })
-                if tid not in tracks:
-                    tracks[tid] = {
-                        "boxes": [],
-                        "confs": [],
-                        "overlaps": [],
-                        "first_sec": round(sim_ts, 2),
-                        "last_sec": round(sim_ts, 2),
-                        "final_status": st,
-                        "ever_confirmed": False,
-                    }
-                rec = tracks[tid]
-                rec["boxes"].append(obj["box"])
-                rec["confs"].append(obj["conf"])
-                rec["overlaps"].append(sp["overlap_pct"])
-                rec["last_sec"] = round(sim_ts, 2)
-                if st == TrackState.CONFIRMED:
-                    rec["ever_confirmed"] = True
-                    rec["final_status"] = TrackState.CONFIRMED
-                elif not rec["ever_confirmed"]:
-                    rec["final_status"] = st
 
-        elapsed = time.perf_counter() - t_start
-        cap.release()
+                sim_ts = video.timestamp
+                t1 = time.perf_counter()
+                tracked = tracker.track(frame, imgsz=imgsz, roi_polygons=roi_mgr.polygons)
+                inference_count += 1
+                t2 = time.perf_counter()
+                verified = verifier.process_frame(tracked, checker, roi_mgr.polygons, current_timestamp=sim_ts)
+                t3 = time.perf_counter()
 
-        throughput_fps = round(total_frames / max(elapsed, 1e-6), 1)
+                # Loại bỏ frame khởi động đầu tiên khỏi thống kê latency ổn định
+                if len(tracker_lat_ms) > 0 or f_idx > (frame_skip + 1):
+                    tracker_lat_ms.append((t2 - t1) * 1000.0)
+                    verifier_lat_ms.append((t3 - t2) * 1000.0)
+
+                for obj in verified:
+                    if obj.get("is_coasted", False):
+                        coasted_boxes_blocked += 1
+                        continue
+                    tid = obj["track_id"]
+                    if tid <= 0:
+                        continue
+                    sp = obj["spatial_res"]
+                    st = obj["temporal_status"]
+                    if obj.get("is_new_alert", False):
+                        unique_alerts.append({
+                            "track_id": tid,
+                            "timestamp_sec": round(sim_ts, 2),
+                            "box": list(obj["box"]),
+                            "overlap_pct": sp["overlap_pct"],
+                        })
+                    if tid not in tracks:
+                        tracks[tid] = {
+                            "boxes": [],
+                            "confs": [],
+                            "overlaps": [],
+                            "first_sec": round(sim_ts, 2),
+                            "last_sec": round(sim_ts, 2),
+                            "final_status": st,
+                            "ever_confirmed": False,
+                        }
+                    rec = tracks[tid]
+                    rec["boxes"].append(obj["box"])
+                    rec["confs"].append(obj["conf"])
+                    rec["overlaps"].append(sp["overlap_pct"])
+                    rec["last_sec"] = round(sim_ts, 2)
+                    if st == TrackState.CONFIRMED:
+                        rec["ever_confirmed"] = True
+                        rec["final_status"] = TrackState.CONFIRMED
+                    elif not rec["ever_confirmed"]:
+                        rec["final_status"] = st
+
+            elapsed = time.perf_counter() - t_start
+        total_frames = video.decoded
+        duration_sec = round(video.timestamp, 2)
+
+        rates = session_rates(total_frames, inference_count, elapsed)
+        throughput_fps = round(rates["processing_fps"], 1)
         all_fps.append(throughput_fps)
         all_tracker_ms.extend(tracker_lat_ms)
         total_frames_all += total_frames
@@ -196,6 +201,7 @@ def run_synthetic_stress_test() -> dict:
 
         total_confirmed_tracks_all += confirmed_cnt
         total_unique_alerts_all += len(unique_alerts)
+        suppressed_all += verifier.suppressed_count
 
         v_summary = {
             "video_id": vid_id,
@@ -210,7 +216,10 @@ def run_synthetic_stress_test() -> dict:
             "resolution": f"{w}x{h}",
             "fps": round(fps, 2),
             "total_frames": total_frames,
+            "video_timing": video.metadata(),
             "duration_sec": duration_sec,
+            **rates,
+            "sync_playback": False,
             "throughput_fps": throughput_fps,
             "tracker_mean_ms": round(float(np.mean(tracker_lat_ms)), 2) if tracker_lat_ms else 0.0,
             "tracker_p50_ms": round(float(np.median(tracker_lat_ms)), 2) if tracker_lat_ms else 0.0,
@@ -221,13 +230,14 @@ def run_synthetic_stress_test() -> dict:
             "suspected_tracks": suspected_cnt,
             "normal_tracks": normal_cnt,
             "unique_new_alerts_after_spatial_cooldown": len(unique_alerts),
+            "duplicate_alerts_suppressed_by_spatial_cooldown": verifier.suppressed_count,
             "coasted_boxes_blocked": coasted_boxes_blocked,
             "unique_alerts": unique_alerts,
             "tracks": track_rows,
         }
         videos_out.append(v_summary)
         print(
-            f"[STRESS-TEST] {vid_id}: {throughput_fps} FPS | AI+Track mean={v_summary['tracker_mean_ms']}ms | "
+            f"[STRESS-TEST] {vid_id}: {throughput_fps} FPS | AI {rates['inference_hz']:.2f} Hz | AI+Track mean={v_summary['tracker_mean_ms']}ms | "
             f"ROI={v_summary['roi_regions']} vùng | Confirmed tracks={confirmed_cnt} -> "
             f"Unique Alerts (sau Spatial Cooldown)={len(unique_alerts)} | Coasted blocked={coasted_boxes_blocked}"
         )
@@ -252,7 +262,7 @@ def run_synthetic_stress_test() -> dict:
             "tracker_p50_ms": round(float(np.median(all_tracker_ms)), 2) if all_tracker_ms else 0.0,
             "total_confirmed_tracks": total_confirmed_tracks_all,
             "total_unique_alerts_after_spatial_cooldown": total_unique_alerts_all,
-            "duplicate_alerts_suppressed_by_spatial_cooldown": max(0, total_confirmed_tracks_all - total_unique_alerts_all),
+            "duplicate_alerts_suppressed_by_spatial_cooldown": suppressed_all,
         },
         "videos": videos_out,
     }
@@ -289,12 +299,12 @@ def _export_markdown_report(data: dict, out_path: str):
         f.write("## 1. Tổng Hợp Hiệu Năng & Khả Năng Khử Trùng Lặp Stress-Test\n\n")
         f.write("| Chỉ số Stress-Test | Giá trị đo được | Ghi chú kỹ thuật |\n")
         f.write("| :--- | :---: | :--- |\n")
-        f.write(f"| **Quy mô tập mô phỏng** | **{agg['num_videos']} videos ({agg['total_frames']} frames / {agg['total_duration_sec']}s)** | 1280x720 @ 24 FPS, gồm 2 video Multi-ROI 2 bên vỉa hè |\n")
+        f.write(f"| **Quy mô tập mô phỏng** | **{agg['num_videos']} videos ({agg['total_frames']} frames / {agg['total_duration_sec']}s)** | Đếm số khung giải mã thực tế của từng tệp |\n")
         f.write(f"| **Thông lượng Pipeline** | **{agg['throughput_fps_min']} – {agg['throughput_fps_max']} FPS** | {meta['runtime']} · {meta['device']} · frame_skip={meta['frame_skip']} |\n")
         f.write(f"| **Độ trễ AI + ByteTrack (Mean / p50)** | **{agg['tracker_mean_ms']} ms / {agg['tracker_p50_ms']} ms** | Loại trừ frame khởi động đầu tiên |\n")
         f.write(f"| **Tổng số Track đạt `CONFIRMED`** | **{agg['total_confirmed_tracks']} tracks** | Bao gồm các track có ID-switch khi xe máy đi ngang che khuất |\n")
         f.write(f"| **Tổng số Hồ sơ Cảnh báo Duy nhất (`is_new_alert`)** | **{agg['total_unique_alerts_after_spatial_cooldown']} sự kiện** | Sau bộ lọc `Spatial Cooldown (R <= {meta['spatial_cooldown_radius_px']:.0f}px)` |\n")
-        f.write(f"| **Cảnh báo trùng do ID-switch bị chặn** | **{agg['duplicate_alerts_suppressed_by_spatial_cooldown']} sự kiện** | Chứng minh ID-switch không gây nhân bản hồ sơ vi phạm |\n\n")
+        f.write(f"| **Chuỗi bị chặn bởi cooldown** | **{agg['duplicate_alerts_suppressed_by_spatial_cooldown']} chuỗi** | Mỗi chuỗi tính một lần khi bị chặn, kể cả khi có thể phát cảnh báo sau đó |\n\n")
 
         f.write("---\n\n")
         f.write("## 2. Kết Quả Chi Tiết Từng Kịch Bản Mô Phỏng\n\n")
@@ -303,7 +313,7 @@ def _export_markdown_report(data: dict, out_path: str):
             f.write(f"* **Kịch bản kiểm thử:** {v['scenario']}\n")
             f.write(f"* **Cấu hình ROI:** `{v['roi_path']}` (SHA-256: `{v['roi_sha256']}`)\n")
             f.write(
-                f"* **Hiệu năng:** **{v['throughput_fps']} FPS** &bull; "
+                f"* **Hiệu năng:** Nguồn {'~' if v['video_timing']['fps_estimated'] else ''}{v['fps']} FPS, xử lý không khóa nhịp **{v['throughput_fps']} FPS**, AI {v['inference_hz']:.2f} Hz ({v['inference_count']} lượt / {v['elapsed_sec']:.3f} s) &bull; "
                 f"AI+Tracker Mean = **{v['tracker_mean_ms']} ms** (p50: {v['tracker_p50_ms']} ms, p95: {v['tracker_p95_ms']} ms) &bull; "
                 f"Verifier Mean = **{v['verifier_mean_ms']} ms**\n"
             )

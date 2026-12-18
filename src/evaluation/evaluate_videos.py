@@ -38,9 +38,11 @@ if sys_root not in sys.path:
     sys.path.insert(0, sys_root)
 
 from video_catalog import CATALOG, GROUND_TRUTH, LABELED, identify_video, load_catalog, metadata, validate_labels, verified_group
+from camera.video_file import open_video
 from tracking.verifier import TrackState
 from roi.roi_manager import ROIManager
 from roi.source import ROIError, resolve_roi
+from utils.fps_tracker import session_rates
 from utils.config_loader import (
     load_settings, with_overrides, resolve_model_path, pipeline_metadata,
     build_tracker_from_settings,
@@ -159,177 +161,175 @@ def evaluate_single_video(
     if log_file_handle:
         log_file_handle.write(header_msg + "\n")
 
-    cap = cv2.VideoCapture(video_path)
-    total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-    raw_fps = cap.get(cv2.CAP_PROP_FPS)
-    fps = float(raw_fps) if (raw_fps and 5.0 <= raw_fps <= 120.0 and not np.isnan(raw_fps)) else 24.0
-    effective_fps = fps / (frame_skip + 1) if frame_skip > 0 else fps
-    width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
-    height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    with open_video(video_path) as video:
+        total_frames = video.expected
+        effective_fps = video.fps / (frame_skip + 1)
+        warning = video.sampling_warning(frame_skip, cfg["temporal"]["max_observation_gap_seconds"])
+        if warning:
+            print(f"[CẢNH BÁO VIDEO] {warning}")
+        width, height = video.width, video.height
 
-    roi_ready = width > 0 and height > 0 and roi_manager.validate_resolution(width, height)
+        roi_ready = width > 0 and height > 0 and roi_manager.validate_resolution(width, height)
 
-    tracker = build_tracker_from_settings(
-        cfg,
-        model_path=model_path,
-        roi_polygons=roi_manager.polygons,
-        allow_roi_crop=roi_ready,
-        effective_fps=effective_fps,
-    )
-    checker = build_checker_from_settings(cfg)
-    verifier = build_verifier_from_settings(cfg, source_fps=effective_fps)
-    run = pipeline_metadata(tracker, checker, verifier, frame_skip)
+        tracker = build_tracker_from_settings(
+            cfg,
+            model_path=model_path,
+            roi_polygons=roi_manager.polygons,
+            allow_roi_crop=roi_ready,
+            effective_fps=effective_fps,
+        )
+        checker = build_checker_from_settings(cfg)
+        verifier = build_verifier_from_settings(cfg, source_fps=effective_fps)
+        run = pipeline_metadata(tracker, checker, verifier, frame_skip)
 
-    video_basename = os.path.splitext(os.path.basename(video_path))[0].replace(" ", "_")
-    if crop_dir is not None:
-        video_crop_dir = os.path.join(crop_dir, video_basename)
-        os.makedirs(video_crop_dir, exist_ok=True)
-    if diagnostics is not None:
-        scale_counts, first_confirmed, alerts = {}, {}, []
-        clahe_count = 0
-        roi_crop_count = 0
+        video_basename = os.path.splitext(os.path.basename(video_path))[0].replace(" ", "_")
+        if crop_dir is not None:
+            video_crop_dir = os.path.join(crop_dir, video_basename)
+            os.makedirs(video_crop_dir, exist_ok=True)
+        if diagnostics is not None:
+            scale_counts, first_confirmed, alerts = {}, {}, []
+            clahe_count = 0
+            roi_crop_count = 0
 
-    tracks_summary = {}
-    track_latencies = []       # tracker.track time (ms)
-    verifier_latencies = []    # verifier.process_frame time (ms)
-    infer_frame_latencies = [] # total time for inferred frames (ms)
-    skip_frame_latencies = []  # total time for skipped frames (ms)
+        tracks_summary = {}
+        track_latencies = []       # tracker.track time (ms)
+        verifier_latencies = []    # verifier.process_frame time (ms)
+        infer_frame_latencies = [] # total time for inferred frames (ms)
+        skip_frame_latencies = []  # total time for skipped frames (ms)
 
-    prev_track_status = {}
-    frame_idx = 0
-    if diagnostics is not None:
-        cpu_start = time.process_time()
-    t_start = time.perf_counter()
+        prev_track_status = {}
+        frame_idx = 0
+        if diagnostics is not None:
+            cpu_start = time.process_time()
+        t_start = time.perf_counter()
 
-    while True:
-        t_frame_start = time.perf_counter()
-        ret, frame = cap.read()
-        if not ret or frame is None:
-            break
+        while True:
+            t_frame_start = time.perf_counter()
+            ret, frame = video.read()
+            if not ret or frame is None:
+                break
 
-        frame_idx += 1
-        if progress_callback and (frame_idx % 8 == 0 or frame_idx == total_frames):
-            now_fps = frame_idx / max(0.001, time.perf_counter() - t_start)
-            progress_callback(frame_idx, total_frames, round(now_fps, 1))
+            frame_idx = video.decoded
+            is_infer = (frame_skip <= 0) or (frame_idx % (frame_skip + 1) == 1)
 
-        is_infer = (frame_skip <= 0) or (frame_idx % (frame_skip + 1) == 1)
+            if is_infer:
+                clean_frame = frame.copy() if crop_dir is not None else None
 
-        if is_infer:
-            clean_frame = frame.copy() if crop_dir is not None else None
+                # 1. Timer cho Detection + Tracking
+                t0 = time.perf_counter()
+                tracked_objs = tracker.track(frame)
+                t_track = (time.perf_counter() - t0) * 1000
+                track_latencies.append(t_track)
+                if diagnostics is not None:
+                    size = str(tracker.last_infer_imgsz)
+                    scale_counts[size] = scale_counts.get(size, 0) + 1
+                    clahe_count += int(tracker.last_lowlight_applied)
+                    roi_crop_count += int(tracker.last_roi_crop is not None)
 
-            # 1. Timer cho Detection + Tracking
-            t0 = time.perf_counter()
-            tracked_objs = tracker.track(frame)
-            t_track = (time.perf_counter() - t0) * 1000
-            track_latencies.append(t_track)
-            if diagnostics is not None:
-                size = str(tracker.last_infer_imgsz)
-                scale_counts[size] = scale_counts.get(size, 0) + 1
-                clahe_count += int(tracker.last_lowlight_applied)
-                roi_crop_count += int(tracker.last_roi_crop is not None)
+                # 2. Timer cho Temporal Verifier & Spatial Check
+                simulated_ts = video.timestamp
+                t0 = time.perf_counter()
+                verified_objs = verifier.process_frame(
+                    tracked_objs, checker, roi_manager.polygons, current_timestamp=simulated_ts
+                )
+                t_verify = (time.perf_counter() - t0) * 1000
+                verifier_latencies.append(t_verify)
 
-            # 2. Timer cho Temporal Verifier & Spatial Check
-            simulated_ts = frame_idx / fps
-            t0 = time.perf_counter()
-            verified_objs = verifier.process_frame(
-                tracked_objs, checker, roi_manager.polygons, current_timestamp=simulated_ts
-            )
-            t_verify = (time.perf_counter() - t0) * 1000
-            verifier_latencies.append(t_verify)
+                t_infer_total = (time.perf_counter() - t_frame_start) * 1000
+                infer_frame_latencies.append(t_infer_total)
 
-            t_infer_total = (time.perf_counter() - t_frame_start) * 1000
-            infer_frame_latencies.append(t_infer_total)
+                for vo in verified_objs:
+                    tid = vo["track_id"]
+                    if tid <= 0:
+                        continue
 
-            for vo in verified_objs:
-                tid = vo["track_id"]
-                if tid <= 0:
-                    continue
+                    box = vo["box"]
+                    conf = vo["conf"]
+                    spatial = vo["spatial_res"]
+                    t_status = vo["temporal_status"]
+                    if diagnostics is not None and not vo.get("is_coasted", False):
+                        if t_status == TrackState.CONFIRMED:
+                            first_confirmed.setdefault(tid, frame_idx)
+                        if vo.get("is_new_alert", False):
+                            alerts.append({"frame": frame_idx, "track_id": tid, "box": list(map(int, box))})
 
-                box = vo["box"]
-                conf = vo["conf"]
-                spatial = vo["spatial_res"]
-                t_status = vo["temporal_status"]
-                if diagnostics is not None and not vo.get("is_coasted", False):
-                    if t_status == TrackState.CONFIRMED:
-                        first_confirmed.setdefault(tid, frame_idx)
-                    if vo.get("is_new_alert", False):
-                        alerts.append({"frame": frame_idx, "track_id": tid, "box": list(map(int, box))})
+                    rec = verifier.track_records.get(tid, {})
+                    cnt = rec.get("count", 0)
+                    confs = [c for t, c in rec.get("viol_confs", [])]
+                    running_avg = (sum(confs) / len(confs)) if confs else conf
 
-                rec = verifier.track_records.get(tid, {})
-                cnt = rec.get("count", 0)
-                confs = [c for t, c in rec.get("viol_confs", [])]
-                running_avg = (sum(confs) / len(confs)) if confs else conf
+                    # Log su kien chuyen trang thai
+                    old_status = prev_track_status.get(tid, None)
+                    if old_status is not None and old_status != t_status:
+                        if log_file_handle:
+                            log_file_handle.write(
+                                f"  >>> [STATUS CHANGE] Track #{tid:02d}: {old_status} -> {t_status} "
+                                f"tai F{frame_idx:03d} ({simulated_ts:.2f}s) | streak={cnt} frames, "
+                                f"running_avg_conf={running_avg:.3f} (gate={verifier.min_avg_confidence:.2f})\n"
+                            )
+                    prev_track_status[tid] = t_status
 
-                # Log su kien chuyen trang thai
-                old_status = prev_track_status.get(tid, None)
-                if old_status is not None and old_status != t_status:
-                    if log_file_handle:
+                    # Log trace chi tiet cho cac track trong yeu (#3, #7, #8, #11, #14)
+                    if log_file_handle and tid in {3, 7, 8, 11, 14}:
+                        reason_info = f" [REASON: {vo['suspect_reason']}]" if vo.get("suspect_reason") else ""
                         log_file_handle.write(
-                            f"  >>> [STATUS CHANGE] Track #{tid:02d}: {old_status} -> {t_status} "
-                            f"tai F{frame_idx:03d} ({simulated_ts:.2f}s) | streak={cnt} frames, "
-                            f"running_avg_conf={running_avg:.3f} (gate={verifier.min_avg_confidence:.2f})\n"
+                            f"  [TRACE F{frame_idx:03d} - {simulated_ts:.2f}s] Track #{tid:02d}: "
+                            f"conf={conf:.2f}, running_avg_conf={running_avg:.3f}, streak={cnt}, "
+                            f"overlap={spatial['overlap_ratio']*100:5.1f}%, base_in_roi={spatial.get('is_base_inside', False)}, "
+                            f"is_viol={spatial['is_violation']}, status={t_status}{reason_info}\n"
                         )
-                prev_track_status[tid] = t_status
 
-                # Log trace chi tiet cho cac track trong yeu (#3, #7, #8, #11, #14)
-                if log_file_handle and tid in {3, 7, 8, 11, 14}:
-                    reason_info = f" [REASON: {vo['suspect_reason']}]" if vo.get("suspect_reason") else ""
-                    log_file_handle.write(
-                        f"  [TRACE F{frame_idx:03d} - {simulated_ts:.2f}s] Track #{tid:02d}: "
-                        f"conf={conf:.2f}, running_avg_conf={running_avg:.3f}, streak={cnt}, "
-                        f"overlap={spatial['overlap_ratio']*100:5.1f}%, base_in_roi={spatial.get('is_base_inside', False)}, "
-                        f"is_viol={spatial['is_violation']}, status={t_status}{reason_info}\n"
-                    )
+                    if tid not in tracks_summary:
+                        tracks_summary[tid] = {
+                            "track_id": tid,
+                            "first_frame": frame_idx,
+                            "last_frame": frame_idx,
+                            "total_detections": 0,
+                            "conf_list": [],
+                            "overlap_list": [],
+                            "boxes": [],
+                            "best_box": [0, 0, 0, 0],
+                            "is_spatial_viol_count": 0,
+                            "final_status": t_status,
+                            "best_conf": 0.0,
+                            "best_crop_path": ""
+                        }
 
-                if tid not in tracks_summary:
-                    tracks_summary[tid] = {
-                        "track_id": tid,
-                        "first_frame": frame_idx,
-                        "last_frame": frame_idx,
-                        "total_detections": 0,
-                        "conf_list": [],
-                        "overlap_list": [],
-                        "boxes": [],
-                        "best_box": [0, 0, 0, 0],
-                        "is_spatial_viol_count": 0,
-                        "final_status": t_status,
-                        "best_conf": 0.0,
-                        "best_crop_path": ""
-                    }
+                    t_info = tracks_summary[tid]
+                    t_info["last_frame"] = frame_idx
+                    t_info["total_detections"] += 1
+                    t_info["conf_list"].append(conf)
+                    t_info["overlap_list"].append(spatial["overlap_ratio"] * 100)
+                    t_info["boxes"].append([int(v) for v in box])
+                    t_info["is_spatial_viol_count"] += (1 if spatial["is_violation"] else 0)
+                    STATUS_PRIO = {TrackState.NORMAL: 0, TrackState.SUSPECTED: 1, TrackState.CONFIRMED: 2}
+                    if STATUS_PRIO.get(t_status, 0) >= STATUS_PRIO.get(t_info.get("final_status", TrackState.NORMAL), 0):
+                        t_info["final_status"] = t_status
 
-                t_info = tracks_summary[tid]
-                t_info["last_frame"] = frame_idx
-                t_info["total_detections"] += 1
-                t_info["conf_list"].append(conf)
-                t_info["overlap_list"].append(spatial["overlap_ratio"] * 100)
-                t_info["boxes"].append([int(v) for v in box])
-                t_info["is_spatial_viol_count"] += (1 if spatial["is_violation"] else 0)
-                STATUS_PRIO = {TrackState.NORMAL: 0, TrackState.SUSPECTED: 1, TrackState.CONFIRMED: 2}
-                if STATUS_PRIO.get(t_status, 0) >= STATUS_PRIO.get(t_info.get("final_status", TrackState.NORMAL), 0):
-                    t_info["final_status"] = t_status
+                    # Luu crop anh tieu bieu co conf cao nhat
+                    if conf > t_info["best_conf"]:
+                        t_info["best_conf"] = conf
+                        x1, y1, x2, y2 = [int(v) for v in box]
+                        x1, y1 = max(0, x1), max(0, y1)
+                        x2, y2 = min(width, x2), min(height, y2)
+                        t_info["best_box"] = [x1, y1, x2, y2]
+                        if clean_frame is not None and (x2 - x1) > 10 and (y2 - y1) > 10:
+                            crop = clean_frame[y1:y2, x1:x2]
+                            crop_fname = f"track_{tid}_conf{int(conf*100)}.jpg"
+                            crop_path = os.path.join(video_crop_dir, crop_fname)
+                            cv2.imwrite(crop_path, crop)
+                            t_info["best_crop_path"] = crop_path
+            else:
+                # Frame bi bo qua: chi cap.read(), khong chay ByteTrack
+                t_skip_total = (time.perf_counter() - t_frame_start) * 1000
+                skip_frame_latencies.append(t_skip_total)
 
-                # Luu crop anh tieu bieu co conf cao nhat
-                if conf > t_info["best_conf"]:
-                    t_info["best_conf"] = conf
-                    x1, y1, x2, y2 = [int(v) for v in box]
-                    x1, y1 = max(0, x1), max(0, y1)
-                    x2, y2 = min(width, x2), min(height, y2)
-                    t_info["best_box"] = [x1, y1, x2, y2]
-                    if clean_frame is not None and (x2 - x1) > 10 and (y2 - y1) > 10:
-                        crop = clean_frame[y1:y2, x1:x2]
-                        crop_fname = f"track_{tid}_conf{int(conf*100)}.jpg"
-                        crop_path = os.path.join(video_crop_dir, crop_fname)
-                        cv2.imwrite(crop_path, crop)
-                        t_info["best_crop_path"] = crop_path
-        else:
-            # Frame bi bo qua: chi cap.read(), khong chay ByteTrack
-            t_skip_total = (time.perf_counter() - t_frame_start) * 1000
-            skip_frame_latencies.append(t_skip_total)
+            if progress_callback and (frame_idx % 8 == 0 or frame_idx == total_frames):
+                partial = session_rates(frame_idx, len(track_latencies), time.perf_counter() - t_start)
+                progress_callback(frame_idx, total_frames, round(partial["processing_fps"], 1))
 
-    cap.release()
-    if not frame_idx or (total_frames > 0 and frame_idx < total_frames):
-        raise RuntimeError(f"Đọc thiếu khung hình ở {video_path} ({frame_idx}/{total_frames})")
-    total_time = time.perf_counter() - t_start
+        total_time = time.perf_counter() - t_start
+    rates = session_rates(frame_idx, len(track_latencies), total_time)
     if diagnostics is not None:
         # Cùng cửa sổ với thông lượng, gồm giải mã, khung suy luận đầu và các luồng CPU.
         diagnostics.update(
@@ -339,7 +339,7 @@ def evaluate_single_video(
             roi_crop_count=roi_crop_count,
             clahe_count=clahe_count, first_confirmed_frame=first_confirmed, alerts=alerts,
         )
-    avg_fps = frame_idx / total_time if total_time > 0 else 0
+    avg_fps = rates["processing_fps"]
 
     # Loai bo frame khoi dong dau tien (warmup frame) de do trinh on dinh
     warm_track = track_latencies[1:] if len(track_latencies) > 1 else track_latencies
@@ -366,8 +366,8 @@ def evaluate_single_video(
     }
 
     perf_report = (
-        f"\n[DONE] DA XU LY XONG {frame_idx}/{total_frames} FRAMES ({frame_idx/fps:.1f}s)\n"
-        f"[THONG LUONG] Pipeline Throughput: {avg_fps:.1f} FPS (Tong thoi gian: {total_time:.3f}s)\n"
+        f"\n[DONE] DA XU LY XONG {frame_idx}/{total_frames or '?'} FRAMES ({video.timestamp:.1f}s)\n"
+        f"[THONG LUONG] Khong khoa nhip: {avg_fps:.1f} FPS | AI {rates['inference_hz']:.2f} Hz (Tong thoi gian: {total_time:.3f}s)\n"
         f"[DO TRE - LATENCY] (Khong tinh frame khoi dong dau tien: {latency_stats['warmup_frame_ms']} ms):\n"
         f"   - AI Detection + ByteTrack (imgsz={det_cfg['imgsz']}, {run['runtime']}, {run['device']}): "
         f"Mean = {latency_stats['tracker_mean_ms']} ms | p50 = {latency_stats['tracker_p50_ms']} ms | p95 = {latency_stats['tracker_p95_ms']} ms\n"
@@ -427,7 +427,10 @@ def evaluate_single_video(
         "roi_points": roi_pts_count,
         "roi_sha256": roi_sha256,
         "total_frames": frame_idx,
-        "duration_sec": frame_idx / fps,
+        "duration_sec": video.timestamp,
+        "video_timing": video.metadata(),
+        **rates,
+        "sync_playback": False,
         "avg_fps": avg_fps,
         "latency_stats": latency_stats,
         "tracks": tracks_summary,
@@ -477,7 +480,8 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
         for v_idx, (vid_key, vid_path, roi_path) in enumerate(videos_to_eval_b):
             def _sub_cb(f_idx, f_total, fps_val):
                 if progress_callback:
-                    pct = int(((v_idx + (f_idx / max(1, f_total))) / len(videos_to_eval_b)) * 95)
+                    fraction = min(1, f_idx / f_total) if f_total else 0
+                    pct = int(((v_idx + fraction) / len(videos_to_eval_b)) * 95)
                     progress_callback(pct, vid_key, f_idx, f_total, fps_val)
             res = evaluate_single_video(vid_path, roi_path, model_path=model, cfg=cfg,
                                         log_file_handle=logger, progress_callback=_sub_cb)
@@ -508,6 +512,7 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
         total_frames = sum(r["total_frames"] for r in results_dict_b.values())
         duration = sum(r["duration_sec"] for r in results_dict_b.values())
 
+        all_hz = [r["inference_hz"] for r in results_dict_b.values()]
         all_fps = [r["avg_fps"] for r in results_dict_b.values()]
         all_steady_fps = [r["latency_stats"]["steady_state_fps"] for r in results_dict_b.values()]
         all_tracker_lat = [r["latency_stats"]["tracker_mean_ms"] for r in results_dict_b.values()]
@@ -580,13 +585,18 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
 
         throughput_trials = []
         for tr in trial_runs:
+            clips = tr["results"].values()
+            totals = session_rates(sum(r["total_frames"] for r in clips),
+                                   sum(r["inference_count"] for r in clips),
+                                   sum(r["elapsed_sec"] for r in clips))
             t_fps = [r["avg_fps"] for r in tr["results"].values()]
             t_steady = [r["latency_stats"]["steady_state_fps"] for r in tr["results"].values()]
             throughput_trials.append({
                 "trial": tr["trial"],
                 "fps_min": round(min(t_fps), 1),
                 "fps_max": round(max(t_fps), 1),
-                "fps_mean": round(float(np.mean(t_fps)), 1),
+                **totals,
+                "fps_mean": round(totals["processing_fps"], 1),
                 "steady_fps_min": round(min(t_steady), 1),
                 "steady_fps_max": round(max(t_steady), 1)
             })
@@ -604,7 +614,7 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
             tracked_hashes[path] = compute_file_sha256(path)
 
         run = next(iter(results_dict_b.values()))["configuration"]
-        stride = run["frame_skip"] + 1
+
         for path in ("configs/settings.yaml", run["tracker_config"], run["model"]):
             tracked_hashes[path] = compute_file_sha256(path)
 
@@ -642,7 +652,9 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
                 "pipeline_throughput_fps_max": round(max(all_fps), 1),
                 "pipeline_steady_state_fps_min": round(min(all_steady_fps), 1),
                 "pipeline_steady_state_fps_max": round(max(all_steady_fps), 1),
-                "estimated_inference_rate_hz": f"~{min(all_fps)/stride:.1f} - {max(all_fps)/stride:.1f} Hz",
+                "inference_hz_min": round(min(all_hz), 2),
+                "inference_hz_max": round(max(all_hz), 2),
+                "sync_playback": False,
                 "measured_tracker_mean_ms": round(float(np.mean(all_tracker_lat)), 2),
                 "measured_inferred_frame_mean_ms": round(float(np.mean(all_infer_lat)), 2),
             },
@@ -692,6 +704,9 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
                 "roi_sha256": r.get("roi_sha256"),
                 "total_frames": r["total_frames"],
                 "duration_sec": r["duration_sec"],
+                "video_timing": r["video_timing"],
+                **{key: r[key] for key in ("frames_processed", "elapsed_sec", "processing_fps",
+                                           "inference_count", "inference_hz", "sync_playback")},
                 "fps_throughput": round(r["avg_fps"], 1),
                 "latency_stats": r["latency_stats"],
                 "tracks_count": len(r["tracks"]),
@@ -742,7 +757,7 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
             mf.write("## 2. Kết quả từng clip mô phỏng có nhãn\n\n")
             for vid_key, r in results_dict_b.items():
                 mf.write(f"### Video: `{r['video_path']}`\n")
-                mf.write(f"* **Độ dài:** {r['total_frames']} frames ({r['duration_sec']:.1f} giây) &bull; **Tốc độ thông lượng:** **{r['avg_fps']:.1f} FPS**\n")
+                mf.write(f"* **Độ dài:** {r['total_frames']} frames ({r['duration_sec']:.1f} giây) &bull; Nguồn {'~' if r['video_timing']['fps_estimated'] else ''}{r['video_timing']['source_fps']:g} FPS, xử lý không khóa nhịp **{r['avg_fps']:.1f} FPS**, AI {r['inference_hz']:.2f} Hz ({r['inference_count']} lượt / {r['elapsed_sec']:.3f} s)\n")
                 mf.write(f"* **Phân tích độ trễ:** AI+Tracker Mean = {r['latency_stats']['tracker_mean_ms']:.2f} ms (p50: {r['latency_stats']['tracker_p50_ms']:.2f} ms, p95: {r['latency_stats']['tracker_p95_ms']:.2f} ms); "
                          f"Verifier Mean = {r['latency_stats']['verifier_mean_ms']:.2f} ms; "
                          f"Tổng khung hình infer = {r['latency_stats']['inferred_frame_mean_ms']:.2f} ms (Frame khởi động: {r['latency_stats']['warmup_frame_ms']} ms)\n")

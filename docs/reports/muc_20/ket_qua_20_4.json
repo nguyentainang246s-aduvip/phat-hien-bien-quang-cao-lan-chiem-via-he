@@ -1,0 +1,299 @@
+{
+  "metadata": {
+    "commit": "a6f424b1dd47e44b704c3203ff2ed0b30f34ed78",
+    "python": "3.12.16",
+    "platform": "win32",
+    "packages": {
+      "numpy": "2.5.3",
+      "ultralytics": "8.4.152",
+      "onnxruntime": "1.30.0"
+    },
+    "scene": "gemini_generated_video_144e1ad8",
+    "m18": {
+      "total": 106,
+      "differences": [
+        "main.py",
+        "src/camera/stream_reader.py",
+        "src/dashboard/review.js",
+        "src/dashboard/web_app.py",
+        "src/database/db.py",
+        "src/evaluation/benchmark.py",
+        "src/evaluation/evaluate_videos.py",
+        "src/evaluation/stress_test_synthetic.py",
+        "src/evidence/recorder.py",
+        "src/evidence/saver.py",
+        "src/roi/roi_manager.py",
+        "src/roi_drawer.py",
+        "src/tracking/verifier.py"
+      ]
+    }
+  },
+  "rates": [
+    {
+      "frames": 144,
+      "decoder_fps": 24.0,
+      "reader_fps": 24.0,
+      "stride": 3,
+      "clock_end": 6.0,
+      "credited": 5.88,
+      "first_alert_elapsed": 3.0,
+      "timing": {
+        "source_fps": 24.0,
+        "fps_estimated": false,
+        "time_basis": "pts",
+        "declared_frames": 144,
+        "decoded_frames": 144,
+        "frame_count_verified": true
+      },
+      "warning": "",
+      "last_state": "CONFIRMED",
+      "alerts": 1
+    },
+    {
+      "frames": 24,
+      "decoder_fps": 4.0,
+      "reader_fps": 4.0,
+      "stride": 3,
+      "clock_end": 6.0,
+      "credited": 5.25,
+      "first_alert_elapsed": 3.0,
+      "timing": {
+        "source_fps": 4.0,
+        "fps_estimated": false,
+        "time_basis": "pts",
+        "declared_frames": 24,
+        "decoded_frames": 24,
+        "frame_count_verified": true
+      },
+      "warning": "",
+      "last_state": "CONFIRMED",
+      "alerts": 1
+    }
+  ],
+  "sparse": {
+    "frames": 24,
+    "decoder_fps": 4.0,
+    "reader_fps": 4.0,
+    "stride": 12,
+    "clock_end": 6.0,
+    "credited": 0.0,
+    "first_alert_elapsed": null,
+    "timing": {
+      "source_fps": 4.0,
+      "fps_estimated": false,
+      "time_basis": "pts",
+      "declared_frames": 24,
+      "decoded_frames": 24,
+      "frame_count_verified": true
+    },
+    "warning": "Với 4 FPS và skip=11, hai lượt AI cách nhau 3 giây, vượt ngưỡng 1.5 giây. Hãy giảm số khung bỏ qua để giữ chuỗi quan sát.",
+    "last_state": "SUSPECTED",
+    "alerts": 0
+  },
+  "early_end": {
+    "reproduced": true,
+    "expected": 144,
+    "decoded": 70,
+    "cli_code": 1,
+    "cli_incomplete": true,
+    "cli_eof": false,
+    "evaluator_rejected": true
+  },
+  "files": {
+    "video test.mp4": {
+      "source_fps": 24.0,
+      "fps_estimated": false,
+      "time_basis": "pts",
+      "declared_frames": 240,
+      "decoded_frames": 240,
+      "frame_count_verified": true,
+      "duration_s": 10.0,
+      "max_delta_from_cfr_s": 0.0
+    },
+    "videotesst2.mp4": {
+      "source_fps": 24.0,
+      "fps_estimated": false,
+      "time_basis": "pts",
+      "declared_frames": 240,
+      "decoded_frames": 240,
+      "frame_count_verified": true,
+      "duration_s": 10.0,
+      "max_delta_from_cfr_s": 0.0
+    },
+    "video test3.mp4": {
+      "source_fps": 24.0,
+      "fps_estimated": false,
+      "time_basis": "pts",
+      "declared_frames": 240,
+      "decoded_frames": 240,
+      "frame_count_verified": true,
+      "duration_s": 10.0,
+      "max_delta_from_cfr_s": 0.0
+    },
+    "videotest4.mp4": {
+      "source_fps": 24.0,
+      "fps_estimated": false,
+      "time_basis": "pts",
+      "declared_frames": 240,
+      "decoded_frames": 240,
+      "frame_count_verified": true,
+      "duration_s": 10.0,
+      "max_delta_from_cfr_s": 0.0
+    },
+    "videotest5.mp4": {
+      "source_fps": 24.0,
+      "fps_estimated": false,
+      "time_basis": "pts",
+      "declared_frames": 240,
+      "decoded_frames": 240,
+      "frame_count_verified": true,
+      "duration_s": 10.0,
+      "max_delta_from_cfr_s": 0.0
+    },
+    "videotest6.mp4": {
+      "source_fps": 24.0,
+      "fps_estimated": false,
+      "time_basis": "pts",
+      "declared_frames": 240,
+      "decoded_frames": 240,
+      "frame_count_verified": true,
+      "duration_s": 10.0,
+      "max_delta_from_cfr_s": 0.0
+    },
+    "gemini_generated_video_144e1ad8.mp4": {
+      "source_fps": 24.0,
+      "fps_estimated": false,
+      "time_basis": "pts",
+      "declared_frames": 240,
+      "decoded_frames": 240,
+      "frame_count_verified": true,
+      "duration_s": 10.0,
+      "max_delta_from_cfr_s": 0.0
+    },
+    "gemini_generated_video_1b48ceb7.mp4": {
+      "source_fps": 24.0,
+      "fps_estimated": false,
+      "time_basis": "pts",
+      "declared_frames": 240,
+      "decoded_frames": 240,
+      "frame_count_verified": true,
+      "duration_s": 10.0,
+      "max_delta_from_cfr_s": 0.0
+    },
+    "gemini_generated_video_bb75d25e.mp4": {
+      "source_fps": 24.0,
+      "fps_estimated": false,
+      "time_basis": "pts",
+      "declared_frames": 240,
+      "decoded_frames": 240,
+      "frame_count_verified": true,
+      "duration_s": 10.0,
+      "max_delta_from_cfr_s": 0.0
+    },
+    "gemini_generated_video_77101ae7.mp4": {
+      "source_fps": 24.0,
+      "fps_estimated": false,
+      "time_basis": "pts",
+      "declared_frames": 240,
+      "decoded_frames": 240,
+      "frame_count_verified": true,
+      "duration_s": 10.0,
+      "max_delta_from_cfr_s": 0.0
+    },
+    "gemini_generated_video_60106543.mp4": {
+      "source_fps": 24.0,
+      "fps_estimated": false,
+      "time_basis": "pts",
+      "declared_frames": 240,
+      "decoded_frames": 240,
+      "frame_count_verified": true,
+      "duration_s": 10.0,
+      "max_delta_from_cfr_s": 0.0
+    },
+    "gemini_generated_video_50ff49cc.mp4": {
+      "source_fps": 24.0,
+      "fps_estimated": false,
+      "time_basis": "pts",
+      "declared_frames": 240,
+      "decoded_frames": 240,
+      "frame_count_verified": true,
+      "duration_s": 10.0,
+      "max_delta_from_cfr_s": 0.0
+    },
+    "5fd65760-ce17-4e81-90e9-d14a45b1e021-1080p.mp4": {
+      "source_fps": 24.0,
+      "fps_estimated": false,
+      "time_basis": "pts",
+      "declared_frames": 192,
+      "decoded_frames": 192,
+      "frame_count_verified": true,
+      "duration_s": 8.0,
+      "max_delta_from_cfr_s": 0.0
+    }
+  },
+  "control_edge": {
+    "exit_code": 0,
+    "edge_roi": true,
+    "renamed": false,
+    "roi_argument": "gemini_generated_video_144e1ad8",
+    "db_created": true,
+    "changed": false,
+    "roi_rejected": false,
+    "unresolved_alerts": 0,
+    "blocked": false,
+    "roi_auto_scaled": false,
+    "fallback_used": false,
+    "storage_errors": 0,
+    "records": 4,
+    "pending": 4,
+    "cameras": [
+      "gemini_generated_video_144e1ad8"
+    ],
+    "jpegs": 12,
+    "hashes_verified": 4
+  },
+  "stress": [
+    {
+      "video_id": "videotest4",
+      "total_frames": 240,
+      "duration_sec": 10.0,
+      "video_timing": {
+        "source_fps": 24.0,
+        "fps_estimated": false,
+        "time_basis": "pts",
+        "declared_frames": 240,
+        "decoded_frames": 240,
+        "frame_count_verified": true
+      },
+      "unique_new_alerts_after_spatial_cooldown": 9
+    },
+    {
+      "video_id": "videotest5",
+      "total_frames": 240,
+      "duration_sec": 10.0,
+      "video_timing": {
+        "source_fps": 24.0,
+        "fps_estimated": false,
+        "time_basis": "pts",
+        "declared_frames": 240,
+        "decoded_frames": 240,
+        "frame_count_verified": true
+      },
+      "unique_new_alerts_after_spatial_cooldown": 5
+    },
+    {
+      "video_id": "videotest6",
+      "total_frames": 240,
+      "duration_sec": 10.0,
+      "video_timing": {
+        "source_fps": 24.0,
+        "fps_estimated": false,
+        "time_basis": "pts",
+        "declared_frames": 240,
+        "decoded_frames": 240,
+        "frame_count_verified": true
+      },
+      "unique_new_alerts_after_spatial_cooldown": 12
+    }
+  ]
+}

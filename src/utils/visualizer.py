@@ -4,10 +4,10 @@ Module hỗ trợ vẽ các thành phần đồ họa (Visualizer)
 import cv2
 import numpy as np
 
-def draw_fps_badge(frame, fps_value: float, video_fps: float = None):
-    text = f"FPS: {fps_value:.1f}"
+def draw_fps_badge(frame, fps_value: float, video_fps: float = None, *, estimated: bool = False):
+    text = f"FPS (EMA): {fps_value:.1f}"
     if video_fps:
-        text += f" | Native: {video_fps:.1f}"
+        text += f" | Nguon: {'~' if estimated else ''}{video_fps:.1f}"
         
     font = cv2.FONT_HERSHEY_SIMPLEX
     (tw, th), _ = cv2.getTextSize(text, font, 0.6, 2)

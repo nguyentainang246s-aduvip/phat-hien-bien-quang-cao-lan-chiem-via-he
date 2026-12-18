@@ -1,0 +1,732 @@
+{
+  "verifier_sha256": "60c2ec266017589ed0ed7ddfd331e0174d3651b2bac797ad270585fc63ceeb00",
+  "same_id": {
+    "alerts": [
+      {
+        "t": 3.0,
+        "x": 50,
+        "tid": 7
+      }
+    ],
+    "moving_steps": 28,
+    "last_state": "CONFIRMED",
+    "last_time": 80.0,
+    "last_x": 350,
+    "cooldown": 60.0
+  },
+  "new_id": {
+    "alerts": [
+      {
+        "t": 3.0,
+        "x": 50,
+        "tid": 7
+      },
+      {
+        "t": 12.25,
+        "x": 350,
+        "tid": 8
+      }
+    ],
+    "moving_steps": 23,
+    "last_state": "CONFIRMED",
+    "last_time": 80.0,
+    "last_x": 350,
+    "cooldown": 60.0
+  },
+  "sqlite": {
+    "events": [
+      {
+        "t": 3.0,
+        "x": 50,
+        "saved": 1,
+        "duplicates": 0
+      }
+    ],
+    "pending": 1,
+    "boxes": [
+      50
+    ],
+    "jpegs": 3,
+    "unresolved": 0,
+    "verified": {
+      "full": 1,
+      "raw": 1,
+      "crop": 1
+    }
+  },
+  "clips": {
+    "video test.mp4": {
+      "frames": 240,
+      "skip": 2,
+      "cropped": 0,
+      "alerts": [
+        {
+          "frame": 73,
+          "track_id": 1,
+          "box": [
+            350,
+            429,
+            451,
+            603
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 3,
+          "box": [
+            485,
+            313,
+            561,
+            457
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 2,
+          "box": [
+            797,
+            473,
+            941,
+            708
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 4,
+          "box": [
+            606,
+            334,
+            661,
+            415
+          ]
+        }
+      ],
+      "confirmed_tracks": 4
+    },
+    "videotesst2.mp4": {
+      "frames": 240,
+      "skip": 2,
+      "cropped": 0,
+      "alerts": [
+        {
+          "frame": 73,
+          "track_id": 1,
+          "box": [
+            755,
+            255,
+            890,
+            539
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 2,
+          "box": [
+            601,
+            214,
+            697,
+            377
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 4,
+          "box": [
+            344,
+            62,
+            381,
+            122
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 3,
+          "box": [
+            569,
+            295,
+            659,
+            449
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 5,
+          "box": [
+            545,
+            290,
+            585,
+            347
+          ]
+        }
+      ],
+      "confirmed_tracks": 5
+    },
+    "video test3.mp4": {
+      "frames": 240,
+      "skip": 2,
+      "cropped": 0,
+      "alerts": [
+        {
+          "frame": 73,
+          "track_id": 2,
+          "box": [
+            572,
+            453,
+            707,
+            645
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 1,
+          "box": [
+            477,
+            506,
+            572,
+            609
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 6,
+          "box": [
+            720,
+            407,
+            782,
+            499
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 4,
+          "box": [
+            906,
+            483,
+            1046,
+            696
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 3,
+          "box": [
+            779,
+            459,
+            859,
+            620
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 5,
+          "box": [
+            321,
+            108,
+            343,
+            157
+          ]
+        }
+      ],
+      "confirmed_tracks": 6
+    },
+    "videotest4.mp4": {
+      "frames": 240,
+      "skip": 2,
+      "cropped": 0,
+      "alerts": [
+        {
+          "frame": 73,
+          "track_id": 1,
+          "box": [
+            734,
+            381,
+            783,
+            456
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 2,
+          "box": [
+            874,
+            527,
+            1007,
+            709
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 3,
+          "box": [
+            375,
+            307,
+            406,
+            354
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 4,
+          "box": [
+            765,
+            435,
+            836,
+            563
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 6,
+          "box": [
+            479,
+            231,
+            495,
+            255
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 5,
+          "box": [
+            416,
+            280,
+            447,
+            324
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 8,
+          "box": [
+            195,
+            470,
+            257,
+            574
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 9,
+          "box": [
+            707,
+            309,
+            753,
+            377
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 7,
+          "box": [
+            443,
+            264,
+            461,
+            291
+          ]
+        }
+      ],
+      "confirmed_tracks": 9
+    },
+    "videotest5.mp4": {
+      "frames": 240,
+      "skip": 2,
+      "cropped": 0,
+      "alerts": [
+        {
+          "frame": 73,
+          "track_id": 1,
+          "box": [
+            772,
+            222,
+            802,
+            265
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 4,
+          "box": [
+            839,
+            420,
+            930,
+            538
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 2,
+          "box": [
+            839,
+            271,
+            867,
+            331
+          ]
+        },
+        {
+          "frame": 85,
+          "track_id": 3,
+          "box": [
+            789,
+            274,
+            840,
+            352
+          ]
+        },
+        {
+          "frame": 85,
+          "track_id": 5,
+          "box": [
+            915,
+            544,
+            1039,
+            683
+          ]
+        }
+      ],
+      "confirmed_tracks": 5
+    },
+    "videotest6.mp4": {
+      "frames": 240,
+      "skip": 2,
+      "cropped": 0,
+      "alerts": [
+        {
+          "frame": 73,
+          "track_id": 1,
+          "box": [
+            201,
+            571,
+            255,
+            640
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 3,
+          "box": [
+            795,
+            534,
+            856,
+            613
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 2,
+          "box": [
+            760,
+            434,
+            811,
+            506
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 5,
+          "box": [
+            809,
+            430,
+            858,
+            480
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 4,
+          "box": [
+            146,
+            538,
+            201,
+            612
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 6,
+          "box": [
+            491,
+            353,
+            517,
+            396
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 10,
+          "box": [
+            757,
+            349,
+            782,
+            410
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 12,
+          "box": [
+            304,
+            421,
+            337,
+            496
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 7,
+          "box": [
+            73,
+            555,
+            132,
+            629
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 9,
+          "box": [
+            554,
+            292,
+            573,
+            316
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 11,
+          "box": [
+            802,
+            317,
+            823,
+            353
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 8,
+          "box": [
+            921,
+            559,
+            996,
+            691
+          ]
+        }
+      ],
+      "confirmed_tracks": 12
+    },
+    "gemini_generated_video_144e1ad8.mp4": {
+      "frames": 240,
+      "skip": 11,
+      "cropped": 20,
+      "alerts": [
+        {
+          "frame": 73,
+          "track_id": 1,
+          "box": [
+            803,
+            426,
+            889,
+            572
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 2,
+          "box": [
+            715,
+            160,
+            740,
+            195
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 3,
+          "box": [
+            700,
+            128,
+            717,
+            156
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 4,
+          "box": [
+            734,
+            213,
+            767,
+            271
+          ]
+        }
+      ],
+      "confirmed_tracks": 4
+    },
+    "gemini_generated_video_1b48ceb7.mp4": {
+      "frames": 240,
+      "skip": 11,
+      "cropped": 20,
+      "alerts": [
+        {
+          "frame": 73,
+          "track_id": 1,
+          "box": [
+            523,
+            204,
+            568,
+            274
+          ]
+        }
+      ],
+      "confirmed_tracks": 1
+    },
+    "gemini_generated_video_bb75d25e.mp4": {
+      "frames": 240,
+      "skip": 11,
+      "cropped": 20,
+      "alerts": [
+        {
+          "frame": 73,
+          "track_id": 1,
+          "box": [
+            813,
+            292,
+            867,
+            373
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 2,
+          "box": [
+            763,
+            107,
+            789,
+            153
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 4,
+          "box": [
+            862,
+            477,
+            933,
+            594
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 3,
+          "box": [
+            783,
+            185,
+            822,
+            251
+          ]
+        }
+      ],
+      "confirmed_tracks": 4
+    },
+    "gemini_generated_video_77101ae7.mp4": {
+      "frames": 240,
+      "skip": 11,
+      "cropped": 20,
+      "alerts": [],
+      "confirmed_tracks": 0
+    },
+    "gemini_generated_video_60106543.mp4": {
+      "frames": 240,
+      "skip": 11,
+      "cropped": 20,
+      "alerts": [
+        {
+          "frame": 73,
+          "track_id": 1,
+          "box": [
+            955,
+            512,
+            1022,
+            604
+          ]
+        }
+      ],
+      "confirmed_tracks": 1
+    },
+    "gemini_generated_video_50ff49cc.mp4": {
+      "frames": 240,
+      "skip": 11,
+      "cropped": 20,
+      "alerts": [
+        {
+          "frame": 73,
+          "track_id": 2,
+          "box": [
+            165,
+            465,
+            266,
+            631
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 1,
+          "box": [
+            360,
+            281,
+            415,
+            361
+          ]
+        }
+      ],
+      "confirmed_tracks": 2
+    },
+    "5fd65760-ce17-4e81-90e9-d14a45b1e021-1080p.mp4": {
+      "frames": 192,
+      "skip": 11,
+      "cropped": 16,
+      "alerts": [
+        {
+          "frame": 73,
+          "track_id": 2,
+          "box": [
+            1261,
+            193,
+            1333,
+            310
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 4,
+          "box": [
+            1301,
+            348,
+            1392,
+            496
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 3,
+          "box": [
+            1155,
+            75,
+            1204,
+            158
+          ]
+        },
+        {
+          "frame": 73,
+          "track_id": 1,
+          "box": [
+            1436,
+            603,
+            1562,
+            825
+          ]
+        }
+      ],
+      "confirmed_tracks": 4
+    }
+  }
+}

@@ -107,6 +107,7 @@ def run_monitor_mode(args):
     print("-" * 78)
 
     from camera import StreamReader
+    from utils.fps_tracker import session_rates
     from roi.source import ROIError, resolve_roi
     from tracking import TrackState
     from database import ViolationDatabase
@@ -176,7 +177,11 @@ def run_monitor_mode(args):
     db = ViolationDatabase(db_path=cfg["database"]["db_path"])
     recorder = EvidenceRecorder(db, evidence_saver, roi_manager.camera_id)
 
-    sync_str = f"Realtime {target_fps:g} FPS" if sync_playback else "Unlocked"
+    sync_str = "Đồng bộ" if sync_playback else "Không khóa nhịp"
+    if is_live_stream:
+        sync_str = "Camera trực tiếp"
+    elif is_image:
+        sync_str = "Ảnh tĩnh"
     print(f"[*] Nguồn cấp dữ liệu : {mask_source_url(source)}")
     print(f"[*] Cấu hình Vỉa hè   : {config_path} ({len(roi_manager.polygons)} vùng vỉa hè, {total_pts} đỉnh)")
     print(f"[*] Model AI Detector : {tracker.model_path} (Imgsz: {tracker.imgsz})")
@@ -253,13 +258,23 @@ def run_monitor_mode(args):
     # 5. XỬ LÝ LUỒNG VIDEO / RTSP / WEBCAM LIÊN TỤC
     loop_video = getattr(args, "loop", False)
     reader = None
-    frame_count = 0
+    frame_count = inference_count = 0
+    started_at = None
     fps_tracker = FPSTracker(alpha=0.15)
     stream_failed = False
     rec_delay = cfg["camera"]["reconnect_delay"]
     max_ret = cfg["camera"]["max_retries"]
     try:
         reader = StreamReader(source=source, reconnect_delay=rec_delay, max_retries=max_ret, loop=loop_video)
+        if not is_live_stream and reader.video:
+            warning = reader.video.sampling_warning(frame_skip, verifier.max_observation_gap_seconds)
+            if warning:
+                print(f"[CẢNH BÁO VIDEO] {warning}")
+            # Tốc độ phát chỉ điều khiển chờ. Không dùng nó để tính thời gian vi phạm.
+            if args.target_fps is None:
+                target_fps = min(target_fps, reader.fps)
+            if sync_playback:
+                print(f"[*] Tốc độ nguồn {reader.fps:g} FPS, nhịp phát {target_fps:g} FPS.")
         # Chờ khung hợp lệ đầu tiên trước khi lấy FPS, kể cả sau lỗi mở ban đầu.
         window_name = "CCTV Sidewalk Surveillance 2.0 (ByteTrack + Temporal Verifier)"
 
@@ -280,6 +295,8 @@ def run_monitor_mode(args):
 
         session_frame = 0
         previous_status = None
+        # Đo từ trước lần đọc đầu tiên. Lặp tệp và nối lại camera chỉ đặt lại EMA.
+        started_at = time.perf_counter()
         while True:
             loop_start_time = time.perf_counter()
             ret, frame = reader.read()
@@ -299,10 +316,14 @@ def run_monitor_mode(args):
                         break
                     continue
                 if reader.status == "eof" and not loop_video:
-                    print(">> Đã đọc hết tệp video, kết thúc giám sát.")
+                    if reader.video.count_verified:
+                        print(">> Đã đọc hết tệp video, kết thúc giám sát.")
+                    else:
+                        print(">> Đã ngừng giải mã. Chưa xác minh được tổng số khung.")
                 else:
                     stream_failed = True
-                    print("[LỖI] Mất nguồn video/camera, dừng giám sát.")
+                    detail = "Mất nguồn camera." if is_live_stream else reader.error_message
+                    print(f"[LỖI] {detail}")
                 break
             previous_status = reader.status
 
@@ -335,11 +356,12 @@ def run_monitor_mode(args):
 
             if is_infer_frame:
                 tracked_objects = track_frame(frame)
+                inference_count += 1
                 clean_frame = frame.copy()
                 roi_manager.draw_overlay(frame, alpha=0.25)
                 base_roi_frame = frame.copy()
                 # Thời gian quan sát độc lập với độ trễ xử lý và thay đổi đồng hồ hệ thống.
-                current_ts = reader.captured_at if reader.is_live_stream else session_frame / reader.fps
+                current_ts = reader.captured_at
                 verified_objects = verifier.process_frame(
                     tracked_objects, checker, roi_manager.polygons, current_timestamp=current_ts,
                     defer_alerts=True,
@@ -404,7 +426,7 @@ def run_monitor_mode(args):
                 current_frame_suspected = last_suspected_count
                 current_frame_moving = last_moving_count
 
-            draw_fps_badge(frame, fps_val, reader.fps)
+            draw_fps_badge(frame, fps_val, reader.fps, estimated=reader.fps_estimated)
 
             obj_cnt = len(verified_objects) if is_infer_frame else last_object_count
             hud_text = f"Bien: {obj_cnt} | Nghi van: {current_frame_suspected} | Di chuyen: {current_frame_moving} | VI PHAM: {current_frame_confirmed}"
@@ -436,15 +458,26 @@ def run_monitor_mode(args):
                     time.sleep(remaining_sleep)
 
     finally:
+        elapsed = time.perf_counter() - started_at if started_at is not None else 0.0
+        rates = session_rates(frame_count, inference_count, elapsed)
+        source_label = "chưa có khung"
         if reader is not None:
+            if frame_count:
+                source_label = f"{reader.fps:g} FPS"
+                if reader.fps_estimated:
+                    source_label += " (ước lượng)"
             reader.release()
         if not args.headless:
             cv2.destroyAllWindows()
         print("-" * 78)
         print("TỔNG KẾT PHIÊN GIÁM SÁT:")
         print(f"  • Tổng số khung hình đã xử lý            : {frame_count}")
-        avg_fps = fps_tracker.smoothed_fps if 'fps_tracker' in locals() else 0.0
-        print(f"  • Tốc độ xử lý trung bình                : {avg_fps:.1f} FPS")
+        print(f"  • Nhịp phát                              : {sync_str}")
+        print(f"  • FPS nguồn gần nhất                     : {source_label}")
+        print(f"  • Thời gian đo toàn phiên                : {rates['elapsed_sec']:.6f} s")
+        print(f"  • Tốc độ xử lý trung bình                : {rates['processing_fps']:.3f} FPS")
+        print(f"  • Số lượt suy luận AI                    : {inference_count}")
+        print(f"  • Tần suất suy luận AI                   : {rates['inference_hz']:.3f} Hz")
         print(f"  • Tổng số sự kiện vi phạm được ghi nhận  : {recorder.saved_count}")
         print(f"  • Lượt bỏ qua do trùng hồ sơ             : {recorder.duplicate_count}")
         print(f"  • Lượt lưu thất bại sau khi thử lại      : {recorder.failed_count}")
@@ -453,7 +486,8 @@ def run_monitor_mode(args):
         print("=" * 78)
 
     if stream_failed:
-        print("[LỖI THOÁT] Kết thúc tiến trình với trạng thái thất bại do mất luồng camera (Exit Code: 1 để Supervisor khởi động lại).")
+        reason = "mất luồng camera" if is_live_stream else "không đọc trọn tệp video"
+        print(f"[LỖI THOÁT] Dừng do {reason} (Exit Code: 1).")
     if verifier.unresolved_alerts:
         print(f"[LỖI THOÁT] Còn {verifier.unresolved_alerts} sự kiện chưa lưu được bằng chứng. "
               "Kiểm tra thư mục ảnh và cơ sở dữ liệu.")
@@ -498,13 +532,18 @@ def run_benchmark_mode(args):
     """Chế độ 4: Thực nghiệm & Đo đạc chỉ số (Benchmark & Latency Breakdown)."""
     print(BANNER)
     from evaluation import SystemBenchmark
+    from camera.video_file import VideoReadError
     bench = SystemBenchmark(
         source=args.source,
         config_path=args.config,
         cfg=settings_for_cli(args),
         num_frames=args.max_frames if args.max_frames else 100
     )
-    res = bench.run_benchmark(verbose=True)
+    try:
+        res = bench.run_benchmark(verbose=True)
+    except VideoReadError as exc:
+        print(f"[LỖI VIDEO] {exc}")
+        return False
     report_file = args.report if hasattr(args, 'report') and args.report else "artifacts/evaluation/benchmark_report.md"
     bench.export_markdown_report(res, output_file=report_file)
 
@@ -570,7 +609,7 @@ Ví dụ sử dụng:
     parser.add_argument("--no-sync", action="store_true",
                         help="Tắt khóa nhịp FPS để chạy hết công suất phần cứng (Benchmark mode)")
     parser.add_argument("--target-fps", type=float, default=None,
-                        help="Ghi đè performance.target_fps")
+                        help="Đặt nhịp phát tệp khi đồng bộ, độc lập với đồng hồ xét vi phạm")
     parser.add_argument("--allow-moving", action="store_true",
                         help="Tắt bộ lọc đứng yên (cho phép bắt vi phạm ngay cả khi camera rung lắc/quay di động)")
     parser.add_argument("--max-displacement", type=float, default=None,
@@ -597,7 +636,7 @@ Ví dụ sử dụng:
         elif args.mode == "roi":
             success = run_roi_mode(args)
         elif args.mode == "benchmark":
-            run_benchmark_mode(args)
+            success = run_benchmark_mode(args)
     except ConfigError as exc:
         parser.error(f"Lỗi cấu hình - {exc}")
 

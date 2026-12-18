@@ -175,15 +175,20 @@ def studio(temp, web):
                     reference_preserved=original.read_bytes() == (ROOT / original).read_bytes())
 
 
-def roi_checks(temp):
-    from dashboard import web_app as web
-    from roi.source import resolve_roi
-
+def sample_pairs():
     pairs = {}
     for item in json.loads((ROOT / "configs/video_catalog.json").read_text(encoding="utf8"))["videos"]:
         pairs[item["video_path"]] = item["roi_path"]
     for item in json.loads((ROOT / "docs/reports/muc_18/preset/monitor.json").read_text(encoding="utf8"))["inputs"]:
         pairs[item["video"]] = item["roi"]
+    return pairs
+
+
+def roi_checks(temp):
+    from dashboard import web_app as web
+    from roi.source import resolve_roi
+
+    pairs = sample_pairs()
     matched = {}
     for path, target in pairs.items():
         mgr = resolve_roi(path)
@@ -236,7 +241,8 @@ def stream_init(web, cfg):
         except RuntimeError as exc:
             if str(exc) != "test_init":
                 raise
-        return dict(http=handler.send_response.call_args.args[0], released=cap.release.called,
+        response = handler.send_error.call_args or handler.send_response.call_args
+        return dict(http=response.args[0], released=cap.release.called,
                     tokens_left=len(tokens), status=telemetry.get(name, {}).get("status"))
 
 
@@ -246,7 +252,7 @@ def step(verifier, checker, tid, x, seconds):
     return verifier.process_frame([item], checker, polygons, current_timestamp=seconds)[0]
 
 
-def low_rate(temp, cfg, fps):
+def low_rate(temp, cfg, fps, *, skip=None):
     import cv2
     import numpy as np
     from camera.stream_reader import StreamReader
@@ -264,19 +270,26 @@ def low_rate(temp, cfg, fps):
     reader = StreamReader(path, max_retries=1)
     try:
         decoder_fps = reader.cap.get(cv2.CAP_PROP_FPS)
-        stride = cfg["performance"]["frame_skip"] + 1
+        stride = (cfg["performance"]["frame_skip"] if skip is None else skip) + 1
         verifier = build_verifier_from_settings(cfg, source_fps=reader.fps / stride)
         checker = build_checker_from_settings(cfg)
         total = alerts = 0
+        first = first_alert = None
         while reader.read()[0]:
             total += 1
             if (total - 1) % stride == 0:
-                result = step(verifier, checker, 7, 50, total / reader.fps)
+                if first is None:
+                    first = reader.captured_at
+                result = step(verifier, checker, 7, 50, reader.captured_at)
+                if result["is_new_alert"] and first_alert is None:
+                    first_alert = reader.captured_at - first
                 alerts += int(result["is_new_alert"])
-        if total != 6 * fps or decoder_fps != fps:
+        if reader.status != "eof" or total != 6 * fps or decoder_fps != fps:
             raise RuntimeError("Tệp thử sai metadata hoặc số khung")
         return dict(frames=total, decoder_fps=decoder_fps, reader_fps=reader.fps, stride=stride,
-                    clock_end=total / reader.fps, credited=result["violation_seconds"],
+                    clock_end=reader.captured_at, credited=result["violation_seconds"],
+                    first_alert_elapsed=first_alert, timing=reader.video.metadata(),
+                    warning=reader.video.sampling_warning(stride - 1, verifier.max_observation_gap_seconds),
                     last_state=result["temporal_status"], alerts=alerts)
     finally:
         reader.release()
@@ -358,6 +371,7 @@ def early_end(temp):
             raise
         rejected = True
     return dict(reproduced=True, expected=expected, decoded=actual, cli_code=proc.returncode,
+                cli_incomplete=f"Đọc thiếu khung hình ({actual}/{expected})" in proc.stdout,
                 cli_eof="Đã đọc hết tệp video" in proc.stdout, evaluator_rejected=rejected)
 
 
@@ -396,12 +410,63 @@ def review_checks(temp):
     return dict(control_edge=clip, evidence={f: evidence(temp, web, f) for f in faults})
 
 
+def video_checks(temp):
+    """Đối chiếu đồng hồ với tệp nguồn, tách biệt với thời gian xử lý trên máy."""
+    from camera.stream_reader import StreamReader
+    from evaluation import stress_test_synthetic as stress
+    from utils import load_settings
+
+    cfg = load_settings()
+    rates = [low_rate(temp, cfg, fps) for fps in (24, 4)]
+    sparse = low_rate(temp, cfg, 4, skip=11)
+    short = early_end(temp)
+    if any(r["clock_end"] != 6 or r["alerts"] != 1 or r["first_alert_elapsed"] != 3
+           or not r["timing"]["frame_count_verified"] for r in rates):
+        raise RuntimeError(rates)
+    if sparse["alerts"] or not sparse["warning"]:
+        raise RuntimeError(sparse)
+    if not (short["reproduced"] and short["cli_code"] == 1 and short["cli_incomplete"]
+            and not short["cli_eof"] and short["evaluator_rejected"]):
+        raise RuntimeError(short)
+
+    files = {}
+    for path in sample_pairs():
+        reader = StreamReader(path)
+        try:
+            delta = 0.0
+            while reader.read()[0]:
+                delta = max(delta, abs(reader.captured_at - reader.video.decoded / reader.fps))
+            if reader.status != "eof" or not reader.video.count_verified:
+                raise RuntimeError((path, reader.error_message))
+            files[Path(path).name] = dict(**reader.video.metadata(), duration_s=reader.captured_at,
+                                          max_delta_from_cfr_s=delta)
+        finally:
+            reader.release()
+    if len(files) != 13:
+        raise RuntimeError("Thiếu clip đối chứng")
+
+    control = run_clip(temp, "control_edge", NAME)
+    if (control["records"], control["pending"], control["jpegs"], control["hashes_verified"]) != (4, 4, 12, 4):
+        raise RuntimeError(control)
+    with patch.object(stress, "JSON_OUTPUT", str(temp / "stress.json")), \
+            patch.object(stress, "REPORT_OUTPUT", str(temp / "stress.md")):
+        result = stress.run_synthetic_stress_test()
+    stress_rows = [{k: row[k] for k in ("video_id", "total_frames", "duration_sec", "video_timing",
+                                       "unique_new_alerts_after_spatial_cooldown")}
+                   for row in result["videos"]]
+    if len(stress_rows) != 3 or not all(row["video_timing"]["frame_count_verified"] for row in stress_rows):
+        raise RuntimeError(stress_rows)
+    return dict(rates=rates, sparse=sparse, early_end=short, files=files, control_edge=control,
+                stress=stress_rows)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, help="Ghi JSON vào tệp mới, mặc định in ra stdout")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--review-only", action="store_true", help="Chỉ chạy đối chứng mục 20.2")
     modes.add_argument("--roi-only", action="store_true", help="Chỉ chạy đối chứng mục 20.3")
+    modes.add_argument("--video-only", action="store_true", help="Chỉ chạy đối chứng mục 20.4")
     args = parser.parse_args()
     out = args.out
     if out and out.exists():
@@ -416,7 +481,9 @@ def main():
             meta = dict(commit=rev.stdout.strip() or None, python=sys.version.split()[0],
                         platform=sys.platform, packages={k: version(k) for k in ("numpy", "ultralytics", "onnxruntime")},
                         scene=NAME, m18=manifest())
-            if args.roi_only:
+            if args.video_only:
+                data = dict(metadata=meta, **video_checks(temp))
+            elif args.roi_only:
                 data = dict(metadata=meta, **roi_checks(temp))
             elif args.review_only:
                 data = dict(metadata=meta, **review_checks(temp))

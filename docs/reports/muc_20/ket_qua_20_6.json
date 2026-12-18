@@ -1,0 +1,57 @@
+{
+  "video": "gemini_generated_video_144e1ad8.mp4",
+  "probe": {
+    "http": 503,
+    "released": true,
+    "tokens_left": 0,
+    "status": "stopped"
+  },
+  "http": {
+    "first_http": 200,
+    "failed_http": 503,
+    "failed_tab": {
+      "status": "stopped",
+      "token": 17,
+      "roi_crop_active": null,
+      "startup_failed": true
+    },
+    "left_after_failure": {
+      "status": "streaming",
+      "token": 17,
+      "roi_crop_active": true,
+      "startup_failed": null
+    },
+    "retry_http": 200,
+    "right": {
+      "status": "streaming",
+      "token": 17,
+      "roi_crop_active": false,
+      "startup_failed": null
+    },
+    "left": {
+      "status": "streaming",
+      "token": 17,
+      "roi_crop_active": true,
+      "startup_failed": null
+    },
+    "closed_tab": {
+      "status": "stopped",
+      "token": 17,
+      "roi_crop_active": false,
+      "startup_failed": false
+    },
+    "left_after_close": {
+      "status": "streaming",
+      "token": 17,
+      "roi_crop_active": true,
+      "startup_failed": null
+    },
+    "last_closed": {
+      "status": "stopped",
+      "token": 17,
+      "roi_crop_active": true,
+      "startup_failed": false
+    },
+    "tokens_left": 0
+  }
+}

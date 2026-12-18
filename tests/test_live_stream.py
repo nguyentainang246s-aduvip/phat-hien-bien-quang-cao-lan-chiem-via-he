@@ -97,6 +97,13 @@ def test_one_sequence_never_replayed(live, source):
     factory.assert_called_once()
 
 
+@pytest.mark.parametrize("reported,estimated", [(24., False), (0., True), (float("nan"), True)])
+def test_live_distinguishes_nominal_fps_from_fallback(live, reported, estimated):
+    reader, _, _ = live(Capture(frame(), fps=reported))
+    assert reader.read()[0] and reader.fps == 24.
+    assert reader.fps_estimated is estimated
+
+
 def test_identical_pixels_are_valid_new_observations(live):
     image = frame()
     cap = Capture(image)

@@ -1,0 +1,38 @@
+{
+  "intervals": {
+    "timestamps": [
+      0.0,
+      0.1,
+      0.2,
+      1.2
+    ],
+    "ewma": 8.65,
+    "intervals_per_second": 2.5
+  },
+  "monitor": {
+    "frame_times": [
+      0.05,
+      0.15,
+      0.25,
+      1.25
+    ],
+    "wall_sec": 1.25,
+    "frames": 4,
+    "ai_calls": 2,
+    "expected_fps": 3.2,
+    "expected_hz": 1.6,
+    "summary": [
+      "• Tổng số khung hình đã xử lý            : 4",
+      "  • Nhịp phát                              : Camera trực tiếp",
+      "  • FPS nguồn gần nhất                     : 24 FPS",
+      "  • Thời gian đo toàn phiên                : 1.250000 s",
+      "  • Tốc độ xử lý trung bình                : 3.200 FPS",
+      "  • Số lượt suy luận AI                    : 2",
+      "  • Tần suất suy luận AI                   : 1.600 Hz",
+      "  • Tổng số sự kiện vi phạm được ghi nhận  : 0",
+      "  • Lượt bỏ qua do trùng hồ sơ             : 0",
+      "  • Lượt lưu thất bại sau khi thử lại      : 0",
+      "  • Sự kiện chưa lưu được: 0"
+    ]
+  }
+}

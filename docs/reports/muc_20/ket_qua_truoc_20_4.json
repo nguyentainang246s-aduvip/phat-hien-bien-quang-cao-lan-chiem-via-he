@@ -1,0 +1,33 @@
+{
+  "commit": "a6f424b1dd47e44b704c3203ff2ed0b30f34ed78",
+  "rates": [
+    {
+      "frames": 144,
+      "decoder_fps": 24.0,
+      "reader_fps": 24.0,
+      "stride": 3,
+      "clock_end": 6.0,
+      "credited": 5.88,
+      "last_state": "CONFIRMED",
+      "alerts": 1
+    },
+    {
+      "frames": 24,
+      "decoder_fps": 4.0,
+      "reader_fps": 24.0,
+      "stride": 3,
+      "clock_end": 1.0,
+      "credited": 0.88,
+      "last_state": "SUSPECTED",
+      "alerts": 0
+    }
+  ],
+  "early_end": {
+    "reproduced": true,
+    "expected": 144,
+    "decoded": 70,
+    "cli_code": 0,
+    "cli_eof": true,
+    "evaluator_rejected": true
+  }
+}
