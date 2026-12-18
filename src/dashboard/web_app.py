@@ -5029,18 +5029,18 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.end_headers()
 
 
-def _open_roi_tab(url):
+def _open_web_tab(url):
     import webbrowser
     try:
         if webbrowser.open(url):
             return
     except (OSError, webbrowser.Error):
         pass
-    print(f"[ROI] Không tự mở được trình duyệt. Hãy truy cập {url}")
+    print(f"[Web] Không tự mở được trình duyệt. Hãy truy cập {url}")
 
 
 def run_dashboard(port: int = PORT, host: str = "127.0.0.1", initial_tab: str = None,
-                  db_path: str = None, cfg: dict = None):
+                  db_path: str = None, cfg: dict = None, *, interactive: bool = False):
     global DB_PATH, db, _dashboard_cfg
     _dashboard_cfg = with_overrides(cfg if cfg is not None else load_settings(), db=db_path)
     DB_PATH = _dashboard_cfg["database"]["db_path"]
@@ -5060,12 +5060,25 @@ def run_dashboard(port: int = PORT, host: str = "127.0.0.1", initial_tab: str = 
         print(f"    http://127.0.0.1:{port}/?tab=roi   (Studio Cấu Hình ROI Vỉa Hè)")
         print(f"    http://127.0.0.1:{port}/?tab=eval  (Phát & Kiểm Thử Video AI Trực Tiếp)")
     print("=" * 75)
-    print("Nhấn 'Ctrl + C' trong Terminal để dừng máy chủ Dashboard.")
+    if not interactive:
+        print("Nhấn 'Ctrl + C' trong Terminal để dừng máy chủ Dashboard.")
     try:
-        if initial_tab == "roi":
+        if initial_tab == "roi" or interactive:
             # Socket đã lắng nghe. Không để trình duyệt chặn vòng lặp phục vụ HTTP.
-            threading.Thread(target=_open_roi_tab, args=(roi_url,), daemon=True).start()
-        server.serve_forever()
+            url = roi_url if initial_tab == "roi" else f"http://127.0.0.1:{port}/"
+            threading.Thread(target=_open_web_tab, args=(url,), daemon=True).start()
+        if interactive:
+            worker = threading.Thread(target=server.serve_forever, daemon=True)
+            worker.start()
+            try:
+                input("Dừng video và lưu thay đổi trên Web, sau đó nhấn Enter tại đây để về menu.\n")
+            except EOFError:
+                pass
+            finally:
+                server.shutdown()
+                worker.join()
+        else:
+            server.serve_forever()
     except KeyboardInterrupt:
         print("\n[OK] Đã dừng máy chủ Web Dashboard an toàn.")
     finally:

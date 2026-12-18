@@ -31,6 +31,7 @@ desktop.ini
 
 # Dữ liệu runtime (sinh ra khi chạy, không cần nộp)
 data/surveillance.db
+artifacts/demo/
 configs/local_roi/
 artifacts/evidence/records/
 artifacts/evidence/crops/

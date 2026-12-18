@@ -499,7 +499,7 @@ def run_dashboard_mode(args):
     print(BANNER)
     print(">> ĐANG KHỞI ĐỘNG WEB DASHBOARD TRỰC QUAN...")
     from dashboard.web_app import run_dashboard
-    run_dashboard(port=args.port, cfg=settings_for_cli(args))
+    run_dashboard(port=args.port, cfg=settings_for_cli(args), interactive=args.demo_web)
 
 
 def run_roi_mode(args):
@@ -519,7 +519,8 @@ def run_roi_mode(args):
         print(">> ĐANG KHỞI ĐỘNG WEB ROI STUDIO (TRỰC QUAN - QUẢN LÝ TẤT CẢ VIDEO)...")
         print(">> Chuyển đổi video và lưu cấu hình trực tiếp trên Web Dashboard mà không cần gõ lệnh terminal.")
         from dashboard.web_app import run_dashboard
-        run_dashboard(port=getattr(args, "port", 8501), initial_tab="roi", cfg=settings_for_cli(args))
+        run_dashboard(port=args.port, initial_tab="roi", cfg=settings_for_cli(args),
+                      interactive=args.demo_web)
 
 
 def run_benchmark_mode(args):
@@ -584,6 +585,8 @@ Ví dụ sử dụng:
     parser.add_argument("--db", help="Ghi đè database.db_path")
     parser.add_argument("--port", type=int, default=8501,
                         help="Cổng mở Web Dashboard (mặc định: 8501)")
+    parser.add_argument("--demo-web", action="store_true",
+                        help="Mở trình duyệt và dừng máy chủ khi nhấn Enter trong cửa sổ demo")
     parser.add_argument("--edge", action="store_true",
                         help="Ưu tiên ONNX và đồng bộ nhịp video, giữ imgsz và frame_skip theo cấu hình")
     parser.add_argument("--edge-roi", action="store_true",
@@ -617,6 +620,8 @@ Ví dụ sử dụng:
 
     args = parser.parse_args(argv)
 
+    if args.demo_web and (args.mode not in ("roi", "dashboard") or args.opencv):
+        parser.error("--demo-web chỉ dùng với Dashboard hoặc ROI Studio trên Web")
     if args.edge_roi and (args.mode != "monitor" or args.roi_crop is False):
         parser.error("--edge-roi chỉ dùng cho monitor và không đi cùng --no-roi-crop")
     if args.mode == "benchmark" and args.skip_frames not in (None, 0):

@@ -4,6 +4,8 @@
 
 Hệ thống hỗ trợ cán bộ xem xét biển hiệu và biển quảng cáo từ một góc camera cố định. AI đề xuất hồ sơ `pending`. Người có thẩm quyền trong ứng dụng xem ảnh, đối chiếu hoàn cảnh và ghi quyết định. Hệ thống không tự xử phạt.
 
+**Trình diễn trên Windows** · Sau khi cài `.venv-demo` theo mục 2, nhấp đúp [CHAY_DEMO.cmd](CHAY_DEMO.cmd) ở thư mục gốc. Chờ menu hiện rồi nhấn **Enter** để chạy cảnh 01 và mở Dashboard.
+
 **Bản trình diễn v2.0 · Mục 18** [Hướng dẫn chạy](docs/reports/muc_18/HUONG_DAN.md) · [Báo cáo](docs/reports/muc_18/bao_cao.md) · [Xem ngoại tuyến](docs/reports/muc_18/report.html) · [Bảng số liệu](docs/reports/muc_18/so_lieu.csv) · [Tái lập](docs/reports/muc_18/tai_lap.md)
 
 **Phạm vi đã thử** · 13 tệp video AI, chia thành ba bộ. Ba clip có nhãn để chấm F1, ba clip không nhãn để thử tải và bảy clip để theo dõi 29 vị trí đã rà. Video 10 phút lặp lại cảnh 01. Chưa đo camera ngoài đường hoặc Raspberry Pi 4. Ảnh lưu không tự che mặt hay biển số. Chỉ trình diễn cục bộ bằng dữ liệu mô phỏng.
@@ -45,6 +47,25 @@ CLI và trình phát AI của Dashboard là hai điểm vào. Mỗi phiên có t
 [ĐÃ XÁC MINH TRONG CODE: main.py:66–87,328–365, src/utils/config_loader.py:171–258, src/dashboard/web_app.py:4080–4136,4180–4196, src/evidence/recorder.py:17–75]
 
 ## 2. Chạy từ thư mục gốc
+
+### Menu trình diễn trên Windows · Mục 21.4
+
+Mở `CHAY_DEMO.cmd` bằng File Explorer. Tệp này tự chuyển đến thư mục dự án, chọn Python từ `.venv-demo` và kiểm tra các gói trước khi hiện menu. Nếu chưa có môi trường, thực hiện phần **Bộ cài Windows** bên dưới. Menu không tự tải hay cài thư viện.
+
+| Phím | Cách sử dụng |
+|---|---|
+| **Enter** hoặc **1** | Chạy Monitor trên cảnh 01 mô phỏng, không mở cửa sổ video. Khi Monitor thành công, Dashboard tự mở. Chọn **Chỉ xem** để xem hồ sơ hoặc đăng nhập để duyệt. |
+| **2** | Mở Dashboard xem lại hồ sơ hoặc chọn **Video AI** để phát clip khác. |
+| **3** | Xem Monitor trực tiếp trên cảnh 01 bằng OpenCV. Nhấn **q** hoặc **Esc** trong cửa sổ video để dừng sớm. |
+| **4** | Mở ROI Studio. Đăng nhập quản trị nếu cần lưu vùng mới. |
+| **5** | Đo 100 khung của `video test.mp4` bằng ONNX, xuất báo cáo Markdown có dấu thời gian trong `artifacts/demo/`. |
+| **0** | Thoát menu. |
+
+**Trở về menu từ Web** · Dừng video, lưu hoặc hoàn tất thao tác trên Web, sau đó nhấn **Enter** trong cửa sổ lệnh. Đóng tab riêng lẻ vẫn để máy chủ chạy. Mỗi lượt dùng một cổng trống trên `127.0.0.1`. Nếu trình duyệt không tự mở, dùng địa chỉ vừa in trong cửa sổ lệnh.
+
+**Dữ liệu** · Các chế độ dùng chung `artifacts/demo/demo.db` và `artifacts/demo/evidence/`. Hồ sơ được giữ lại giữa các lượt. Chạy lại cùng clip có thể bị chặn lưu trùng. Vùng lưu từ ROI Studio tại `configs/local_roi/` dùng chung với ứng dụng. Monitor ưu tiên vùng đã lưu theo nội dung video và chạy `--edge-roi`. Dashboard khởi động với cắt ROI và mức bỏ khung theo `performance.pi4_frame_skip`. Benchmark dùng tệp đối chứng `configs/roi_video_test.json` và đo từng khung.
+
+Để kiểm tra trước buổi bảo vệ mà không tạo hồ sơ, chạy `.\.venv-demo\Scripts\python.exe -B -X utf8 scripts/launch_demo.py --check`. Lệnh kiểm tra môi trường, cấu hình, sự hiện diện của mô hình ONNX, tài nguyên Web và hai cặp video/ROI. Chạy **1** để kiểm chứng suy luận và ghi ảnh thực tế.
 
 ### Bộ cài Windows từ mục 21.2
 
