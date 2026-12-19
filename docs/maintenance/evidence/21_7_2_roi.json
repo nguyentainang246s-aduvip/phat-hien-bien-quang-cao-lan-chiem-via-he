@@ -1,0 +1,64 @@
+{
+  "video": "gemini_generated_video_144e1ad8.mp4",
+  "errors": [],
+  "failures": [],
+  "edge": "159.0.4402.55",
+  "crossing_http": 400,
+  "max_error_px": 3,
+  "save_http": 200,
+  "polygons": [
+    [
+      [
+        620,
+        99
+      ],
+      [
+        734,
+        111
+      ],
+      [
+        770,
+        301
+      ],
+      [
+        640,
+        283
+      ]
+    ],
+    [
+      [
+        859,
+        312
+      ],
+      [
+        1078,
+        333
+      ],
+      [
+        1117,
+        633
+      ],
+      [
+        868,
+        588
+      ]
+    ]
+  ],
+  "revision": "f3b069918a50f08e79b14d500eae8c751f2d2e73806373f60cc82ce56bba893e",
+  "resolution": {
+    "width": 1280,
+    "height": 720
+  },
+  "stale_http": 409,
+  "frame": 9,
+  "onnx_sha256": "8c3b397d354b47a26cbb63239180bfaec616013ac0dd1e4ac58daf5f9f7ec958",
+  "reference_sha256_unchanged": "55925be1a320dab81321cd7b3bd5114ba66f76e3e8ca23bf8e11d27fe9fb080c",
+  "verified_inferences": 2,
+  "crop_xyxy": [
+    518,
+    41,
+    1220,
+    692
+  ],
+  "roi_save_logs": 1
+}

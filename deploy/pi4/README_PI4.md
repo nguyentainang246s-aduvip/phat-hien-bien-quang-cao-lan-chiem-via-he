@@ -4,13 +4,13 @@ Mục tiêu là một camera cố định trên Linux ARM64. Dùng Python 64 bit
 
 ## 1. Chuẩn bị môi trường
 
-Sao chép dự án lên Pi, bỏ qua môi trường `.venv` của Windows. Giữ nguyên các thư mục `configs`, `src`, `deploy`, `models/best.onnx`, tệp `main.py` và clip `data/videos/videotesst2.mp4`. Chạy lệnh từ thư mục gốc bằng người dùng sở hữu dự án.
+Sao chép dự án lên Pi, bỏ qua các môi trường `.venv`, `.venv-demo` và `.venv-data` của Windows. Giữ nguyên các thư mục `configs`, `src`, `deploy`, `models/best.onnx`, tệp `main.py` và clip `data/videos/videotesst2.mp4`. Chạy lệnh từ thư mục gốc bằng người dùng sở hữu dự án.
 
 ```bash
 bash deploy/pi4/setup_pi4.sh
 ```
 
-Script kiểm tra bo, hệ điều hành và phiên bản Python, cài gói hệ thống qua apt, tạo môi trường ảo và chỉ cho pip chọn gói nhị phân. Giữ riêng [biến thể Ultralytics headless](https://docs.ultralytics.com/quickstart/) và `opencv-python-headless`. Tránh cài chồng `requirements.txt` của Windows. Torch và torchvision vẫn là phụ thuộc của Ultralytics. Phiên suy luận bắt buộc dùng `CPUExecutionProvider`.
+Script kiểm tra bo và hệ điều hành, cài gói hệ thống qua apt, tạo môi trường ảo, yêu cầu Python 64 bit từ 3.11 và cài phụ thuộc bằng gói nhị phân. Cuối quy trình, script tự chạy `run_pi4.py check`. [ĐÃ XÁC MINH TRONG CODE: deploy/pi4/setup_pi4.sh:5–40] Giữ riêng [biến thể Ultralytics headless](https://docs.ultralytics.com/quickstart/) và `opencv-python-headless`. Tránh cài chồng `requirements.txt` của Windows. Torch và torchvision vẫn là phụ thuộc của Ultralytics. Phiên suy luận bắt buộc dùng `CPUExecutionProvider`.
 
 Kiểm tra lại sau khi đổi mô hình hoặc sao chép cấu hình bằng lệnh sau.
 
@@ -18,7 +18,7 @@ Kiểm tra lại sau khi đổi mô hình hoặc sao chép cấu hình bằng l�
 .venv/bin/python deploy/pi4/run_pi4.py check
 ```
 
-Lệnh đọc khung hình thật từ clip mô phỏng, chạy ONNX và ByteTrack, kiểm tra ROI và tài nguyên Dashboard. Một sự kiện giả định riêng kiểm tra SQLite WAL, ghi ba tệp JPEG, giải mã lại và đối chiếu SHA-256 của ảnh có lớp phủ. CSDL và ảnh kiểm tra được dọn khi kết thúc. Trường `test_event=synthetic` phân biệt phép thử lưu với kết quả phát hiện.
+Lệnh đọc khung hình thật từ clip mô phỏng, chạy ONNX và ByteTrack, kiểm tra ROI và tài nguyên Dashboard. Một sự kiện giả định riêng kiểm tra SQLite WAL, ghi ba tệp JPEG, giải mã lại và đối chiếu SHA-256 từng lớp `raw`, `crops`, `records` với cấu hình mặc định. CSDL và ảnh kiểm tra được dọn khi kết thúc. Trường `test_event=synthetic` phân biệt phép thử lưu với kết quả phát hiện. [ĐÃ XÁC MINH TRONG CODE: deploy/pi4/run_pi4.py:27–63, deploy/pi4/pi_runtime.py:54–67, src/database/db.py:313–342]
 
 ## 2. Trình diễn khi chưa có camera thật
 
@@ -27,7 +27,7 @@ Lệnh đọc khung hình thật từ clip mô phỏng, chạy ONNX và ByteTrac
 .venv/bin/python main.py --mode dashboard --port 8501 --db artifacts/pi4/demo.db --evidence-dir artifacts/pi4/demo_evidence
 ```
 
-Demo chạy một lượt clip rồi thoát. Hồ sơ được giữ riêng trong `artifacts/pi4`. Khi chạy lại, hồ sơ cũ có thể chặn ghi trùng. Để xem từ laptop, dùng `ssh -L 8501:127.0.0.1:8501 <tai_khoan>@<dia_chi_pi>` rồi mở [Dashboard](http://127.0.0.1:8501). Không mở trực tiếp cổng ra Internet. Dashboard còn tài khoản mẫu và chế độ xem ảnh cho khách.
+Demo chạy `videotesst2.mp4` một lượt với ONNX, đồng bộ, bỏ 11 khung theo YAML và dùng ROI đối chứng. Chế độ này mặc định suy luận toàn khung. Lệnh Dashboard phía trên mở cùng hồ sơ nhưng trình phát lấy mức bỏ 2 khung của YAML. Thêm `--skip-frames 11` vào lệnh Dashboard nếu muốn dùng cùng nhịp lấy mẫu. [ĐÃ XÁC MINH TRONG CODE: deploy/pi4/run_pi4.py:89–101, main.py:66–91, configs/settings.yaml:24–33] Hồ sơ được giữ riêng trong `artifacts/pi4`. Khi chạy lại, hồ sơ cũ có thể chặn ghi trùng. Để xem từ laptop, dùng `ssh -L 8501:127.0.0.1:8501 <tai_khoan>@<dia_chi_pi>` rồi mở [Dashboard](http://127.0.0.1:8501). Không mở trực tiếp cổng ra Internet. Dashboard còn tài khoản mẫu và chế độ xem ảnh cho khách.
 
 ### Thử riêng cấu hình cắt ROI của mục 16
 
@@ -37,7 +37,7 @@ Nếu có clip AI 01 và tệp ROI tương ứng, có thể thử lệnh dưới
 .venv/bin/python main.py --mode monitor --headless --edge-roi --source data/videos/gemini_generated_video_144e1ad8.mp4 --config configs/roi_gemini_generated_video_144e1ad8.json --db artifacts/pi4/edge_roi.db --evidence-dir artifacts/pi4/edge_roi_ev
 ```
 
-Cờ này dành cho `main.py --mode monitor`. Nó dùng ONNX, lấy `performance.pi4_frame_skip` từ YAML và từ chối chạy nếu thiếu độ phân giải tham chiếu, dùng ROI dự phòng hoặc không cắt được ảnh. Kiểm tra đa giác đúng cảnh trước khi bật. Lệnh không thay đổi cấu hình dịch vụ systemd hoặc Dashboard. [ĐÃ XÁC MINH TRONG CODE: main.py:66–91,169–190,595–596]
+Cờ này dành cho `main.py --mode monitor`. Nó dùng ONNX, lấy `performance.pi4_frame_skip` từ YAML và từ chối chạy nếu thiếu độ phân giải tham chiếu, dùng ROI dự phòng hoặc không cắt được ảnh. Kiểm tra đa giác đúng cảnh trước khi bật. Lệnh không thay đổi cấu hình dịch vụ systemd hoặc Dashboard. [ĐÃ XÁC MINH TRONG CODE: main.py:66–91,145–171,627–628]
 
 [Kết quả mục 16](../../docs/reports/muc_16/bao_cao.md) đo trên Windows với i5-10300H. Cần đo riêng tốc độ suy luận, RAM, nhiệt độ và throttling trên bo thật. [RỦI RO VẬN HÀNH / CHƯA ĐO THỰC TẾ]
 
@@ -56,7 +56,7 @@ Cờ này dành cho `main.py --mode monitor`. Nó dùng ONNX, lấy `performance
 ```
 
 - `--max-frames 0` đọc hết tệp một lần. Chỉ chọn một trong hai giới hạn số khung hoặc thời lượng. `--duration-seconds` mặc định chạy cấu hình `pi4`. Với `--profile all`, thời lượng áp dụng riêng cho từng cấu hình.
-- `standard`, `pi4`, `highres` lần lượt dùng kích thước và mức bỏ khung chung, mức bỏ khung Pi, kích thước xác nhận cùng mức bỏ khung Pi từ YAML. Với nguồn 24 FPS, skip 11 tương ứng 2 lượt AI mỗi giây. Xem `sizes_used` để biết số lần chuyển độ phân giải.
+- `standard`, `pi4`, `highres` lần lượt dùng kích thước và mức bỏ khung chung, mức bỏ khung Pi, kích thước xác nhận cùng mức bỏ khung Pi từ YAML. Với nguồn 24 FPS, skip 11 tương ứng 2 lượt AI mỗi giây video. Xem `sizes_used` để biết số lượt ở từng kích thước suy luận. So sánh `actual_infer_hz` với `target_infer_hz` để biết nhịp suy luận thực tế và mục tiêu. [ĐÃ XÁC MINH TRONG CODE: deploy/pi4/benchmark_pi4.py:39–66,149–155]
 - `prepare_loop.py` dùng FFmpeg sao chép luồng video, bỏ âm thanh, kiểm tra bằng cách giải mã toàn bộ tệp. Hỗ trợ 5–10 phút. Tệp 5 phút từ clip mẫu khoảng 198 MB. Tạo tệp ngoài `data/videos` để không làm tăng số clip dùng đánh giá. Giữ ROI tương ứng khi đổi nguồn bằng `--video` và `--roi`.
 - Báo cáo tự ghi vào `artifacts/pi4/<nhãn>/<thời điểm>/` hoặc thư mục mới truyền qua `--out-dir`. Hai tệp là `pi4_hardware_benchmark.json` và `BAO_CAO_DO_PHAN_CUNG_PI4.md`. Lưu cả cặp. Chương trình từ chối dùng lại thư mục có báo cáo cùng tên.
 - Nhãn `MEASURED_ON_PI4` cần thông tin thiết bị Pi 4 Model B từ device tree, Linux ARM64 và Python 64 bit. Các máy khác mang nhãn `DRY_RUN_NON_PI4_HOST`. Đây là nhận diện môi trường, chưa có xác thực phần cứng bằng chữ ký số.

@@ -1,0 +1,102 @@
+{
+  "video": "gemini_generated_video_144e1ad8.mp4",
+  "launcher": "CHAY_DEMO.cmd",
+  "menu": [
+    "9",
+    "4",
+    "2",
+    "Enter",
+    "0"
+  ],
+  "ports_closed": [
+    "roi",
+    "review",
+    "resume"
+  ],
+  "model_sha256": "8c3b397d354b47a26cbb63239180bfaec616013ac0dd1e4ac58daf5f9f7ec958",
+  "invalid_choice_recovered": true,
+  "roi": {
+    "errors": [],
+    "incomplete_posts": 0,
+    "polygons": [
+      [
+        [
+          665,
+          66
+        ],
+        [
+          801,
+          719
+        ],
+        [
+          1255,
+          715
+        ],
+        [
+          719,
+          61
+        ]
+      ]
+    ],
+    "revision": "91243609146d20d0f20e8dcc348e3a8f49c4b8af2f3acc6e4aab1de568e2c8cb",
+    "source": "203327b6b1eb82223e71c76fccc6f474db3dad7167ecf170eaa5c00fda229bf9",
+    "save_http": 200
+  },
+  "review": {
+    "edge": "159.0.4402.55",
+    "streams": [
+      {
+        "frames": 250,
+        "source_frames": 240,
+        "calls": 21,
+        "alerts": 4,
+        "saved": 4,
+        "duplicates": 0,
+        "failed": 0
+      },
+      {
+        "frames": 253,
+        "source_frames": 240,
+        "calls": 22,
+        "alerts": 4,
+        "saved": 0,
+        "duplicates": 4,
+        "failed": 0
+      }
+    ],
+    "audit": [
+      "confirmed -> resolved",
+      "pending -> dismissed | Lý do: Kiểm thử · Không đủ căn cứ xác nhận",
+      "pending -> confirmed"
+    ],
+    "jpeg_verified": 12
+  },
+  "resume": {
+    "errors": [],
+    "read_only_count": 5,
+    "missing_crop": {
+      "http": 422,
+      "reason": "FILE_MISSING",
+      "unchanged": true
+    },
+    "decisions": 3,
+    "roi_saves": 1
+  },
+  "monitor_after_resolution": {
+    "frames": 240,
+    "inferences": 20,
+    "saved": 1,
+    "duplicates": 3,
+    "failed": 0,
+    "unresolved": 0
+  },
+  "final_status": [
+    "resolved",
+    "dismissed",
+    "pending",
+    "pending",
+    "pending"
+  ],
+  "jpeg_after_restore": 15,
+  "sqlite_integrity": "ok"
+}

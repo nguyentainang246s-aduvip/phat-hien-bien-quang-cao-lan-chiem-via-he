@@ -20,7 +20,6 @@ import os
 import platform
 import sys
 import time
-import numpy as np
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
@@ -29,6 +28,12 @@ ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SRC_DIR = os.path.join(ROOT_DIR, "src")
 if SRC_DIR not in sys.path:
     sys.path.insert(0, SRC_DIR)
+
+if __name__ == "__main__":
+    from evaluation_cli import prepare_run, run_cli
+    destination = prepare_run("stress", "Thử tải ba clip mô phỏng nhiều vùng ROI, xuất JSON và Markdown.")
+
+import numpy as np
 
 from camera.video_file import open_video
 from roi.roi_manager import ROIManager
@@ -55,7 +60,11 @@ def _sha256_file(path: str) -> str:
     return h.hexdigest()
 
 
-def run_synthetic_stress_test() -> dict:
+def run_synthetic_stress_test(*, out_dir=None) -> dict:
+    json_output, report_output = JSON_OUTPUT, REPORT_OUTPUT
+    if out_dir is not None:
+        json_output = os.path.join(out_dir, os.path.basename(json_output))
+        report_output = os.path.join(out_dir, os.path.basename(report_output))
     group = verified_group(STRESS)
     cfg = load_settings()
     model_path = resolve_model_path(cfg)
@@ -267,17 +276,17 @@ def run_synthetic_stress_test() -> dict:
         "videos": videos_out,
     }
 
-    os.makedirs(os.path.dirname(JSON_OUTPUT), exist_ok=True)
-    with open(JSON_OUTPUT, "w", encoding="utf-8") as jf:
+    os.makedirs(os.path.dirname(json_output), exist_ok=True)
+    with open(json_output, "w", encoding="utf-8") as jf:
         json.dump(result, jf, ensure_ascii=False, indent=2)
 
-    _export_markdown_report(result, REPORT_OUTPUT)
-    print(f"[EXPORT] JSON: {JSON_OUTPUT}")
-    print(f"[EXPORT] Report: {REPORT_OUTPUT}")
+    _export_markdown_report(result, report_output, json_output)
+    print(f"[EXPORT] JSON: {json_output}")
+    print(f"[EXPORT] Report: {report_output}")
     return result
 
 
-def _export_markdown_report(data: dict, out_path: str):
+def _export_markdown_report(data: dict, out_path: str, json_output: str):
     meta = data["metadata"]
     agg = data["aggregate"]
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
@@ -285,7 +294,7 @@ def _export_markdown_report(data: dict, out_path: str):
     with open(out_path, "w", encoding="utf-8") as f:
         f.write("# PHỤ LỤC THỰC NGHIỆM: STRESS-TEST ĐA VỈA HÈ (MULTI-ROI) TRÊN VIDEO MÔ PHỎNG TỔNG HỢP\n\n")
         f.write(f"> **Thời gian chạy kiểm thử:** {meta['timestamp']}  \n")
-        f.write(f"> **Script tái lập:** `src/evaluation/stress_test_synthetic.py` | **Dữ liệu JSON:** `{JSON_OUTPUT}`  \n")
+        f.write(f"> **Script tái lập:** `src/evaluation/stress_test_synthetic.py` | **Dữ liệu JSON:** `{json_output}`  \n")
         f.write(f"> **Cấu hình đồng nhất:** `{meta['model_path']}` @ `{meta['imgsz']}px`, `frame_skip={meta['frame_skip']}`, `Spatial Adaptive={meta['spatial_adaptive_enabled']}`, `confirm_seconds={meta['confirm_seconds']}s`, `spatial_cooldown_radius={meta['spatial_cooldown_radius_px']}px`.\n\n")
 
         f.write("> [!IMPORTANT]\n")
@@ -340,4 +349,4 @@ def _export_markdown_report(data: dict, out_path: str):
 
 
 if __name__ == "__main__":
-    run_synthetic_stress_test()
+    raise SystemExit(run_cli(run_synthetic_stress_test, destination))

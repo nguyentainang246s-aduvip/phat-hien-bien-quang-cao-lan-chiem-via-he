@@ -44,7 +44,7 @@ if os.path.exists(_venv_py) and os.path.normcase(sys.executable) != os.path.norm
 
 from camera.video_file import VideoFile, VideoReadError, frame_count
 from database import ViolationDatabase
-from database.db import EvidenceIntegrityError
+from database.db import EvidenceIntegrityError, MAX_DISMISS_REASON
 from dashboard.roi_audit import AuditPending, ROISaveAudit, reconcile_roi_audits
 from roi import ROIManager
 from roi.source import FileROI, resolve_roi
@@ -125,7 +125,15 @@ def evidence_url(path, base_dir):
 # Quản lý phiên đăng nhập RBAC trên server (HttpOnly Cookie Session, hạn 8 giờ)
 _SESSIONS = {}
 _SESSION_LOCK = threading.Lock()
+# Tuần tự hóa cấp phiên với khóa tài khoản, không giữ khóa đọc phiên khi truy vấn SQLite.
+_ACCOUNT_LOCK = threading.Lock()
 _SESSION_TTL_SEC = 8 * 3600
+_REVIEW_TARGETS = {
+    "pending": ("confirmed", "dismissed"),
+    "confirmed": ("resolved", "dismissed"),
+    "dismissed": ("pending",),
+    "resolved": ("confirmed",),
+}
 
 
 def _create_session(user: dict) -> str:
@@ -161,7 +169,16 @@ def _destroy_session(token: str):
     if not token:
         return
     with _SESSION_LOCK:
-        _SESSIONS.pop(token, None)
+        entry = _SESSIONS.pop(token, None)
+        if entry and time.time() < entry["expires_at"]:
+            return entry["user"]
+
+
+def _revoke_user_sessions(username):
+    with _SESSION_LOCK:
+        for token, entry in list(_SESSIONS.items()):
+            if entry["user"]["username"] == username:
+                del _SESSIONS[token]
 
 
 HTML_TEMPLATE = """<!DOCTYPE html>
@@ -736,7 +753,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             border: 1px solid var(--border);
             border-radius: 10px;
             position: relative;
-            min-height: 520px;
+            min-height: min(240px, 45vw);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -745,7 +762,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         }
         #roiCanvas {
             max-width: 100%;
-            max-height: calc(100vh - 340px);
+            max-height: max(240px, 100vh - 340px);
             width: auto;
             height: auto;
             object-fit: contain;
@@ -859,6 +876,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         /* Toast notification */
         .roi-toast {
             position: fixed;
+            pointer-events: none;
             bottom: 24px;
             right: 24px;
             background: #10b981;
@@ -986,9 +1004,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             font-size: 0.88rem;
             font-weight: 700;
             color: #fff;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            overflow-wrap: anywhere;
         }
         .pvc-meta-row {
             display: flex;
@@ -1713,8 +1729,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                             <button class="roi-btn roi-btn-success" id="save-roi" hidden onclick="saveRoiConfigToServer()" title="Lưu cấu hình ra file JSON (Phím S)">
                                 <i class="fa-solid fa-floppy-disk"></i> Lưu Cấu Hình ROI
                             </button>
-                            <button class="roi-btn" style="background: rgba(139, 92, 246, 0.22); border: 1px solid rgba(139, 92, 246, 0.5); color: #c4b5fd;" onclick="testCurrentVideoFromRoi()" title="Chuyển sang tab Đánh giá và kiểm thử ngay video này">
-                                <i class="fa-solid fa-play"></i> Test Video Này
+                            <button class="roi-btn" style="background: rgba(139, 92, 246, 0.22); border: 1px solid rgba(139, 92, 246, 0.5); color: #c4b5fd;" onclick="testCurrentVideoFromRoi()" title="Phát với ROI đã lưu. AI có thể tạo hồ sơ chờ duyệt.">
+                                <i class="fa-solid fa-play"></i> Thử ROI với AI
                             </button>
                         </div>
                     </div>
@@ -2096,7 +2112,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     </select>
                 </label>
                 <label id="custom-reason-group" hidden>Chi tiết
-                    <textarea id="dismiss-reason-custom" class="dialog-input" rows="3" maxlength="300"></textarea>
+                    <textarea id="dismiss-reason-custom" class="dialog-input" rows="3" maxlength="__MAX_DISMISS_REASON__"></textarea>
                 </label>
             </div>
             <p id="decision-actor"></p>
@@ -2292,31 +2308,60 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             }
         }
 
+        function clearSession() {
+            sessionStorage.removeItem('dashboard_officer_pin');
+            currentUser = null;
+            byId('users-tbody').replaceChildren();
+            byId('audit-logs-tbody').replaceChildren();
+            for (const field of document.querySelectorAll('#admin-users-panel input')) field.value = '';
+            renderAuthHeader();
+            renderCases();
+            if (byId('tab-view-audit').style.display !== 'none') switchMainTab('violations');
+        }
+
+        function sessionExpired(response, user) {
+            if (response.status !== 401) return false;
+            if (user && user === currentUser) {
+                clearSession();
+                openLoginModal();
+                byId('login-error-msg').textContent = 'Phiên không còn hiệu lực. Hãy đăng nhập lại.';
+                byId('login-error-msg').style.display = 'block';
+            }
+            return true;
+        }
+
         async function logoutUser() {
+            let auditFailed = false;
             try {
                 const res = await fetch('/api/auth/logout', {method: 'POST'});
                 if (!res.ok) throw new Error();
+                auditFailed = (await res.json()).audit_failed;
             } catch {
                 showToast('Không thể đăng xuất. Kiểm tra kết nối và thử lại.', true);
                 return;
             }
-            sessionStorage.removeItem('dashboard_officer_pin');
-            currentUser = null;
-            renderAuthHeader();
-            switchMainTab('violations');
+            clearSession();
+            if (!byId('btn-tab-violations').classList.contains('active')) switchMainTab('violations');
             openLoginModal();
+            if (auditFailed) {
+                byId('login-error-msg').textContent = 'Đã đăng xuất nhưng không ghi được nhật ký.';
+                byId('login-error-msg').style.display = 'block';
+            }
         }
 
         async function loadAuditLogs() {
             const tbody = document.getElementById('audit-logs-tbody');
-            if (!tbody) return;
+            const user = currentUser;
+            if (!tbody || !user) return;
             try {
                 const res = await fetch('/api/audit-logs');
+                if (sessionExpired(res, user) || user !== currentUser) return;
                 if (!res.ok) {
                     tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#fca5a5;">Không có quyền xem Nhật ký Kiểm toán.</td></tr>';
                     return;
                 }
                 const logs = await res.json();
+                if (user !== currentUser) return;
                 if (!logs.length) {
                     tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);">Chưa có nhật ký kiểm toán nào.</td></tr>';
                     return;
@@ -2338,10 +2383,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         async function loadUsersList() {
             const tbody = document.getElementById('users-tbody');
             if (!tbody || !currentUser || currentUser.role !== 'admin') return;
+            const user = currentUser;
             try {
                 const res = await fetch('/api/users');
-                if (!res.ok) return;
+                if (sessionExpired(res, user) || !res.ok) return;
                 const users = await res.json();
+                if (user !== currentUser) return;
                 tbody.innerHTML = users.map(u => `
                     <tr>
                         <td><strong>@${escapeHtml(u.username)}</strong></td>
@@ -2359,6 +2406,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         }
 
         async function createUserAccount() {
+            const user = currentUser;
             const username = document.getElementById('new-user-username').value.trim();
             const full_name = document.getElementById('new-user-fullname').value.trim();
             const role = document.getElementById('new-user-role').value;
@@ -2368,6 +2416,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ action: 'create', username, full_name, role, password })
             });
+            if (sessionExpired(res, user) || user !== currentUser) return;
             const data = await res.json();
             alert(data.message || data.error || (res.ok ? 'Thành công' : 'Lỗi tạo tài khoản'));
             if (res.ok && data.ok) {
@@ -2380,11 +2429,13 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         }
 
         async function toggleUserActive(username, isActive) {
+            const user = currentUser;
             const res = await fetch('/api/users', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ action: 'toggle_active', username, is_active: isActive })
             });
+            if (sessionExpired(res, user) || user !== currentUser) return;
             const data = await res.json();
             if (!res.ok || !data.ok) alert(data.message || data.error || 'Không thể cập nhật tài khoản');
             loadUsersList();
@@ -2463,7 +2514,13 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         let currentImage = null;
         let completedPolygons = [];
         let activePolygon = [];
+        let savedRoiSnapshot = '[]';
         let mousePos = null;
+
+        function hasRoiDraft() {
+            return !!currentImage && (activePolygon.length > 0 ||
+                JSON.stringify(completedPolygons) !== savedRoiSnapshot);
+        }
 
         const canvas = document.getElementById('roiCanvas');
         const ctx = canvas ? canvas.getContext('2d') : null;
@@ -2540,6 +2597,19 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             renderRoiVideoList(filtered);
         }
 
+        function updateRoiSummary(video, data) {
+            video.has_roi = data.total_regions > 0;
+            // Quét lại thư mục tạo các thẻ mới. Giữ revision riêng của bản đang sửa.
+            const card = allVideosList.find(v => v.filename === video.filename);
+            if (card) {
+                card.has_roi = video.has_roi;
+                card.regions_count = data.total_regions;
+                card.points_count = data.total_points;
+            }
+            filterRoiVideoList();
+            byId('roi-configured-count-badge').innerText = allVideosList.filter(v => v.has_roi).length;
+        }
+
         let roiRequestId = 0;
 
         function setRoiAuditPending(pending) {
@@ -2550,6 +2620,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         async function selectVideo(fname) {
             const vid = allVideosList.find(v => v.filename === fname);
             if (!vid) return;
+            if (hasRoiDraft() && !confirm('Vùng ROI đã thay đổi nhưng chưa lưu. Bỏ bản nháp để mở video?')) return;
 
             const requestId = ++roiRequestId;
             setRoiAuditPending(false);
@@ -2597,11 +2668,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 currentImage = img;
                 canvas.width = img.naturalWidth || vid.width || 1280;
                 canvas.height = img.naturalHeight || vid.height || 720;
-                vid.has_roi = configRes.has_existing;
+                updateRoiSummary(vid, configRes);
                 vid.source_sha256 = configRes.source_sha256;
                 vid.revision = configRes.revision;
                 setRoiAuditPending(configRes.audit_pending);
                 completedPolygons = configRes.polygons || [];
+                savedRoiSnapshot = JSON.stringify(completedPolygons);
                 byId('roi-current-meta').innerText = `${canvas.width} × ${canvas.height} px (${vid.fps} FPS)`;
                 byId('roi-canvas-placeholder').style.display = 'none';
                 canvas.style.display = 'block';
@@ -2792,6 +2864,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         }
 
         async function saveRoiConfigToServer() {
+            const user = currentUser;
             if (byId('save-roi').disabled) return;
             if (currentUser?.role !== 'admin') {
                 showToast('Chỉ quản trị viên được lưu cấu hình ROI.', true);
@@ -2808,12 +2881,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 showToast("Vùng đang vẽ chưa đủ ba đỉnh. Hãy hoàn tất hoặc xóa vùng dở.", true);
                 return;
             }
-            if (activePolygon.length >= 3) {
-                completedPolygons.push([...activePolygon]);
-                activePolygon = [];
-            }
-
-            if (completedPolygons.length === 0) {
+            // Giữ nguyên bản nháp để người dùng sửa tiếp nếu máy chủ từ chối.
+            const polygons = activePolygon.length ? [...completedPolygons, activePolygon] : completedPolygons;
+            if (polygons.length === 0) {
                 alert('Chưa có vùng vỉa hè nào được vẽ! Hãy chấm ít nhất 3 điểm trên khung hình.');
                 return;
             }
@@ -2823,13 +2893,15 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     video: video.filename,
                     source_sha256: video.source_sha256,
                     revision: video.revision,
-                    polygons: completedPolygons,
+                    polygons,
                     resolution: {
                         width: canvas.width,
                         height: canvas.height
                     }
                 };
 
+                // Không cho bản nháp thay đổi trong lúc đang ghi chính các tọa độ này.
+                byId('tab-view-roi').inert = true;
                 byId('save-roi').disabled = true;
                 const res = await fetch('/api/roi/save', {
                     method: 'POST',
@@ -2837,15 +2909,14 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     body: JSON.stringify(payload)
                 });
 
-                if (res.status === 401) {
-                    sessionStorage.removeItem('dashboard_officer_pin');
-                    alert('Phiên đã hết hạn. Hãy đăng nhập lại.');
-                    return;
-                }
+                if (sessionExpired(res, user)) return;
                 const data = await res.json();
                 if (requestId !== roiRequestId) return;
                 setRoiAuditPending(data.audit_pending);
                 if (res.ok && data.ok) {
+                    completedPolygons = polygons;
+                    activePolygon = [];
+                    savedRoiSnapshot = JSON.stringify(polygons);
                     video.revision = data.revision;
                     if (data.audit_pending) {
                         showToast('Đã lưu vùng. Nhật ký đang chờ ghi. Không cần gửi lại.', true);
@@ -2853,15 +2924,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         showToast(`Đã lưu ${data.total_regions} vùng riêng cho ${video.filename}. Mở lại phiên AI để áp dụng.`);
                     }
 
-                    // Cập nhật trạng thái trong video list
-                    video.has_roi = true;
-                    video.regions_count = data.total_regions;
-                    video.points_count = data.total_points;
-
-                    filterRoiVideoList();
-                    const configured = allVideosList.filter(v => v.has_roi).length;
-                    document.getElementById('roi-configured-count-badge').innerText = configured;
-
+                    updateRoiSummary(video, data);
                     updateRegionsSummary();
                     redrawCanvas();
                 } else {
@@ -2871,6 +2934,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 console.error('Lỗi lưu cấu hình:', err);
                 if (requestId === roiRequestId) alert('Chưa xác nhận được kết quả lưu. Mở lại video để kiểm tra.');
             } finally {
+                byId('tab-view-roi').inert = false;
                 if (requestId === roiRequestId) byId('save-roi').disabled = !byId('roi-audit-note').hidden;
             }
         }
@@ -2925,8 +2989,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         // Lắng nghe phím tắt bàn phím
         window.addEventListener('keydown', (e) => {
             const tabRoi = document.getElementById('tab-view-roi');
-            if (!tabRoi || tabRoi.style.display === 'none') return;
+            if (!tabRoi || tabRoi.inert || tabRoi.style.display === 'none') return;
             if (e.target.closest('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]')) return;
+            if (e.altKey || e.metaKey || (e.ctrlKey && !['s', 'z'].includes(e.key.toLowerCase()))) return;
             if (e.key === 'n' || e.key === 'N') {
                 finishCurrentPolygon();
             } else if (e.key === 's' || e.key === 'S') {
@@ -3029,7 +3094,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                             </div>
                         </div>
                         <div class="pvc-info">
-                            <div class="pvc-title" title="${escapeHtml(v.filename)}">${escapeHtml(v.filename)}</div>
+                            <div class="pvc-title" title="${escapeHtml(v.filename)}">${escapeHtml(v.filename).replaceAll('_', '_<wbr>')}</div>
                             <div class="pvc-meta-row">
                                 ${roiBadge}
                                 <span style="font-size: 0.72rem; color: var(--text-muted);">${v.width && v.height ? v.width + ' × ' + v.height : '–'}</span>
@@ -3314,22 +3379,39 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             }
         }
 
-        function testCurrentVideoFromRoi() {
+        async function testCurrentVideoFromRoi() {
             if (!currentVideo || !currentImage) {
                 showToast('Chưa chọn video nào trong ROI Studio để test!', true);
                 return;
             }
-            if (!currentVideo.has_roi) {
-                showToast('Cần lưu ROI trước khi thử giám sát.', true);
+            if (hasRoiDraft() || !currentVideo.has_roi) {
+                showToast('ROI chưa lưu. Hãy lưu vùng hoặc mở lại video để dùng vùng đã lưu.', true);
+                return;
+            }
+            const video = currentVideo;
+            const requestId = roiRequestId;
+            try {
+                const res = await fetch('/api/roi/config?video=' + encodeURIComponent(video.filename));
+                if (!res.ok) throw new Error();
+                const latest = await res.json();
+                if (requestId !== roiRequestId || byId('tab-view-roi').style.display === 'none') return;
+                if (hasRoiDraft() || byId('tab-view-roi').inert ||
+                    latest.source_sha256 !== video.source_sha256 || latest.revision !== video.revision) {
+                    showToast('Vùng ROI hoặc nguồn đã thay đổi. Hãy kiểm tra và mở lại video.', true);
+                    return;
+                }
+            } catch {
+                showToast('Không kiểm tra được ROI đã lưu. Hãy thử lại.', true);
                 return;
             }
             switchMainTab('eval');
-            selectAndPlayVideo(currentVideo.filename);
-            showToast(`Đang phát video: ${currentVideo.filename} với cấu hình ROI đã lưu.`);
+            setPlayerMode('ai');
+            selectAndPlayVideo(video.filename);
         }
 
         async function startEvaluation(explicitMode = null, explicitVideo = null) {
             if (evalRunning) return;
+            const user = currentUser;
 
             const modeSelect = document.getElementById('eval-mode-select');
             const videoSelect = document.getElementById('eval-video-select');
@@ -3353,6 +3435,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ mode: mode, video: videoName })
                 });
+                if (sessionExpired(res, user)) {
+                    setEvalRunningUI(false);
+                    return;
+                }
                 const data = await res.json();
                 if (!res.ok || !data.ok) {
                     alert('Lỗi: ' + (data.error || 'Không thể bắt đầu kiểm thử.'));
@@ -3691,6 +3777,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
 # Nhúng tài nguyên cục bộ một lần. Dashboard vẫn hoạt động khi máy trình diễn ngoại tuyến.
 HTML_TEMPLATE = HTML_TEMPLATE.replace(
+    "__MAX_DISMISS_REASON__", str(MAX_DISMISS_REASON)
+).replace(
     "__DASHBOARD_STYLE__", Path(__file__).with_name("dashboard.css").read_text(encoding="utf-8")
 ).replace(
     "__REVIEW_SCRIPT__", Path(__file__).with_name("review.js").read_text(encoding="utf-8")
@@ -4240,6 +4328,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                                     roi_manager.draw_overlay(base_roi_frame, alpha=0.25)
                                     if not session.current():
                                         return
+                                    if self._get_current_user() is None:
+                                        raise VideoReadError("Phiên đăng nhập không còn hiệu lực. Đã dừng trước khi lưu hồ sơ.")
                                     delivered = recorder.record(obj, clean_frame, base_roi_frame)
                                     verifier.finish_alert(tid, delivered)
                         elif is_mov or stat == TrackState.MOVING:
@@ -4571,9 +4661,14 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.send_header("Cache-Control", "private, no-cache, no-store, must-revalidate")
                 self.send_header("Pragma", "no-cache")
                 self.send_header("Expires", "0")
-                self.end_headers()
                 with open(file_path, "rb") as f:
-                    self.wfile.write(f.read())
+                    image = f.read()
+                try:
+                    self.end_headers()
+                    self.wfile.write(image)
+                except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+                    # Đóng tab khi ảnh đang tải. Lỗi đọc tệp vẫn được báo ở trên.
+                    self.close_connection = True
             else:
                 self.send_response(404)
                 self.end_headers()
@@ -4714,7 +4809,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     "id": 0,
                     "username": "pin_officer",
                     "full_name": "Cán bộ (Xác thực PIN)",
-                    "role": "supervisor",
+                    "role": "officer",
                 }
             else:
                 self.send_response(401)
@@ -4801,7 +4896,11 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     return
                 uname = str(data.get("username", "")).strip()
                 pwd = str(data.get("password", ""))
-                user = db.authenticate_user(uname, pwd)
+                with _ACCOUNT_LOCK:
+                    user = db.authenticate_user(uname, pwd)
+                    if user:
+                        db.log_audit(user["username"], user["full_name"], user["role"], "LOGIN", "auth", user["username"], "Đăng nhập thành công", client_host)
+                        tok = _create_session(user)
                 if not user:
                     db.log_audit(uname or "unknown", "", "anonymous", "LOGIN_FAILED", "auth", uname, "Sai tài khoản/mật khẩu hoặc tài khoản bị khóa", client_host)
                     self.send_response(401)
@@ -4809,8 +4908,6 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     self.end_headers()
                     self.wfile.write(json.dumps({"ok": False, "error": "Sai tên đăng nhập, mật khẩu hoặc tài khoản đã bị khóa."}, ensure_ascii=False).encode("utf-8"))
                     return
-                tok = _create_session(user)
-                db.log_audit(user["username"], user["full_name"], user["role"], "LOGIN", "auth", user["username"], "Đăng nhập thành công", client_host)
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
                 self.send_header("Set-Cookie", f"datn_session={tok}; HttpOnly; Path=/; SameSite=Lax; Max-Age={_SESSION_TTL_SEC}")
@@ -4826,15 +4923,19 @@ class DashboardHandler(BaseHTTPRequestHandler):
         # POST /api/auth/logout
         if path == "/api/auth/logout":
             tok = self._extract_session_token()
-            cur_user = _get_session_user(tok)
+            cur_user = _destroy_session(tok)
+            audit_failed = False
             if cur_user:
-                db.log_audit(cur_user["username"], cur_user["full_name"], cur_user["role"], "LOGOUT", "auth", cur_user["username"], "Đăng xuất phiên làm việc", client_host)
-            _destroy_session(tok)
+                try:
+                    db.log_audit(cur_user["username"], cur_user["full_name"], cur_user["role"], "LOGOUT", "auth", cur_user["username"], "Đăng xuất phiên làm việc", client_host)
+                except sqlite3.Error:
+                    audit_failed = True
+                    print("[CẢNH BÁO] Đã hủy phiên nhưng không ghi được nhật ký đăng xuất.")
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Set-Cookie", "datn_session=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0")
             self.end_headers()
-            self.wfile.write(json.dumps({"ok": True}).encode("utf-8"))
+            self.wfile.write(json.dumps({"ok": True, "audit_failed": audit_failed}).encode("utf-8"))
             return
 
         # POST /api/users (chỉ ADMIN)
@@ -4852,12 +4953,21 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 if not actor:
                     return
                 action = data.get("action", "create")
+                if action not in ("create", "toggle_active") or (
+                    action == "toggle_active" and not isinstance(data.get("is_active"), bool)
+                ):
+                    self.send_response(400)
+                    self.send_header("Content-Type", "application/json; charset=utf-8")
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"ok": False, "error": "Thao tác hoặc trạng thái tài khoản không hợp lệ."}).encode())
+                    return
                 if action == "toggle_active":
-                    target_u = str(data.get("username", "")).strip()
-                    active_val = bool(data.get("is_active", True))
-                    ok_t = db.set_user_active(target_u, active_val)
-                    if ok_t:
-                        db.log_audit(actor["username"], actor["full_name"], actor["role"], "USER_TOGGLE", "user", target_u, f"is_active={active_val}", client_host)
+                    target_u = str(data.get("username", "")).strip().lower()
+                    active_val = data["is_active"]
+                    with _ACCOUNT_LOCK:
+                        ok_t = db.set_user_active(target_u, active_val, actor=actor, client_ip=client_host)
+                        if ok_t and not active_val:
+                            _revoke_user_sessions(target_u)
                     self.send_response(200 if ok_t else 400)
                     self.send_header("Content-Type", "application/json; charset=utf-8")
                     self.end_headers()
@@ -4868,9 +4978,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     full_name=data.get("full_name", ""),
                     role=data.get("role", "officer"),
                     password=data.get("password", ""),
+                    actor=actor, client_ip=client_host,
                 )
-                if ok_c:
-                    db.log_audit(actor["username"], actor["full_name"], actor["role"], "USER_CREATE", "user", str(data.get("username", "")), msg_c, client_host)
                 self.send_response(200 if ok_c else 400)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
                 self.end_headers()
@@ -4909,8 +5018,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     self.wfile.write(json.dumps({"ok": False, "error": "Không tìm thấy hồ sơ vi phạm."}, ensure_ascii=False).encode("utf-8"))
                     return
                 old_status = existing_rec.get("status", "pending")
+                expected = data.get("expected_status", old_status)
                 # Chỉ Đội trưởng (supervisor) mới được phép MỞ LẠI hồ sơ đã bác bỏ hoặc đã hoàn thành
-                if old_status in ("dismissed", "resolved") and new_status in ("pending", "confirmed") and actor["role"] != "supervisor":
+                if expected == old_status and old_status in ("dismissed", "resolved") and actor["role"] != "supervisor":
                     self.send_response(403)
                     self.send_header("Content-Type", "application/json; charset=utf-8")
                     self.end_headers()
@@ -4921,15 +5031,26 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     return
 
                 # Tự động đóng dấu tên cán bộ từ phiên đăng nhập (chống giả mạo reviewed_by)
-                if actor["username"] == "pin_officer" and data.get("reviewed_by"):
-                    reviewed_by = str(data.get("reviewed_by")).strip()[:80]
-                else:
-                    reviewed_by = f"{actor['full_name']} (@{actor['username']})"[:80]
-                raw_reason = data.get('dismiss_reason', None)
-                dismiss_reason = str(raw_reason).strip()[:300] if raw_reason is not None else None
-
+                reviewed_by = f"{actor['full_name']} (@{actor['username']})"[:80]
                 # Chống ghi đè quyết định từ màn hình cũ, kể cả khi có ghi đồng thời.
-                expected = data.get("expected_status", old_status)
+                if expected == old_status and new_status not in _REVIEW_TARGETS.get(old_status, ()):
+                    self.send_response(400)
+                    self.send_header("Content-Type", "application/json; charset=utf-8")
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"ok": False, "error": "Chuyển trạng thái hồ sơ không hợp lệ."}).encode())
+                    return
+                dismiss_reason = None
+                if new_status == "dismissed" and expected == old_status:
+                    raw_reason = data.get("dismiss_reason")
+                    dismiss_reason = raw_reason.strip() if isinstance(raw_reason, str) else ""
+                    if not 1 <= len(dismiss_reason) <= MAX_DISMISS_REASON:
+                        self.send_response(400)
+                        self.send_header("Content-Type", "application/json; charset=utf-8")
+                        self.end_headers()
+                        self.wfile.write(json.dumps({
+                            "ok": False, "error": f"Hãy nhập lý do bác bỏ từ 1 đến {MAX_DISMISS_REASON} ký tự.",
+                        }, ensure_ascii=False).encode("utf-8"))
+                        return
                 success = expected == old_status and db.update_violation_status(
                     violation_id=violation_id,
                     new_status=new_status,
@@ -5078,7 +5199,7 @@ def run_dashboard(port: int = PORT, host: str = "127.0.0.1", initial_tab: str = 
     elif initial_tab == "eval":
         print(f"    http://127.0.0.1:{port}/?tab=eval  (Phát & Kiểm Thử Video AI Trực Tiếp)")
     else:
-        print(f"    http://127.0.0.1:{port}            (Hồ Sơ Vi Phạm & Phạt Nguội)")
+        print(f"    http://127.0.0.1:{port}            (Duyệt hồ sơ cảnh báo)")
         print(f"    http://127.0.0.1:{port}/?tab=roi   (Studio Cấu Hình ROI Vỉa Hè)")
         print(f"    http://127.0.0.1:{port}/?tab=eval  (Phát & Kiểm Thử Video AI Trực Tiếp)")
     print("=" * 75)

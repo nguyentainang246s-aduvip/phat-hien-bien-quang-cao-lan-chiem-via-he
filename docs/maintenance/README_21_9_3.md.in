@@ -1,0 +1,68 @@
+# DATN20224083 · Phát hiện biển quảng cáo có dấu hiệu lấn chiếm vỉa hè
+
+**Bộ trình diễn v2.0 · Mục 21.9.3 · Windows x64, Python 3.12, CPU**
+
+Giải nén trọn thư mục vào nơi có quyền ghi, ví dụ `C:\DATN`. Mở PowerShell trong thư mục có `CHAY_DEMO.cmd`. Máy cần Python 3.12 x64 và kết nối mạng để cài các gói chưa có trong bộ nhớ đệm. Mô hình ONNX và 13 video mô phỏng đã có sẵn.
+
+## 1. Cài lần đầu
+
+```powershell
+py -3.12 -B -X utf8 check_package.py
+py -3.12 -m venv .venv-demo
+.\.venv-demo\Scripts\python.exe -m pip install --only-binary=:all: -r requirements.txt
+.\.venv-demo\Scripts\python.exe -B -X utf8 scripts/launch_demo.py --check
+```
+
+Nếu có lỗi, dừng ở lệnh đó để xem thông báo. Khi thấy `[OK]`, mở **CHAY_DEMO.cmd**. Các lần sau chỉ cần mở tệp này. Không cần tải lại dataset hay huấn luyện.
+
+Lệnh đầu đọc `manifest.json` và kiểm tra dung lượng, SHA-256 của từng tệp được liệt kê. Lệnh bỏ qua tệp phát sinh sau giải nén. Kiểm tra này giúp phát hiện thay đổi so với danh sách đi kèm. Để đối chiếu cả ZIP trước khi giải nén, dùng `Get-FileHash -Algorithm SHA256` trên tệp ZIP và so với mã băm bàn giao riêng.
+
+## 2. Chọn cách trình diễn
+
+| Mục tiêu | Thao tác |
+|---|---|
+| Xem nhanh | Nhấn **Enter**. Monitor xử lý cảnh 01 trước, sau đó Dashboard mở trên trình duyệt. Chọn **Chỉ xem** để xem hồ sơ. |
+| Minh họa AI tạo hồ sơ trên Web | Khi chưa chạy Monitor, chọn **4** để xem ROI, quay về menu rồi chọn **2**. Đăng nhập cán bộ trước khi phát Video AI. Dùng cảnh 01 và ROI gốc để đối chiếu với kết quả mẫu. |
+| Thử ROI riêng | Chọn **4**, đăng nhập quản trị, chọn video, chấm các đỉnh trên ảnh, chốt vùng và lưu. Mở lại luồng AI sau khi lưu. ROI cục bộ có thể thay đổi kết quả. |
+| Kiểm tra tốc độ | Chọn **5** để đo 100 khung. FPS đọc tệp và số lần suy luận mỗi giây có thể khác nhau khi bỏ khung. |
+
+Để trở về menu, dừng video trên Web rồi nhấn Enter trong cửa sổ lệnh. Chọn **0** để thoát. Khi trình duyệt không tự mở, dùng đúng địa chỉ `http://127.0.0.1:...` được in ra. Cổng thay đổi giữa các lần chạy.
+
+Xem [kịch bản bảo vệ 4 phút](docs/maintenance/DEMO_21_7_5.html) và [hướng dẫn tài khoản, phân quyền và Terminal](taikhoan%26terminal/Tai_Khoan_RBAC_va_Lenh_Terminal_Trien_Khai.docx). Tài khoản mẫu được khởi tạo trong [src/database/db.py](src/database/db.py). Chỉ sử dụng cục bộ với dữ liệu mô phỏng. Ảnh gốc, ảnh cắt và ảnh có lớp phủ chưa tự che thông tin cá nhân. Cán bộ quyết định sau khi xem hồ sơ.
+
+**Dữ liệu giữa các lần chạy.** Hồ sơ demo được giữ ở `artifacts/demo/`, ROI người dùng ở `configs/local_roi/`. Lượt đầu trên dữ liệu trống từng tạo 4 hồ sơ và 12 ảnh. Phát lại có thể bị chặn trùng. Để diễn tập từ đầu, giải nén sang thư mục mới và cài theo mục 1. Giữ nguyên thư mục đã có hồ sơ cần bảo toàn.
+
+## 3. Kiểm thử và đánh giá tùy chọn
+
+Để chạy bộ kiểm thử, cài thêm Node.js trên PATH. Máy đã thử dùng Node.js 24.18.0. Chạy tại thư mục gốc.
+
+```powershell
+$py = '.\.venv-demo\Scripts\python.exe'
+& $py -m pip install --only-binary=:all: -r requirements-test.txt
+& $py -B -X utf8 scripts/check_env.py --profile test
+& $py -B -X utf8 -m pytest -q -p no:cacheprovider --tb=short
+```
+
+Các kịch bản trình duyệt riêng ở `docs/maintenance/check_21_7_*.py` cần thêm Edge và Playwright cho Node.js. Chúng tách biệt với pytest. Các tệp đối chứng ở `docs/reports/` phục vụ kiểm thử lịch sử. Không cần chạy từng script trong đó để mở demo.
+
+Để chấm lại video, dùng môi trường demo. Mỗi lệnh đánh giá tạo một thư mục mới ở `artifacts/runs/evaluation/`. Chỉ dùng kết quả có tệp `COMPLETE`. Các lệnh này không thay dữ liệu mẫu có sẵn trên Web.
+
+```powershell
+$py = '.\.venv-demo\Scripts\python.exe'
+& $py -B -X utf8 scripts/check_video_catalog.py
+& $py -B -X utf8 docs/maintenance/check_21_8_4.py
+& $py -B -X utf8 src/evaluation/evaluate_videos.py
+& $py -B -X utf8 src/evaluation/stress_test_synthetic.py
+```
+
+## 4. Số liệu và giới hạn
+
+| Dữ liệu mô phỏng | Kết quả đối chiếu | Giới hạn |
+|---|---|---|
+| [3 clip có nhãn](docs/maintenance/evidence/21_8_4/system_eval_results.json) | Precision 86,67%, Recall 92,86%, F1 89,66% | 30 giây, toàn khung, skip 2, ROI B. Chưa có F1 độc lập cho cấu hình demo cắt ROI. |
+| [3 clip thử tải](docs/maintenance/evidence/21_8_4/synthetic_stress_test_results.json) | 26 cảnh báo | Không có nhãn để tính F1. JSON mẫu cũ tại `artifacts/evaluation/` phục vụ Dashboard và so sánh các mốc. |
+| [7 cảnh hồi quy](docs/reports/muc_18/signs.csv) | Có cảnh báo tại 16/16 vị trí dự kiến và 0/8 vị trí đối chứng. Tách 5 vị trí chưa rõ. | Những cảnh này đã dùng trong phát triển. Không suy rộng ra đường phố. |
+
+[SỐ LIỆU THỰC NGHIỆM: [hồi quy 21.9.1](docs/maintenance/evidence/21_9_1_regression.json), [cài mới 21.9.2](docs/maintenance/evidence/21_9_2_clean_install.json)] Đây là kết quả của bản nguồn trước khi đóng gói. Một số đường dẫn trong JSON cũ chỉ mô tả lần đo gốc. Danh sách tệp thực tế của gói nằm ở [manifest.json](manifest.json).
+
+[RỦI RO VẬN HÀNH / CHƯA ĐO THỰC TẾ] Chưa đo CCTV thực địa, độ bền 24/7 hay Raspberry Pi 4. [Bộ cài Pi 4](deploy/pi4/README_PI4.md) dành cho Linux ARM64. Các công cụ huấn luyện và tải dữ liệu là tùy chọn, cần môi trường riêng. Gói không chứa ảnh huấn luyện, môi trường Python, cơ sở dữ liệu của người dùng hoặc ZIP phát hành cũ.

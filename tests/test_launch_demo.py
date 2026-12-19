@@ -6,6 +6,7 @@ from queue import Queue
 import socket
 import subprocess
 import sys
+import venv
 from unittest.mock import Mock
 from urllib.parse import urlsplit
 
@@ -26,7 +27,20 @@ def test_missing_demo_venv_reports_setup_from_different_directory(tmp_path):
                             input=b"\n", capture_output=True, timeout=10)
     assert result.returncode == 1
     assert b"py -3.12 -m venv .venv-demo" in result.stdout
+    assert b"README.md" in result.stdout and b"muc 2" not in result.stdout.lower()
     assert not (root / ".venv-demo").exists()
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Tệp CMD chỉ dành cho Windows")
+def test_failed_launcher_points_to_shared_setup_guide(tmp_path):
+    (tmp_path / "CHAY_DEMO.cmd").write_bytes((demo.ROOT / "CHAY_DEMO.cmd").read_bytes())
+    venv.EnvBuilder(with_pip=False).create(tmp_path / ".venv-demo")
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts/launch_demo.py").write_text("raise SystemExit(7)", encoding="utf8")
+    result = subprocess.run(["cmd.exe", "/d", "/c", "CHAY_DEMO.cmd"], cwd=tmp_path,
+                            input=b"\n", capture_output=True, timeout=10)
+    assert result.returncode == 7
+    assert b"README.md" in result.stdout and b"muc 2" not in result.stdout.lower()
 
 
 def test_reject_wrong_venv_before_loading_any_dependency(monkeypatch, tmp_path):
@@ -223,7 +237,7 @@ def test_environment_failure_stops_before_menu(monkeypatch, tmp_path):
 
 
 @pytest.mark.parametrize("mode,query", [("dashboard", ""), ("roi", "tab=roi")])
-def test_enter_stops_web_and_releases_port(mode, query, tmp_path, monkeypatch):
+def test_enter_stops_web_and_releases_port(mode, query, tmp_path, monkeypatch, capsys):
     from dashboard import web_app as web
     for key in ("db", "DB_PATH", "_dashboard_cfg"):
         monkeypatch.setattr(web, key, None)
@@ -248,6 +262,9 @@ def test_enter_stops_web_and_releases_port(mode, query, tmp_path, monkeypatch):
     monkeypatch.setattr("builtins.input", visit)
     main.main(["--mode", mode, "--demo-web", "--port", "0", "--db", str(tmp_path / "db.sqlite")])
     assert len(ports) == 1 and opened.empty()
+    if mode == "dashboard":
+        message = capsys.readouterr().out.lower()
+        assert "duyệt" in message and "phạt nguội" not in message
     with socket.socket() as sock:
         sock.settimeout(0.3)
         assert sock.connect_ex(("127.0.0.1", ports[0])) != 0

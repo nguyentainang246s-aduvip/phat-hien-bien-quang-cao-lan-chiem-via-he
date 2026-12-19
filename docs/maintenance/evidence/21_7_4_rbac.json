@@ -1,0 +1,157 @@
+{
+  "errors": [],
+  "roles": {
+    "admin": {
+      "cases": 200,
+      "users": 200,
+      "audit": 200,
+      "roi": 200,
+      "review": 403
+    },
+    "officer": {
+      "cases": 200,
+      "users": 403,
+      "audit": 403,
+      "roi": 403,
+      "toggle": 403,
+      "reopen": 403
+    },
+    "supervisor": {
+      "cases": 200,
+      "users": 403,
+      "audit": 200,
+      "roi": 403,
+      "toggle": 403
+    }
+  },
+  "sessions": {
+    "open_dialog": 401,
+    "second_session": 401,
+    "locked_login": 401,
+    "after_unlock": 401,
+    "logged_out": 401,
+    "expired": 401
+  },
+  "edge": "159.0.4402.55",
+  "race": [
+    200,
+    409
+  ],
+  "final_status": [
+    "confirmed",
+    "pending",
+    "confirmed",
+    "pending"
+  ],
+  "audit": [
+    {
+      "username": "demo_admin",
+      "role": "admin",
+      "action": "LOGIN",
+      "target_id": "demo_admin"
+    },
+    {
+      "username": "demo_admin",
+      "role": "admin",
+      "action": "USER_CREATE",
+      "target_id": "demo_officer"
+    },
+    {
+      "username": "demo_officer",
+      "role": "officer",
+      "action": "LOGIN",
+      "target_id": "demo_officer"
+    },
+    {
+      "username": "demo_officer",
+      "role": "officer",
+      "action": "LOGIN",
+      "target_id": "demo_officer"
+    },
+    {
+      "username": "demo_supervisor",
+      "role": "supervisor",
+      "action": "LOGIN",
+      "target_id": "demo_supervisor"
+    },
+    {
+      "username": "demo_admin",
+      "role": "admin",
+      "action": "ROI_SAVE",
+      "target_id": "gemini_generated_video_144e1ad8.mp4"
+    },
+    {
+      "username": "demo_officer",
+      "role": "officer",
+      "action": "STATUS_UPDATE",
+      "target_id": "#1"
+    },
+    {
+      "username": "demo_officer",
+      "role": "officer",
+      "action": "STATUS_UPDATE",
+      "target_id": "#2"
+    },
+    {
+      "username": "demo_supervisor",
+      "role": "supervisor",
+      "action": "STATUS_UPDATE",
+      "target_id": "#2"
+    },
+    {
+      "username": "demo_supervisor",
+      "role": "supervisor",
+      "action": "STATUS_UPDATE",
+      "target_id": "#3"
+    },
+    {
+      "username": "demo_officer",
+      "role": "officer",
+      "action": "STATUS_UPDATE",
+      "target_id": "#3"
+    },
+    {
+      "username": "demo_supervisor",
+      "role": "supervisor",
+      "action": "STATUS_UPDATE",
+      "target_id": "#3"
+    },
+    {
+      "username": "demo_admin",
+      "role": "admin",
+      "action": "USER_TOGGLE",
+      "target_id": "demo_officer"
+    },
+    {
+      "username": "demo_officer",
+      "role": "anonymous",
+      "action": "LOGIN_FAILED",
+      "target_id": "demo_officer"
+    },
+    {
+      "username": "demo_admin",
+      "role": "admin",
+      "action": "USER_TOGGLE",
+      "target_id": "demo_officer"
+    },
+    {
+      "username": "demo_officer",
+      "role": "officer",
+      "action": "LOGIN",
+      "target_id": "demo_officer"
+    },
+    {
+      "username": "demo_officer",
+      "role": "officer",
+      "action": "LOGOUT",
+      "target_id": "demo_officer"
+    },
+    {
+      "username": "demo_supervisor",
+      "role": "supervisor",
+      "action": "LOGOUT",
+      "target_id": "demo_supervisor"
+    }
+  ],
+  "sqlite_integrity": "ok"
+}

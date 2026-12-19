@@ -6,7 +6,7 @@ TASK: 28 - ĐIỂM VÀO ĐIỀU HÀNH HỆ THỐNG TRUNG TÂM (UNIFIED ENTRY POI
 ==============================================================================
 Hỗ trợ 4 chế độ hoạt động chính:
   1. --mode monitor   : Chạy pipeline giám sát thời gian thực (CCTV RTSP / Video / Webcam)
-  2. --mode dashboard : Khởi chạy Web Dashboard trực quan quản lý vi phạm & phạt nguội
+  2. --mode dashboard : Khởi chạy Web Dashboard để cán bộ kiểm tra và duyệt cảnh báo
   3. --mode roi       : Mở công cụ tương tác vẽ & hiệu chỉnh vỉa hè đa vùng (Multi-ROI)
   4. --mode benchmark : Thực nghiệm & đo đạc chỉ số Latency/Throughput
 ==============================================================================
@@ -103,7 +103,7 @@ def run_monitor_mode(args):
       - ViolationDatabase: SQLite ghi nhận lịch sử vi phạm
     """
     print(BANNER)
-    print(">> ĐANG KHỞI ĐỘNG CHẾ ĐỘ GIÁM SÁT THỜI GIAN THỰC (MONITOR MODE)...")
+    print(">> ĐANG KHỞI ĐỘNG CHẾ ĐỘ GIÁM SÁT (MONITOR MODE)...")
     print("-" * 78)
 
     from camera import StreamReader
@@ -282,7 +282,9 @@ def run_monitor_mode(args):
             cv2.namedWindow(window_name, cv2.WINDOW_NORMAL)
             cv2.resizeWindow(window_name, min(reader.width, 1024), min(reader.height, 768))
 
-        print(">> ĐANG GIÁM SÁT TRỰC TUYẾN 24/7. Nhấn 'q' hoặc 'ESC' để dừng.")
+        source_kind = "camera trực tiếp" if is_live_stream else "tệp video"
+        controls = "Không mở cửa sổ video." if args.headless else "Nhấn 'q' hoặc 'ESC' trong cửa sổ video để dừng."
+        print(f">> Đang xử lý {source_kind}. {controls}")
         roi_validated = False
 
         last_verified_render = []

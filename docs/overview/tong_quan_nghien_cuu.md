@@ -119,7 +119,7 @@ Trong phạm vi các công trình đã tổng hợp, đề tài chọn ba câu h
 2. Kiểm tra chuyển động và thời gian quan sát. Hộp tạm trong lúc mất dấu không đóng góp thêm giây. Cặp quan sát không liên tiếp không được cộng bù.
 3. Chống trùng theo vị trí, lưu ảnh và chuyển hồ sơ sang người duyệt. Cần đánh giá độc lập chất lượng quyết định của người duyệt nếu muốn đo hiệu quả nghiệp vụ.
 
-[ĐÃ XÁC MINH TRONG CODE: src/violation/checker.py:67–84, src/tracking/verifier.py:155–173,269–289, src/evidence/recorder.py:21–75]
+[ĐÃ XÁC MINH TRONG CODE: src/violation/checker.py:67–88, src/tracking/verifier.py:163–181,306–325, src/evidence/recorder.py:21–75]
 
 ## 5. Các giả thuyết còn cần kiểm tra
 

@@ -1,0 +1,361 @@
+{
+  "stage": "21.9.4",
+  "tested_at": "2026-12-20T00:33:17+07:00",
+  "verdict": "pass_with_observations",
+  "archive": {
+    "archive": "artifacts/releases/DATN20224083_v2.0_21.9.3/DATN20224083_v2.0_21.9.3.zip",
+    "sha256": "6ce08dd181a58340f91d32ebfe5165f5e897d900926c696f831004eba63b7361",
+    "bytes": 148494795,
+    "manifest_sha256": "df3fcd4568c9c5cc77f39c47a4046f37b2b7c1ca71e341976ae8b4585385dbea",
+    "payload_files": 268
+  },
+  "integrity": {
+    "before_and_after": 268,
+    "archive_matches_sidecar": true,
+    "original_checkout_literal_path_scan": {
+      "scanned_files": 199,
+      "matches": []
+    }
+  },
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "machine": "AMD64",
+    "node": "v24.18.0",
+    "playwright": "1.62.1",
+    "fresh_machine": false,
+    "extracted_outside_checkout": true,
+    "space_in_path": true,
+    "venv_created_in_extraction": true,
+    "system_site_packages": false,
+    "pip_cache_used": true,
+    "demo_check_passed": true,
+    "test_check_passed": true,
+    "pip_check_passed": true,
+    "installed_after_tests": {
+      "anyio": "4.16.0",
+      "certifi": "2026.11.20",
+      "charset-normalizer": "3.5.3",
+      "cloudpickle": "3.1.3",
+      "colorama": "0.4.6",
+      "contourpy": "1.4.0",
+      "cycler": "0.12.1",
+      "filelock": "4.7.0",
+      "flatbuffers": "26.12.11",
+      "fonttools": "4.69.1",
+      "fsspec": "2026.9.0",
+      "h11": "0.16.0",
+      "httpcore2": "2.18.1",
+      "httpx2": "2.18.1",
+      "idna": "3.22",
+      "iniconfig": "2.3.1",
+      "Jinja2": "3.1.6",
+      "kiwisolver": "1.5.1",
+      "lap": "0.5.13",
+      "MarkupSafe": "3.0.4",
+      "matplotlib": "3.11.2",
+      "ml_dtypes": "0.7.0",
+      "mpmath": "1.3.0",
+      "networkx": "3.7",
+      "numpy": "2.5.3",
+      "nvidia-ml-py": "13.620.70",
+      "onnx": "1.24.0",
+      "onnxruntime": "1.30.0",
+      "opencv-python": "5.0.0.93",
+      "packaging": "26.4",
+      "pillow": "12.3.0",
+      "pip": "25.0.1",
+      "pluggy": "1.7.0",
+      "polars": "2.2.0",
+      "polars-runtime-32": "2.2.0",
+      "protobuf": "7.37.1",
+      "psutil": "7.2.2",
+      "Pygments": "2.21.0",
+      "pyparsing": "3.3.4",
+      "pytest": "9.1.1",
+      "python-dateutil": "4.0.0",
+      "PyYAML": "6.0.3",
+      "requests": "2.34.2",
+      "scipy": "1.18.1",
+      "setuptools": "84.2.1",
+      "shapely": "2.1.2",
+      "sympy": "1.14.0",
+      "torch": "2.14.0",
+      "torchvision": "0.29.0",
+      "truststore": "0.10.5",
+      "typing_extensions": "4.16.0",
+      "tzdata": "2026.6",
+      "ultralytics": "8.4.152",
+      "ultralytics-platform": "0.2.13",
+      "ultralytics-thop": "2.2.6",
+      "urllib3": "2.8.1"
+    }
+  },
+  "direct_launch_before_test_dependencies": {
+    "menu": [
+      "Enter",
+      "Enter",
+      "0"
+    ],
+    "exit_code": 0,
+    "monitor": {
+      "Tổng số khung hình đã xử lý": "240",
+      "Nhịp phát": "Đồng bộ",
+      "FPS nguồn gần nhất": "24 FPS",
+      "Thời gian đo toàn phiên": "10.652258 s",
+      "Tốc độ xử lý trung bình": "22.530 FPS",
+      "Số lượt suy luận AI": "20",
+      "Tần suất suy luận AI": "1.878 Hz",
+      "Tổng số sự kiện vi phạm được ghi nhận": "4",
+      "Lượt bỏ qua do trùng hồ sơ": "0",
+      "Lượt lưu thất bại sau khi thử lại": "0",
+      "Sự kiện chưa lưu được": "0"
+    },
+    "sqlite_integrity": "ok",
+    "pending": 4,
+    "jpeg_sha256": {
+      "evidence/records/gemini_generated_video_144e1ad8/2026-12-20/violation_id1_00-28-49-151212_d460125c2ffc49f59cb6d9605a01ebf0.jpg": "7d7b7cd6263ea7e31f45d35fe926a2b439cab82b682f8c788089754a266f63e3",
+      "evidence/raw/gemini_generated_video_144e1ad8/2026-12-20/raw_id1_00-28-49-151212_d460125c2ffc49f59cb6d9605a01ebf0.jpg": "1283088fde8e417a2dea27e07e4c0ef8bd42e0d0bc5ba0c978cbd609d42dd1b8",
+      "evidence/crops/gemini_generated_video_144e1ad8/2026-12-20/crop_id1_00-28-49-151212_d460125c2ffc49f59cb6d9605a01ebf0.jpg": "a0f422228eca8a5605326611d8057243d56508117b4ae5ff9d33ba68d5e6e9d3",
+      "evidence/records/gemini_generated_video_144e1ad8/2026-12-20/violation_id2_00-28-49-198212_7b73c66a86a4472e928749a4d9e4924f.jpg": "ee290801075934061168b5a184cd0727520a54391c47a9300194c37824132059",
+      "evidence/raw/gemini_generated_video_144e1ad8/2026-12-20/raw_id2_00-28-49-198212_7b73c66a86a4472e928749a4d9e4924f.jpg": "1283088fde8e417a2dea27e07e4c0ef8bd42e0d0bc5ba0c978cbd609d42dd1b8",
+      "evidence/crops/gemini_generated_video_144e1ad8/2026-12-20/crop_id2_00-28-49-198212_7b73c66a86a4472e928749a4d9e4924f.jpg": "51b0371dcc5ef2a4e2c408ce66a28c29811142fecdf5a9151e2be7dc0c37b9bf",
+      "evidence/records/gemini_generated_video_144e1ad8/2026-12-20/violation_id3_00-28-49-240728_2c63a9d99de4411b85733ddfd4e9d836.jpg": "d64315dad3df7b15b8d82ba3c28cd5a857614b6c613cd3ee7cfe0409b45edce8",
+      "evidence/raw/gemini_generated_video_144e1ad8/2026-12-20/raw_id3_00-28-49-240728_2c63a9d99de4411b85733ddfd4e9d836.jpg": "1283088fde8e417a2dea27e07e4c0ef8bd42e0d0bc5ba0c978cbd609d42dd1b8",
+      "evidence/crops/gemini_generated_video_144e1ad8/2026-12-20/crop_id3_00-28-49-240728_2c63a9d99de4411b85733ddfd4e9d836.jpg": "38715057116b46a5695d084a34cad6049004e1361d19a0fd9c9f8c5aaf26cb96",
+      "evidence/records/gemini_generated_video_144e1ad8/2026-12-20/violation_id4_00-28-49-281727_1c8d904b65384a9e8a8ad75134dcbd89.jpg": "f8404491898d37798b535e727b701fe29b1afb1c07c012721198f8d03883e71d",
+      "evidence/raw/gemini_generated_video_144e1ad8/2026-12-20/raw_id4_00-28-49-281727_1c8d904b65384a9e8a8ad75134dcbd89.jpg": "1283088fde8e417a2dea27e07e4c0ef8bd42e0d0bc5ba0c978cbd609d42dd1b8",
+      "evidence/crops/gemini_generated_video_144e1ad8/2026-12-20/crop_id4_00-28-49-281727_1c8d904b65384a9e8a8ad75134dcbd89.jpg": "72198faebb1e3a3f31670b77091ca6fa2566f4eb881875b49588314983893e0a"
+    },
+    "viewer": {
+      "edge": "159.0.4402.55",
+      "cards": 4,
+      "actions": 0,
+      "errors": []
+    }
+  },
+  "dashboard_close_timing": {
+    "location": "src/dashboard/web_app.py:4666",
+    "quick": "Enter, close Edge as cards appear",
+    "early": "menu 2, close Edge as cards appear",
+    "loaded": "menu 2, wait for 8 displayed JPEGs to decode",
+    "observations": {
+      "quick": {
+        "viewer": {
+          "edge": "159.0.4402.55",
+          "cards": 4,
+          "actions": 0,
+          "errors": []
+        },
+        "winerror_10053": 6,
+        "tracebacks": 6,
+        "unchanged_jpegs": 12,
+        "exit_code": 0
+      },
+      "early": {
+        "viewer": {
+          "edge": "159.0.4402.55",
+          "cards": 4,
+          "actions": 0,
+          "errors": []
+        },
+        "winerror_10053": 5,
+        "tracebacks": 5,
+        "unchanged_jpegs": 12,
+        "exit_code": 0
+      },
+      "loaded": {
+        "viewer": {
+          "pics": 8,
+          "edge": "159.0.4402.55",
+          "cards": 4,
+          "actions": 0,
+          "errors": []
+        },
+        "winerror_10053": 0,
+        "tracebacks": 0,
+        "unchanged_jpegs": 12,
+        "exit_code": 0
+      }
+    }
+  },
+  "isolated_browser_trials": {
+    "check_21_7_5.py": {
+      "video": "gemini_generated_video_144e1ad8.mp4",
+      "launcher": "CHAY_DEMO.cmd",
+      "menu": [
+        "9",
+        "4",
+        "2",
+        "Enter",
+        "0"
+      ],
+      "ports_closed": [
+        "roi",
+        "review",
+        "resume"
+      ],
+      "model_sha256": "8c3b397d354b47a26cbb63239180bfaec616013ac0dd1e4ac58daf5f9f7ec958",
+      "invalid_choice_recovered": true,
+      "roi": {
+        "errors": [],
+        "incomplete_posts": 0,
+        "polygons": [
+          [
+            [
+              665,
+              66
+            ],
+            [
+              801,
+              719
+            ],
+            [
+              1255,
+              715
+            ],
+            [
+              719,
+              61
+            ]
+          ]
+        ],
+        "revision": "cfa98b5e4df5d3fe444a8c0704b4f9e71e2d4d26931d2e09efcb7354abead79e",
+        "source": "203327b6b1eb82223e71c76fccc6f474db3dad7167ecf170eaa5c00fda229bf9",
+        "save_http": 200
+      },
+      "review": {
+        "edge": "159.0.4402.55",
+        "streams": [
+          {
+            "frames": 254,
+            "source_frames": 240,
+            "calls": 22,
+            "alerts": 4,
+            "saved": 4,
+            "duplicates": 0,
+            "failed": 0
+          },
+          {
+            "frames": 249,
+            "source_frames": 240,
+            "calls": 21,
+            "alerts": 4,
+            "saved": 0,
+            "duplicates": 4,
+            "failed": 0
+          }
+        ],
+        "audit": [
+          "confirmed -> resolved",
+          "pending -> dismissed | Lý do: Kiểm thử · Không đủ căn cứ xác nhận",
+          "pending -> confirmed"
+        ],
+        "jpeg_verified": 12
+      },
+      "resume": {
+        "errors": [],
+        "read_only_count": 5,
+        "missing_crop": {
+          "http": 422,
+          "reason": "FILE_MISSING",
+          "unchanged": true
+        },
+        "decisions": 3,
+        "roi_saves": 1
+      },
+      "monitor_after_resolution": {
+        "frames": 240,
+        "inferences": 20,
+        "saved": 1,
+        "duplicates": 3,
+        "failed": 0,
+        "unresolved": 0
+      },
+      "final_status": [
+        "resolved",
+        "dismissed",
+        "pending",
+        "pending",
+        "pending"
+      ],
+      "jpeg_after_restore": 15,
+      "sqlite_integrity": "ok"
+    },
+    "check_21_7_2.py": {
+      "video": "gemini_generated_video_144e1ad8.mp4",
+      "errors": [],
+      "failures": [],
+      "edge": "159.0.4402.55",
+      "crossing_http": 400,
+      "max_error_px": 3,
+      "save_http": 200,
+      "polygons": [
+        [
+          [
+            620,
+            99
+          ],
+          [
+            734,
+            111
+          ],
+          [
+            770,
+            301
+          ],
+          [
+            640,
+            283
+          ]
+        ],
+        [
+          [
+            859,
+            312
+          ],
+          [
+            1078,
+            333
+          ],
+          [
+            1117,
+            633
+          ],
+          [
+            868,
+            588
+          ]
+        ]
+      ],
+      "revision": "2f5c5d1acbc00d8c5f68f831b3156301e8e236edc9c672af3ba951ed7ea36946",
+      "resolution": {
+        "width": 1280,
+        "height": 720
+      },
+      "stale_http": 409,
+      "frame": 9,
+      "onnx_sha256": "8c3b397d354b47a26cbb63239180bfaec616013ac0dd1e4ac58daf5f9f7ec958",
+      "reference_sha256_unchanged": "55925be1a320dab81321cd7b3bd5114ba66f76e3e8ca23bf8e11d27fe9fb080c",
+      "verified_inferences": 2,
+      "crop_xyxy": [
+        518,
+        41,
+        1220,
+        692
+      ],
+      "roi_save_logs": 1
+    }
+  },
+  "catalog": {
+    "verified_files": 6,
+    "declared_field_recordings": 0,
+    "intake": 8
+  },
+  "check_21_8_4": "passed, existing results only",
+  "pytest": {
+    "command": "python -B -X utf8 -m pytest -q -p no:cacheprovider --tb=short",
+    "exit_code": 0,
+    "summary": "658 passed, 4 subtests passed in 119.48s (0:01:59)"
+  }
+}

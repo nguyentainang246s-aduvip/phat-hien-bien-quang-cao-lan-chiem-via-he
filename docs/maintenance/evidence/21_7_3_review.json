@@ -1,0 +1,122 @@
+{
+  "video": "gemini_generated_video_144e1ad8.mp4",
+  "errors": [],
+  "streams": [
+    {
+      "frames": 249,
+      "source_frames": 240,
+      "calls": 21,
+      "alerts": 4,
+      "saved": 4,
+      "duplicates": 0,
+      "failed": 0
+    },
+    {
+      "frames": 249,
+      "source_frames": 240,
+      "calls": 21,
+      "alerts": 4,
+      "saved": 0,
+      "duplicates": 4,
+      "failed": 0
+    }
+  ],
+  "images": {
+    "1": {
+      "full": "3bd40653d1e39d19edbd051ab2ef1d0dd4dbd0c41189c422504c29df3960b18e",
+      "crop": "a0f422228eca8a5605326611d8057243d56508117b4ae5ff9d33ba68d5e6e9d3",
+      "raw": "1283088fde8e417a2dea27e07e4c0ef8bd42e0d0bc5ba0c978cbd609d42dd1b8"
+    },
+    "2": {
+      "full": "6110c72159c8f543b7a0f8c54100bd99fbd0a1a64735fe9b3f64138eb14a4b59",
+      "crop": "51b0371dcc5ef2a4e2c408ce66a28c29811142fecdf5a9151e2be7dc0c37b9bf",
+      "raw": "1283088fde8e417a2dea27e07e4c0ef8bd42e0d0bc5ba0c978cbd609d42dd1b8"
+    },
+    "3": {
+      "full": "cc6185988aeec7387e558ff756d94c32a5b574923a077721675b906211b4e182",
+      "crop": "38715057116b46a5695d084a34cad6049004e1361d19a0fd9c9f8c5aaf26cb96",
+      "raw": "1283088fde8e417a2dea27e07e4c0ef8bd42e0d0bc5ba0c978cbd609d42dd1b8"
+    },
+    "4": {
+      "full": "601956e18b17c6c43f3a727ee733c4751411b0cee113b4c50e540cf965dae5fc",
+      "crop": "72198faebb1e3a3f31670b77091ca6fa2566f4eb881875b49588314983893e0a",
+      "raw": "1283088fde8e417a2dea27e07e4c0ef8bd42e0d0bc5ba0c978cbd609d42dd1b8"
+    }
+  },
+  "reason": "Kiểm thử · Không đủ căn cứ xác nhận",
+  "edge": "159.0.4402.55",
+  "audit": [
+    "confirmed -> resolved",
+    "pending -> dismissed | Lý do: Kiểm thử · Không đủ căn cứ xác nhận",
+    "pending -> confirmed"
+  ],
+  "events": [
+    {
+      "track": 1,
+      "seconds": 3.0,
+      "overlap_pct": 100.0,
+      "base_inside": true,
+      "outcome": "saved"
+    },
+    {
+      "track": 2,
+      "seconds": 3.0,
+      "overlap_pct": 100.0,
+      "base_inside": true,
+      "outcome": "saved"
+    },
+    {
+      "track": 3,
+      "seconds": 3.0,
+      "overlap_pct": 100.0,
+      "base_inside": true,
+      "outcome": "saved"
+    },
+    {
+      "track": 4,
+      "seconds": 3.0,
+      "overlap_pct": 100.0,
+      "base_inside": true,
+      "outcome": "saved"
+    },
+    {
+      "track": 1,
+      "seconds": 3.0,
+      "overlap_pct": 100.0,
+      "base_inside": true,
+      "outcome": "duplicate"
+    },
+    {
+      "track": 2,
+      "seconds": 3.0,
+      "overlap_pct": 100.0,
+      "base_inside": true,
+      "outcome": "duplicate"
+    },
+    {
+      "track": 3,
+      "seconds": 3.0,
+      "overlap_pct": 100.0,
+      "base_inside": true,
+      "outcome": "duplicate"
+    },
+    {
+      "track": 4,
+      "seconds": 3.0,
+      "overlap_pct": 100.0,
+      "base_inside": true,
+      "outcome": "duplicate"
+    }
+  ],
+  "jpeg_verified": 12,
+  "final_status": [
+    "resolved",
+    "dismissed",
+    "pending",
+    "pending"
+  ],
+  "sqlite_integrity": "ok",
+  "model_sha256": "8c3b397d354b47a26cbb63239180bfaec616013ac0dd1e4ac58daf5f9f7ec958",
+  "roi_sha256": "55925be1a320dab81321cd7b3bd5114ba66f76e3e8ca23bf8e11d27fe9fb080c",
+  "video_sha256": "203327b6b1eb82223e71c76fccc6f474db3dad7167ecf170eaa5c00fda229bf9"
+}

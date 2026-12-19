@@ -1,12 +1,13 @@
 """Hồi quy Dashboard với dữ liệu tạm, không khởi chạy model hoặc dùng DB của dự án."""
 from html.parser import HTMLParser
+from http.client import HTTPConnection
 from io import BytesIO
 import json
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from pathlib import Path
 import sqlite3
-from threading import Barrier
+from threading import Barrier, Thread
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -32,6 +33,48 @@ class Page(HTMLParser):
             self.ids.append(attrs["id"])
         if tag in {"link", "script", "img"}:
             self.sources.append(attrs.get("src") or attrs.get("href") or "")
+
+
+def evidence_request(tmp_path, monkeypatch, output):
+    monkeypatch.chdir(tmp_path)
+    image = tmp_path / "evidence" / "sample.jpg"
+    image.parent.mkdir()
+    image.write_bytes(b"\xff\xd8sample\xff\xd9")
+    # Giữ nguyên đường xử lý GET và bộ ghi header của BaseHTTPRequestHandler.
+    handler = web.DashboardHandler.__new__(web.DashboardHandler)
+    handler.path = "/evidence/sample.jpg"
+    handler.request_version = "HTTP/1.1"
+    handler.requestline = "GET /evidence/sample.jpg HTTP/1.1"
+    handler.command = "GET"
+    handler.close_connection = False
+    handler.wfile = output
+    return handler
+
+
+@pytest.mark.parametrize("error", [ConnectionAbortedError, ConnectionResetError, BrokenPipeError])
+@pytest.mark.parametrize("phase", ["headers", "body"])
+def test_evidence_client_disconnect_closes_response(tmp_path, monkeypatch, error, phase):
+    class Disconnected(BytesIO):
+        def write(self, data):
+            if phase == "headers" or self.tell():
+                raise error("client closed")
+            return super().write(data)
+
+    handler = evidence_request(tmp_path, monkeypatch, Disconnected())
+    handler.do_GET()
+    assert handler.close_connection
+
+
+def test_evidence_unrelated_write_error_is_visible(tmp_path, monkeypatch):
+    class FailedOutput(BytesIO):
+        def write(self, data):
+            if self.tell():
+                raise OSError("unexpected I/O error")
+            return super().write(data)
+
+    handler = evidence_request(tmp_path, monkeypatch, FailedOutput())
+    with pytest.raises(OSError, match="unexpected I/O error"):
+        handler.do_GET()
 
 
 def test_local_dashboard_assets():
@@ -109,6 +152,141 @@ def post_decision(body, role="officer"):
     return handler.send_response.call_args.args[0], json.loads(handler.wfile.getvalue())
 
 
+@pytest.fixture
+def dashboard(records, monkeypatch):
+    """Serve only the temporary database. Keep concurrent sessions independent."""
+    monkeypatch.setattr(web, "_SESSIONS", {})
+    monkeypatch.delenv("DASHBOARD_OFFICER_PIN", raising=False)
+    with web.ThreadingHTTPServer(("127.0.0.1", 0), web.DashboardHandler) as server:
+        worker = Thread(target=server.serve_forever, args=(0.02,), daemon=True)
+        worker.start()
+
+        def request(path, body=None, token=None):
+            headers = {"Content-Type": "application/json"}
+            if token:
+                headers["Cookie"] = "datn_session=" + token
+            with closing(HTTPConnection(*server.server_address, timeout=5)) as conn:
+                conn.request("GET" if body is None else "POST", "/api/" + path,
+                             None if body is None else json.dumps(body), headers)
+                res = conn.getresponse()
+                return res.status, json.loads(res.read())
+
+        try:
+            yield request
+        finally:
+            server.shutdown()
+            worker.join()
+
+
+def session(name, role):
+    return web._create_session(dict(username=name, full_name=name, role=role))
+
+
+def test_lock_revokes_all_sessions_even_after_unlock(dashboard, records):
+    assert records.create_user("member", "Thử", "officer", "demo-only")[0]
+    tokens = [session("member", "officer") for _ in range(2)]
+    admin = session("admin", "admin")
+    for active in (False, True):
+        assert dashboard("users", dict(action="toggle_active", username="Member", is_active=active), admin)[0] == 200
+        for token in tokens:
+            assert not dashboard("auth/status", token=token)[1]["authenticated"]
+            assert dashboard("violations/1/status", {"status": "confirmed"}, token)[0] == 401
+    assert records.get_violation_by_id(1)["status"] == "pending"
+    assert [row["action"] for row in records.get_audit_logs()] == ["USER_TOGGLE"] * 2
+
+
+@pytest.mark.parametrize("value", ["false", None, 1])
+def test_toggle_needs_explicit_boolean(dashboard, records, value):
+    assert records.create_user("member", "Thử", "officer", "demo-only")[0]
+    assert records.set_user_active("member", False)
+    payload = dict(action="toggle_active", username="member", is_active=value)
+    assert dashboard("users", payload, session("admin", "admin"))[0] == 400
+    assert not records.authenticate_user("member", "demo-only")
+    assert not records.get_audit_logs()
+
+
+@pytest.mark.parametrize("action", ["create", "toggle_active"])
+def test_user_changes_roll_back_if_audit_fails(dashboard, records, action):
+    payload = dict(action=action, username="member", full_name="Thử", role="officer",
+                   password="demo-only", is_active=False)
+    if action == "toggle_active":
+        assert records.create_user("member", "Thử", "officer", "demo-only")[0]
+    before = records.list_users()
+    with closing(records.get_connection()) as conn, conn:
+        conn.execute("CREATE TRIGGER no_log BEFORE INSERT ON audit_logs BEGIN SELECT RAISE(IGNORE); END")
+    assert dashboard("users", payload, session("admin", "admin"))[0] == 500
+    assert records.list_users() == before
+    assert not records.get_audit_logs()
+
+
+def test_legacy_officer_pin_has_officer_permissions_only(dashboard, records, monkeypatch):
+    monkeypatch.setenv("DASHBOARD_OFFICER_PIN", "trial")
+    case = "violations/1/status"
+    assert dashboard(case, dict(officer_pin="trial", status="dismissed", dismiss_reason="Thử"))[0] == 200
+    assert dashboard(case, dict(officer_pin="trial", status="pending"))[0] == 403
+    log, = records.get_audit_logs()
+    assert log["role"] == "officer" and log["username"] == "pin_officer"
+
+
+def test_unknown_account_action_does_not_create_user(dashboard, records):
+    body = dict(action="toggle", username="member", full_name="Thử", role="officer", password="demo-only")
+    before = records.list_users()
+    assert dashboard("users", body, session("admin", "admin"))[0] == 400
+    assert records.list_users() == before and not records.get_audit_logs()
+
+
+def test_logout_revokes_even_if_audit_is_unavailable(dashboard, records):
+    token = session("member", "officer")
+    with closing(records.get_connection()) as conn, conn:
+        conn.execute("CREATE TRIGGER no_log BEFORE INSERT ON audit_logs BEGIN SELECT RAISE(IGNORE); END")
+    code, data = dashboard("auth/logout", {}, token)
+    assert code == 200 and data["ok"] and data["audit_failed"]
+    assert not dashboard("auth/status", token=token)[1]["authenticated"]
+
+
+def test_outdated_view_gets_conflict_when_other_officer_dismissed(records):
+    assert post_decision(dict(status="dismissed", dismiss_reason="Thử"))[0] == 200
+    assert post_decision(dict(status="confirmed", expected_status="pending"))[0] == 409
+    assert len(records.get_audit_logs()) == 1
+
+
+@pytest.mark.parametrize("old,target,role,code", [
+    ("pending", "resolved", "officer", 400),
+    ("confirmed", "pending", "supervisor", 400),
+    ("dismissed", "resolved", "officer", 403),
+    ("resolved", "dismissed", "officer", 403),
+    ("dismissed", "confirmed", "supervisor", 400),
+    ("resolved", "pending", "supervisor", 400),
+])
+def test_api_respects_review_workflow(records, old, target, role, code):
+    if old != "pending":
+        assert records.update_violation_status(1, old)
+    before = records.get_violation_by_id(1), records.get_audit_logs()
+    result, data = post_decision(dict(status=target, expected_status=old, dismiss_reason="Thử"), role)
+    assert result == code and not data["ok"] and data["error"]
+    assert (records.get_violation_by_id(1), records.get_audit_logs()) == before
+
+
+@pytest.mark.parametrize("reason", [None, "  \n", [], False, "x" * 301])
+def test_bad_dismissal_reason_keeps_case_and_log_unchanged(records, reason):
+    before = records.get_violation_by_id(1)
+    code, result = post_decision({"status": "dismissed", "expected_status": "pending",
+                                  "dismiss_reason": reason})
+    assert code == 400 and not result["ok"] and result["error"]
+    assert records.get_violation_by_id(1) == before
+    assert not records.get_audit_logs()
+
+
+def test_confirmation_ignores_leftover_reason_and_dismissal_records_trimmed_reason(records):
+    assert post_decision({"status": "confirmed", "dismiss_reason": "Bản nháp"})[0] == 200
+    assert records.get_violation_by_id(1)["dismiss_reason"] is None
+    assert records.get_audit_logs()[0]["details"] == "pending -> confirmed"
+    reason = "Đ" * 300
+    assert post_decision({"status": "dismissed", "dismiss_reason": " " + reason + " "})[0] == 200
+    assert records.get_violation_by_id(1)["dismiss_reason"] == reason
+    assert records.get_audit_logs()[0]["details"] == f"confirmed -> dismissed | Lý do: {reason}"
+
+
 def test_old_browser_tab_does_not_replace_decision_or_add_audit(records):
     assert post_decision({"status": "confirmed", "expected_status": "pending"})[0] == 200
     code, result = post_decision({"status": "dismissed", "expected_status": "pending",
@@ -160,9 +338,13 @@ def test_audit_write_failure_rolls_back_entire_decision(records, action):
     assert log["timestamp"] == records.get_violation_by_id(1)["reviewed_at"]
 
 
+@pytest.mark.parametrize("old, target", [("pending", "confirmed"), ("confirmed", "resolved")])
 @pytest.mark.parametrize("layer", ["full", "raw", "crop"])
 @pytest.mark.parametrize("failure", ["FILE_MISSING", "HASH_MISMATCH_TAMPERED", "NO_HASH_RECORDED"])
-def test_decision_rechecks_all_layers_after_preview(records, layer, failure):
+def test_decision_rechecks_all_layers_after_preview(records, layer, failure, old, target):
+    if old == "confirmed":
+        assert post_decision({"status": "confirmed"})[0] == 200
+    previous_logs = records.get_audit_logs()
     assert records.verify_evidence_integrity(1)["valid"]
     path = Path(records.get_violation_by_id(1)[layer + "_image_path"])
     if failure == "FILE_MISSING":
@@ -180,14 +362,13 @@ def test_decision_rechecks_all_layers_after_preview(records, layer, failure):
     assert result["layers"][layer]["reason"] == failure
     if layer != "full":
         assert result["layers"]["full"]["valid"]
-    for status in ("confirmed", "resolved"):
-        code, response = post_decision({"status": status, "expected_status": "pending"})
-        assert code == 422 and not response["ok"]
-        assert response["layer"] == layer and response["reason"] == failure
-        assert str(path) not in response["error"]
-    assert records.get_violation_by_id(1) == before and not records.get_audit_logs()
+    code, response = post_decision({"status": target, "expected_status": old})
+    assert code == 422 and not response["ok"]
+    assert response["layer"] == layer and response["reason"] == failure
+    assert str(path) not in response["error"]
+    assert records.get_violation_by_id(1) == before and records.get_audit_logs() == previous_logs
     assert post_decision({"status": "dismissed", "dismiss_reason": "Không đủ bằng chứng"})[0] == 200
-    assert len(records.get_audit_logs()) == 1
+    assert len(records.get_audit_logs()) == len(previous_logs) + 1
 
 
 def test_cannot_close_confirmed_case_after_losing_raw_photo(records):

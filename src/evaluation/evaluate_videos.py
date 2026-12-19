@@ -14,8 +14,6 @@ import json
 import platform
 import hashlib
 from collections import Counter
-import cv2
-import numpy as np
 
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
@@ -37,6 +35,13 @@ def compute_file_sha256(filepath: str) -> str:
 sys_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if sys_root not in sys.path:
     sys.path.insert(0, sys_root)
+
+if __name__ == "__main__":
+    from evaluation_cli import prepare_run, run_cli
+    destination = prepare_run("labeled", "Chấm ba clip mô phỏng có nhãn, xuất JSON, Markdown, nhật ký và ảnh cắt.")
+
+import cv2
+import numpy as np
 
 from video_catalog import CATALOG, GROUND_TRUTH, LABELED, identify_video, load_catalog, metadata, validate_labels, verified_group
 from camera.video_file import open_video
@@ -325,7 +330,8 @@ def evaluate_single_video(
                             crop = clean_frame[y1:y2, x1:x2]
                             crop_fname = f"track_{tid}_conf{int(conf*100)}.jpg"
                             crop_path = os.path.join(video_crop_dir, crop_fname)
-                            cv2.imwrite(crop_path, crop)
+                            if not cv2.imwrite(crop_path, crop):
+                                raise OSError(f"Không ghi được ảnh cắt: {crop_path}")
                             t_info["best_crop_path"] = crop_path
             else:
                 # Frame bi bo qua: chi cap.read(), khong chay ByteTrack
@@ -459,16 +465,26 @@ def evaluate_single_video(
     }
 
 
-def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
+def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None, *, out_dir=None):
+    """CLI dùng thư mục riêng. Dashboard giữ đường dẫn dùng chung khi không truyền out_dir."""
+    log_file, report_file, json_output = LOG_FILE, REPORT_FILE, JSON_OUTPUT
+    crop_dir = "artifacts/evaluation/video_eval_crops"
+    crop_options = {}
+    if out_dir is not None:
+        log_file, report_file, json_output = (
+            os.path.join(out_dir, os.path.basename(path)) for path in (log_file, report_file, json_output)
+        )
+        crop_dir = os.path.join(out_dir, "video_eval_crops")
+        crop_options["crop_dir"] = crop_dir
     cfg = cfg if cfg is not None else load_settings()
     model = resolve_model_path(cfg)
     group = verified_group(LABELED, GROUND_TRUTH_FILE)
     source_meta = metadata(LABELED)
     baseline, = [v for v in group if "baseline_roi_path" in v]
     print(source_meta["academic_disclosure"])
-    for path in (LOG_FILE, REPORT_FILE, JSON_OUTPUT):
+    for path in (log_file, report_file, json_output):
         os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    with open(LOG_FILE, "w", encoding="utf-8") as log_f:
+    with open(log_file, "w", encoding="utf-8") as log_f:
         class _CombinedLogger:
             def __init__(self, f_h, c_h):
                 self.f_h = f_h
@@ -503,14 +519,14 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
                     pct = int(((v_idx + fraction) / len(videos_to_eval_b)) * 95)
                     progress_callback(pct, vid_key, f_idx, f_total, fps_val)
             res = evaluate_single_video(vid_path, roi_path, model_path=model, cfg=cfg,
-                                        log_file_handle=logger, progress_callback=_sub_cb)
+                                        log_file_handle=logger, progress_callback=_sub_cb, **crop_options)
             if not res:
                 raise RuntimeError(f"Không thể đánh giá đủ bộ clip mô phỏng, lỗi ở {vid_path}")
             results_dict_b[vid_key] = res
 
         logger.write(f"\n[VERSION A] ROI doi chung {baseline['baseline_roi_path']}\n")
         res_v1_a = evaluate_single_video(baseline["video_path"], baseline["baseline_roi_path"],
-                                         model_path=model, cfg=cfg, log_file_handle=logger)
+                                         model_path=model, cfg=cfg, log_file_handle=logger, **crop_options)
         if not res_v1_a:
             raise RuntimeError("Không thể đánh giá ROI đối chứng")
         results_dict_a = {**results_dict_b, baseline["video_id"]: res_v1_a}
@@ -550,7 +566,8 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
             logger.write(f"\n[STABILITY TRIAL {t_idx}/3] Chay lai cung bo clip mo phong co nhan.\n")
             t_res = {}
             for vid_key, vid_path, roi_path in videos_to_eval_b:
-                r = evaluate_single_video(vid_path, roi_path, model_path=model, cfg=cfg, log_file_handle=logger)
+                r = evaluate_single_video(vid_path, roi_path, model_path=model, cfg=cfg,
+                                          log_file_handle=logger, **crop_options)
                 if not r:
                     raise RuntimeError(f"Lượt {t_idx} không xử lý được {vid_path}")
                 t_res[vid_key] = r
@@ -751,20 +768,20 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
                 })
             eval_json_data["videos"].append(v_data)
 
-        with open(JSON_OUTPUT, "w", encoding="utf-8") as jf:
+        with open(json_output, "w", encoding="utf-8") as jf:
             json.dump(eval_json_data, jf, ensure_ascii=False, indent=2)
-        print(f"[EXPORT] Da xuat du lieu danh gia chuan: {JSON_OUTPUT}")
+        print(f"[EXPORT] Da xuat du lieu danh gia chuan: {json_output}")
 
         # ----------------------------------------------------------------------
         # 5. Báo cáo trên video mô phỏng có nhãn
         # ----------------------------------------------------------------------
-        with open(REPORT_FILE, "w", encoding="utf-8") as mf:
+        with open(report_file, "w", encoding="utf-8") as mf:
             mf.write("# ĐÁNH GIÁ HỆ THỐNG TRÊN VIDEO MÔ PHỎNG GÓC NHÌN CCTV CÓ NHÃN\n\n")
             mf.write(f"> {source_meta['academic_disclosure']}\n\n")
             mf.write(f"> **Thời gian chạy kiểm thử:** {time.strftime('%Y-%m-%d %H:%M:%S')}  \n")
             mf.write(f"> **Người thực hiện:** Nguyễn Đức Tài Năng (ĐATN 20224083)  \n")
             mf.write(f"> **Cơ chế đo đạc:** Chạy tự động từ `src/evaluation/evaluate_videos.py`, "
-                     f"đối chiếu với `{GROUND_TRUTH_FILE}` và trích xuất `{JSON_OUTPUT}`.\n\n")
+                     f"đối chiếu với `{GROUND_TRUTH_FILE}` và trích xuất `{json_output}`.\n\n")
             mf.write("---\n\n")
 
             mf.write("## 1. Cấu Hình Phần Cứng & Môi Trường Suy Luận\n\n")
@@ -856,7 +873,7 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
             mf.write("---\n\n")
 
             mf.write("## 5. Ảnh cắt từ clip mô phỏng có nhãn\n\n")
-            mf.write("Toàn bộ ảnh chụp cận cảnh biển hiệu tiêu biểu được lưu trữ tự động tại `artifacts/evaluation/video_eval_crops/`:\n")
+            mf.write(f"Ảnh cắt tiêu biểu của lần chạy này nằm trong `{crop_dir}`.\n")
             for vid_key, r in results_dict_b.items():
                 v_bname = r["video_basename"]
                 crop_files = [
@@ -865,7 +882,7 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
                     if t.get("best_crop_path")
                 ]
                 crops_joined = ", ".join(crop_files) if crop_files else "Không có"
-                mf.write(f"* `artifacts/evaluation/video_eval_crops/{v_bname}/`: {crops_joined}\n")
+                mf.write(f"* `{os.path.join(crop_dir, v_bname)}`: {crops_joined}\n")
             mf.write("\n")
 
             mf.write("---\n\n")
@@ -878,8 +895,8 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None):
             for video in group:
                 mf.write(f"* `{video['video_path']}` — `{video['sha256']}`\n")
 
-        print(f"[EXPORT] Da xuat bao cao Markdown: {REPORT_FILE}")
-        print(f"[EXPORT] Da ghi nhat ky thuc thi chi tiet: {LOG_FILE}")
+        print(f"[EXPORT] Da xuat bao cao Markdown: {report_file}")
+        print(f"[EXPORT] Da ghi nhat ky thuc thi chi tiet: {log_file}")
         if progress_callback:
             progress_callback(100, "Hoan tat", 0, 0, 0)
         return eval_json_data
@@ -946,4 +963,4 @@ def run_single_video_eval_named(video_filename: str, progress_callback=None, cus
 
 
 if __name__ == "__main__":
-    run_full_evaluation()
+    raise SystemExit(run_cli(run_full_evaluation, destination))

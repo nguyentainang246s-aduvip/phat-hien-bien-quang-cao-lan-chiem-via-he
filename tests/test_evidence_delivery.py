@@ -514,7 +514,8 @@ def test_retry_delays_are_bounded_and_reset_is_clean():
     assert observe(v, 0, detection())
 
 
-def test_web_stream_survives_storage_error_and_counts_once(recorder, monkeypatch):
+@pytest.mark.parametrize("revoked", [False, True])
+def test_web_stream_storage_retry_and_session_revocation(recorder, monkeypatch, revoked):
     from dashboard import web_app as web
     import utils
 
@@ -548,8 +549,15 @@ def test_web_stream_survives_storage_error_and_counts_once(recorder, monkeypatch
 
     monkeypatch.setattr(recorder.db, "insert_violation", unavailable)
     handler = Mock()
+    if revoked:
+        handler._get_current_user.return_value = None
     web.DashboardHandler.stream_ai_video(handler, name, "test", overlay=False, cfg=cfg)
     info = web._STREAM_TELEMETRY[name]
+    if revoked:
+        assert info["status"] == "stopped" and "đăng nhập" in info["video_error"]
+        assert not calls and not recorder.db.get_violations()
+        assert_bundles(recorder, 0)
+        return
     assert info["status"] == "stopped" and info["current_frame"] == 10
     assert info["saved_new_count"] == 1 and info["dup_skipped_count"] == 0
     assert info["save_error_count"] == 1 and len(calls) == 3

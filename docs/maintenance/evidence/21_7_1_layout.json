@@ -1,0 +1,250 @@
+{
+  "base_commit": "0b7a05c",
+  "browser": "Edge 159.0.4402.55",
+  "runs": 64,
+  "screens": [
+    "login",
+    "cases",
+    "roi",
+    "eval",
+    "audit",
+    "officer",
+    "compare",
+    "decision"
+  ],
+  "initial_failures": [
+    {
+      "screen": "roi",
+      "width": 390,
+      "height": 844,
+      "issues": [
+        "canvas 178/520"
+      ]
+    },
+    {
+      "screen": "roi",
+      "width": 360,
+      "height": 800,
+      "issues": [
+        "canvas 167/520"
+      ]
+    },
+    {
+      "screen": "roi",
+      "width": 320,
+      "height": 640,
+      "issues": [
+        "canvas 145/520"
+      ]
+    },
+    {
+      "screen": "roi",
+      "width": 640,
+      "height": 320,
+      "issues": [
+        "canvas 0/520"
+      ]
+    },
+    {
+      "screen": "eval",
+      "width": 1366,
+      "height": 768,
+      "issues": [
+        "clipped titles: 7"
+      ]
+    },
+    {
+      "screen": "eval",
+      "width": 1025,
+      "height": 768,
+      "issues": [
+        "clipped titles: 7"
+      ]
+    },
+    {
+      "screen": "eval",
+      "width": 390,
+      "height": 844,
+      "issues": [
+        "clipped titles: 7"
+      ]
+    },
+    {
+      "screen": "eval",
+      "width": 360,
+      "height": 800,
+      "issues": [
+        "clipped titles: 7"
+      ]
+    },
+    {
+      "screen": "eval",
+      "width": 320,
+      "height": 640,
+      "issues": [
+        "clipped titles: 7"
+      ]
+    }
+  ],
+  "final_failures": 0,
+  "page_errors": [],
+  "viewport_details": [
+    {
+      "screen": "roi",
+      "width": 1366,
+      "height": 768,
+      "metrics": {
+        "canvasHeight": 428,
+        "holderHeight": 430
+      }
+    },
+    {
+      "screen": "roi",
+      "width": 1025,
+      "height": 768,
+      "metrics": {
+        "canvasHeight": 300,
+        "holderHeight": 302
+      }
+    },
+    {
+      "screen": "roi",
+      "width": 1024,
+      "height": 768,
+      "metrics": {
+        "canvasHeight": 428,
+        "holderHeight": 430
+      }
+    },
+    {
+      "screen": "roi",
+      "width": 768,
+      "height": 1024,
+      "metrics": {
+        "canvasHeight": 381,
+        "holderHeight": 383
+      }
+    },
+    {
+      "screen": "roi",
+      "width": 390,
+      "height": 844,
+      "metrics": {
+        "canvasHeight": 178,
+        "holderHeight": 180
+      }
+    },
+    {
+      "screen": "roi",
+      "width": 360,
+      "height": 800,
+      "metrics": {
+        "canvasHeight": 167,
+        "holderHeight": 169
+      }
+    },
+    {
+      "screen": "roi",
+      "width": 320,
+      "height": 640,
+      "metrics": {
+        "canvasHeight": 145,
+        "holderHeight": 147
+      }
+    },
+    {
+      "screen": "roi",
+      "width": 640,
+      "height": 320,
+      "metrics": {
+        "canvasHeight": 240,
+        "holderHeight": 242
+      }
+    },
+    {
+      "screen": "eval",
+      "width": 1366,
+      "height": 768,
+      "metrics": {
+        "titles": 13,
+        "clipped": 0,
+        "splitIds": 0
+      }
+    },
+    {
+      "screen": "eval",
+      "width": 1025,
+      "height": 768,
+      "metrics": {
+        "titles": 13,
+        "clipped": 0,
+        "splitIds": 0
+      }
+    },
+    {
+      "screen": "eval",
+      "width": 1024,
+      "height": 768,
+      "metrics": {
+        "titles": 13,
+        "clipped": 0,
+        "splitIds": 0
+      }
+    },
+    {
+      "screen": "eval",
+      "width": 768,
+      "height": 1024,
+      "metrics": {
+        "titles": 13,
+        "clipped": 0,
+        "splitIds": 0
+      }
+    },
+    {
+      "screen": "eval",
+      "width": 390,
+      "height": 844,
+      "metrics": {
+        "titles": 13,
+        "clipped": 0,
+        "splitIds": 0
+      }
+    },
+    {
+      "screen": "eval",
+      "width": 360,
+      "height": 800,
+      "metrics": {
+        "titles": 13,
+        "clipped": 0,
+        "splitIds": 0
+      }
+    },
+    {
+      "screen": "eval",
+      "width": 320,
+      "height": 640,
+      "metrics": {
+        "titles": 13,
+        "clipped": 0,
+        "splitIds": 0
+      }
+    },
+    {
+      "screen": "eval",
+      "width": 640,
+      "height": 320,
+      "metrics": {
+        "titles": 13,
+        "clipped": 0,
+        "splitIds": 0
+      }
+    }
+  ],
+  "sha256": {
+    "src/dashboard/web_app.py": "38ea70abb80d7d4df2e9e86e0544501302103615d6c31b7e483c50df00f27fe0",
+    "docs/maintenance/check_21_7_1.py": "aa63000f555b7a4cfb616c562d36bdfc7be12f8828091fdba07d38723d92e313",
+    "docs/maintenance/check_21_7_1.cjs": "5ee0ed066204b5e376ab0c39b407c9d7f7e3db0daedfcaa9a4e08b24929b78dc"
+  }
+}

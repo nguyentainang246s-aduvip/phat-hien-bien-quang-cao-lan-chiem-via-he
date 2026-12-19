@@ -23,6 +23,7 @@ else:
 logger = logging.getLogger(__name__)
 
 VALID_ROLES = ("admin", "officer", "supervisor")
+MAX_DISMISS_REASON = 300
 
 
 def hash_password(password: str) -> str:
@@ -593,7 +594,8 @@ class ViolationDatabase:
         finally:
             conn.close()
 
-    def create_user(self, username: str, full_name: str, role: str, password: str) -> tuple:
+    def create_user(self, username: str, full_name: str, role: str, password: str, *,
+                    actor=None, client_ip="") -> tuple:
         """Tạo tài khoản mới với vai trò hợp lệ (admin / officer / supervisor)."""
         uname = (username or "").strip().lower()
         fname = (full_name or "").strip()[:80]
@@ -607,37 +609,37 @@ class ViolationDatabase:
         if not password or len(password) < 6:
             return False, "Mật khẩu tối thiểu 6 ký tự."
 
-        conn = self.get_connection()
-        try:
-            cursor = conn.cursor()
+        message = f"Đã tạo tài khoản @{uname} ({r_clean})."
+        with closing(self.get_connection()) as conn, conn:
             now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            cursor.execute(
-                "INSERT INTO users (username, full_name, role, password_hash, is_active, created_at) VALUES (?, ?, ?, ?, 1, ?)",
-                (uname, fname, r_clean, hash_password(password), now_str),
-            )
-            conn.commit()
-            return True, f"Đã tạo tài khoản @{uname} ({r_clean})."
-        except sqlite3.IntegrityError:
-            return False, f"Tên đăng nhập '@{uname}' đã tồn tại."
-        finally:
-            conn.close()
+            try:
+                conn.execute(
+                    "INSERT INTO users (username, full_name, role, password_hash, is_active, created_at) VALUES (?, ?, ?, ?, 1, ?)",
+                    (uname, fname, r_clean, hash_password(password), now_str),
+                )
+            except sqlite3.IntegrityError:
+                return False, f"Tên đăng nhập '@{uname}' đã tồn tại."
+            if actor:
+                self.log_audit(actor["username"], actor["full_name"], actor["role"], "USER_CREATE",
+                               "user", uname, message, client_ip, connection=conn, timestamp=now_str)
+        return True, message
 
-    def set_user_active(self, username: str, is_active: bool) -> bool:
+    def set_user_active(self, username: str, is_active: bool, *, actor=None, client_ip="") -> bool:
         """Khóa hoặc mở khóa tài khoản (không cho phép tự khóa tài khoản admin mặc định)."""
         uname = (username or "").strip().lower()
         if uname == "admin" and not is_active:
             return False
-        conn = self.get_connection()
-        try:
-            cursor = conn.cursor()
-            cursor.execute(
+        with closing(self.get_connection()) as conn, conn:
+            cursor = conn.execute(
                 "UPDATE users SET is_active = ? WHERE LOWER(username) = ?",
                 (1 if is_active else 0, uname),
             )
-            conn.commit()
-            return cursor.rowcount > 0
-        finally:
-            conn.close()
+            if cursor.rowcount != 1:
+                return False
+            if actor:
+                self.log_audit(actor["username"], actor["full_name"], actor["role"], "USER_TOGGLE",
+                               "user", uname, f"is_active={is_active}", client_ip, connection=conn)
+        return True
 
     def log_audit(
         self,
@@ -654,12 +656,14 @@ class ViolationDatabase:
         timestamp=None,
     ):
         """Nếu có kết nối, bên gọi chịu trách nhiệm commit hoặc rollback cả giao dịch."""
+        # Phần mô tả chuyển trạng thái nằm ngoài giới hạn của lý do bác bỏ.
+        details_limit = MAX_DISMISS_REASON + len("confirmed -> dismissed | Lý do: ") if action == "STATUS_UPDATE" else 300
         values = (
             timestamp or datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
             str(username or "system")[:40], str(full_name or "")[:80],
             str(role or "")[:20], str(action or "")[:40],
             str(target_type or "")[:30], str(target_id or "")[:60],
-            str(details or "")[:300], str(client_ip or "")[:45],
+            str(details or "")[:details_limit], str(client_ip or "")[:45],
         )
 
         def insert(conn):

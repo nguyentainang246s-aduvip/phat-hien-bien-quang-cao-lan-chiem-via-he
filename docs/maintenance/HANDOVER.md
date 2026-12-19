@@ -1,10 +1,34 @@
-# Bàn giao DATN20224083 · Mục 21.6.7
+# Bàn giao DATN20224083 · Mục 21.9.6
+
+**[Bộ trình diễn Windows v2.0](https://github.com/nguyentainang246s-aduvip/phat-hien-bien-quang-cao-lan-chiem-via-he/releases/tag/v2.0)** gồm [ZIP 21.9.5](https://github.com/nguyentainang246s-aduvip/phat-hien-bien-quang-cao-lan-chiem-via-he/releases/download/v2.0/DATN20224083_v2.0_21.9.5.zip), [SHA-256](https://github.com/nguyentainang246s-aduvip/phat-hien-bien-quang-cao-lan-chiem-via-he/releases/download/v2.0/DATN20224083_v2.0_21.9.5.zip.sha256) và [danh sách tệp](https://github.com/nguyentainang246s-aduvip/phat-hien-bien-quang-cao-lan-chiem-via-he/releases/download/v2.0/manifest.json). Chọn tệp `DATN20224083_v2.0_21.9.5.zip` trong Assets. Tệp Source code do GitHub tạo tự động có nội dung và mã băm riêng.
+
+1. Đối chiếu mã băm, giải nén vào thư mục trống và mở PowerShell trong thư mục con có `CHAY_DEMO.cmd`.
+2. Chạy `py -3.12 -B -X utf8 check_package.py`. Nếu đủ 268 tệp, làm theo **Cài lần đầu** ở mục 1 của README trong ZIP. Máy cần Python 3.12 x64 và mạng để tải các gói còn thiếu.
+3. Mở `CHAY_DEMO.cmd`, nhấn Enter rồi chọn **Chỉ xem**. Trên bản giải nén mới, cảnh 01 tạo 4 hồ sơ và 12 ảnh. Phát lại có thể bị chặn trùng.
+
+[SỐ LIỆU THỰC NGHIỆM: [bản vá 21.9.5](evidence/21_9_5_patch.json), [đối chứng 21.9.4](evidence/21_9_4_zip_acceptance.json)] Hai lần đóng Edge khi thẻ vừa xuất hiện đều không còn ghi lỗi 10053. Khi đợi tải xong, cả 8 ảnh hiển thị trên 4 thẻ đều giải mã được. Các thử nghiệm chạy trên cùng máy Windows. Xem [biên bản nghiệm thu](TEST_BASELINE.md).
+
+[SỐ LIỆU THỰC NGHIỆM: [cài mới 21.9.2](evidence/21_9_2_clean_install.json)] Đã cài lại từ [README](../../README.md) trong bản sao tạm trên cùng máy Windows. Chỉ cài bộ demo đã chạy được Monitor, ghi 4 hồ sơ và mở Dashboard. Sau khi thêm bộ kiểm thử đạt 658 bài và 4 kiểm thử con. Xem [biên bản](TEST_BASELINE.md) để biết các thành phần có sẵn trên máy.
+
+[SỐ LIỆU THỰC NGHIỆM: [nghiệm thu cục bộ 21.9.1](evidence/21_9_1_regression.json)] Trên Windows, bộ chính đạt 658 bài và 4 kiểm thử con. Cả 5 kịch bản Edge đạt. SHA-256 của 251 tệp giữ nguyên qua lượt kiểm thử. Xem [phạm vi, cách chạy và lưu ý khi bàn giao](TEST_BASELINE.md).
+
+**Tái lập bản phát hành từ Git.** Mã nguồn gắn tag `v2.0` gồm hai tệp CLI, các kịch bản 21.7 và biên bản nghiệm thu. Git lưu danh mục và mã băm trong `artifacts/releases/`. Tải ZIP riêng từ Release. Khi kiểm tra bằng `build_21_9_3.py verify --version 21.9.5`, đặt ZIP cùng thư mục với danh mục 21.9.5. Các quy tắc trong `.gitattributes` giữ đúng ký tự xuống dòng dùng khi đóng gói.
+
+Để chạy bản hiện tại, đọc [README](../../README.md), [kịch bản 4 phút](DEMO_21_7_5.html) và [biên bản kiểm chứng](TEST_BASELINE.md). [Bảng tra mã nguồn](../overview/Bang_tra_cuu_kien_thuc.md) dẫn đến các hàm đang dùng. [Giới hạn thực nghiệm](../overview/known_limitations.md) tách kết quả M18 và các lần diễn tập.
+
+Khi chuẩn bị slide, dùng [bảng số liệu 21.8.4 và cách kiểm tra](TEST_BASELINE.md) cho sáu clip vừa chạy lại. Giữ nhãn M18 cho bảy clip hồi quy và phép đo 10 phút. Số hồ sơ lưu khi phát lại trên Web lấy từ [tổng duyệt 21.7.5](evidence/21_7_5_demo.json).
+
+[Hướng dẫn Word về tài khoản và lệnh chạy](../../taikhoan%26terminal/Tai_Khoan_RBAC_va_Lenh_Terminal_Trien_Khai.docx) đã được cập nhật ở mục 21.8.3. Nếu muốn trình diễn quá trình tạo hồ sơ trên Web, hãy dùng kho dữ liệu mới, bỏ qua lệnh Monitor và đăng nhập trước khi mở luồng AI. Nếu đã chạy Monitor, dùng lại thư mục đó để duyệt các hồ sơ đã tạo.
+
+Từ 21.8.2, hai lệnh chấm video và thử tải tạo thư mục riêng cho mỗi lượt. Chỉ lấy kết quả ở thư mục có tệp `COMPLETE`. Xem [cách chạy và mã thoát](../../README.md#4-tái-lập-và-kiểm-thử).
+
+## Hồ sơ kiểm toán và sửa lỗi 21.5–21.6.7
 
 [SỐ LIỆU THỰC NGHIỆM: git rev-parse và git ls-remote] Mốc trước đợt sửa là [25cf84c của mục 21.4](https://github.com/nguyentainang246s-aduvip/phat-hien-bien-quang-cao-lan-chiem-via-he/commit/25cf84c962743528f0e4b65bdfc05f358089da00). Thư mục này lưu kết quả kiểm toán 21.5 và kiểm chứng từng bản sửa 21.6.1–21.6.7.
 
 ## Đọc theo thứ tự
 
-1. [Hiện trạng và phạm vi tuyên bố](PROJECT_STATE.md) giải thích cấu hình, số liệu có thể dùng khi bảo vệ và điểm kỹ thuật.
+1. [Hiện trạng tại 21.4 và phạm vi tuyên bố](PROJECT_STATE.md) giải thích cấu hình, số liệu có thể dùng khi bảo vệ và điểm kỹ thuật.
 2. [Biên bản kiểm thử](TEST_BASELINE.md) có lệnh, kết quả, giới hạn và cách tái hiện.
 3. [Các vấn đề A01–A07](AUDIT_FINDINGS.md) ghi nguyên nhân, mức ảnh hưởng và vị trí trong mã.
 4. [Lộ trình và điều kiện nghiệm thu](ROADMAP.md) chia bản sửa thành từng lượt.

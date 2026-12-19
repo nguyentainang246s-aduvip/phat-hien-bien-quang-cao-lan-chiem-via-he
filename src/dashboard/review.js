@@ -285,11 +285,8 @@ reviewForm.onsubmit = async event => {
                 }
             }
             if (response.status === 401) {
-                sessionStorage.removeItem('dashboard_officer_pin');
-                currentUser = null;
-                renderAuthHeader();
-                renderCases();
-                error.textContent = 'Phiên đã hết hạn. Hãy hủy thao tác và đăng nhập lại.';
+                clearSession();
+                error.textContent = 'Phiên không còn hiệu lực. Hãy hủy thao tác và đăng nhập lại.';
             }
             return;
         }

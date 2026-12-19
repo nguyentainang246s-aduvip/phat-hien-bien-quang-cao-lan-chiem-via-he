@@ -195,6 +195,7 @@ def test_smoothed_fps_does_not_replace_session_average(monkeypatch, observations
                "--evidence-dir", str(tmp_path / "ev")])
     output = capsys.readouterr().out
     assert observations == [.05, 1.25]
+    assert "camera trực tiếp" in output.lower() and "ESC" not in output
     assert re.search(r"FPS nguồn gần nhất\s*: 24 FPS", output)
     assert re.search(r"Thời gian đo toàn phiên\s*: 1.250000 s", output)
     assert re.search(r"Tốc độ xử lý trung bình\s*: 3.200 FPS", output)
@@ -246,6 +247,8 @@ def test_cli_uses_source_time_and_distinguishes_frame_limit(monkeypatch, observa
     monitor(tmp_path, "--skip-frames", "2", "--target-fps", "60", "--max-frames", str(limit))
     output = capsys.readouterr().out
     assert observations == [.25, 1, 1.75]
+    assert "tệp video" in output.lower() and "24/7" not in output
+    assert "ESC" not in output and "'q'" not in output
     assert ("Đã đọc hết tệp" in output) == (declared == 8)
     assert ("Chưa xác minh" in output) == (declared == 0)
     assert ("Đã đạt giới hạn" in output) == bool(limit)
@@ -264,6 +267,8 @@ def test_quitting_player_early_is_not_a_decode_error(monkeypatch, observations, 
                "--evidence-dir", str(tmp_path / "ev")])
     output = capsys.readouterr().out
     assert observations == [.25] and "Đọc thiếu" not in output and "Đã đọc hết tệp" not in output
+    assert "tệp video" in output.lower() and "24/7" not in output
+    assert "'q'" in output and "ESC" in output
     cap.release.assert_called_once()
 
 

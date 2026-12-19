@@ -12,7 +12,8 @@ Theo khai báo của tác giả, **13 tệp video mô phỏng CCTV được tạ
 Mỗi clip có 240 khung hình ở 24 FPS, dài 10 giây. Phần có nhãn chỉ gồm 30 giây. Ba lần chạy lại trên cùng dữ liệu dùng kiểm tra độ lặp lại. Chưa thể suy ra tỷ lệ báo sai trên mỗi camera mỗi ngày, độ tin cậy ngoài đường hay tốc độ trên Raspberry Pi 4.
 
 - [Danh mục](../../configs/video_catalog.json) lưu tên tệp, mã clip, nguồn khai báo, nhóm, đường dẫn ROI và SHA-256. `location` trong [nhãn đối chiếu](../../configs/video_ground_truth.json) để trống vì chưa xác minh.
-- [Kết quả có nhãn](../../artifacts/evaluation/system_eval_results.json) và [thử tải](../../artifacts/evaluation/synthetic_stress_test_results.json) có cùng cách khai báo nguồn. [CSV mô phỏng](../../artifacts/evaluation/ground_truth_events_simulated.csv) lấy từ phiên bản B của kết quả có nhãn. [CSV lịch sử](../../artifacts/evaluation/ground_truth_events_cctv.csv) đi cùng [báo cáo tháng 11](../../artifacts/evaluation/system_eval_report.md).
+- Mục 21.8.4 lưu riêng [bộ có nhãn](../maintenance/evidence/21_8_4/system_eval_results.json) và [bộ thử tải](../maintenance/evidence/21_8_4/synthetic_stress_test_results.json). Dùng hai tệp này khi trích kết quả chạy lại. Cả hai ghi `field_recording=false`.
+- Các tệp trong `artifacts/evaluation/` thuộc những lần chạy trước. [CSV mô phỏng](../../artifacts/evaluation/ground_truth_events_simulated.csv) lấy từ phiên bản B của [kết quả có nhãn cũ](../../artifacts/evaluation/system_eval_results.json). [Bộ thử tải cũ](../../artifacts/evaluation/synthetic_stress_test_results.json) có 27 track xác nhận và 26 cảnh báo. [CSV lịch sử](../../artifacts/evaluation/ground_truth_events_cctv.csv) đi cùng [báo cáo tháng 11](../../artifacts/evaluation/system_eval_report.md).
 - [Biên bản 07](../reports/muc_07_2bdafb0/bao_cao.md) ghi phần đã hiệu đính và cách kiểm tra lại số liệu gốc. Các biên bản cũ phản ánh trạng thái ở từng lần kiểm tra.
 
 ## Bộ bảy cảnh hồi quy và video thử bền
@@ -24,6 +25,8 @@ Mỗi clip có 240 khung hình ở 24 FPS, dài 10 giây. Phần có nhãn chỉ
 - Mục 18 khôi phục `video test3.mp4`, `videotest5.mp4` và `videotest6.mp4` từ Git tại `c2eb662`. Cả ba trùng SHA-256 trong danh mục sáu clip.
 
 ## Khi có thêm video
+
+Các tên `01_…` đến `08_…` bên dưới thuộc kế hoạch tiếp nhận. Trạng thái `pending` của tên dự kiến không có nghĩa là thiếu các cảnh `gemini_generated_video_…` đã dùng ở M18. Với clip mới, giữ bản xuất gốc và lưu ROI bằng ROI Studio. Đổi tên giữ nguyên mã băm, mã hóa lại có thể cần đối chiếu và lưu vùng mới. [ĐÃ XÁC MINH TRONG CODE: scripts/check_video_catalog.py:10–17, src/roi/source.py:52–93]
 
 Từ thư mục gốc, chạy `python scripts/check_video_catalog.py`. Lệnh chỉ đọc. Nó kiểm tra danh mục, liên kết nhãn, mã băm sáu tệp và sự tồn tại của các tệp ROI. Không cần có đủ tám video dự kiến. Lệnh không giải mã nội dung clip mới.
 

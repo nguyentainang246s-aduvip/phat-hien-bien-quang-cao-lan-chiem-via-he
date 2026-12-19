@@ -1,0 +1,355 @@
+{
+  "stage": "21.9.2",
+  "base_commit": "0b7a05c4acea5374af7f2332b369ea1e46e3a483",
+  "host": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "node": "v24.18.0",
+    "browser_automation": "Existing Playwright + Edge",
+    "fresh_machine": false
+  },
+  "source_copy": {
+    "files": 1264,
+    "includes_untracked": [
+      "docs/maintenance/DEMO_21_7_5.html",
+      "docs/maintenance/check_21_7_1.cjs",
+      "docs/maintenance/check_21_7_1.py",
+      "docs/maintenance/check_21_7_2.cjs",
+      "docs/maintenance/check_21_7_2.py",
+      "docs/maintenance/check_21_7_3.cjs",
+      "docs/maintenance/check_21_7_3.py",
+      "docs/maintenance/check_21_7_4.cjs",
+      "docs/maintenance/check_21_7_4.py",
+      "docs/maintenance/check_21_7_5.cjs",
+      "docs/maintenance/check_21_7_5.py",
+      "docs/maintenance/check_21_8_4.py",
+      "docs/maintenance/evidence/21_7_1_layout.json",
+      "docs/maintenance/evidence/21_7_2_roi.json",
+      "docs/maintenance/evidence/21_7_3_review.json",
+      "docs/maintenance/evidence/21_7_4_rbac.json",
+      "docs/maintenance/evidence/21_7_5_demo.json",
+      "docs/maintenance/evidence/21_8_4/synthetic_stress_test_results.json",
+      "docs/maintenance/evidence/21_8_4/system_eval_results.json",
+      "docs/maintenance/evidence/21_9_1_regression.json",
+      "src/evaluation_cli.py",
+      "tests/test_evaluation_cli.py"
+    ],
+    "git_directory": false,
+    "existing_databases": false,
+    "local_roi": false,
+    "existing_envs": false,
+    "training_images": false,
+    "checked_against_21_9_1": 251,
+    "copied_files_changed": [],
+    "sha256_at_test": {
+      "README.md": "89402245afa90147fd131cc172139786b54d8e0e12a82c80288eeff4aeb8fb5d",
+      "requirements.txt": "485976579b8118a126ce97dbfe3d7ea0533283fc8bcb7e222f878908efcd191e",
+      "requirements-test.txt": "e3c13d5926eb35fdebe952798ed4c9f67f7ea1016ef748ce1f7625410e9b3791",
+      "requirements-data.txt": "e811bdc48d860bbd67e75436a6d9de4c825c2087133649192cfb327c37132813",
+      "src/evaluation_cli.py": "de0eb13203bd28aceaa37e902576e729c742840ba289fd7b26975c83c7d9724d",
+      "tests/test_evaluation_cli.py": "6e5bc0e89a13b747dbc29a42eeefa8a5a2c78ace0e7fe2cecc1cba29bf484ffe",
+      "CHAY_DEMO.cmd": "82c68757a2d99e717de272f6e191537e2bbe1619ac5fe6d04ea9c7edfd98cd37",
+      "scripts/launch_demo.py": "0874051b45569f6d1bd280e49572ba3f4b13bb86c1b60ebe95ac2068a1ac9e3c",
+      "scripts/check_env.py": "5d228352110e587472310f418f8b616e02a1328b7ffe168a5cf3a5085db03cd7"
+    }
+  },
+  "original_environment_files_before_and_after": {
+    ".venv": {
+      "files": 83,
+      "sha256": "3e541afccdb1a349ee6b04be048ed86096fe39541200e060592c034686784fe6"
+    },
+    ".venv-demo": {
+      "files": 56,
+      "sha256": "b2ab7c4be0729e3efe9fbcb7ff926df6771d84a5eafa47687951b35bdc096fb2"
+    },
+    ".venv-data": {
+      "files": 38,
+      "sha256": "f2d2b0198c4d62044300de9fc694d84f9dc586fea5c0ed591c5058bdcd315b02"
+    }
+  },
+  "installs": {
+    "demo": {
+      "installed_count": 48,
+      "installed": {
+        "anyio": "4.16.0",
+        "certifi": "2026.11.20",
+        "charset-normalizer": "3.5.3",
+        "cloudpickle": "3.1.3",
+        "contourpy": "1.4.0",
+        "cycler": "0.12.1",
+        "filelock": "4.7.0",
+        "flatbuffers": "26.12.11",
+        "fonttools": "4.69.1",
+        "fsspec": "2026.9.0",
+        "h11": "0.16.0",
+        "httpcore2": "2.18.1",
+        "httpx2": "2.18.1",
+        "idna": "3.22",
+        "jinja2": "3.1.6",
+        "kiwisolver": "1.5.1",
+        "lap": "0.5.13",
+        "markupsafe": "3.0.4",
+        "matplotlib": "3.11.2",
+        "mpmath": "1.3.0",
+        "networkx": "3.7",
+        "numpy": "2.5.3",
+        "nvidia-ml-py": "13.620.70",
+        "onnxruntime": "1.30.0",
+        "opencv-python": "5.0.0.93",
+        "packaging": "26.4",
+        "pillow": "12.3.0",
+        "polars": "2.2.0",
+        "polars-runtime-32": "2.2.0",
+        "protobuf": "7.37.1",
+        "psutil": "7.2.2",
+        "pyparsing": "3.3.4",
+        "python-dateutil": "4.0.0",
+        "pyyaml": "6.0.3",
+        "requests": "2.34.2",
+        "scipy": "1.18.1",
+        "setuptools": "84.2.1",
+        "shapely": "2.1.2",
+        "sympy": "1.14.0",
+        "torch": "2.14.0",
+        "torchvision": "0.29.0",
+        "truststore": "0.10.5",
+        "typing-extensions": "4.16.0",
+        "tzdata": "2026.6",
+        "ultralytics": "8.4.152",
+        "ultralytics-platform": "0.2.13",
+        "ultralytics-thop": "2.2.6",
+        "urllib3": "2.8.1"
+      },
+      "verified_direct": 12,
+      "pip_check": 0,
+      "venv": {
+        "python": "3.12.10",
+        "bits": 64,
+        "initial": {
+          "pip": "25.0.1"
+        },
+        "include_system_site_packages": false
+      }
+    },
+    "test": {
+      "installed_count": 5,
+      "installed": {
+        "colorama": "0.4.6",
+        "iniconfig": "2.3.1",
+        "pluggy": "1.7.0",
+        "pygments": "2.21.0",
+        "pytest": "9.1.1"
+      },
+      "verified_direct": 13,
+      "pip_check": 0
+    },
+    "data": {
+      "installed_count": 35,
+      "installed": {
+        "annotated-doc": "0.0.7",
+        "certifi": "2026.11.20",
+        "charset-normalizer": "3.5.3",
+        "click": "8.5.1",
+        "colorama": "0.4.6",
+        "contourpy": "1.4.0",
+        "cycler": "0.12.1",
+        "filetype": "1.2.0",
+        "fonttools": "4.69.1",
+        "idna": "3.22",
+        "kiwisolver": "1.5.1",
+        "markdown-it-py": "4.4.0",
+        "matplotlib": "3.11.2",
+        "mdurl": "0.1.2",
+        "numpy": "2.2.6",
+        "opencv-python-headless": "4.12.0.88",
+        "packaging": "26.4",
+        "pi-heif": "1.4.0",
+        "pillow": "13.0.0",
+        "pillow-avif-plugin": "1.6.0",
+        "pygments": "2.21.0",
+        "pyparsing": "3.3.4",
+        "python-dateutil": "4.0.0",
+        "python-dotenv": "1.2.4",
+        "pyyaml": "6.0.5",
+        "requests": "2.34.2",
+        "requests-toolbelt": "1.0.0",
+        "rich": "15.0.0",
+        "roboflow": "1.4.2",
+        "shellingham": "1.5.4",
+        "six": "1.17.0",
+        "tqdm": "4.70.2",
+        "typer": "0.25.1",
+        "tzdata": "2026.6",
+        "urllib3": "2.8.1"
+      },
+      "verified_direct": 3,
+      "pip_check": 0,
+      "venv": {
+        "python": "3.12.10",
+        "bits": 64,
+        "initial": {
+          "pip": "25.0.1"
+        },
+        "include_system_site_packages": false
+      }
+    }
+  },
+  "pip_notes": "Binary wheels only, cached and downloaded. test extends demo. Separate data venv, only --help, no API or dataset download.",
+  "demo_preflight": {
+    "launch_demo_check": 0,
+    "crop": [
+      717,
+      717
+    ],
+    "opencv": "WIN32",
+    "onnx": "CPUExecutionProvider",
+    "catalog_files": 6,
+    "verified_21_8_4_inputs": 20
+  },
+  "quick_demo": {
+    "dashboard_http": 200,
+    "pending": 4,
+    "verified_jpeg": 12,
+    "sqlite": "ok",
+    "roles": 3,
+    "launcher_exit": 0,
+    "port_closed": true,
+    "pytest_installed": false,
+    "frames": 240,
+    "inferences": 20,
+    "unresolved": 0,
+    "url_source": "localhost URL printed by launcher",
+    "auto_open_verified_separately": "check_21_7_5.py"
+  },
+  "web_rehearsal": {
+    "video": "gemini_generated_video_144e1ad8.mp4",
+    "launcher": "CHAY_DEMO.cmd",
+    "menu": [
+      "9",
+      "4",
+      "2",
+      "Enter",
+      "0"
+    ],
+    "ports_closed": [
+      "roi",
+      "review",
+      "resume"
+    ],
+    "model_sha256": "8c3b397d354b47a26cbb63239180bfaec616013ac0dd1e4ac58daf5f9f7ec958",
+    "invalid_choice_recovered": true,
+    "roi": {
+      "errors": [],
+      "incomplete_posts": 0,
+      "polygons": [
+        [
+          [
+            665,
+            66
+          ],
+          [
+            801,
+            719
+          ],
+          [
+            1255,
+            715
+          ],
+          [
+            719,
+            61
+          ]
+        ]
+      ],
+      "revision": "372dbb50b9f612ce08ad3fbeebff1f4adf9f93670b9809bff664d69916cbaa00",
+      "source": "203327b6b1eb82223e71c76fccc6f474db3dad7167ecf170eaa5c00fda229bf9",
+      "save_http": 200
+    },
+    "review": {
+      "edge": "159.0.4402.55",
+      "streams": [
+        {
+          "frames": 249,
+          "source_frames": 240,
+          "calls": 21,
+          "alerts": 4,
+          "saved": 4,
+          "duplicates": 0,
+          "failed": 0
+        },
+        {
+          "frames": 249,
+          "source_frames": 240,
+          "calls": 21,
+          "alerts": 4,
+          "saved": 0,
+          "duplicates": 4,
+          "failed": 0
+        }
+      ],
+      "audit": [
+        "confirmed -> resolved",
+        "pending -> dismissed | Lý do: Kiểm thử · Không đủ căn cứ xác nhận",
+        "pending -> confirmed"
+      ],
+      "jpeg_verified": 12
+    },
+    "resume": {
+      "errors": [],
+      "read_only_count": 5,
+      "missing_crop": {
+        "http": 422,
+        "reason": "FILE_MISSING",
+        "unchanged": true
+      },
+      "decisions": 3,
+      "roi_saves": 1
+    },
+    "monitor_after_resolution": {
+      "frames": 240,
+      "inferences": 20,
+      "saved": 1,
+      "duplicates": 3,
+      "failed": 0,
+      "unresolved": 0
+    },
+    "final_status": [
+      "resolved",
+      "dismissed",
+      "pending",
+      "pending",
+      "pending"
+    ],
+    "jpeg_after_restore": 15,
+    "sqlite_integrity": "ok"
+  },
+  "evaluation": {
+    "complete": true,
+    "roi_b": {
+      "true_positives": 13,
+      "false_positives": 2,
+      "false_negatives": 1,
+      "true_negatives": 2,
+      "precision": 0.8667,
+      "recall": 0.9286,
+      "f1_score": 0.8966
+    },
+    "stress_confirmed": 26,
+    "stress_alerts": 26
+  },
+  "benchmark": {
+    "frames": 100,
+    "calls": 100
+  },
+  "regression": {
+    "started": "2026-12-20T00:03:00.327549+07:00",
+    "summary": "658 passed, 4 subtests passed in 147.90s (0:02:27)",
+    "exit_code": 0,
+    "case_elements": 658,
+    "junit": {
+      "tests": 662,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  }
+}

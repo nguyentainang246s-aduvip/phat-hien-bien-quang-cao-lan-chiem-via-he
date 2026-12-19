@@ -1,0 +1,230 @@
+{
+  "stage": "21.9.5",
+  "verified_at": "2026-12-20T00:48:35+07:00",
+  "verdict": "pass",
+  "baseline": {
+    "zip_file": "artifacts/releases/DATN20224083_v2.0_21.9.3/DATN20224083_v2.0_21.9.3.zip",
+    "sha256": "6ce08dd181a58340f91d32ebfe5165f5e897d900926c696f831004eba63b7361",
+    "bytes": 148494795,
+    "manifest_sha256": "df3fcd4568c9c5cc77f39c47a4046f37b2b7c1ca71e341976ae8b4585385dbea",
+    "files": 268
+  },
+  "release": {
+    "zip_file": "artifacts/releases/DATN20224083_v2.0_21.9.5/DATN20224083_v2.0_21.9.5.zip",
+    "sha256": "c013fd8ffbe978b945dd03fdd404ef7c83f9b1d62172c35a002da683357cbe3e",
+    "bytes": 148495509,
+    "manifest_sha256": "5d703aa0d511cc01a9a80bed7ea46ecdd97e5c58bc7099a16e336e54af9fa5db",
+    "files": 268
+  },
+  "changed": [
+    "CHAY_DEMO.cmd",
+    "README.md",
+    "src/dashboard/web_app.py",
+    "tests/test_dashboard_review.py",
+    "tests/test_launch_demo.py"
+  ],
+  "unchanged": 263,
+  "local_markdown_links": 10,
+  "rebuild_sha256": "c013fd8ffbe978b945dd03fdd404ef7c83f9b1d62172c35a002da683357cbe3e",
+  "staged_mismatch_rejected": true,
+  "after_extraction_verified_files": 268,
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "fresh_machine": false,
+    "fresh_venv": true,
+    "outside_checkout": true,
+    "pip_cache_used": true,
+    "pip_check": true
+  },
+  "tests": {
+    "before": "8 failed, 1 passed, 79 deselected in 5.24s",
+    "after": "9 passed, 79 deselected in 3.77s",
+    "source": "666 passed, 4 subtests passed in 127.15s (0:02:07)",
+    "extracted": "666 passed, 4 subtests passed in 124.96s (0:02:04)"
+  },
+  "direct_demo": {
+    "menu": [
+      "Enter",
+      "Enter",
+      "0"
+    ],
+    "exit_code": 0,
+    "monitor": {
+      "Tổng số khung hình đã xử lý": "240",
+      "Nhịp phát": "Đồng bộ",
+      "FPS nguồn gần nhất": "24 FPS",
+      "Thời gian đo toàn phiên": "10.655956 s",
+      "Tốc độ xử lý trung bình": "22.523 FPS",
+      "Số lượt suy luận AI": "20",
+      "Tần suất suy luận AI": "1.877 Hz",
+      "Tổng số sự kiện vi phạm được ghi nhận": "4",
+      "Lượt bỏ qua do trùng hồ sơ": "0",
+      "Lượt lưu thất bại sau khi thử lại": "0",
+      "Sự kiện chưa lưu được": "0"
+    },
+    "sqlite_integrity": "ok",
+    "pending": 4,
+    "jpeg_sha256": {
+      "evidence/records/gemini_generated_video_144e1ad8/2026-12-20/violation_id1_00-45-30-221470_f716ac3dab924e5eb1046fcbad8490ee.jpg": "626742a044db5b933a1d92ecbe3e49ea37ce1348650d2c36bd48c7bb473c515d",
+      "evidence/raw/gemini_generated_video_144e1ad8/2026-12-20/raw_id1_00-45-30-221470_f716ac3dab924e5eb1046fcbad8490ee.jpg": "1283088fde8e417a2dea27e07e4c0ef8bd42e0d0bc5ba0c978cbd609d42dd1b8",
+      "evidence/crops/gemini_generated_video_144e1ad8/2026-12-20/crop_id1_00-45-30-221470_f716ac3dab924e5eb1046fcbad8490ee.jpg": "a0f422228eca8a5605326611d8057243d56508117b4ae5ff9d33ba68d5e6e9d3",
+      "evidence/records/gemini_generated_video_144e1ad8/2026-12-20/violation_id2_00-45-30-269493_ceeadeba0a184ff98fd9cca9b5a6c711.jpg": "3973b0d21a6772b27eed07519a3af942bde728397c9df6ce6457f51bf065124d",
+      "evidence/raw/gemini_generated_video_144e1ad8/2026-12-20/raw_id2_00-45-30-269493_ceeadeba0a184ff98fd9cca9b5a6c711.jpg": "1283088fde8e417a2dea27e07e4c0ef8bd42e0d0bc5ba0c978cbd609d42dd1b8",
+      "evidence/crops/gemini_generated_video_144e1ad8/2026-12-20/crop_id2_00-45-30-269493_ceeadeba0a184ff98fd9cca9b5a6c711.jpg": "51b0371dcc5ef2a4e2c408ce66a28c29811142fecdf5a9151e2be7dc0c37b9bf",
+      "evidence/records/gemini_generated_video_144e1ad8/2026-12-20/violation_id3_00-45-30-312494_2e216ff065c94729b25991f17da85f66.jpg": "4eff203789ac8afd4693451ea99e03d9a9ad0a09b094c75cf936d37a450d0082",
+      "evidence/raw/gemini_generated_video_144e1ad8/2026-12-20/raw_id3_00-45-30-312494_2e216ff065c94729b25991f17da85f66.jpg": "1283088fde8e417a2dea27e07e4c0ef8bd42e0d0bc5ba0c978cbd609d42dd1b8",
+      "evidence/crops/gemini_generated_video_144e1ad8/2026-12-20/crop_id3_00-45-30-312494_2e216ff065c94729b25991f17da85f66.jpg": "38715057116b46a5695d084a34cad6049004e1361d19a0fd9c9f8c5aaf26cb96",
+      "evidence/records/gemini_generated_video_144e1ad8/2026-12-20/violation_id4_00-45-30-354496_f76e81d1015c4edab53badfe420a9dfe.jpg": "ce97add1310d8e833f126c1f6ec4800ff146e47824c3c52ddc6d7750a3730b19",
+      "evidence/raw/gemini_generated_video_144e1ad8/2026-12-20/raw_id4_00-45-30-354496_f76e81d1015c4edab53badfe420a9dfe.jpg": "1283088fde8e417a2dea27e07e4c0ef8bd42e0d0bc5ba0c978cbd609d42dd1b8",
+      "evidence/crops/gemini_generated_video_144e1ad8/2026-12-20/crop_id4_00-45-30-354496_f76e81d1015c4edab53badfe420a9dfe.jpg": "72198faebb1e3a3f31670b77091ca6fa2566f4eb881875b49588314983893e0a"
+    },
+    "viewer": {
+      "edge": "159.0.4402.55",
+      "cards": 4,
+      "actions": 0,
+      "errors": []
+    }
+  },
+  "disconnect_comparison": {
+    "quick": {
+      "previous_10053": 6,
+      "current_10053": 0,
+      "tracebacks": 0,
+      "viewer": {
+        "edge": "159.0.4402.55",
+        "cards": 4,
+        "actions": 0,
+        "errors": []
+      },
+      "unchanged_jpegs": 12
+    },
+    "early": {
+      "previous_10053": 5,
+      "current_10053": 0,
+      "tracebacks": 0,
+      "viewer": {
+        "edge": "159.0.4402.55",
+        "cards": 4,
+        "actions": 0,
+        "errors": []
+      },
+      "unchanged_jpegs": 12
+    },
+    "loaded": {
+      "previous_10053": 0,
+      "current_10053": 0,
+      "tracebacks": 0,
+      "viewer": {
+        "pics": 8,
+        "edge": "159.0.4402.55",
+        "cards": 4,
+        "actions": 0,
+        "errors": []
+      },
+      "unchanged_jpegs": 12
+    }
+  },
+  "check_21_7_5": {
+    "video": "gemini_generated_video_144e1ad8.mp4",
+    "launcher": "CHAY_DEMO.cmd",
+    "menu": [
+      "9",
+      "4",
+      "2",
+      "Enter",
+      "0"
+    ],
+    "ports_closed": [
+      "roi",
+      "review",
+      "resume"
+    ],
+    "model_sha256": "8c3b397d354b47a26cbb63239180bfaec616013ac0dd1e4ac58daf5f9f7ec958",
+    "invalid_choice_recovered": true,
+    "roi": {
+      "errors": [],
+      "incomplete_posts": 0,
+      "polygons": [
+        [
+          [
+            665,
+            66
+          ],
+          [
+            801,
+            719
+          ],
+          [
+            1255,
+            715
+          ],
+          [
+            719,
+            61
+          ]
+        ]
+      ],
+      "revision": "8ea93b1860384217a7738c90bc6df36f4dced9b955ac2ae8d962e1bbbc35890b",
+      "source": "203327b6b1eb82223e71c76fccc6f474db3dad7167ecf170eaa5c00fda229bf9",
+      "save_http": 200
+    },
+    "review": {
+      "edge": "159.0.4402.55",
+      "streams": [
+        {
+          "frames": 254,
+          "source_frames": 240,
+          "calls": 22,
+          "alerts": 4,
+          "saved": 4,
+          "duplicates": 0,
+          "failed": 0
+        },
+        {
+          "frames": 250,
+          "source_frames": 240,
+          "calls": 21,
+          "alerts": 4,
+          "saved": 0,
+          "duplicates": 4,
+          "failed": 0
+        }
+      ],
+      "audit": [
+        "confirmed -> resolved",
+        "pending -> dismissed | Lý do: Kiểm thử · Không đủ căn cứ xác nhận",
+        "pending -> confirmed"
+      ],
+      "jpeg_verified": 12
+    },
+    "resume": {
+      "errors": [],
+      "read_only_count": 5,
+      "missing_crop": {
+        "http": 422,
+        "reason": "FILE_MISSING",
+        "unchanged": true
+      },
+      "decisions": 3,
+      "roi_saves": 1
+    },
+    "monitor_after_resolution": {
+      "frames": 240,
+      "inferences": 20,
+      "saved": 1,
+      "duplicates": 3,
+      "failed": 0,
+      "unresolved": 0
+    },
+    "final_status": [
+      "resolved",
+      "dismissed",
+      "pending",
+      "pending",
+      "pending"
+    ],
+    "jpeg_after_restore": 15,
+    "sqlite_integrity": "ok"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "stage": "21.9.3",
+  "archive": "artifacts/releases/DATN20224083_v2.0_21.9.3/DATN20224083_v2.0_21.9.3.zip",
+  "bytes": 148494795,
+  "sha256": "6ce08dd181a58340f91d32ebfe5165f5e897d900926c696f831004eba63b7361",
+  "base_commit": "0b7a05c4acea5374af7f2332b369ea1e46e3a483",
+  "local_changes_included": true,
+  "manifest_sha256": "df3fcd4568c9c5cc77f39c47a4046f37b2b7c1ca71e341976ae8b4585385dbea",
+  "payload_files": 268,
+  "zip_members": 269,
+  "crc_errors": 0,
+  "sha256_errors": 0,
+  "local_markdown_links": 10,
+  "source_files_unchanged": 265,
+  "adapted_or_added": [
+    "README.md",
+    "deploy/pi4/README_PI4.md",
+    "check_package.py"
+  ],
+  "pre_pack": {
+    "tested_in": "staging folder, existing .venv-demo",
+    "pytest": "658 passed, 4 subtests passed in 111.98s (0:01:51)",
+    "launch_check_exit": 0,
+    "metrics_check_exit": 0
+  },
+  "manifest_checker": {
+    "valid": 0,
+    "missing": 1,
+    "same_length_changed": 1
+  },
+  "original_m18_zip_unchanged": true
+}
