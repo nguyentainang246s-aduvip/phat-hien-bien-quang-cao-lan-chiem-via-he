@@ -14,6 +14,7 @@ import re
 import hmac
 import secrets
 import sqlite3
+import socket
 import mimetypes
 import time
 import urllib.parse
@@ -45,6 +46,7 @@ if os.path.exists(_venv_py) and os.path.normcase(sys.executable) != os.path.norm
 from camera.video_file import VideoFile, VideoReadError, frame_count
 from database import ViolationDatabase
 from database.db import EvidenceIntegrityError, MAX_DISMISS_REASON
+from dashboard.video_upload import MAX_MIB, VIDEO_DIR, UPLOAD_DIR, UploadError, receive_video
 from dashboard.roi_audit import AuditPending, ROISaveAudit, reconcile_roi_audits
 from roi import ROIManager
 from roi.source import FileROI, resolve_roi
@@ -1680,13 +1682,14 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     <div class="roi-sidebar-header">
                         <div class="sidebar-title">
                             <i class="fa-solid fa-film"></i>
-                            <span>Tất Cả Video (data/videos)</span>
+                            <span>Thư viện video</span>
                         </div>
                         <button class="btn-sidebar-refresh" onclick="loadRoiVideos()" title="Quét lại thư mục">
                             <i class="fa-solid fa-rotate-right"></i>
                         </button>
                     </div>
 
+                    __UPLOAD_CONTROLS__
                     <div class="roi-search-box">
                         <i class="fa-solid fa-magnifying-glass"></i>
                         <input type="text" id="roi-video-search" placeholder="Tìm kiếm video..." oninput="filterRoiVideoList()">
@@ -1802,6 +1805,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         </button>
                     </div>
 
+                    __UPLOAD_CONTROLS__
                     <div class="roi-search-box">
                         <i class="fa-solid fa-magnifying-glass"></i>
                         <input type="text" id="player-video-search" placeholder="Tìm video..." oninput="filterPlayerVideoList()">
@@ -2123,6 +2127,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             </div>
         </form>
     </dialog>
+    <input type="file" id="upload-video-file" accept="video/mp4,.mp4" data-max-mib="__MAX_MIB__" hidden>
     <div class="roi-toast" id="roi-toast" role="status"></div>
 
     <footer>
@@ -2141,6 +2146,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         }
         
         __REVIEW_SCRIPT__
+        __UPLOAD_SCRIPT__
 
         function normImgUrl(pathStr) {
             if (!pathStr) return '';
@@ -2239,6 +2245,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             const adminPanel = document.getElementById('admin-users-panel');
             if (!box) return;
             byId('save-roi').hidden = currentUser?.role !== 'admin';
+            for (const panel of uploadBoxes) panel.hidden = currentUser?.role !== 'admin';
+            if (currentUser?.role !== 'admin') resetUpload();
             byId('btn-start-eval').hidden = !['admin', 'supervisor'].includes(currentUser?.role);
             byId('force-save-label').hidden = !currentUser;
             byId('preview-hint').hidden = !!currentUser;
@@ -2532,19 +2540,21 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             { fill: 'rgba(245, 158, 11, 0.28)', stroke: '#f59e0b', text: '#fbbf24', dot: '#f59e0b' }
         ];
 
+        function renderRoiCatalog() {
+            filterRoiVideoList();
+            byId('roi-video-count-badge').innerText = allVideosList.length;
+            byId('roi-configured-count-badge').innerText = allVideosList.filter(v => v.has_roi).length;
+        }
+
         async function loadRoiVideos() {
+            const version = videoListVersion;
             try {
                 const res = await fetch('/api/roi/videos');
                 if (!res.ok) throw new Error('Không thể tải danh sách video');
-                allVideosList = await res.json();
-
-                filterRoiVideoList();
-
-                // Cập nhật thống kê
-                const total = allVideosList.length;
-                const configured = allVideosList.filter(v => v.has_roi).length;
-                document.getElementById('roi-video-count-badge').innerText = total;
-                document.getElementById('roi-configured-count-badge').innerText = configured;
+                const videos = await res.json();
+                if (version !== videoListVersion) return;
+                allVideosList = videos;
+                renderRoiCatalog();
 
                 // Tự động nạp video đầu tiên nếu chưa chọn
                 if (!currentVideo && allVideosList.length > 0) {
@@ -3061,9 +3071,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         }
 
         async function loadPlayerVideos() {
+            const version = videoListVersion;
             try {
                 const res = await fetch('/api/roi/videos');
-                allPlayerVideos = await res.json();
+                const videos = await res.json();
+                if (version !== videoListVersion) return;
+                allPlayerVideos = videos;
                 filterPlayerVideoList();
             } catch (e) {
                 byId('player-video-list').textContent = 'Không tải được danh sách. Hãy quét lại thư mục video.';
@@ -3776,7 +3789,25 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 """
 
 # Nhúng tài nguyên cục bộ một lần. Dashboard vẫn hoạt động khi máy trình diễn ngoại tuyến.
+UPLOAD_CONTROLS = """
+<div class="video-upload" hidden>
+    <div class="upload-row">
+        <button type="button" class="upload-choose" onclick="uploadPicker.click()">
+            <span aria-hidden="true">＋</span> Thêm video
+        </button>
+        <span class="upload-limit">MP4 · ≤ __MAX_MIB__ MiB</span>
+    </div>
+    <progress value="0" max="100" aria-label="Tiến độ tải video" hidden></progress>
+    <span class="upload-status" role="status"></span>
+    <button type="button" class="link-button upload-cancel" onclick="pendingUpload?.abort()" hidden>Hủy tải</button>
+    <button type="button" class="link-button upload-open" hidden>Mở trong ROI Studio →</button>
+</div>
+"""
 HTML_TEMPLATE = HTML_TEMPLATE.replace(
+    "__UPLOAD_CONTROLS__", UPLOAD_CONTROLS
+).replace("__MAX_MIB__", str(MAX_MIB)).replace(
+    "__UPLOAD_SCRIPT__", Path(__file__).with_name("upload.js").read_text(encoding="utf-8")
+).replace(
     "__MAX_DISMISS_REASON__", str(MAX_DISMISS_REASON)
 ).replace(
     "__DASHBOARD_STYLE__", Path(__file__).with_name("dashboard.css").read_text(encoding="utf-8")
@@ -3794,69 +3825,67 @@ VIDEO_EXTENSIONS = {".mp4", ".avi", ".mov", ".mkv", ".flv", ".wmv"}
 def _video_path(name):
     if not isinstance(name, str) or not name or "\x00" in name or name != os.path.basename(name):
         raise ROIError("Tên video không hợp lệ.")
-    folder = Path("data/videos").resolve()
-    path = folder / name
-    if (path.suffix.lower() not in VIDEO_EXTENSIONS or not path.is_file()
-            or path.resolve().parent != folder):
-        raise ROIError("Không tìm thấy video trong thư mục data/videos.")
-    return path
+    if Path(name).suffix.lower() in VIDEO_EXTENSIONS and not name.startswith("."):
+        for folder in (VIDEO_DIR, UPLOAD_DIR):
+            path = folder / name
+            if (path.is_file() and path.resolve().parent == folder.resolve()
+                    and path.resolve().is_relative_to(VIDEO_DIR.resolve())):
+                return path.resolve()
+    raise ROIError("Không tìm thấy video trong thư mục data/videos.")
 
 
 def get_roi_videos_list():
-    """Quét và trả về danh sách tất cả các tệp video kèm trạng thái cấu hình ROI."""
-    video_dir = os.path.abspath("data/videos")
-    if not os.path.exists(video_dir):
-        return []
-
+    """Liệt kê video mẫu và các tệp đã tải lên, bỏ qua tệp đang ghi."""
     videos = []
-    for fname in sorted(os.listdir(video_dir)):
-        if Path(fname).suffix.lower() in VIDEO_EXTENSIONS and not fname.startswith('.'):
-            try:
-                fpath = str(_video_path(fname))
-            except (ROIError, OSError):
-                continue
-            try:
-                size_mb = round(os.path.getsize(fpath) / (1024 * 1024), 2)
-            except Exception:
-                size_mb = 0
+    names = {p.name for folder in (VIDEO_DIR, UPLOAD_DIR) if folder.is_dir()
+             for p in folder.iterdir() if p.suffix.lower() in VIDEO_EXTENSIONS and not p.name.startswith(".")}
+    for fname in sorted(names):
+        try:
+            fpath = str(_video_path(fname))
+        except (ROIError, OSError):
+            continue
+        try:
+            size_mb = round(os.path.getsize(fpath) / (1024 * 1024), 2)
+        except Exception:
+            size_mb = 0
 
-            w, h, fps, total_frames = 1280, 720, 0.0, 0
-            cap = None
-            try:
-                cap = cv2.VideoCapture(fpath)
-                vw = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
-                vh = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-                raw_fps = cap.get(cv2.CAP_PROP_FPS)
-                vfps = round(raw_fps, 2) if raw_fps and math.isfinite(raw_fps) and raw_fps > 0 else 0.0
-                vframes = frame_count(cap)
-                if vw > 0 and vh > 0:
-                    w, h, fps, total_frames = vw, vh, vfps, vframes
-            except (ValueError, OverflowError, cv2.error):
-                pass
-            finally:
-                if cap is not None:
-                    cap.release()
+        w, h, fps, total_frames = 1280, 720, 0.0, 0
+        cap = None
+        try:
+            cap = cv2.VideoCapture(fpath)
+            vw = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+            vh = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+            raw_fps = cap.get(cv2.CAP_PROP_FPS)
+            vfps = round(raw_fps, 2) if raw_fps and math.isfinite(raw_fps) and raw_fps > 0 else 0.0
+            vframes = frame_count(cap)
+            if vw > 0 and vh > 0:
+                w, h, fps, total_frames = vw, vh, vfps, vframes
+        except (ValueError, OverflowError, cv2.error):
+            pass
+        finally:
+            if cap is not None:
+                cap.release()
 
-            base_name = os.path.splitext(fname)[0]
-            clean_name = base_name.replace(" ", "_").replace(",", "").replace("-", "_")
+        base_name = os.path.splitext(fname)[0]
+        clean_name = base_name.replace(" ", "_").replace(",", "").replace("-", "_")
 
-            info = get_roi_config(fname, preview=True)
-            polygons = info.get("polygons", [])
+        info = get_roi_config(fname, preview=True)
+        polygons = info.get("polygons", [])
 
-            videos.append({
-                "filename": fname,
-                "clean_id": clean_name,
-                "size_mb": size_mb,
-                "width": w,
-                "height": h,
-                "fps": fps,
-                "total_frames": total_frames,
-                "has_roi": bool(polygons),
-                "config_filename": info.get("config_path"),
-                "regions_count": len(polygons),
-                "points_count": sum(map(len, polygons)),
-                "created_at": info.get("created_at", "")
-            })
+        videos.append({
+            "filename": fname,
+            "clean_id": clean_name,
+            "size_mb": size_mb,
+            "width": w,
+            "height": h,
+            "fps": fps,
+            "total_frames": total_frames,
+            "has_roi": bool(polygons),
+            "config_filename": info.get("config_path"),
+            "regions_count": len(polygons),
+            "points_count": sum(map(len, polygons)),
+            "created_at": info.get("created_at", "")
+        })
 
     return videos
 
@@ -4609,13 +4638,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
         elif path.startswith("/videos/"):
             raw_name = path[len("/videos/"):]
             video_name = urllib.parse.unquote(raw_name)
-            video_path = os.path.abspath(os.path.join("data", "videos", os.path.basename(video_name)))
-            data_dir = os.path.abspath("data/videos")
-            if os.path.commonpath([data_dir, video_path]) == data_dir and os.path.isfile(video_path):
-                self.serve_video_file(video_path)
-            else:
-                self.send_response(404)
-                self.end_headers()
+            try:
+                video_path = _video_path(video_name)
+            except (ROIError, OSError):
+                self.send_error(404, "Video unavailable")
+                return
+            self.serve_video_file(str(video_path))
 
         elif path.startswith(("/configured-evidence/", "/evidence/", "/artifacts/evidence/", "/artifacts/evaluation/video_eval_crops/", "/reports/video_eval_crops/")):
             # Kiểm tra an toàn path traversal và chỉ cho phép phục vụ ảnh bằng chứng hợp lệ
@@ -4877,11 +4905,60 @@ class DashboardHandler(BaseHTTPRequestHandler):
         body = self.rfile.read(content_length).decode("utf-8", errors="replace")
         return json.loads(body), True
 
+    def _upload_video(self, parsed, client_host):
+        self.close_connection = True
+        if client_host not in ("127.0.0.1", "::1", "localhost") or not self._is_local_request():
+            self.send_error(403, "Local access required")
+            return
+        actor = self._require_roles(("admin",))
+        if not actor:
+            return
+
+        def audit(name, size):
+            if self._get_current_user() != actor:
+                raise UploadError(401, "Phiên đăng nhập đã hết hạn.")
+            db.log_audit(actor["username"], actor["full_name"], actor["role"], "VIDEO_UPLOAD",
+                         "video", name, f"Thêm {name} · {size} byte", client_host)
+
+        try:
+            self.connection.settimeout(60)
+            name = urllib.parse.parse_qs(parsed.query).get("name", [""])[0]
+            filename = receive_video(self.rfile, name, self.headers.get("Content-Length"), audit=audit)
+            status, result = 201, {"ok": True, "filename": filename}
+        except UploadError as exc:
+            status, result = exc.status, {"ok": False, "error": str(exc)}
+        except TimeoutError:
+            status, result = 408, {"ok": False, "error": "Hết thời gian chờ tải video."}
+        except (OSError, sqlite3.Error, cv2.error):
+            status, result = 500, {"ok": False, "error": "Không thể lưu video. Kiểm tra ổ đĩa và thử lại."}
+        try:
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.end_headers()
+            self.wfile.write(json.dumps(result, ensure_ascii=False).encode("utf8"))
+        except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
+            return
+
     def do_POST(self):
         """Xử lý đăng nhập RBAC, quản trị tài khoản, cấu hình ROI và thẩm định vi phạm."""
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         client_host = self.client_address[0] if self.client_address else ""
+
+        if path == "/api/videos/upload":
+            try:
+                self._upload_video(parsed, client_host)
+            finally:
+                # Cho trình duyệt nhận phản hồi từ chối trước khi đóng socket còn dữ liệu.
+                try:
+                    self.connection.shutdown(socket.SHUT_WR)
+                    self.connection.settimeout(0.15)
+                    for _ in range(16):
+                        if not self.rfile.read1(65536):
+                            break
+                except OSError:
+                    pass
+            return
 
         # POST /api/auth/login
         if path == "/api/auth/login":

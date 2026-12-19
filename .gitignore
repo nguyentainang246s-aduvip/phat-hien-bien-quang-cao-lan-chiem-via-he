@@ -65,3 +65,4 @@ trash_review/*
 
 # Video dài tạo lại được, DB demo và kết quả Pi cục bộ
 artifacts/pi4/
+/data/videos/uploads/

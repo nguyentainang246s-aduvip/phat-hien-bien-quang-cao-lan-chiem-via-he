@@ -1,10 +1,16 @@
-# Bàn giao DATN20224083 · Mục 21.9.6
+# Bàn giao DATN20224083 · Bản v2.1
 
-**[Bộ trình diễn Windows v2.0](https://github.com/nguyentainang246s-aduvip/phat-hien-bien-quang-cao-lan-chiem-via-he/releases/tag/v2.0)** gồm [ZIP 21.9.5](https://github.com/nguyentainang246s-aduvip/phat-hien-bien-quang-cao-lan-chiem-via-he/releases/download/v2.0/DATN20224083_v2.0_21.9.5.zip), [SHA-256](https://github.com/nguyentainang246s-aduvip/phat-hien-bien-quang-cao-lan-chiem-via-he/releases/download/v2.0/DATN20224083_v2.0_21.9.5.zip.sha256) và [danh sách tệp](https://github.com/nguyentainang246s-aduvip/phat-hien-bien-quang-cao-lan-chiem-via-he/releases/download/v2.0/manifest.json). Chọn tệp `DATN20224083_v2.0_21.9.5.zip` trong Assets. Tệp Source code do GitHub tạo tự động có nội dung và mã băm riêng.
+**[Bộ trình diễn Windows v2.1](https://github.com/nguyentainang246s-aduvip/phat-hien-bien-quang-cao-lan-chiem-via-he/releases/tag/v2.1)** gồm [ZIP v2.1](https://github.com/nguyentainang246s-aduvip/phat-hien-bien-quang-cao-lan-chiem-via-he/releases/download/v2.1/DATN20224083_v2.1.zip), [SHA-256](https://github.com/nguyentainang246s-aduvip/phat-hien-bien-quang-cao-lan-chiem-via-he/releases/download/v2.1/DATN20224083_v2.1.zip.sha256) và [danh sách tệp](https://github.com/nguyentainang246s-aduvip/phat-hien-bien-quang-cao-lan-chiem-via-he/releases/download/v2.1/manifest.json). Chọn tệp `DATN20224083_v2.1.zip` trong Assets. Tệp Source code do GitHub tạo tự động có nội dung và mã băm riêng.
 
 1. Đối chiếu mã băm, giải nén vào thư mục trống và mở PowerShell trong thư mục con có `CHAY_DEMO.cmd`.
-2. Chạy `py -3.12 -B -X utf8 check_package.py`. Nếu đủ 268 tệp, làm theo **Cài lần đầu** ở mục 1 của README trong ZIP. Máy cần Python 3.12 x64 và mạng để tải các gói còn thiếu.
+2. Chạy `py -3.12 -B -X utf8 check_package.py`. Nếu đủ 271 tệp, làm theo **Cài lần đầu** ở mục 1 của README trong ZIP. Máy cần Python 3.12 x64 và mạng để tải các gói còn thiếu.
 3. Mở `CHAY_DEMO.cmd`, nhấn Enter rồi chọn **Chỉ xem**. Trên bản giải nén mới, cảnh 01 tạo 4 hồ sơ và 12 ảnh. Phát lại có thể bị chặn trùng.
+
+**Tải video lên Dashboard** · Đăng nhập Quản trị. Trong Video AI hoặc Vùng ROI, chọn **＋ Thêm video**. Dùng một tệp MP4 tối đa 512 MiB, ưu tiên H.264. Sau khi tải, mở trong ROI Studio, vẽ vùng, lưu và chọn **Thử ROI với AI**. Thư mục `data/videos/uploads/` giữ các tệp cục bộ qua lần mở sau. Người xem Dashboard có thể xem các tệp này. Khi nâng cấp, giải nén vào thư mục mới để giữ nguyên dữ liệu của bản cũ.
+
+**Kiểm tra gói v2.1** · Nếu dùng bản lấy từ Git, đặt ZIP vào `artifacts/releases/DATN20224083_v2.1/` cùng manifest và SHA-256. Từ thư mục gốc của tag `v2.1`, chạy `py -3.12 -B -X utf8 docs/maintenance/build_21_9_3.py verify --version 2.1`.
+
+## Các mốc kiểm thử v2.0
 
 [SỐ LIỆU THỰC NGHIỆM: [bản vá 21.9.5](evidence/21_9_5_patch.json), [đối chứng 21.9.4](evidence/21_9_4_zip_acceptance.json)] Hai lần đóng Edge khi thẻ vừa xuất hiện đều không còn ghi lỗi 10053. Khi đợi tải xong, cả 8 ảnh hiển thị trên 4 thẻ đều giải mã được. Các thử nghiệm chạy trên cùng máy Windows. Xem [biên bản nghiệm thu](TEST_BASELINE.md).
 

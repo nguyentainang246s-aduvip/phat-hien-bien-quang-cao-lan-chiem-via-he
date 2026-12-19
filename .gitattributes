@@ -20,6 +20,7 @@
 /src/dashboard/web_app.py text eol=crlf
 /src/dashboard/dashboard.css text eol=crlf
 /src/dashboard/review.js text eol=crlf
+/src/dashboard/upload.js text eol=lf
 /src/database/db.py text eol=crlf
 /src/evaluation/*.py text eol=crlf
 /src/evaluation/__init__.py text eol=lf

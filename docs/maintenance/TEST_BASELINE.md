@@ -1,4 +1,12 @@
-# Biên bản kiểm chứng DATN20224083 · Từ mục 21.5 đến 21.9.5
+# Biên bản kiểm chứng DATN20224083 · Đến bản v2.1
+
+## v2.1 · Thêm video trên Dashboard
+
+**Nghiệm thu Windows x64.** Pytest trên bản giải nén đạt 675 bài và 4 kiểm thử con trong 129,19 giây. Đã tạo môi trường Python 3.12 mới ngoài kho, nối tạm vào `.venv-demo` trong bản thử. Lệnh `scripts/launch_demo.py --check` và kiểm tra phụ thuộc đều đạt. Xem [kiểm thử HTTP và lưu tệp](../../tests/test_video_upload.py).
+
+- Edge sử dụng tài khoản quản trị tạm với SQLite riêng. Tệp MP4 hỏng trả 422. Video có tên tiếng Việt trả 201, lưu ROI trả 200 và phát AI qua ONNX trên CPU. Sau khi thêm tệp khác, vùng vẽ dở vẫn còn. Tải lại trang vẫn thấy video, đăng xuất ẩn nút thêm video.
+- [Danh mục 271 tệp](../../artifacts/releases/DATN20224083_v2.1/manifest.json) và [SHA-256](../../artifacts/releases/DATN20224083_v2.1/DATN20224083_v2.1.zip.sha256) được đối chiếu với ZIP. Hai lần lấy tệp từ Git với `core.autocrlf=true` và `false` đều khớp. Dùng `--version 2.1` khi gọi [công cụ đóng gói](build_21_9_3.py) trên mã nguồn v2.1.
+- Thử bằng clip mô phỏng trên cùng máy Windows. Việc mở được khung hình đầu chưa bảo đảm toàn bộ video giải mã được. Khả năng xem video gốc phụ thuộc codec của trình duyệt.
 
 ## 21.9.5 · Sửa hai lỗi khi trình diễn và đóng gói lại
 

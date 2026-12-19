@@ -1,12 +1,14 @@
 # DATN20224083 · Phát hiện biển hiệu có dấu hiệu lấn chiếm vỉa hè
 
-**Đồ án cử nhân CNTT · Nguyễn Đức Tài Năng · 20224083 · v2.0**
+**Đồ án cử nhân CNTT · Nguyễn Đức Tài Năng · 20224083 · v2.1**
 
 Hệ thống hỗ trợ cán bộ xem xét biển hiệu và biển quảng cáo từ một góc camera cố định. AI đề xuất hồ sơ `pending`. Người có thẩm quyền trong ứng dụng xem ảnh, đối chiếu hoàn cảnh và ghi quyết định. Hệ thống không tự xử phạt.
 
-**[Tải bộ demo Windows v2.0 · ZIP 148,50 MB](https://github.com/nguyentainang246s-aduvip/phat-hien-bien-quang-cao-lan-chiem-via-he/releases/download/v2.0/DATN20224083_v2.0_21.9.5.zip)** · [SHA-256](https://github.com/nguyentainang246s-aduvip/phat-hien-bien-quang-cao-lan-chiem-via-he/releases/download/v2.0/DATN20224083_v2.0_21.9.5.zip.sha256) · [Bản phát hành](https://github.com/nguyentainang246s-aduvip/phat-hien-bien-quang-cao-lan-chiem-via-he/releases/tag/v2.0)
+**Tính năng mới** · Đăng nhập quản trị rồi vào **Video AI** hoặc **Vùng ROI** và chọn **＋ Thêm video** để tải MP4 trực tiếp từ máy.
 
-Gói 21.9.5 gồm mô hình, 13 video mô phỏng, cấu hình ROI và mã nguồn. Giải nén, mở thư mục có `CHAY_DEMO.cmd` rồi làm theo **Cài lần đầu** trong README của gói. Cần Python 3.12 x64 và mạng để tải các thư viện chưa có trên máy. [Biên bản nghiệm thu](docs/maintenance/TEST_BASELINE.md) ghi lại phạm vi kiểm thử.
+**[Tải bộ demo Windows v2.1 · ZIP 148,50 MB](https://github.com/nguyentainang246s-aduvip/phat-hien-bien-quang-cao-lan-chiem-via-he/releases/download/v2.1/DATN20224083_v2.1.zip)** · [SHA-256](https://github.com/nguyentainang246s-aduvip/phat-hien-bien-quang-cao-lan-chiem-via-he/releases/download/v2.1/DATN20224083_v2.1.zip.sha256) · [Bản phát hành](https://github.com/nguyentainang246s-aduvip/phat-hien-bien-quang-cao-lan-chiem-via-he/releases/tag/v2.1)
+
+Gói v2.1 gồm mô hình, 13 video mô phỏng, cấu hình ROI và mã nguồn. Giải nén, mở thư mục có `CHAY_DEMO.cmd` rồi làm theo **Cài lần đầu** trong README của gói. Cần Python 3.12 x64 và mạng để tải các thư viện chưa có trên máy. [Biên bản nghiệm thu](docs/maintenance/TEST_BASELINE.md) ghi lại phạm vi kiểm thử.
 
 **Trình diễn trên Windows** · Sau khi cài `.venv-demo` theo mục 2, nhấp đúp [CHAY_DEMO.cmd](CHAY_DEMO.cmd) ở thư mục gốc. Để xem nhanh, nhấn **Enter** cho Monitor chạy cảnh 01 rồi mở Dashboard. Để trình diễn lần đầu lưu hồ sơ ngay trên Web, xem [kịch bản 4 phút](docs/maintenance/DEMO_21_7_5.html) và chọn **4 → 2** trước khi chạy Monitor. Hồ sơ cũ có thể chặn ghi trùng.
 
@@ -160,7 +162,8 @@ Khi bấm **Xác nhận** hoặc **Đánh dấu đã xử lý**, máy chủ ki�
 #### Chọn và lưu vùng vỉa hè từ mục 20.3
 
 - **13 clip có sẵn.** Monitor và Dashboard nhận dạng nội dung video bằng SHA-256, kể cả khi đổi tên. Nếu chưa chỉnh sửa, chương trình lấy ROI từ [danh mục đối chiếu](configs/source_rois.json). Clip `video test.mp4` mặc định dùng B, có thể truyền tường minh ROI A. Danh mục có thêm mã của bản lặp 10 phút đã kiểm ở mục 15. [ĐÃ XÁC MINH TRONG CODE: src/roi/source.py:52–89]
-- **Video mới hoặc đã mã hóa lại.** Đặt tệp vào `data/videos/`, mở ROI Studio với quyền quản trị, chọn video, kiểm tra ảnh nền, vẽ các vùng rồi lưu. Đóng và mở lại phiên AI. Có thể xem **Video Gốc** trước khi vẽ. Khi chưa có ROI khớp, monitor trả mã `2`, luồng AI có quyền ghi trả HTTP `422`. Tùy chọn **Ghi nhận lại** vẫn tuân thủ kiểm tra nguồn. [ĐÃ XÁC MINH TRONG CODE: main.py:145–155,633–644, src/dashboard/web_app.py:4213–4222,4580–4585]
+- **Thêm video trên Dashboard (v2.1).** Đăng nhập **Quản trị**, mở **Video AI** hoặc **Vùng ROI**, bấm **＋ Thêm video** rồi chọn một tệp MP4 trên máy. Giới hạn 512 MiB mỗi tệp, ưu tiên H.264 để trình duyệt phát được video gốc. Trong Video AI, bấm **Mở trong ROI Studio**. Trong Vùng ROI, video mới tự mở nếu không có bản vẽ dở. Chấm ít nhất 3 đỉnh, chọn **Lưu Cấu Hình ROI** rồi **Thử ROI với AI**. Khi cần, vẫn có thể chép tệp vào `data/videos/` và quét lại danh sách.
+- **Tệp tải lên** nằm trong `data/videos/uploads/` trên máy chạy Dashboard. Video được giữ qua các lần mở, hiển thị cho người có thể xem Dashboard và bị loại khỏi Git. Mỗi lần nhận một tệp, kiểm tra định dạng và giải mã khung đầu. Hệ thống từ chối trùng tên và ghi nhật ký `VIDEO_UPLOAD` khi thành công. Video mới không tự tham gia bộ chấm điểm. Tệp có cùng nội dung dùng chung ROI theo SHA-256. Khi chưa có ROI, có thể xem Video Gốc. Monitor trả mã `2` và luồng AI có quyền ghi trả HTTP `422` nếu ROI không khớp nguồn.
 - **Muốn dùng vùng đã chỉnh.** Bỏ `--config` để tự chọn `configs/local_roi/<SHA-256 của video>.json`. Sao chép thư mục này khi chuyển sang máy khác vì Git bỏ qua nó. Dùng `--config` với tệp đối chứng đúng nguồn để chạy lại vùng gốc. Phép đánh giá từng clip có nhãn vẫn dùng bản quy định trong danh mục chấm. Camera trực tiếp cần chỉ định ROI thủ công bằng `--config`. [ĐÃ XÁC MINH TRONG CODE: src/roi/source.py:62–122, src/evaluation/evaluate_videos.py:926–941]
 - **Vẽ bằng OpenCV.** Chạy `python main.py --mode roi --opencv --source "data/videos/gemini_generated_video_144e1ad8.mp4"` cho cảnh 01. Thay tên tệp nếu cần. Bấm **S** để ghi, **Q** hoặc **Esc** để thoát. Vùng vẽ dở, đỉnh trùng, vùng tự cắt hoặc vượt biên đều bị từ chối. Nếu một tab khác đã lưu, mở lại video trước khi sửa tiếp. [ĐÃ XÁC MINH TRONG CODE: src/roi_drawer.py:191–218, src/roi/storage.py:25–44,70–105]
 

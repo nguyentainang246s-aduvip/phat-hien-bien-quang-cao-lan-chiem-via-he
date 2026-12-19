@@ -1,4 +1,4 @@
-"""Dựng bộ demo 21.9.3 hoặc bản vá 21.9.5 từ danh sách tệp đã kiểm tra."""
+"""Dựng bộ demo v2.0 hoặc v2.1 từ danh sách tệp đã kiểm tra."""
 import argparse
 import hashlib
 import json
@@ -18,6 +18,13 @@ PATCH_21_9_5 = {
     "src/dashboard/web_app.py": "79dd785765eb09327dbc0c7533658596dcf45f81dbd873263aad82bcd6994d31",
     "tests/test_dashboard_review.py": "fc0c81cc58cfb2874153af765d1bed74d1aa6a7334a14be1a9410aaff74f4e75",
     "tests/test_launch_demo.py": "b8bd260a6e640da10de3c713d0126d9241bc18a50908ff8b784e88ad8c9151bc",
+}
+PATCH_2_1 = {
+    "src/dashboard/dashboard.css": "846731f4181350b15fec89e81550cda89a12a0d643c5635a1b415f7d0dc02683",
+    "src/dashboard/web_app.py": "610d376bfdf0f7d51f90e7ab335cc6409edcfd096bcd41fdede93e6f92009d90",
+    "src/dashboard/video_upload.py": "5329ba4b770e26c40edf316c7efd7c68bec4d253aa81c38870f0877e17265884",
+    "src/dashboard/upload.js": "7f8cbafc14c2031e28323de317b7d80f4f8d63486c1720404fa4b480284a25fd",
+    "tests/test_video_upload.py": "4a31f2f3e8f8bc35861616db3e3bc0641e9a4fb42d49867422bf8ea96caa8cbc",
 }
 WORD = "taikhoan&terminal/Tai_Khoan_RBAC_va_Lenh_Terminal_Trien_Khai.docx"
 IMAGE = "data/images/Gemini_Generated_Image_137eek137eek137e.png"
@@ -88,10 +95,20 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def package_name(version):
+    return "DATN20224083_v2.1" if version == "2.1" else PREFIX + version
+
+
 def sources(version):
-    hashes = HASHES | PATCH_21_9_5 if version == "21.9.5" else HASHES
+    hashes = HASHES.copy()
+    paths = payload()
+    if version in ("21.9.5", "2.1"):
+        hashes.update(PATCH_21_9_5)
+    if version == "2.1":
+        paths.update(PATCH_2_1)
+        hashes.update(PATCH_2_1)
     result = {}
-    for key in sorted(payload()):
+    for key in sorted(paths):
         path = ROOT / key
         if not path.resolve(strict=True).is_relative_to(ROOT):
             raise ValueError(key)
@@ -99,7 +116,16 @@ def sources(version):
             raise ValueError(f"{key} khác nguồn đã kiểm tra cho {version}")
         result[key] = path.read_bytes()
     template = (HERE / "README_21_9_3.md.in").read_bytes()
-    result["README.md"] = template.replace(b"21.9.3", version.encode("ascii"), 1)
+    if version == "2.1":
+        template = template.decode("utf8").replace("v2.0 · Mục 21.9.3", "v2.1", 1)
+        template = template.replace("## 2. Chọn cách trình diễn", """## 2. Chọn cách trình diễn
+
+**Thêm video của bạn** · Chọn **2** trong menu, đăng nhập **Quản trị** rồi mở **Video AI** hoặc **Vùng ROI**. Bấm **＋ Thêm video**, chọn một tệp MP4 tối đa 512 MiB. Ưu tiên H.264 để xem video gốc trên trình duyệt. Chọn **Mở trong ROI Studio**, vẽ vùng, lưu và bấm **Thử ROI với AI**.
+
+Tệp tải lên nằm ở `data/videos/uploads/` và được giữ sau khi tắt ứng dụng. Người xem Dashboard có thể thấy video. Tên tệp trùng sẽ bị từ chối. Video cùng nội dung dùng chung ROI. Các tệp tải thêm không tự tham gia bộ chấm điểm.""", 1)
+        result["README.md"] = template.encode("utf8")
+    else:
+        result["README.md"] = template.replace(b"21.9.3", version.encode("ascii"), 1)
     result["check_package.py"] = (HERE / "check_package.py").read_bytes()
     # Bỏ liên kết tới báo cáo lịch sử chỉ có trong kho phát triển.
     pi = "deploy/pi4/README_PI4.md"
@@ -118,9 +144,9 @@ def stage(folder, data):
 
 def manifest_bytes(data, version):
     meta = {
-        "name": PREFIX + version,
+        "name": package_name(version),
         "stage": version,
-        "base_commit": BASE["base_commit"],
+        "base_commit": "086bbdb9dfa7d4d11430b9d232e1e0270de3130e" if version == "2.1" else BASE["base_commit"],
         "source": "Local working tree including uncommitted changes. README and Pi guide adapted for this ZIP.",
         "algorithm": "SHA-256",
         "scope": "All payload files relative to the package root. manifest.json is excluded from its own inventory.",
@@ -133,7 +159,7 @@ def manifest_bytes(data, version):
 
 
 def verify(path, data, version):
-    prefix = PREFIX + version + "/"
+    prefix = package_name(version) + "/"
     expected = {**data, "manifest.json": manifest_bytes(data, version)}
     with ZipFile(path) as archive:
         names = archive.namelist()
@@ -147,7 +173,7 @@ def verify(path, data, version):
 
 
 def seal(destination, stage_dir, data, version):
-    package = PREFIX + version
+    package = package_name(version)
     for key, content in data.items():
         if (stage_dir / key).read_bytes() != content:
             raise ValueError("Khác bản chuẩn bị: " + key)
@@ -177,12 +203,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("stage", "seal", "verify"))
     parser.add_argument("--stage", type=Path, help="Thư mục chứa bản chuẩn bị")
-    parser.add_argument("--version", choices=("21.9.3", "21.9.5"), default="21.9.5")
+    parser.add_argument("--version", choices=("21.9.3", "21.9.5", "2.1"), default="2.1")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     if args.action != "verify" and args.stage is None:
         parser.error("Cần --stage")
-    package = PREFIX + args.version
+    package = package_name(args.version)
     destination = args.out or ROOT / "artifacts/releases" / package
     data = sources(args.version)
     if args.action == "stage":
