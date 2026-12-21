@@ -1,0 +1,317 @@
+{
+  "default": {
+    "V1_OBJ_6": {
+      "track": 13,
+      "observed": 34,
+      "max_seconds": 3.625,
+      "gates": {
+        "time": 27,
+        "density": 7
+      },
+      "max_avg_at_gate": null,
+      "outcome": "FN"
+    },
+    "V3_OBJ_16": {
+      "track": 13,
+      "observed": 39,
+      "max_seconds": 2.625,
+      "gates": {
+        "time": 39
+      },
+      "max_avg_at_gate": null,
+      "outcome": "FN"
+    },
+    "V3_OBJ_17": {
+      "track": 9,
+      "observed": 25,
+      "max_seconds": 0.875,
+      "gates": {
+        "time": 25
+      },
+      "max_avg_at_gate": null,
+      "outcome": "FN"
+    },
+    "V4_OBJ_4": {
+      "track": 7,
+      "observed": 77,
+      "max_seconds": 9.125,
+      "gates": {
+        "time": 24,
+        "confirmed": 49,
+        "confidence": 4
+      },
+      "max_avg_at_gate": 0.5202,
+      "outcome": "TP"
+    },
+    "V6_OBJ_11": {
+      "track": 12,
+      "observed": 78,
+      "max_seconds": 9.375,
+      "gates": {
+        "time": 24,
+        "confirmed": 54
+      },
+      "max_avg_at_gate": 0.66725,
+      "outcome": "TP"
+    },
+    "V6_OBJ_13": {
+      "track": 16,
+      "observed": 46,
+      "max_seconds": 3.625,
+      "gates": {
+        "time": 40,
+        "confidence": 6
+      },
+      "max_avg_at_gate": 0.3008,
+      "outcome": "FN"
+    },
+    "V6_OBJ_14": {
+      "track": 9,
+      "observed": 80,
+      "max_seconds": 9.875,
+      "gates": {
+        "time": 24,
+        "confirmed": 56
+      },
+      "max_avg_at_gate": 0.69598,
+      "outcome": "TP"
+    }
+  },
+  "fixed640": {
+    "V1_OBJ_6": {
+      "track": 13,
+      "observed": 35,
+      "max_seconds": 3.875,
+      "gates": {
+        "time": 25,
+        "density": 10
+      },
+      "max_avg_at_gate": null,
+      "outcome": "FN"
+    },
+    "V3_OBJ_16": {
+      "track": 15,
+      "observed": 57,
+      "max_seconds": 6.5,
+      "gates": {
+        "time": 27,
+        "confidence": 30
+      },
+      "max_avg_at_gate": 0.265,
+      "outcome": "FN"
+    },
+    "V3_OBJ_17": {
+      "track": 9,
+      "observed": 18,
+      "max_seconds": 0.875,
+      "gates": {
+        "time": 18
+      },
+      "max_avg_at_gate": null,
+      "outcome": "FN"
+    },
+    "V4_OBJ_4": {
+      "track": 7,
+      "observed": 80,
+      "max_seconds": 9.875,
+      "gates": {
+        "time": 24,
+        "confirmed": 50,
+        "confidence": 6
+      },
+      "max_avg_at_gate": 0.52441,
+      "outcome": "TP"
+    },
+    "V6_OBJ_11": {
+      "track": 12,
+      "observed": 80,
+      "max_seconds": 9.875,
+      "gates": {
+        "time": 24,
+        "confirmed": 56
+      },
+      "max_avg_at_gate": 0.66889,
+      "outcome": "TP"
+    },
+    "V6_OBJ_13": {
+      "track": 16,
+      "observed": 43,
+      "max_seconds": 3.625,
+      "gates": {
+        "time": 37,
+        "confidence": 6
+      },
+      "max_avg_at_gate": 0.2903,
+      "outcome": "FN"
+    },
+    "V6_OBJ_14": {
+      "track": 9,
+      "observed": 80,
+      "max_seconds": 9.875,
+      "gates": {
+        "time": 24,
+        "confirmed": 56
+      },
+      "max_avg_at_gate": 0.70819,
+      "outcome": "TP"
+    }
+  },
+  "adaptive4": {
+    "V1_OBJ_6": {
+      "track": 13,
+      "observed": 28,
+      "max_seconds": 2.125,
+      "gates": {
+        "time": 28
+      },
+      "max_avg_at_gate": null,
+      "outcome": "FN"
+    },
+    "V3_OBJ_16": {
+      "track": 22,
+      "observed": 43,
+      "max_seconds": 4.25,
+      "gates": {
+        "time": 32,
+        "density": 7,
+        "confidence": 4
+      },
+      "max_avg_at_gate": 0.39213,
+      "outcome": "FN"
+    },
+    "V3_OBJ_17": {
+      "track": 9,
+      "observed": 27,
+      "max_seconds": 1.5,
+      "gates": {
+        "time": 27
+      },
+      "max_avg_at_gate": null,
+      "outcome": "FN"
+    },
+    "V4_OBJ_4": {
+      "track": 7,
+      "observed": 60,
+      "max_seconds": 5.75,
+      "gates": {
+        "time": 27,
+        "confirmed": 29,
+        "density": 4
+      },
+      "max_avg_at_gate": 0.49802,
+      "outcome": "TP"
+    },
+    "V6_OBJ_11": {
+      "track": 12,
+      "observed": 67,
+      "max_seconds": 6.75,
+      "gates": {
+        "time": 31,
+        "confirmed": 36
+      },
+      "max_avg_at_gate": 0.64705,
+      "outcome": "TP"
+    },
+    "V6_OBJ_13": {
+      "track": 19,
+      "observed": 54,
+      "max_seconds": 6.125,
+      "gates": {
+        "time": 26,
+        "confidence": 10,
+        "density": 18
+      },
+      "max_avg_at_gate": 0.35442,
+      "outcome": "FN"
+    },
+    "V6_OBJ_14": {
+      "track": 9,
+      "observed": 79,
+      "max_seconds": 9.625,
+      "gates": {
+        "time": 25,
+        "confirmed": 54
+      },
+      "max_avg_at_gate": 0.6378,
+      "outcome": "TP"
+    }
+  },
+  "fixed960": {
+    "V1_OBJ_6": {
+      "track": 7,
+      "observed": 7,
+      "max_seconds": 0.625,
+      "gates": {
+        "time": 7
+      },
+      "max_avg_at_gate": null,
+      "outcome": "FN"
+    },
+    "V3_OBJ_16": {
+      "track": 8,
+      "observed": 79,
+      "max_seconds": 9.625,
+      "gates": {
+        "time": 24,
+        "confirmed": 55
+      },
+      "max_avg_at_gate": 0.61833,
+      "outcome": "TP"
+    },
+    "V3_OBJ_17": {
+      "track": 7,
+      "observed": 57,
+      "max_seconds": 6.375,
+      "gates": {
+        "time": 27,
+        "density": 22,
+        "confidence": 8
+      },
+      "max_avg_at_gate": 0.36351,
+      "outcome": "FN"
+    },
+    "V4_OBJ_4": {
+      "track": 9,
+      "observed": 78,
+      "max_seconds": 9.5,
+      "gates": {
+        "time": 24,
+        "confidence": 54
+      },
+      "max_avg_at_gate": 0.39787,
+      "outcome": "FN"
+    },
+    "V6_OBJ_11": {
+      "track": 22,
+      "observed": 2,
+      "max_seconds": 0.125,
+      "gates": {
+        "time": 2
+      },
+      "max_avg_at_gate": null,
+      "outcome": "FN"
+    },
+    "V6_OBJ_13": {
+      "track": 10,
+      "observed": 80,
+      "max_seconds": 9.875,
+      "gates": {
+        "time": 24,
+        "confirmed": 56
+      },
+      "max_avg_at_gate": 0.50911,
+      "outcome": "TP"
+    },
+    "V6_OBJ_14": {
+      "track": 9,
+      "observed": 80,
+      "max_seconds": 9.875,
+      "gates": {
+        "time": 24,
+        "confidence": 56
+      },
+      "max_avg_at_gate": 0.33868,
+      "outcome": "FN"
+    }
+  }
+}

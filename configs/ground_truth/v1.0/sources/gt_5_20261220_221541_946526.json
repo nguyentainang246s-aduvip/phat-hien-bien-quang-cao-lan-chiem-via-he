@@ -1,0 +1,110 @@
+{
+  "metadata": {
+    "source_type": "AI_GENERATED",
+    "purpose": "labeled_evaluation",
+    "field_recording": false,
+    "reviewed_at": "2026-12-20T22:15:41.946526+07:00",
+    "revision": 56,
+    "scope": "5",
+    "assisted_annotation": true,
+    "methodology": "Đề xuất có hỗ trợ YOLO26n và rà hình. Người dùng duyệt từng biển. Một hộp tham chiếu và một khoảng thời gian mỗi biển."
+  },
+  "video_sources": {
+    "videotest5": {
+      "path": "data/videos/videotest5.mp4",
+      "source_type": "AI_GENERATED",
+      "location": null,
+      "sha256": "901a3af1c6a73e008b6e5e48cf592ade7f34510ef509953618bdaf5883b6dd99",
+      "fps": 24,
+      "total_frames": 240,
+      "duration_sec": 10.0
+    }
+  },
+  "ground_truth_items": [
+    {
+      "video_id": "videotest5",
+      "object_id": "V5_OBJ_1",
+      "description": "Cháo gà · nền vàng",
+      "approx_box_xyxy": [
+        910,
+        541,
+        1046,
+        712
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Kiểm tra chân gần mép bậc cửa."
+    },
+    {
+      "video_id": "videotest5",
+      "object_id": "V5_OBJ_2",
+      "description": "Vịt gà · nền trắng",
+      "approx_box_xyxy": [
+        836,
+        418,
+        937,
+        565
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Khung đứng trên lối đi."
+    },
+    {
+      "video_id": "videotest5",
+      "object_id": "V5_OBJ_3",
+      "description": "Biển chữ đỏ lớn",
+      "approx_box_xyxy": [
+        788,
+        271,
+        842,
+        361
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Xác nhận điểm tựa phía dưới."
+    },
+    {
+      "video_id": "videotest5",
+      "object_id": "V5_OBJ_4",
+      "description": "Bún · biển hẹp",
+      "approx_box_xyxy": [
+        839,
+        266,
+        869,
+        340
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Có thể gắn vào cửa hàng, xem chân biển."
+    },
+    {
+      "video_id": "videotest5",
+      "object_id": "V5_OBJ_5",
+      "description": "Biển vàng phía xa",
+      "approx_box_xyxy": [
+        773,
+        221,
+        803,
+        269
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển nhỏ ở rìa vỉa hè."
+    }
+  ]
+}

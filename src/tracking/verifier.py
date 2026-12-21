@@ -151,6 +151,7 @@ class TemporalVerifier:
     @staticmethod
     def _clear_candidate(record):
         record.pop("relocation_anchor", None)
+        record.pop("candidate_anchor", None)
         record.pop("suppressed", None)
         record.pop("pending_alert", None)
         record.pop("retry_after", None)
@@ -329,10 +330,24 @@ class TemporalVerifier:
             cy = (box[1] + box[3]) / 2.0
 
             # Cập nhật và đánh giá chuyển động qua MotionFilter
+            # Một ID có thể được dùng lại ngay tại biển kế bên. Kiểm tra hộp đo
+            # trước khi cộng mẫu, kể cả mẫu vừa chạm ngưỡng xác nhận. Sau khi
+            # đã báo, cơ chế khóa vị trí và kiểm tra di dời tiếp tục quản lý ID.
+            measured = obj.get("measured_box", box)
+            anchor = rec_existing.get("candidate_anchor") if rec_existing else None
+            changed_site = (is_spatial_viol and anchor is not None and not rec_existing["alerted"]
+                            and not same_sign_box(measured, anchor))
+            if changed_site:
+                self._clear_candidate(rec_existing)
+                if "last_alert_box" in rec_existing:
+                    rec_existing["relocation_anchor"] = None
+
             if track_id > 0 and self.require_stationary:
                 observed_dt = self._credit(rec_existing["last_seen"], rec_existing["last_seen_time"],
                                            current_timestamp) if rec_existing else 0.0
-                motion_res = self.motion_filter.update(track_id, box, current_timestamp, observed_dt=observed_dt)
+                motion_res = self.motion_filter.update(
+                    track_id, box, current_timestamp, observed_dt=observed_dt, restart_stationary=changed_site
+                )
                 is_moving = motion_res["is_moving"]
                 is_stationary_long_enough = motion_res["is_stationary"]
                 velocity = motion_res["velocity_px_s"]
@@ -393,6 +408,7 @@ class TemporalVerifier:
                         self._check_relocation(record, box, cx, cy)
                     if not record["count"]:
                         record["first_step"] = self.current_frame_index
+                        record["candidate_anchor"] = tuple(measured)
                     record["observed_seconds"] += self._credit(
                         record["last_viol_frame"], record["last_viol_timestamp"], current_timestamp
                     )

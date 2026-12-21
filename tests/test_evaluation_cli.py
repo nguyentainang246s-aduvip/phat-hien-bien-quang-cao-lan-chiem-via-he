@@ -78,7 +78,9 @@ def snapshot():
 
 
 def invoke(script, *args):
-    sys_args = [str(script), *args]
+    # The synthetic six-frame fixture has custom hashes, so exercise the legacy
+    # protocol here. The default protocol must reject substituted media.
+    sys_args = [str(script), *(["--legacy"] if script == LABELED else []), *args]
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(sys, "argv", sys_args)
         try:

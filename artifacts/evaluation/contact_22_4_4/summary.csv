@@ -1,0 +1,10 @@
+﻿policy,t11_samples,t11_alert,true_positives,false_positives,false_negatives,true_negatives,precision,recall,f1_score,lost_tp
+default,76,True,40,1,4,2,0.9756,0.9091,0.9412,
+any0,76,True,40,1,4,2,0.9756,0.9091,0.9412,
+center0,76,True,40,1,4,2,0.9756,0.9091,0.9412,
+two0,76,True,40,1,4,2,0.9756,0.9091,0.9412,
+all0,76,True,37,1,7,2,0.9737,0.8409,0.9024,V3_OBJ_4 V5_OBJ_4 V6_OBJ_3
+overlap50,76,True,38,1,6,2,0.9744,0.8636,0.9157,V5_OBJ_4 V6_OBJ_9
+overlap70,76,True,36,1,8,2,0.973,0.8182,0.8889,V3_OBJ_2 V5_OBJ_4 V6_OBJ_9 V6_OBJ_11
+overlap75,6,False,35,0,9,2,1.0,0.7955,0.8861,V2_OBJ_1 V3_OBJ_2 V5_OBJ_4 V6_OBJ_9 V6_OBJ_11
+overlap80,0,False,33,0,11,2,1.0,0.75,0.8571,V1_OBJ_1 V2_OBJ_1 V3_OBJ_2 V5_OBJ_1 V5_OBJ_4 V6_OBJ_9 V6_OBJ_11

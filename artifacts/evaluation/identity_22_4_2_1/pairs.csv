@@ -1,0 +1,127 @@
+﻿profile,case,dx_px,shared_id,seen_A,seen_B,alerts_before,alerts_after,steps_before,steps_after
+default,both,12,False,64,64,2,2,25 25,25 25
+default,weak_return,12,False,48,64,2,2,25 53,25 53
+default,replacement,12,True,22,12,1,0,25,
+default,both,14,False,64,64,2,2,25 25,25 25
+default,weak_return,14,False,48,64,2,2,25 53,25 53
+default,replacement,14,True,22,11,1,0,27,
+default,both,16,False,64,64,2,2,25 25,25 25
+default,weak_return,16,False,48,64,2,2,25 53,25 53
+default,replacement,16,False,22,11,0,0,,
+default,both,18,False,64,64,2,2,25 25,25 25
+default,weak_return,18,False,48,64,2,2,25 53,25 53
+default,replacement,18,False,22,11,0,0,,
+default,both,20,False,64,64,2,2,25 25,25 25
+default,weak_return,20,False,48,64,2,2,25 53,25 53
+default,replacement,20,False,22,11,0,0,,
+default,both,24,False,64,64,2,2,25 25,25 25
+default,weak_return,24,False,48,64,2,2,25 53,25 53
+default,replacement,24,False,22,11,0,0,,
+default,both,28,False,64,64,2,2,25 25,25 25
+default,weak_return,28,False,48,64,2,2,25 53,25 53
+default,replacement,28,False,22,11,0,0,,
+match85,both,12,False,64,64,2,2,25 25,25 25
+match85,weak_return,12,False,48,64,2,2,25 53,25 53
+match85,replacement,12,True,22,12,1,0,25,
+match85,both,14,False,64,64,2,2,25 25,25 25
+match85,weak_return,14,False,48,64,2,2,25 53,25 53
+match85,replacement,14,True,22,12,1,0,25,
+match85,both,16,False,64,64,2,2,25 25,25 25
+match85,weak_return,16,False,48,64,2,2,25 53,25 53
+match85,replacement,16,False,22,11,0,0,,
+match85,both,18,False,64,64,2,2,25 25,25 25
+match85,weak_return,18,False,48,64,2,2,25 53,25 53
+match85,replacement,18,False,22,11,0,0,,
+match85,both,20,False,64,64,2,2,25 25,25 25
+match85,weak_return,20,False,48,64,2,2,25 53,25 53
+match85,replacement,20,False,22,11,0,0,,
+match85,both,24,False,64,64,2,2,25 25,25 25
+match85,weak_return,24,False,48,64,2,2,25 53,25 53
+match85,replacement,24,False,22,11,0,0,,
+match85,both,28,False,64,64,2,2,25 25,25 25
+match85,weak_return,28,False,48,64,2,2,25 53,25 53
+match85,replacement,28,False,22,11,0,0,,
+match90,both,12,False,64,64,2,2,25 25,25 25
+match90,weak_return,12,False,48,64,2,2,25 53,25 53
+match90,replacement,12,True,22,12,1,0,25,
+match90,both,14,False,64,64,2,2,25 25,25 25
+match90,weak_return,14,False,48,64,2,2,25 53,25 53
+match90,replacement,14,True,22,12,1,0,25,
+match90,both,16,False,64,64,2,2,25 25,25 25
+match90,weak_return,16,False,48,64,2,2,25 53,25 53
+match90,replacement,16,True,22,12,1,0,25,
+match90,both,18,False,64,64,2,2,25 25,25 25
+match90,weak_return,18,False,48,64,2,2,25 53,25 53
+match90,replacement,18,True,22,12,1,0,25,
+match90,both,20,False,64,64,2,2,25 25,25 25
+match90,weak_return,20,False,48,64,2,2,25 53,25 53
+match90,replacement,20,False,22,11,0,0,,
+match90,both,24,False,64,64,2,2,25 25,25 25
+match90,weak_return,24,False,48,64,2,2,25 53,25 53
+match90,replacement,24,False,22,11,0,0,,
+match90,both,28,False,64,64,2,2,25 25,25 25
+match90,weak_return,28,False,48,64,2,2,25 53,25 53
+match90,replacement,28,False,22,11,0,0,,
+no_fuse,both,12,False,64,64,2,2,25 25,25 25
+no_fuse,weak_return,12,False,48,64,2,2,25 53,25 53
+no_fuse,replacement,12,True,22,12,1,0,25,
+no_fuse,both,14,False,64,64,2,2,25 25,25 25
+no_fuse,weak_return,14,False,48,64,2,2,25 53,25 53
+no_fuse,replacement,14,True,22,12,1,0,25,
+no_fuse,both,16,False,64,64,2,2,25 25,25 25
+no_fuse,weak_return,16,False,48,64,2,2,25 53,25 53
+no_fuse,replacement,16,False,22,11,0,0,,
+no_fuse,both,18,False,64,64,2,2,25 25,25 25
+no_fuse,weak_return,18,False,48,64,2,2,25 53,25 53
+no_fuse,replacement,18,False,22,11,0,0,,
+no_fuse,both,20,False,64,64,2,2,25 25,25 25
+no_fuse,weak_return,20,False,48,64,2,2,25 53,25 53
+no_fuse,replacement,20,False,22,11,0,0,,
+no_fuse,both,24,False,64,64,2,2,25 25,25 25
+no_fuse,weak_return,24,False,48,64,2,2,25 53,25 53
+no_fuse,replacement,24,False,22,11,0,0,,
+no_fuse,both,28,False,64,64,2,2,25 25,25 25
+no_fuse,weak_return,28,False,48,64,2,2,25 53,25 53
+no_fuse,replacement,28,False,22,11,0,0,,
+high12,both,12,False,64,64,2,2,25 25,25 25
+high12,weak_return,12,False,48,64,2,2,25 53,25 53
+high12,replacement,12,True,22,12,1,0,25,
+high12,both,14,False,64,64,2,2,25 25,25 25
+high12,weak_return,14,False,48,64,2,2,25 53,25 53
+high12,replacement,14,True,22,11,1,0,27,
+high12,both,16,False,64,64,2,2,25 25,25 25
+high12,weak_return,16,False,48,64,2,2,25 53,25 53
+high12,replacement,16,False,22,11,0,0,,
+high12,both,18,False,64,64,2,2,25 25,25 25
+high12,weak_return,18,False,48,64,2,2,25 53,25 53
+high12,replacement,18,False,22,11,0,0,,
+high12,both,20,False,64,64,2,2,25 25,25 25
+high12,weak_return,20,False,48,64,2,2,25 53,25 53
+high12,replacement,20,False,22,11,0,0,,
+high12,both,24,False,64,64,2,2,25 25,25 25
+high12,weak_return,24,False,48,64,2,2,25 53,25 53
+high12,replacement,24,False,22,11,0,0,,
+high12,both,28,False,64,64,2,2,25 25,25 25
+high12,weak_return,28,False,48,64,2,2,25 53,25 53
+high12,replacement,28,False,22,11,0,0,,
+high12_no_fuse,both,12,False,64,64,2,2,25 25,25 25
+high12_no_fuse,weak_return,12,False,56,64,2,2,25 39,25 39
+high12_no_fuse,replacement,12,True,22,12,1,0,25,
+high12_no_fuse,both,14,False,64,64,2,2,25 25,25 25
+high12_no_fuse,weak_return,14,False,56,64,2,2,25 39,25 39
+high12_no_fuse,replacement,14,True,22,12,1,0,25,
+high12_no_fuse,both,16,False,64,64,2,2,25 25,25 25
+high12_no_fuse,weak_return,16,False,56,64,2,2,25 39,25 39
+high12_no_fuse,replacement,16,False,22,11,0,0,,
+high12_no_fuse,both,18,False,64,64,2,2,25 25,25 25
+high12_no_fuse,weak_return,18,False,56,64,2,2,25 39,25 39
+high12_no_fuse,replacement,18,False,22,11,0,0,,
+high12_no_fuse,both,20,False,64,64,2,2,25 25,25 25
+high12_no_fuse,weak_return,20,False,56,64,2,2,25 39,25 39
+high12_no_fuse,replacement,20,False,22,11,0,0,,
+high12_no_fuse,both,24,False,64,64,2,2,25 25,25 25
+high12_no_fuse,weak_return,24,False,56,64,2,2,25 39,25 39
+high12_no_fuse,replacement,24,False,22,11,0,0,,
+high12_no_fuse,both,28,False,64,64,2,2,25 25,25 25
+high12_no_fuse,weak_return,28,False,56,64,2,2,25 39,25 39
+high12_no_fuse,replacement,28,False,22,11,0,0,,

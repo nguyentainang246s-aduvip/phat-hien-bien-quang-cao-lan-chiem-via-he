@@ -292,3 +292,18 @@ dialog::backdrop { background:#030917ce }
 .upload-status:empty { display:none }
 .upload-status.is-error { color:#fca5a5 }
 .video-upload .link-button { justify-self:start; font-size:13px; padding:2px 0 }
+
+/* Evaluation scope and the last completed result remain distinct during a run. */
+#eval-toggle { display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+    background:#101c2f; color:var(--text-main); font:inherit; font-weight:700;
+    padding:15px 20px; border:0; cursor:pointer }
+#eval-toggle i:first-child { color:var(--primary) }
+#eval-metrics-chevron { margin-left:auto; transition:transform .2s }
+#eval-actions { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px }
+#eval-actions select { width:auto; max-width:100% }
+#eval-progress { margin:0 0 16px }
+#eval-academic-body #results-timestamp { color:var(--text-main); font-weight:600; margin:12px 0 6px; font-style:normal }
+#eval-summary { overflow:auto; margin:16px 0 }
+#eval-summary table { min-width:690px; font-variant-numeric:tabular-nums }
+#eval-summary :is(th,td):not(:first-child) { text-align:right }
+#eval-summary tbody tr:last-child { font-weight:700; background:#15314a }

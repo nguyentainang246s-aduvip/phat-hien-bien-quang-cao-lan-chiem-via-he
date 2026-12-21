@@ -370,6 +370,8 @@ class ObjectTracker:
 
         if len(results) > 0 and results[0].boxes is not None:
             boxes = results[0].boxes
+            sessions = getattr(getattr(self.model, "predictor", None), "trackers", None)
+            measured = getattr(sessions[0], "measured_boxes", {}) if sessions else {}
             for box in boxes:
                 cls_id = int(box.cls[0].cpu().numpy())
                 cls_name = self.class_names.get(cls_id, f"class_{cls_id}")
@@ -388,6 +390,8 @@ class ObjectTracker:
                 det = self._candidate(raw_tid, box_tuple, conf_val, cls_id, effective_polygons, target_conf)
                 if det is not None:
                     det["class_name"] = cls_name
+                    # Tọa độ trước EMA, ưu tiên số đo trước cả Kalman nếu có.
+                    det["measured_box"] = measured.get(raw_tid, box_tuple)
                     current_frame_detections.append(det)
         # Các hộp khác lớp không loại nhau. Một ID nguồn chỉ xuất hiện một lần.
         current_frame_detections.sort(key=lambda d: (-d["conf"], d["raw_id"]))

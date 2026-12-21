@@ -14,7 +14,7 @@ Gói v2.1 gồm mô hình, 13 video mô phỏng, cấu hình ROI và mã nguồn
 
 **Gói đối chứng v2.0 · Mục 18** [Hướng dẫn chạy](docs/reports/muc_18/HUONG_DAN.md) · [Báo cáo](docs/reports/muc_18/bao_cao.md) · [Xem ngoại tuyến](docs/reports/muc_18/report.html) · [Bảng số liệu](docs/reports/muc_18/so_lieu.csv) · [Tái lập](docs/reports/muc_18/tai_lap.md)
 
-**Phạm vi đã thử** · 13 tệp video AI, chia thành ba bộ. Ba clip có nhãn để chấm F1, ba clip không nhãn để thử tải và bảy clip để theo dõi 29 vị trí đã rà. Video 10 phút lặp lại cảnh 01. Chưa đo camera ngoài đường hoặc Raspberry Pi 4. Ảnh lưu không tự che mặt hay biển số. Chỉ trình diễn cục bộ bằng dữ liệu mô phỏng.
+**Phạm vi đã thử** · 13 tệp video AI. Sáu clip có 45 nhãn GT v1.1 để chấm F1, trong đó ba clip cũng dùng để thử tải. Bảy clip khác dùng để theo dõi 29 vị trí đã rà. Video 10 phút lặp lại cảnh 01. Chưa đo camera ngoài đường hoặc Raspberry Pi 4. Ảnh lưu không tự che mặt hay biển số. Chỉ trình diễn cục bộ bằng dữ liệu mô phỏng.
 
 [Biên bản mục 12](docs/reports/muc_12_6f5cbfe/bao_cao.md) · [Kịch bản mục 12](docs/reports/muc_12_6f5cbfe/bao_ve.md) · [Demo ngoại tuyến mục 12](docs/reports/muc_12_6f5cbfe/demo_du_phong.html) · [Giới hạn](docs/overview/known_limitations.md)
 
@@ -241,7 +241,99 @@ Chế độ thời lượng tự lặp clip tại cuối tệp. Để tạo vide
 
 ## 3. Đọc kết quả theo đúng đơn vị
 
-### Mục 21.8.4 · Kết quả chạy lại trên bản phát triển
+### Mục 22.6.2 · Kiểm chứng 14 bảng trước buổi bảo vệ
+
+Nhấp đúp [KIEM_CHUNG_SO_LIEU.cmd](KIEM_CHUNG_SO_LIEU.cmd) trong thư mục dự án. Công cụ đọc tệp lưu trên máy và mở kết quả ở bảng 4. Chọn một bảng để xem phép tính, tệp nguồn và SHA-256. Bảng 9 cho lọc theo video và mã biển. Bảng 14 có ảnh toàn cảnh và vùng phóng to cho ba FN và một FP.
+
+[Hướng dẫn kiểm chứng và xử lý chênh lệch](scripts/table_proof/README.md) · [Mốc SHA-256 của các tệp đầu vào](scripts/table_proof/inputs.json)
+
+### Mục 22.6.1 · Bộ chấm mặc định GT v1.1
+
+[14 bảng Word](docs/reports/muc_22_6_1/Bang_ket_qua_DATN_22_6_1.docx) · [14 bảng PDF](docs/reports/muc_22_6_1/Bang_ket_qua_DATN_22_6_1.pdf) · [7 hình PDF](docs/reports/muc_22_6_1/Hinh_thuc_nghiem_22_6_1.pdf) · [Tệp hình và cách kiểm chứng](docs/reports/muc_22_6_1/README.md)
+
+[SỐ LIỆU THỰC NGHIỆM: [GT v1.1](configs/ground_truth/v1.1/labels.json), [từng video](artifacts/evaluation/gt_v1_1/verified/per_video.csv), [từng biển](artifacts/evaluation/gt_v1_1/verified/per_object.csv), [thay đổi nhãn](artifacts/evaluation/gt_v1_1/doi_chieu_v1_0_v1_1.csv)] Sáu clip mô phỏng AI, 60 giây. Dashboard và CLI chấm 43 biển cần báo và 2 biển bình thường. Có 40 TP, 1 FP, 3 FN, 2 TN. Precision 40/41 = 97,56%, Recall 40/43 = 93,02%, **F1 80/84 = 95,24%**. T11 ở video 6 tạo dòng thứ 46 vì không có nhãn ghép.
+
+Người dùng sửa hộp V5_OBJ_3 và loại V6_OBJ_13 sau khi xem kết quả v1.0. Số cảnh báo giữ nguyên ở 41. F1 tăng 1,12 điểm phần trăm do giảm một nhãn dương từng bị bỏ sót. Sáu video đã dùng trong phát triển, chưa đo trên CCTV thực hoặc Pi 4.
+
+[SỐ LIỆU THỰC NGHIỆM: [16 cấu hình ngưỡng](docs/reports/muc_22_6_1/sweep.json), [6 cấu hình ByteTrack](artifacts/evaluation/gt_v1_1/bytetrack/summary.csv), [4 lịch suy luận](artifacts/evaluation/gt_v1_1/scale/summary.csv)] Giữ mặc định toàn khung, chu kỳ 16. Ba lịch có cùng F1 95,24%. Chạy 960 cố định đạt 92,68%.
+
+<details>
+<summary>Lưu trữ các mục 22.2–22.6 theo GT v1.0 trước lần duyệt 87</summary>
+
+### Mục 22.2 · Đánh giá trước đây trên sáu video
+
+[Ground Truth v1.0](configs/ground_truth/v1.0/labels.json) gồm 44 biển cần cảnh báo và 2 biển đối chứng do người dùng duyệt với hỗ trợ của YOLO. Phạm vi là biển đặt trên hè, loại biển gắn trên cao. Lượt chạy dùng ONNX trên CPU Windows, toàn khung, skip 2, ROI B cho video đầu. Sáu video mô phỏng dài tổng cộng 60 giây.
+
+| Bộ chấm | TP | FP | FN | TN | Precision | Recall | F1 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| GT v1.0 · 6 video · 46 nhãn | 40 | 1 | 4 | 2 | 97,56% | 90,91% | **94,12%** |
+| Đối chứng cũ · 3 video · 16 nhãn | 13 | 2 | 1 | 2 | 86,67% | 92,86% | 89,66% |
+
+Tính trên tổng số cảnh báo theo đối tượng. Với GT v1.0, Precision = 40/41, Recall = 40/44 và F1 = 80/85. Bảng có 47 dòng vì track 11 của video 6 được xác nhận nhưng không ghép được nhãn, nên tính thêm một FP. Ba lượt lặp giữ nguyên kết luận của 46 nhãn. Mẫu vẫn chỉ có 46 biển. Hai bộ chấm khác nhau nên chênh lệch F1 không đo mức cải thiện thuật toán. Chưa thể suy rộng từ hai biển đối chứng sang tỷ lệ báo giả ngoài đường.
+
+[SỐ LIỆU THỰC NGHIỆM: [báo cáo](artifacts/evaluation/gt_v1/BAO_CAO_DANH_GIA_VIDEO_MO_PHONG.md), [từng video](artifacts/evaluation/gt_v1/per_video.csv), [từng biển](artifacts/evaluation/gt_v1/per_object.csv), [ba lượt chạy](artifacts/evaluation/gt_v1/system_eval_results.json), [đối chứng cũ](docs/maintenance/evidence/21_8_4/system_eval_results.json)]
+
+### Mục 22.3 · Truy nguyên bốn cảnh báo bỏ sót và một cảnh báo thừa
+
+[Xem từng khung ngoại tuyến](artifacts/evaluation/gt_v1_diagnostics/Xem_5_truong_hop.html) · [Phân tích và cách tái lập](artifacts/evaluation/gt_v1_diagnostics/README.md) · [400 lượt đối chiếu](artifacts/evaluation/gt_v1_diagnostics/trace.csv)
+
+### Mục 22.4.1 · Toàn khung và cắt ROI
+
+Cả hai cấu hình đạt F1 94,12% trên cùng 46 nhãn. Cắt ROI tìm lại một biển ở video 3, bỏ sót thêm một biển ở video 4 và đổi vị trí cảnh báo thừa từ video 6 sang video 5. Thời gian CPU trung vị tăng 7,54%. Giữ mặc định toàn khung cho bộ chấm này.
+
+[SỐ LIỆU THỰC NGHIỆM: [đối chiếu từng video](artifacts/evaluation/roi_ab_22_4_1/Doi_chieu_ROI.html), [phương pháp và cách chạy lại](artifacts/evaluation/roi_ab_22_4_1/README.md), [bốn cặp đo](artifacts/evaluation/roi_ab_22_4_1/trials.json)]
+
+### Mục 22.4.2 · Đối chứng ByteTrack
+
+Giữ cấu hình gốc. Trong sáu cấu hình, mức cao nhất vẫn là Recall 90,91% và F1 94,12%. Cấu hình thu được nhiều quan sát nhất trên bốn biển bị bỏ sót chưa giúp xác nhận thêm biển nào. Khi thay biển ở vị trí gần nhau trong mô phỏng, hai biển có thể bị tính chung thời gian.
+
+[SỐ LIỆU THỰC NGHIỆM: [so sánh tương tác](artifacts/evaluation/bytetrack_22_4_2/Doi_chieu_ByteTrack.html), [phương pháp, giới hạn và tái lập](artifacts/evaluation/bytetrack_22_4_2/README.md), [bảng kết quả](artifacts/evaluation/bytetrack_22_4_2/summary.csv)]
+
+### Mục 22.4.2.1 · Tách thời gian khi hai biển thay chỗ
+
+Trước khi phát cảnh báo, hệ thống kiểm tra vị trí của biển theo hộp đo trước khi làm mượt. Nếu vị trí không còn khớp, biển phải tích lũy thời gian từ đầu dù ByteTrack vẫn giữ ID. Trong 42 ca đổi biển mô phỏng, số cảnh báo sớm giảm từ 14 xuống 0. Khi hai biển trùng vị trí và kích thước, chỉ dựa vào hình học vẫn có thể nhầm. Trên 6 video AI đã duyệt, F1 giữ ở 94,12%.
+
+[SỐ LIỆU THỰC NGHIỆM: [báo cáo và cách chạy lại](artifacts/evaluation/identity_22_4_2_1/README.md), [126 ca mô phỏng](artifacts/evaluation/identity_22_4_2_1/pairs.csv), [kết quả từng biển](artifacts/evaluation/identity_22_4_2_1/objects.csv)]
+
+### Mục 22.4.2.2 · Ghép nhãn theo lượt quan sát thực tế
+
+Bộ chấm `object_alert_v3` so sánh những lượt AI thực sự thấy từng track với những lượt thuộc khoảng nhãn. Trên video 4, hai cấu hình `match90` và `no_fuse` ghép T7 (77/80 lượt) thay cho T10 (3/80 lượt) vào `V4_OBJ_4`. Cả sáu cấu hình đạt F1 94,12% trên bộ video AI này. Kết quả mặc định và các cảnh báo thực tế của từng cấu hình giữ nguyên. Các báo cáo v2 phía trên lưu kết quả lịch sử.
+
+[SỐ LIỆU THỰC NGHIỆM: [quy tắc và cách tái lập](artifacts/evaluation/matching_22_4_2_2/README.md), [bảng từng biển](artifacts/evaluation/matching_22_4_2_2/objects.csv), [kết quả v2 và v3](artifacts/evaluation/matching_22_4_2_2/summary.json)]
+
+### Mục 22.4.3 · Đối chứng 640 và 960 trên CPU
+
+Giữ mặc định 640/960 với chu kỳ 16. Trên sáu video AI, mặc định, 640 cố định và chu kỳ 4 cùng đạt F1 94,12%. Chạy 960 cố định bắt lại hai biển, bỏ sót thêm ba biển và loại được một cảnh báo nhầm. F1 đạt 93,98% với thời gian CPU trên Windows tăng 83,58% so với mặc định. Chưa đo trên Pi 4.
+
+[SỐ LIỆU THỰC NGHIỆM: [lọc từng biển](artifacts/evaluation/scale_22_4_3/Doi_chieu_640_960.html), [phương pháp và giới hạn](artifacts/evaluation/scale_22_4_3/README.md), [số đo hai lượt](artifacts/evaluation/scale_22_4_3/verified/summary.csv)]
+
+### Mục 22.4.4 · T11 và giới hạn của ba điểm đáy
+
+Giữ cấu hình hiện tại. Trên sáu video AI, cả ba điểm đáy của T11 nằm trong ROI ở 76/76 lần quan sát. Tăng ngưỡng giao lên 75% loại được cảnh báo thừa nhưng làm mất 5 cảnh báo đúng. Cấu hình mặc định vẫn có 40 TP, 1 FP, 4 FN và 2 TN. Hộp 2D chưa đủ để xác minh vật thể có chân đế trên vỉa hè.
+
+[SỐ LIỆU THỰC NGHIỆM: [xem khung 73 và thử 9 quy tắc](artifacts/evaluation/contact_22_4_4/T11.html), [phương pháp và giới hạn](artifacts/evaluation/contact_22_4_4/README.md), [bảng kết quả](artifacts/evaluation/contact_22_4_4/summary.csv)]
+
+### Mục 22.4.5 · Quyết định về huấn luyện lại
+
+Giữ YOLO26n hiện tại trước bảo vệ. Trong v13_clean/train có 1.331 hộp nhỏ rộng tối đa 16 px khi quy về cạnh dài 640. Trên v13_7/valid, ONNX ghép đúng 102/151 hộp thuộc nhóm này ở 640 và 119/151 ở 960. Bốn FN trên sáu clip AI liên quan cả điểm phát hiện, bám vết và điều kiện xác nhận. Chưa train v14.
+
+[SỐ LIỆU THỰC NGHIỆM: [phân tích từng biển và kế hoạch dữ liệu](artifacts/evaluation/retrain_22_4_5/README.md), [kiểm kê và đối chiếu](artifacts/evaluation/retrain_22_4_5/summary.json)]
+
+### Mục 22.5 · 14 bảng kết quả thực nghiệm
+
+[Word](docs/reports/muc_22_5/Bang_ket_qua_DATN_22_5.docx) · [PDF](docs/reports/muc_22_5/Bang_ket_qua_DATN_22_5.pdf) · [Nguồn và cách tái lập](docs/reports/muc_22_5/README.md)
+
+[SỐ LIỆU THỰC NGHIỆM: [16 cấu hình trên sáu video AI](docs/reports/muc_22_5/sweep.json)] Cấu hình mặc định đạt 40 TP, 1 FP, 4 FN, 2 TN, F1 94,12%. Hai ngưỡng giao 20% và 30% cho cùng kết quả từng nhãn. Tăng lên 75% loại T11 nhưng mất thêm 5 TP. Bảy cảnh hồi quy, ảnh tĩnh và phép thử bền CPU được trình bày riêng.
+
+### Mục 22.6 · Hình thực nghiệm cho báo cáo và slide
+
+[Bảy hình PDF](docs/reports/muc_22_6/Hinh_thuc_nghiem_22_6.pdf) · [Hình PNG, SVG, năm ảnh phân tích lỗi và chú thích](docs/reports/muc_22_6/README.md)
+
+[SỐ LIỆU THỰC NGHIỆM: [bảng nguồn 22.5](docs/reports/muc_22_5/tables.json), [nguồn ảnh và số khung](docs/reports/muc_22_6/sources.json)] Hình 1–2 dùng ảnh tĩnh. Hình 3–7 dùng sáu video AI đã duyệt. Khung vàng ở hình 6 là hộp nhãn của bốn biển bị bỏ sót. Khung cam là dự đoán T11 tại thời điểm cảnh báo ngoài nhãn. Chạy `.venv-demo/Scripts/python.exe -B -X utf8 docs/reports/muc_22_6/figures.py` để xuất lại hình và gói ZIP cục bộ.
+
+</details>
+
+### Mục 21.8.4 · Kết quả đối chứng lịch sử trên ba video
 
 **F1 cảnh báo theo đối tượng đạt 89,66% trên 30 giây video AI có nhãn.** Lượt chấm dùng ONNX trên CPU Windows, toàn khung, bỏ 2 trong mỗi 3 khung. ROI A và B chỉ khác đa giác vỉa hè của clip thứ nhất. Khi chuyển sang B, riêng `V1_OBJ_1` đổi từ bỏ sót sang báo đúng. Cả ba lượt B trên cùng dữ liệu cho cùng ma trận.
 
@@ -252,7 +344,7 @@ Chế độ thời lượng tự lặp clip tại cuối tệp. Để tạo vide
 
 Có **16 nhãn và 2 cảnh báo chưa ghép**. Với B, Precision = 13/15, Recall = 13/14 và F1 = 26/29. Khoảng Wilson 95% lần lượt là 62,12–96,26% cho Precision và 68,53–98,73% cho Recall. Các biển trong cùng cảnh có thể tương quan. Chưa có phép đo F1 độc lập cho cấu hình demo `--edge-roi`, CCTV thực địa hay Pi 4.
 
-**Ba clip thử tải riêng** cho 26 track xác nhận và 26 cảnh báo sau chống trùng. Bộ này không có nhãn. Để trích số liệu, dùng [biên bản 21.8.4](docs/maintenance/TEST_BASELINE.md) và [giới hạn thực nghiệm](docs/overview/known_limitations.md). Biên bản phân biệt kết quả lần này với 27 track trong báo cáo thử tải cũ.
+**Ba clip thử tải riêng** cho 26 track xác nhận và 26 cảnh báo sau chống trùng. Lượt thử tải này không dùng nhãn. Để trích số liệu, dùng [biên bản 21.8.4](docs/maintenance/TEST_BASELINE.md) và [giới hạn thực nghiệm](docs/overview/known_limitations.md). Biên bản phân biệt kết quả lần này với 27 track trong báo cáo thử tải cũ.
 
 [SỐ LIỆU THỰC NGHIỆM: [chấm từng đối tượng](docs/maintenance/evidence/21_8_4/system_eval_results.json), [thử tải](docs/maintenance/evidence/21_8_4/synthetic_stress_test_results.json)] [ĐÃ XÁC MINH TRONG CODE: src/evaluation/scoring.py:130–175,220–253, src/evaluation/stress_test_synthetic.py:187–213]
 
@@ -269,7 +361,7 @@ Các phép đo dưới đây thuộc M18. [Tổng duyệt 21.7.5](docs/maintenan
 | Phép đo thực hiện lại ngày 16/12/2026 | Kết quả | Cách hiểu |
 |---|---|---|
 | 3 clip có nhãn, toàn khung, skip 2 | Precision 86,67% · Recall 92,86% · **F1 89,66%** | ROI B, 16 nhãn và 2 cảnh báo chưa ghép. Ba lượt cùng kết quả |
-| 3 clip thử tải, toàn khung, skip 2 | 26 track xác nhận, 26 cảnh báo sau chống trùng | Không có nhãn để tính F1 |
+| 3 clip thử tải, toàn khung, skip 2 | 26 track xác nhận, 26 cảnh báo sau chống trùng | Lượt thử tải không chấm F1 |
 | 7 clip, `--edge-roi` | 16/16 vị trí dự kiến, 0/8 đối chứng, 5 để riêng | 48 ảnh, 7 chuỗi khớp mục 17. Biển 03.1 chỉ giữ xác nhận 4/14 lượt từ giây 3 |
 | Cảnh 01 lặp 60 vòng, `--edge-roi` | **23,10 khung nguồn/s**, 1,93 lượt AI/s, CPU 32,32% | Video 600 giây mất 623,33 giây. 4 hồ sơ, 12 ảnh, 0 ghi trùng, 0 lỗi lưu |
 | Diễn tập duyệt | 4/4 ảnh lớp phủ khớp SHA-256, 4 chuyển trạng thái có nhật ký | Thử trên bản sao. DB thử bền gốc còn đủ 4 hồ sơ chờ duyệt |
@@ -284,7 +376,7 @@ Các phép đo dưới đây thuộc M18. [Tổng duyệt 21.7.5](docs/maintenan
 |---|---|---|
 | Đánh giá đối tượng, ROI B | 16 nhãn, 21 track, 18 dòng chấm. TP 13, FP 2, FN 1, TN 2 | 3 clip mô phỏng có nhãn, skip 2. Một TN không ghép được track |
 | Precision, Recall, F1 | 86,67% · 92,86% · **89,66%** | F1 bằng mốc 01. ROI A đạt 85,71% trên cùng bộ chấm |
-| Thử tải nhiều ROI | 26 track xác nhận, 26 cảnh báo mới | 3 clip khác, không có nhãn |
+| Thử tải nhiều ROI | 26 track xác nhận, 26 cảnh báo mới | 3 clip khác, lượt thử tải không dùng nhãn |
 | CLI và Dashboard | Mỗi đường chạy tạo 15 hồ sơ, 45 JPEG. Kiểm tra được cả 15 ảnh có lớp phủ | Đã đăng nhập khi phát AI, hai CSDL thử riêng |
 | Benchmark CPU | PyTorch 20,5 FPS · ONNX 26,8 FPS | 100 khung của clip đầu, skip 0, kích thước cơ sở 640. Không gồm ghi hồ sơ hoặc truyền MJPEG |
 | Hồi quy mục 12 | 247 đạt, 0 bỏ qua | Bản sao cô lập ngày 13/12/2026 |
@@ -390,7 +482,9 @@ ZIP nằm ngoài Git. Giữ bản gốc ở `artifacts/releases/DATN20224083_v2.
 
 Chỉ chạy `test_release.py` và đóng gói lại M18 từ [bản sao đúng commit 9c931ce](docs/maintenance/TEST_BASELINE.md). Kiểm thử này so mã nguồn với mốc lịch sử. ZIP đóng gói lại có thể khác mã băm dù nội dung từng tệp trùng khớp.
 
-### Chấm video và thử tải từ dòng lệnh · Mục 21.8.2
+### Chấm video trên Dashboard và dòng lệnh · Mục 22.2
+
+Trên Dashboard, vào **Video AI → Đánh giá video · Ground Truth**. Quản trị viên hoặc giám sát viên chọn sáu video mặc định, một video riêng hoặc bộ đối chứng cũ, rồi nhấn **Chạy đánh giá**. Video tải lên và ROI tự vẽ không thay đổi bộ chấm. Chạy `python scripts/check_frozen_gt.py` để kiểm tra dữ liệu GT v1.1 trước khi chấm.
 
 Dùng `--help` hoặc `-h` để đọc hướng dẫn trước khi tải thư viện AI. Nếu bỏ qua `--out-dir`, mỗi lần chạy tự tạo một thư mục riêng trong `artifacts/runs/evaluation/`. Xem đường dẫn in trên màn hình. Nếu muốn đặt tên, chọn một thư mục **chưa tồn tại**, kể cả khi lần trước bị ngắt.
 
@@ -398,16 +492,17 @@ Dùng `--help` hoặc `-h` để đọc hướng dẫn trước khi tải thư v
 python src/evaluation/evaluate_videos.py --help
 python src/evaluation/stress_test_synthetic.py --help
 
-# Hai ví dụ dùng tên tự chọn
+# Chấm sáu video, đối chứng ba video và thử tải riêng
 python src/evaluation/evaluate_videos.py --out-dir "artifacts/runs/evaluation/cham-01"
+python src/evaluation/evaluate_videos.py --legacy --out-dir "artifacts/runs/evaluation/doi-chung-01"
 python src/evaluation/stress_test_synthetic.py --out-dir "artifacts/runs/evaluation/tai-01"
 ```
 
-- **Chỉ sử dụng kết quả có tệp `COMPLETE`**. Cả hai lệnh xuất JSON và Markdown. Lệnh chấm có thêm `evaluation_run.log` và thư mục `video_eval_crops/`. Nếu gặp lỗi, giữ thư mục dở dang để xem nguyên nhân và chạy lại với tên mới.
+- **Chỉ sử dụng kết quả có tệp `COMPLETE`**. Cả hai lệnh xuất JSON và Markdown. Lệnh chấm có thêm `per_video.csv`, `per_object.csv`, `evaluation_run.log` và thư mục `video_eval_crops/`. Nếu gặp lỗi, giữ thư mục dở dang để xem nguyên nhân và chạy lại với tên mới.
 - Kiểm tra `$LASTEXITCODE` ngay sau từng lệnh. Trợ giúp hoặc chạy thành công trả `0`. Lỗi ghi hoặc xử lý trả `1`, sai tham số hoặc trùng thư mục trả `2`, Ctrl+C trong khi đánh giá trả `130`.
-- Thư mục riêng áp dụng cho hai lệnh trên. Dashboard và các hàm Python gọi theo mặc định vẫn dùng đường dẫn chung. Chạy CLI không cập nhật kết quả hiển thị sẵn trên Dashboard. Nếu cần lưu trữ lâu dài, sao lưu cả thư mục vì Git bỏ qua `artifacts/runs/`.
+- Dashboard lưu từng lượt vào thư mục riêng dạng `artifacts/runs/evaluation/web-*`. Khi mở lại, Dashboard ưu tiên lượt Web sáu video đã hoàn tất gần nhất khớp phiên bản, SHA-256 nhãn và giao thức chấm, sau đó dùng bản lưu trong `artifacts/evaluation/gt_v1_1/verified/`. Các thư mục CLI tự tạo không thay thế kết quả trên Web. Nếu cần lưu trữ lâu dài, sao lưu cả thư mục vì Git bỏ qua `artifacts/runs/`.
 
-[ĐÃ XÁC MINH TRONG CODE: src/evaluation_cli.py:10–47, src/evaluation/evaluate_videos.py:39–44,332–335,468–487,521–529,569–570,965–966, src/evaluation/stress_test_synthetic.py:32–36,63–68,279–285,351–352] Mục 12 giữ [bản trích số liệu riêng](docs/reports/muc_12_6f5cbfe/ket_qua_video.json).
+[ĐÃ XÁC MINH TRONG CODE: src/evaluation_cli.py:10–47, src/frozen_gt.py:102, src/evaluation/evaluate_videos.py:488,947, src/dashboard/web_app.py:1949–1963,4067, src/evaluation/stress_test_synthetic.py:32–36,63–68,279–285,351–352] Mục 12 giữ [bản trích số liệu riêng](docs/reports/muc_12_6f5cbfe/ket_qua_video.json).
 
 ### Benchmark
 

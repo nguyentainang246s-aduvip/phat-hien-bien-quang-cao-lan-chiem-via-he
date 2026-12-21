@@ -1,5 +1,6 @@
 """Chấm cảnh báo theo đối tượng trên từng clip. Giữ nhãn gốc cho mọi ROI."""
 import json
+from bisect import bisect_left, bisect_right
 from collections import Counter
 from math import isfinite, sqrt
 from statistics import NormalDist
@@ -8,6 +9,8 @@ import numpy as np
 from scipy.optimize import linear_sum_assignment
 
 from tracking.verifier import TrackState
+
+SCORING_PROTOCOL = "object_alert_v3"
 
 
 def wilson_score_interval(successes: int, total: int, confidence: float = 0.95):
@@ -68,31 +71,70 @@ def _compute_best_spatial_iou(gbox: list, t_info: dict) -> tuple:
     return s_iou, dist_px, inside
 
 
-def match_gt_to_tracks_robust(gt_items_for_video: list, tracks_summary: dict, fps: float = 24.0) -> dict:
+def _validate_history(tracks, times):
+    """Các bước của mỗi track trỏ đến đúng một hộp quan sát trong lượt suy luận."""
+    if any(not isfinite(t) or t < 0 for t in times) or any(a >= b for a, b in zip(times, times[1:])):
+        raise ValueError("Mốc suy luận không hợp lệ")
+    for tid, track in tracks.items():
+        steps = track.get("observed_steps")
+        if (not steps or len(steps) != len(track["boxes"])
+                or len(steps) != track.get("total_detections", len(steps))
+                or any(type(k) is not int or not 0 <= k < len(times) for k in steps)
+                or any(a >= b for a, b in zip(steps, steps[1:]))):
+            raise ValueError(f"Lịch sử quan sát không hợp lệ ở track {tid}")
+
+
+def _window_evidence(track, start, end, fps, window):
+    if window is None:
+        # Dữ liệu lịch sử v2 chỉ có mốc đầu và cuối. Không suy diễn số mẫu.
+        first, last = track["first_frame"] / fps, track["last_frame"] / fps
+        if first > last or (first == last and not start <= first <= end):
+            return None
+        if first < last and (last <= start or first >= end):
+            return None
+        return track, compute_temporal_iou((start, end), (first, last)), None, None
+
+    # IoU rời rạc trên các lượt thực sự chạy AI, dùng cùng cửa sổ cho hình học.
+    lo, hi = window
+    steps = track["observed_steps"]
+    left, right = bisect_left(steps, lo), bisect_left(steps, hi)
+    hits = right - left
+    if not hits:
+        return None
+    slots = hi - lo
+    temporal = hits / (slots + len(steps) - hits)
+    return {"boxes": track["boxes"][left:right]}, temporal, hits, slots
+
+
+def match_gt_to_tracks_robust(gt_items_for_video: list, tracks_summary: dict, fps: float = 24.0,
+                              *, inference_times=None) -> dict:
     """Ghép một-một, tối đa số cặp hợp lệ rồi tối đa tổng điểm. Không dùng ID kỳ vọng."""
     if not isfinite(fps) or fps <= 0:
         raise ValueError("FPS không hợp lệ")
     if not gt_items_for_video or not tracks_summary:
         return {}
+    if inference_times is not None:
+        _validate_history(tracks_summary, inference_times)
+    elif any("observed_steps" in t for t in tracks_summary.values()):
+        raise ValueError("Thiếu mốc suy luận của video")
     tids = list(tracks_summary)
     costs = np.full((len(gt_items_for_video), len(tids)), 1e6)
     candidates = {}
     for i, item in enumerate(gt_items_for_video):
         box = item["approx_box_xyxy"]
         start, end = item["appearance_time_range_sec"]
+        window = None if inference_times is None else (
+            bisect_left(inference_times, start), bisect_right(inference_times, end)
+        )
         for j, tid in enumerate(tids):
             track = tracks_summary[tid]
-            first = track["first_frame"] / fps
-            last = track["last_frame"] / fps
-            # Khoảng thời gian phải giao nhau. Track chỉ có 1 mẫu dùng thời điểm mẫu đó.
-            if first > last or (first == last and not start <= first <= end):
+            evidence = _window_evidence(track, start, end, fps, window)
+            if evidence is None:
                 continue
-            if first < last and (last <= start or first >= end):
-                continue
-            spatial, dist, inside = _compute_best_spatial_iou(box, track)
+            local_track, temporal, hits, slots = evidence
+            spatial, dist, inside = _compute_best_spatial_iou(box, local_track)
             if not (spatial >= 0.05 or (inside and dist <= 150.0)):
                 continue
-            temporal = compute_temporal_iou((start, end), (first, last))
             affinity = (0.4 * spatial + 0.3 * max(0.0, 1.0 - dist / 1000.0)
                         + 0.3 * temporal + (0.3 if inside else 0.0))
             if affinity < 0.20:
@@ -101,7 +143,9 @@ def match_gt_to_tracks_robust(gt_items_for_video: list, tracks_summary: dict, fp
             candidates[i, j] = {
                 "matched_track_id": tid,
                 "expected_track_id": item.get("expected_track_id"),
-                "match_method": "spatio_temporal_bipartite",
+                "match_method": "observed_steps_bipartite" if window is not None else "spatio_temporal_bipartite",
+                "observations_in_window": hits,
+                "inference_steps_in_window": slots,
                 "match_score": round(affinity, 3),
                 "match_confidence": round(affinity, 3),  # Khóa cũ, điểm ghép có thể tới 1,3.
                 "spatial_iou": round(spatial, 3),
@@ -155,6 +199,8 @@ def _labeled_row(item, match, seconds):
         "match_method": match.get("match_method", "unmatched"),
         "match_score": match.get("match_score"), "match_confidence": match.get("match_confidence", 0.0),
         "spatial_iou": match.get("spatial_iou", 0.0), "temporal_iou": match.get("temporal_iou", 0.0),
+        "observations_in_window": match.get("observations_in_window"),
+        "inference_steps_in_window": match.get("inference_steps_in_window"),
         "description": item.get("description", ""), "justification": item.get("justification", ""),
         "system_status": status, "eval_result": outcome, "scoring_note": note,
         "label_duration_sec": round(duration, 6), "confirm_seconds": seconds,
@@ -170,6 +216,7 @@ def _extra_alert(vid, tid, track):
         "matched_track_id": tid, "expected_track_id": None,
         "match_method": "unmatched_false_positive", "match_score": None, "match_confidence": 0.0,
         "spatial_iou": 0.0, "temporal_iou": 0.0,
+        "observations_in_window": None, "inference_steps_in_window": None,
         "description": f"Track #{tid} đã xác nhận, ngoài các cặp ghép",
         "justification": "Không có nhãn được ghép một-một.",
         "system_status": TrackState.CONFIRMED, "eval_result": "FP",
@@ -208,7 +255,7 @@ def compute_metrics_from_ground_truth(results_by_video: dict, gt_file: str):
         track_count += len(tracks)
         duration = result.get("duration_sec") or 0
         fps = result["total_frames"] / duration if duration > 0 and "total_frames" in result else 24.0
-        matches = match_gt_to_tracks_robust(gt, tracks, fps)
+        matches = match_gt_to_tracks_robust(gt, tracks, fps, inference_times=result.get("inference_times"))
         seconds = result.get("configuration", {}).get("confirm_seconds")
         labels.extend(_labeled_row(it, matches.get(it["object_id"], {}), seconds) for it in gt)
         assigned = {m["matched_track_id"] for m in matches.values()}

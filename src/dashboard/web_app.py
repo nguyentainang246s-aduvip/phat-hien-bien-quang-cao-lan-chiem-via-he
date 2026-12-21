@@ -6,6 +6,8 @@ Hỗ trợ Cán bộ Đội Quản lý Trật tự Đô thị duyệt/bác bỏ 
 ==============================================================================
 """
 
+from html import escape
+from tempfile import mkdtemp
 import os
 from pathlib import Path
 import sys
@@ -43,6 +45,7 @@ if os.path.exists(_venv_py) and os.path.normcase(sys.executable) != os.path.norm
         result = subprocess.run([_venv_py] + sys.argv)
         sys.exit(result.returncode)
 
+from video_catalog import load_catalog
 from camera.video_file import VideoFile, VideoReadError, frame_count
 from database import ViolationDatabase
 from database.db import EvidenceIntegrityError, MAX_DISMISS_REASON
@@ -88,7 +91,12 @@ def player_html(cfg):
                 text = "Ngưỡng theo cấu hình"
             options.append(f'<option value="{value}"{selected}>{text}</option>')
         html = html.replace(f"__{key}_OPTIONS__", "".join(options))
-    return html
+    try:
+        names = [escape(Path(v["video_path"]).name) for v in load_catalog()]
+    except (OSError, ValueError, KeyError):
+        names = []
+    options = "".join(f'<option value="{name}">{name}</option>' for name in names)
+    return html.replace("__EVAL_OPTIONS__", options)
 
 
 def player_settings(cfg, query):
@@ -1937,25 +1945,40 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
             <!-- Bảng Mở Rộng: Chỉ Số Đánh Giá Học Thuật & Ground Truth -->
             <div style="background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 24px; overflow: hidden;">
-                <div onclick="toggleEvalAcademicMetrics()" style="cursor: pointer; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; background: #0f172a; border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
-                    <div style="font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; gap: 10px; color: #fff;">
-                        <i class="fa-solid fa-chart-pie" style="color: var(--primary);"></i>
-                        <span>Đánh giá video và đối chiếu nhãn · Bộ chuẩn gồm 3 clip mô phỏng AI</span>
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 12px;">
-                        <button class="btn-eval-primary" id="btn-start-eval" hidden style="padding: 6px 12px; font-size: 0.78rem;" onclick="event.stopPropagation(); startEvaluation();" title="Chạy đánh giá toàn diện ngầm">
-                            <i class="fa-solid fa-flask"></i> <span id="btn-start-text">Chạy đánh giá</span>
-                        </button>
-                        <i id="eval-metrics-chevron" class="fa-solid fa-chevron-down" style="color: var(--text-muted); transition: transform 0.2s;"></i>
-                    </div>
-                </div>
-
+                <button type="button" id="eval-toggle" onclick="toggleEvalAcademicMetrics()" aria-expanded="false" aria-controls="eval-academic-body">
+                    <i class="fa-solid fa-chart-pie"></i> Đánh giá video · Ground Truth
+                    <i id="eval-metrics-chevron" class="fa-solid fa-chevron-down"></i>
+                </button>
                 <div id="eval-academic-body" style="padding: 20px; display: none;">
-                    <p id="eval-provenance" style="margin: 0 0 14px; color: var(--text-muted);">Bộ đánh giá có 16 đối tượng gán nhãn trên 3 clip mô phỏng AI. Ba clip thử tải được báo cáo riêng.</p>
+                    <div id="eval-actions" hidden>
+                        <select id="eval-mode-select" class="eval-select" aria-label="Phạm vi đánh giá"
+                                onchange="byId('eval-video-select').hidden = this.value !== 'single'">
+                            <option value="batch">GT v1.1 · 6 video · 45 nhãn</option>
+                            <option value="legacy">Đối chứng cũ · 3 video · 16 nhãn</option>
+                            <option value="single">GT v1.1 · Chọn một video</option>
+                        </select>
+                        <select id="eval-video-select" class="eval-select" aria-label="Video cần chấm" hidden>__EVAL_OPTIONS__</select>
+                        <button class="btn-eval-primary" id="btn-start-eval" hidden onclick="startEvaluation()">
+                            <i id="btn-start-icon" class="fa-solid fa-play"></i><span id="btn-start-text">Chạy đánh giá</span>
+                        </button>
+                    </div>
+                    <div id="eval-progress" hidden>
+                        <div class="eval-progress-meta"><span id="eval-progress-label" role="status"></span><span id="eval-progress-pct"></span></div>
+                        <div class="eval-progress-bar-bg"><div class="eval-progress-bar-fill" id="eval-progress-fill"></div></div>
+                    </div>
+                    <div id="results-timestamp" class="results-timestamp">Chưa có kết quả đã hoàn tất.</div>
+                    <p id="eval-provenance" style="margin: 0 0 14px; color: var(--text-muted);"></p>
                     <div class="stats-grid" id="eval-kpi-grid">
                         <!-- Rendered by JS -->
                     </div>
 
+                    <div class="table-container" id="eval-summary" hidden>
+                        <table class="data-table">
+                            <thead><tr><th>Video</th><th>Nhãn</th><th>TP</th><th>FP</th><th>FN</th><th>TN</th>
+                            <th>Precision</th><th>Recall</th><th>F1</th></tr></thead>
+                            <tbody id="eval-summary-body"></tbody>
+                        </table>
+                    </div>
                     <div class="table-container" style="margin-top: 20px;">
                         <div class="table-header-title" style="padding: 16px 20px 8px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
                             <i class="fa-solid fa-table-list" style="color: var(--primary);"></i>
@@ -2248,6 +2271,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             for (const panel of uploadBoxes) panel.hidden = currentUser?.role !== 'admin';
             if (currentUser?.role !== 'admin') resetUpload();
             byId('btn-start-eval').hidden = !['admin', 'supervisor'].includes(currentUser?.role);
+            byId('eval-actions').hidden = byId('btn-start-eval').hidden;
             byId('force-save-label').hidden = !currentUser;
             byId('preview-hint').hidden = !!currentUser;
             if (!currentUser) byId('player-force-save').checked = false;
@@ -3384,6 +3408,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             if (!body) return;
             const isHidden = (body.style.display === 'none');
             body.style.display = isHidden ? 'block' : 'none';
+            byId('eval-toggle').setAttribute('aria-expanded', String(isHidden));
             if (icon) {
                 icon.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
             }
@@ -3542,6 +3567,13 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
         function setEvalRunningUI(isRunning) {
             evalRunning = isRunning;
+            byId('eval-mode-select').disabled = byId('eval-video-select').disabled = isRunning;
+            byId('eval-progress').hidden = !isRunning;
+            if (isRunning) {
+                byId('eval-progress-label').textContent = 'Đang chuẩn bị đánh giá…';
+                byId('eval-progress-fill').style.width = '0%';
+                byId('eval-progress-pct').textContent = '0%';
+            }
             const btnStart = document.getElementById('btn-start-eval');
             const iconStart = document.getElementById('btn-start-icon');
             const textStart = document.getElementById('btn-start-text');
@@ -3616,8 +3648,14 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     'Nguồn clip chưa được khai báo trong kết quả này.';
             }
             const tsLabel = document.getElementById('results-timestamp');
+            const summary = byId('eval-summary-body');
+            summary.replaceChildren();
+            byId('eval-summary').hidden = true;
             if (tsLabel) {
-                tsLabel.textContent = `Cập nhật lúc: ${meta.generated_at || new Date().toLocaleString()}`;
+                const scope = isBatch ? (data.videos || []).length + ' video' : data.video;
+                const version = meta.ground_truth_version === 'legacy' ? 'Đối chứng cũ' :
+                    meta.ground_truth_version ? 'GT v' + meta.ground_truth_version : 'Kết quả';
+                tsLabel.textContent = [version, scope, meta.generated_at].filter(Boolean).join(' · ');
             }
 
             const kpiGrid = document.getElementById('eval-kpi-grid');
@@ -3668,6 +3706,23 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
             if (isBatch) {
                 const mb = data.metrics_version_b_official;
+                const addSummary = (name, m) => {
+                    const tr = document.createElement('tr');
+                    for (const val of [name, m.total_ground_truth_objects, m.true_positives, m.false_positives,
+                            m.false_negatives, m.true_negatives, formatRate(m.precision), formatRate(m.recall), formatRate(m.f1_score)]) {
+                        const td = document.createElement('td');
+                        td.textContent = val;
+                        tr.append(td);
+                    }
+                    summary.append(tr);
+                };
+                for (const video of data.videos || []) {
+                    if (video.metrics) addSummary(video.video_path.split('/').pop(), video.metrics);
+                }
+                if (summary.childElementCount) {
+                    addSummary('Tổng', mb);
+                    byId('eval-summary').hidden = false;
+                }
                 if (origin && mb.evaluation_row_count != null) {
                     origin.textContent += ` ${mb.total_ground_truth_objects} nhãn · ${mb.total_tracks} track · `
                         + `${mb.evaluation_row_count} dòng đối chiếu · ${mb.unmatched_tn_count} TN không ghép được track.`;
@@ -3719,6 +3774,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 const r = data.results || {};
                 const gt = data.gt_eval;
                 const hasLabels = !!(gt && gt.items && gt.items.length);
+                if (origin && hasLabels) {
+                    origin.textContent += ` ${gt.total_ground_truth_objects} nhãn · Precision ${formatRate(gt.precision)} · Recall ${formatRate(gt.recall)} · F1 ${formatRate(gt.f1_score)}`;
+                }
                 if (tbody && !hasLabels) {
                     tbody.innerHTML = '<tr><td colspan="10">Chưa có nhãn đối chiếu cho tệp này. Không tính TP, FP, FN, TN.</td></tr>';
                 }
@@ -3962,7 +4020,7 @@ def save_roi_config(data: dict, *, actor=None, client_ip="") -> dict:
 _EVAL_LOCK = threading.Lock()
 _EVAL_STATE = {
     "status": "idle",       # "idle", "running", "completed", "error"
-    "mode": "batch",        # "batch" or "single"
+    "mode": "batch",        # batch (v1.1), legacy (v2.0), single
     "video_name": "",
     "current_frame": 0,
     "total_frames": 0,
@@ -4002,9 +4060,33 @@ class WebEvalLogger:
             pass
 
 
+EVAL_RUNS = Path("artifacts/runs/evaluation")
+EVAL_SNAPSHOT = Path("artifacts/evaluation/gt_v1_1/verified")
+
+
+def latest_batch_result():
+    """A legacy, partial or single-video run must not replace the six-clip default."""
+    for folder in [*sorted(EVAL_RUNS.glob("web-batch-*"), reverse=True), EVAL_SNAPSHOT]:
+        if not (folder / "COMPLETE").is_file():
+            continue
+        try:
+            result = json.loads((folder / "system_eval_results.json").read_text(encoding="utf-8"))
+            from frozen_gt import VERSION, LABEL_SHA256
+            from evaluation.scoring import SCORING_PROTOCOL
+            meta = result.get("metadata") if isinstance(result, dict) else None
+            if (isinstance(meta, dict) and meta.get("ground_truth_version") == VERSION
+                    and meta.get("ground_truth_sha256") == LABEL_SHA256
+                    and meta.get("scoring_protocol") == SCORING_PROTOCOL
+                    and meta.get("evaluation_mode") == "batch"
+                    and len(result.get("videos", [])) == 6):
+                return result
+        except (OSError, ValueError, TypeError):
+            continue
+    return None
+
+
 def _eval_worker_func(mode: str, video_name: str):
-    """Hàm chạy ngầm đánh giá video trên thread riêng biệt, không block web server."""
-    from evaluation import evaluate_videos as ev
+    """Lưu riêng từng lần chạy. Chỉ công bố kết quả đã hoàn tất."""
     logger = WebEvalLogger()
     t_start = time.time()
 
@@ -4028,35 +4110,30 @@ def _eval_worker_func(mode: str, video_name: str):
             _EVAL_STATE["message"] = f"Đang xử lý {video_name}: {f_idx}/{f_total} frames ({fps_val} FPS)"
 
     try:
-        if mode == "batch":
+        from evaluation import evaluate_videos as ev
+        EVAL_RUNS.mkdir(parents=True, exist_ok=True)
+        prefix = f"web-{mode}-{time.time_ns()}-"
+        folder = Path(mkdtemp(prefix=prefix, dir=EVAL_RUNS)).absolute().relative_to(Path.cwd())
+        if mode in ("batch", "legacy"):
             with _EVAL_LOCK:
-                _EVAL_STATE["message"] = "Đang đánh giá 3 clip mô phỏng có nhãn..."
-            res = ev.run_full_evaluation(progress_callback=_batch_cb, custom_logger=logger, cfg=dashboard_settings())
-            with _EVAL_LOCK:
-                _EVAL_STATE["results"] = res
-                _EVAL_STATE["status"] = "completed"
-                _EVAL_STATE["percent"] = 100.0
-                _EVAL_STATE["elapsed_sec"] = time.time() - t_start
-                _EVAL_STATE["message"] = "Đã đánh giá xong 3 clip mô phỏng có nhãn."
-                _EVAL_STATE["logs"].append(f"[{time.strftime('%H:%M:%S')}] ĐÃ ĐÁNH GIÁ 3 CLIP MÔ PHỎNG CÓ NHÃN.")
+                _EVAL_STATE["message"] = "Đang kiểm tra video, ROI và nhãn đối chiếu…"
+            res = ev.run_full_evaluation(progress_callback=_batch_cb, custom_logger=logger,
+                                         cfg=dashboard_settings(), out_dir=folder, legacy=mode == "legacy")
+            message = f"Đã đánh giá {len(res['videos'])} video mô phỏng có nhãn."
         else:
-            with _EVAL_LOCK:
-                _EVAL_STATE["message"] = f"Đang chạy kiểm thử video {video_name}..."
             res = ev.run_single_video_eval_named(video_name, progress_callback=_single_cb, custom_logger=logger,
-                                                 cfg=dashboard_settings())
-            with _EVAL_LOCK:
-                if "error" in res:
-                    _EVAL_STATE["status"] = "error"
-                    _EVAL_STATE["error"] = res["error"]
-                    _EVAL_STATE["message"] = res["error"]
-                    _EVAL_STATE["logs"].append(f"[ERROR] {res['error']}")
-                else:
-                    _EVAL_STATE["results"] = res
-                    _EVAL_STATE["status"] = "completed"
-                    _EVAL_STATE["percent"] = 100.0
-                    _EVAL_STATE["elapsed_sec"] = time.time() - t_start
-                    _EVAL_STATE["message"] = f"Đã hoàn thành kiểm thử video {video_name}!"
-                    _EVAL_STATE["logs"].append(f"[{time.strftime('%H:%M:%S')}] HOÀN THÀNH KIỂM THỬ VIDEO: {video_name}.")
+                                                  cfg=dashboard_settings(), crop_dir=str(folder / "video_eval_crops"))
+            if "error" in res:
+                raise ValueError(res["error"])
+            res["metadata"]["generated_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+            (folder / "system_eval_results.json").write_text(
+                json.dumps(res, ensure_ascii=False, allow_nan=False), encoding="utf-8")
+            message = f"Đã đánh giá {video_name}."
+        (folder / "COMPLETE").touch(exist_ok=False)
+        with _EVAL_LOCK:
+            _EVAL_STATE.update(results=res, status="completed", percent=100.0,
+                               elapsed_sec=time.time() - t_start, message=message)
+            _EVAL_STATE["logs"].append(f"[{time.strftime('%H:%M:%S')}] {message}")
     except Exception as e:
         import traceback
         tb = traceback.format_exc()
@@ -4645,6 +4722,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 return
             self.serve_video_file(str(video_path))
 
+        elif re.fullmatch(r"/artifacts/(?:evaluation/gt_v1_1/verified|runs/evaluation/web-(?:batch|single|legacy)-[a-zA-Z0-9_-]+)/video_eval_crops/[a-zA-Z0-9_-]+/track_[0-9]+_conf[0-9]+[.]jpg", path):
+            crop = Path(path[1:])
+            if (not (crop.parents[2] / "COMPLETE").is_file() or not crop.is_file()
+                    or crop.resolve() != crop.absolute()):
+                self.send_error(404)
+                return
+            self.send_response(200)
+            self.send_header("Content-Type", "image/jpeg")
+            self.send_header("Cache-Control", "private, no-store")
+            self.end_headers()
+            self.wfile.write(crop.read_bytes())
         elif path.startswith(("/configured-evidence/", "/evidence/", "/artifacts/evidence/", "/artifacts/evaluation/video_eval_crops/", "/reports/video_eval_crops/")):
             # Kiểm tra an toàn path traversal và chỉ cho phép phục vụ ảnh bằng chứng hợp lệ
             base_dir = os.path.abspath(".")
@@ -4736,12 +4824,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             with _EVAL_LOCK:
                 if _EVAL_STATE.get("results"):
                     res_data = _EVAL_STATE["results"]
-            if not res_data and os.path.exists("artifacts/evaluation/system_eval_results.json"):
-                try:
-                    with open("artifacts/evaluation/system_eval_results.json", "r", encoding="utf-8") as f:
-                        res_data = json.load(f)
-                except Exception:
-                    res_data = None
+            if not res_data:
+                res_data = latest_batch_result()
             self.wfile.write(json.dumps(res_data or {}, ensure_ascii=False).encode("utf-8"))
         elif path == "/api/auth/status":
             pin_configured = bool(os.environ.get("DASHBOARD_OFFICER_PIN", "").strip())
@@ -5209,8 +5293,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 actor = self._require_roles(("admin", "supervisor"), body_data=data)
                 if not actor:
                     return
-                mode = data.get("mode", "batch")
-                video_name = data.get("video", "")
+                mode = data.get("mode", "batch") if isinstance(data, dict) else None
+                video_name = data.get("video", "") if mode == "single" else ""
+                if (mode not in ("batch", "legacy", "single") or
+                        (mode == "single" and (not isinstance(video_name, str) or not video_name
+                         or video_name != os.path.basename(video_name) or chr(92) in video_name
+                         or Path(video_name).suffix.lower() not in VIDEO_EXTENSIONS))):
+                    self.send_response(400)
+                    self.send_header("Content-Type", "application/json; charset=utf-8")
+                    self.end_headers()
+                    self.wfile.write(json.dumps({"ok": False, "error": "Chế độ hoặc tên video không hợp lệ."}).encode())
+                    return
 
                 with _EVAL_LOCK:
                     if _EVAL_STATE["status"] == "running":
@@ -5231,9 +5324,15 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     _EVAL_STATE["logs"] = [f"[{time.strftime('%H:%M:%S')}] Khởi động kiểm thử video (Chế độ: {mode.upper()})..."]
                     _EVAL_STATE["error"] = None
 
-                db.log_audit(actor["username"], actor["full_name"], actor["role"], "EVAL_RUN", "eval", mode, video_name or "batch_3_videos", client_host)
-                th = threading.Thread(target=_eval_worker_func, args=(mode, video_name), daemon=True)
-                th.start()
+                try:
+                    detail = video_name or ("batch_3_videos" if mode == "legacy" else "batch_6_videos")
+                    db.log_audit(actor["username"], actor["full_name"], actor["role"],
+                                 "EVAL_RUN", "eval", mode, detail, client_host)
+                    threading.Thread(target=_eval_worker_func, args=(mode, video_name), daemon=True).start()
+                except Exception:
+                    with _EVAL_LOCK:
+                        _EVAL_STATE.update(status="error", error="Không khởi động được đánh giá.")
+                    raise
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
                 self.end_headers()

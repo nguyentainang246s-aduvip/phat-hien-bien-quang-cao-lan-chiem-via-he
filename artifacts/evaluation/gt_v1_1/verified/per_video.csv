@@ -1,0 +1,7 @@
+﻿video_id,video_path,total_ground_truth_objects,true_positives,false_positives,false_negatives,true_negatives,precision,recall,f1_score
+video_test,data/videos/video test.mp4,6,4,0,1,1,1.0,0.8,0.8889
+videotesst2,data/videos/videotesst2.mp4,5,5,0,0,0,1.0,1.0,1.0
+video_test3,data/videos/video test3.mp4,9,6,0,2,1,1.0,0.75,0.8571
+videotest4,data/videos/videotest4.mp4,9,9,0,0,0,1.0,1.0,1.0
+videotest5,data/videos/videotest5.mp4,5,5,0,0,0,1.0,1.0,1.0
+videotest6,data/videos/videotest6.mp4,11,11,1,0,0,0.9167,1.0,0.9565

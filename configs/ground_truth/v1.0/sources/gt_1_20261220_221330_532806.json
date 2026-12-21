@@ -1,0 +1,127 @@
+{
+  "metadata": {
+    "source_type": "AI_GENERATED",
+    "purpose": "labeled_evaluation",
+    "field_recording": false,
+    "reviewed_at": "2026-12-20T22:13:30.532806+07:00",
+    "revision": 7,
+    "scope": "1",
+    "assisted_annotation": true,
+    "methodology": "Đề xuất có hỗ trợ YOLO26n và rà hình. Người dùng duyệt từng biển. Một hộp tham chiếu và một khoảng thời gian mỗi biển."
+  },
+  "video_sources": {
+    "video_test": {
+      "path": "data/videos/video test.mp4",
+      "source_type": "AI_GENERATED",
+      "location": null,
+      "sha256": "d37cb2f5605cebde85bb7b03213628753ed9305ba2626a5447e584608593e94e",
+      "fps": 24,
+      "total_frames": 240,
+      "duration_sec": 10.0
+    }
+  },
+  "ground_truth_items": [
+    {
+      "video_id": "video_test",
+      "object_id": "V1_OBJ_1",
+      "description": "Tóc nam nữ · sát đường",
+      "approx_box_xyxy": [
+        797,
+        473,
+        940,
+        711
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Chân biển sát mép đường, kiểm tra cả hai chân."
+    },
+    {
+      "video_id": "video_test",
+      "object_id": "V1_OBJ_2",
+      "description": "Tóc nam nữ · cạnh xe máy",
+      "approx_box_xyxy": [
+        349,
+        429,
+        449,
+        606
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bị người đi bộ che ở giữa clip."
+    },
+    {
+      "video_id": "video_test",
+      "object_id": "V1_OBJ_3",
+      "description": "Cơm bình dân",
+      "approx_box_xyxy": [
+        485,
+        314,
+        562,
+        457
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Khung đứng trên lối đi."
+    },
+    {
+      "video_id": "video_test",
+      "object_id": "V1_OBJ_4",
+      "description": "Thảo · cạnh cây",
+      "approx_box_xyxy": [
+        604,
+        335,
+        664,
+        427
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Xem kỹ hai chân biển sát gốc cây."
+    },
+    {
+      "video_id": "video_test",
+      "object_id": "V1_OBJ_5",
+      "description": "Biển đỏ sát mép trái",
+      "approx_box_xyxy": [
+        0,
+        501,
+        72,
+        719
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "NORMAL",
+      "justification": "Khung hình cắt mất một phần biển. Đối chiếu đường biên bên trái."
+    },
+    {
+      "video_id": "video_test",
+      "object_id": "V1_OBJ_6",
+      "description": "Biển xanh phía sau",
+      "approx_box_xyxy": [
+        311,
+        262,
+        373,
+        334
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển xa ở phía sau mái hiên. Cần kiểm tra chân biển."
+    }
+  ]
+}

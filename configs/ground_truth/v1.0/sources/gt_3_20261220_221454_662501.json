@@ -1,0 +1,178 @@
+{
+  "metadata": {
+    "source_type": "AI_GENERATED",
+    "purpose": "labeled_evaluation",
+    "field_recording": false,
+    "reviewed_at": "2026-12-20T22:14:54.662501+07:00",
+    "revision": 32,
+    "scope": "3",
+    "assisted_annotation": true,
+    "methodology": "Đề xuất có hỗ trợ YOLO26n và rà hình. Người dùng duyệt từng biển. Một hộp tham chiếu và một khoảng thời gian mỗi biển."
+  },
+  "video_sources": {
+    "video_test3": {
+      "path": "data/videos/video test3.mp4",
+      "source_type": "AI_GENERATED",
+      "location": null,
+      "sha256": "0375333d414cc16354f8eb66aa4742b852f72b790d8e720b764a71404900a755",
+      "fps": 24,
+      "total_frames": 240,
+      "duration_sec": 10.0
+    }
+  },
+  "ground_truth_items": [
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_1",
+      "description": "Chăn ga gối đệm",
+      "approx_box_xyxy": [
+        572,
+        450,
+        707,
+        650
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Khung có chân đứng giữa lối đi."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_2",
+      "description": "Tổng đại lý đệm",
+      "approx_box_xyxy": [
+        897,
+        479,
+        1046,
+        705
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Kiểm tra chân biển ở ranh cửa hàng."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_3",
+      "description": "Sofa giá rẻ",
+      "approx_box_xyxy": [
+        778,
+        460,
+        860,
+        628
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển đỏ đứng độc lập."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_4",
+      "description": "Nghỉ trọ",
+      "approx_box_xyxy": [
+        474,
+        504,
+        576,
+        642
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Gần mép đường, có chân kim loại."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_11",
+      "description": "Gối đệm · số 100",
+      "approx_box_xyxy": [
+        715,
+        405,
+        785,
+        558
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đã thấy trước giây 3,92 của nhãn cũ. Kiểm tra từ đầu clip."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_14",
+      "description": "Sông Hồng · mặt tiền",
+      "approx_box_xyxy": [
+        1044,
+        317,
+        1266,
+        607
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "NORMAL",
+      "justification": "Bảng lớn ốp mặt tiền, phân biệt với đệm trưng bày."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_15",
+      "description": "Biển trắng nhỏ phía xa",
+      "approx_box_xyxy": [
+        320,
+        109,
+        346,
+        165
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Từng có cảnh báo chưa ghép. Xem kỹ cạnh biển xanh phía sau."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_16",
+      "description": "Biển xanh nhỏ phía xa",
+      "approx_box_xyxy": [
+        342,
+        109,
+        369,
+        166
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Gần biển trắng. Chưa rõ chân biển độc lập."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_17",
+      "description": "Biển cam sau Nghỉ trọ",
+      "approx_box_xyxy": [
+        509,
+        458,
+        570,
+        509
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Chỉ thấy phần trên, có thể là một biển riêng."
+    }
+  ]
+}

@@ -1,0 +1,233 @@
+{
+  "datasets": {
+    "v13_clean": {
+      "splits": {
+        "train": {
+          "filename_groups": 1042,
+          "narrow_filename_groups": 335,
+          "images": 2140,
+          "distinct_images": 2120,
+          "empty": 164,
+          "boxes": 6655,
+          "counts": {
+            "other": 4027,
+            "small_other": 1297,
+            "small_w16": 1331
+          },
+          "images_by_band": {
+            "small_w16": 675,
+            "small_other": 818,
+            "other": 1888
+          },
+          "sha256": "4399a78e1662ee48b14a248f04e55674675cb22e92e74634a133cc6b660ab797"
+        },
+        "valid": {
+          "filename_groups": 139,
+          "narrow_filename_groups": 39,
+          "images": 267,
+          "distinct_images": 266,
+          "empty": 17,
+          "boxes": 724,
+          "counts": {
+            "other": 447,
+            "small_other": 119,
+            "small_w16": 158
+          },
+          "images_by_band": {
+            "small_w16": 81,
+            "small_other": 85,
+            "other": 243
+          },
+          "sha256": "7f21059c8c6e5f511c6debe264aacda5182602e3f861bbdf96a18b621beaf14a"
+        },
+        "test": {
+          "filename_groups": 146,
+          "narrow_filename_groups": 39,
+          "images": 267,
+          "distinct_images": 264,
+          "empty": 20,
+          "boxes": 718,
+          "counts": {
+            "other": 436,
+            "small_w16": 137,
+            "small_other": 145
+          },
+          "images_by_band": {
+            "small_w16": 70,
+            "small_other": 95,
+            "other": 227
+          },
+          "sha256": "88b31157d87eabf17fa628b40f8fbc1bdb4d37d21e2175d9e0ed76e6b141a859"
+        }
+      },
+      "shared_image_hashes": {
+        "train_valid": 0,
+        "train_test": 0,
+        "valid_test": 0
+      }
+    },
+    "v13_7": {
+      "splits": {
+        "train": {
+          "filename_groups": 1016,
+          "narrow_filename_groups": 325,
+          "images": 2042,
+          "distinct_images": 2042,
+          "empty": 161,
+          "boxes": 6254,
+          "counts": {
+            "other": 3833,
+            "small_other": 1201,
+            "small_w16": 1220
+          },
+          "images_by_band": {
+            "small_w16": 631,
+            "small_other": 767,
+            "other": 1800
+          },
+          "sha256": "882d7a3102c5339e04054ca0f8dff4042fac44dcfdb6863a77359ec8d435730b"
+        },
+        "valid": {
+          "filename_groups": 135,
+          "narrow_filename_groups": 40,
+          "images": 257,
+          "distinct_images": 256,
+          "empty": 17,
+          "boxes": 704,
+          "counts": {
+            "other": 440,
+            "small_other": 113,
+            "small_w16": 151
+          },
+          "images_by_band": {
+            "small_w16": 79,
+            "small_other": 80,
+            "other": 235
+          },
+          "sha256": "755bc6e379352a61d4e78bc106636d9739a93910217990a9f19ca2f9cb061464",
+          "runtime_onnx": {
+            "small_w16": {
+              "640+960": 96,
+              "960": 23,
+              "miss": 26,
+              "640": 6
+            },
+            "small_other": {
+              "640+960": 89,
+              "miss": 13,
+              "640": 3,
+              "960": 8
+            }
+          }
+        },
+        "test": {
+          "filename_groups": 146,
+          "narrow_filename_groups": 39,
+          "images": 267,
+          "distinct_images": 264,
+          "empty": 20,
+          "boxes": 718,
+          "counts": {
+            "other": 436,
+            "small_w16": 137,
+            "small_other": 145
+          },
+          "images_by_band": {
+            "small_w16": 70,
+            "small_other": 95,
+            "other": 227
+          },
+          "sha256": "88b31157d87eabf17fa628b40f8fbc1bdb4d37d21e2175d9e0ed76e6b141a859"
+        }
+      },
+      "shared_image_hashes": {
+        "train_valid": 0,
+        "train_test": 0,
+        "valid_test": 0
+      }
+    }
+  },
+  "video_gt_v1": {
+    "labeled_by_size": {
+      "small_w16": {
+        "TP": 8,
+        "FN": 2
+      },
+      "small_other": {
+        "TP": 6,
+        "FN": 1
+      },
+      "other": {
+        "TP": 26,
+        "TN": 2,
+        "FN": 1
+      }
+    },
+    "focus": {
+      "V1_OBJ_6": {
+        "wh640": [
+          31.0,
+          36.0
+        ],
+        "group": "other",
+        "steps": 80,
+        "nearby": 54,
+        "nearby_ge022": 28,
+        "seen": 34,
+        "nearby_without_seen": 20
+      },
+      "V3_OBJ_16": {
+        "wh640": [
+          13.5,
+          28.5
+        ],
+        "group": "small_w16",
+        "steps": 80,
+        "nearby": 77,
+        "nearby_ge022": 41,
+        "seen": 39,
+        "nearby_without_seen": 38
+      },
+      "V3_OBJ_17": {
+        "wh640": [
+          30.5,
+          25.5
+        ],
+        "group": "small_other",
+        "steps": 80,
+        "nearby": 57,
+        "nearby_ge022": 8,
+        "seen": 25,
+        "nearby_without_seen": 32
+      },
+      "V6_OBJ_13": {
+        "wh640": [
+          11.5,
+          19.0
+        ],
+        "group": "small_w16",
+        "steps": 80,
+        "nearby": 73,
+        "nearby_ge022": 37,
+        "seen": 46,
+        "nearby_without_seen": 27
+      },
+      "T11": {
+        "steps": 80,
+        "nearby": 76,
+        "nearby_ge022": 76,
+        "seen": 76,
+        "nearby_without_seen": 0
+      }
+    }
+  },
+  "source_sha256": {
+    "docs/reports/muc_13_9/runtime.json": "0e5227b167e5d22c3d32639185e5c1fa185df756a33d607e3263d679f71452b5",
+    "docs/reports/muc_13_9/small.csv": "69b520a7251f12ba49c9b39f8d0e71623a473589bac29d01171a3d22ccb7a373",
+    "configs/ground_truth/v1.0/labels.json": "0cc1735921b3d436658362fd913997d0d358b5fd797f871c047896aa0fc8ed34",
+    "artifacts/evaluation/scale_22_4_3/verified/objects.csv": "afa40f4767db08c7bc1b1f16ff7f4aced497761e8fa85d1f53096bd15e9e2a7d",
+    "artifacts/evaluation/gt_v1_diagnostics/trace.csv": "989a5fae2950f154df1e84a2095bdca9832f54eeb5880ed2d53fb628eee5fc3f",
+    "models/best.pt": "76f8787dd4c76690b45a8fa66d88b1d213d0ef03e437cfab3ddf6ee926487a12",
+    "models/best.onnx": "8c3b397d354b47a26cbb63239180bfaec616013ac0dd1e4ac58daf5f9f7ec958"
+  }
+}

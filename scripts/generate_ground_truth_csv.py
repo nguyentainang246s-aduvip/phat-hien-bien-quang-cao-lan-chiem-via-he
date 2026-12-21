@@ -15,8 +15,8 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR / "src"))
 from video_catalog import LABELED, ORIGIN
 
-JSON_PATH = ROOT_DIR / "artifacts/evaluation/system_eval_results.json"
-CSV_PATH = ROOT_DIR / "artifacts/evaluation/ground_truth_events_simulated.csv"
+JSON_PATH = ROOT_DIR / "artifacts/evaluation/gt_v1_1/verified/system_eval_results.json"
+CSV_PATH = ROOT_DIR / "artifacts/evaluation/gt_v1_1/verified/ground_truth_events_simulated.csv"
 
 
 def generate_gt_csv():

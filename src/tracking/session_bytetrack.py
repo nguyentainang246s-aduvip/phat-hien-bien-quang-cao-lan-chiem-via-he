@@ -11,6 +11,17 @@ class SessionByteTracker(BYTETracker):
     def reset_id(self):
         # Cả __init__ và reset của BYTETracker đều gọi hàm này.
         self._ids = count(1)
+        self.measured_boxes = {}
+
+    def update(self, results, *args, **kwargs):
+        """Giữ hộp YOLO trước Kalman của riêng lượt này, theo ID ByteTrack."""
+        tracks = super().update(results, *args, **kwargs)
+        # Với hộp xyxy, hai cột cần dùng là ID và chỉ số trong tập phát hiện gốc.
+        boxes = results.xyxy
+        self.measured_boxes = {
+            int(row[4]): tuple(map(float, boxes[int(row[-1])])) for row in tracks
+        }
+        return tracks
 
     def init_track(self, *args, **kwargs):
         tracks = super().init_track(*args, **kwargs)

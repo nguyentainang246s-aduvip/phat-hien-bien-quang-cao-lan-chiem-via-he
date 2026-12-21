@@ -7,14 +7,18 @@ import sys
 from tempfile import mkdtemp
 
 
-def prepare_run(name: str, description: str) -> Path:
+def prepare_run(name: str, description: str, *, allow_legacy=False):
     """Đọc tham số và dành riêng thư mục trước khi tải thư viện AI."""
     parser = argparse.ArgumentParser(description=description, allow_abbrev=False)
     parser.add_argument("--out-dir", type=Path, help=(
         "Thư mục mới, chưa tồn tại. Mặc định tạo riêng từng lượt trong "
         "artifacts/runs/evaluation/. Chỉ dùng kết quả có tệp COMPLETE."
     ))
-    path = parser.parse_args().out_dir
+    if allow_legacy:
+        parser.add_argument("--legacy", action="store_true",
+                            help="Chấm đối chứng 3 video với 16 nhãn cũ của v2.0.")
+    args = parser.parse_args()
+    path = args.out_dir
     try:
         if path is None:
             parent = Path("artifacts/runs/evaluation")
@@ -29,7 +33,7 @@ def prepare_run(name: str, description: str) -> Path:
     except OSError as exc:
         parser.exit(1, f"Không thể tạo thư mục kết quả: {exc}\n")
     print(f"Thư mục lần chạy: {path}", flush=True)
-    return path
+    return (path, args.legacy) if allow_legacy else path
 
 
 def run_cli(evaluate, out_dir: Path) -> int:

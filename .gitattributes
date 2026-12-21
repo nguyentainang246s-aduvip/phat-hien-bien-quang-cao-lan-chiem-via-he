@@ -76,3 +76,13 @@
 /docs/reports/muc_1[4-7]/**/*.csv text eol=lf
 /docs/reports/muc_21_3/*.py text eol=lf
 /docs/reports/muc_21_3/browser.cjs text eol=lf
+/artifacts/evaluation/gt_v1_1/** -text
+/docs/reports/muc_22_6_1/** -text
+# Preserve the byte-level inputs for KIEM_CHUNG_SO_LIEU.cmd.
+/KIEM_CHUNG_SO_LIEU.cmd text eol=crlf
+/docs/reports/muc_13_9/small.csv text eol=lf
+/docs/reports/muc_13_9/runtime.json text eol=crlf
+/artifacts/experiments/model_comparison/results/all_models_test_direct.json text eol=crlf
+/artifacts/evaluation/retrain_22_4_5/summary.json text eol=crlf
+/artifacts/evaluation/gt_v1_diagnostics/trace.csv text eol=crlf
+/artifacts/evaluation/contact_22_4_4/t11.csv text eol=lf

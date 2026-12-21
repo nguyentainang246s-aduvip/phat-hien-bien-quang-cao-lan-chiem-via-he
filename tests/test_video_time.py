@@ -361,6 +361,8 @@ def test_coasted_boxes_cannot_extend_or_relocate_a_scored_track(monkeypatch, obs
     track = result["tracks"][3]
     assert track["total_detections"] == 2
     assert track["coasted_boxes"] == 2
+    assert result["inference_times"] == [.25, .5, .75, 1.]
+    assert track["observed_steps"] == [0, 2]
     assert (track["first_frame"], track["last_frame"]) == (1, 3)
     assert track["conf_list"] == [.75, .5]
     assert track["overlap_list"] == pytest.approx([100, 100])
@@ -369,7 +371,9 @@ def test_coasted_boxes_cannot_extend_or_relocate_a_scored_track(monkeypatch, obs
     assert track["best_conf"] == .75 and len(list(tmp_path.rglob("*.jpg"))) == 1
     assert diagnostics["observed_boxes"] == diagnostics["coasted_boxes"] == 2
     label = dict(object_id="late", approx_box_xyxy=real, appearance_time_range_sec=[.8, 1.1])
-    assert evaluation.match_gt_to_tracks_robust([label], result["tracks"], fps=4) == {}
+    assert evaluation.match_gt_to_tracks_robust(
+        [label], result["tracks"], fps=4, inference_times=result["inference_times"]
+    ) == {}
 
 
 def test_coast_only_id_does_not_become_a_ground_truth_candidate(monkeypatch, observations):

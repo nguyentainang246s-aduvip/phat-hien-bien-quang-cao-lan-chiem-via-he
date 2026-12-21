@@ -1,0 +1,3 @@
+﻿video,mode,track_id,frame,alert_box,observations,avg_conf
+videotest5,crop,6,73,"[768, 146, 782, 172]",79,0.527
+videotest6,full,11,73,"[802, 317, 823, 353]",76,0.621

@@ -1,0 +1,178 @@
+{
+  "metadata": {
+    "source_type": "AI_GENERATED",
+    "purpose": "labeled_evaluation",
+    "field_recording": false,
+    "reviewed_at": "2026-12-20T22:15:23.503478+07:00",
+    "revision": 47,
+    "scope": "4",
+    "assisted_annotation": true,
+    "methodology": "Đề xuất có hỗ trợ YOLO26n và rà hình. Người dùng duyệt từng biển. Một hộp tham chiếu và một khoảng thời gian mỗi biển."
+  },
+  "video_sources": {
+    "videotest4": {
+      "path": "data/videos/videotest4.mp4",
+      "source_type": "AI_GENERATED",
+      "location": null,
+      "sha256": "156fa7d47972ab0e2c0bb01a35d99fabceb4bbeb3653bda1b569c4be555b2b4f",
+      "fps": 24,
+      "total_frames": 240,
+      "duration_sec": 10.0
+    }
+  },
+  "ground_truth_items": [
+    {
+      "video_id": "videotest4",
+      "object_id": "V4_OBJ_1",
+      "description": "Bún bò Huế · bên trái",
+      "approx_box_xyxy": [
+        193,
+        468,
+        258,
+        576
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển gần mép vỉa hè bên trái."
+    },
+    {
+      "video_id": "videotest4",
+      "object_id": "V4_OBJ_2",
+      "description": "Bảng vàng sáng bên trái",
+      "approx_box_xyxy": [
+        374,
+        305,
+        408,
+        361
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển đứng trước cửa, gần người đi bộ."
+    },
+    {
+      "video_id": "videotest4",
+      "object_id": "V4_OBJ_3",
+      "description": "Bún · bảng vàng phía sau",
+      "approx_box_xyxy": [
+        416,
+        279,
+        451,
+        335
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Nằm trên lối đi phía trái."
+    },
+    {
+      "video_id": "videotest4",
+      "object_id": "V4_OBJ_4",
+      "description": "Biển trắng sau bảng bún",
+      "approx_box_xyxy": [
+        445,
+        265,
+        466,
+        316
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bị che một phần, kích thước nhỏ."
+    },
+    {
+      "video_id": "videotest4",
+      "object_id": "V4_OBJ_5",
+      "description": "Biển sáng ở cuối phố",
+      "approx_box_xyxy": [
+        477,
+        231,
+        497,
+        258
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Khó thấy chân do lóa sáng."
+    },
+    {
+      "video_id": "videotest4",
+      "object_id": "V4_OBJ_6",
+      "description": "Nhà nghỉ · nền vàng",
+      "approx_box_xyxy": [
+        872,
+        525,
+        1012,
+        720
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Chân biển bị cắt ở mép dưới. Kiểm tra bậc thềm."
+    },
+    {
+      "video_id": "videotest4",
+      "object_id": "V4_OBJ_7",
+      "description": "Hải sản",
+      "approx_box_xyxy": [
+        763,
+        434,
+        837,
+        568
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển xanh đứng bên phải."
+    },
+    {
+      "video_id": "videotest4",
+      "object_id": "V4_OBJ_8",
+      "description": "Phở gà",
+      "approx_box_xyxy": [
+        732,
+        378,
+        791,
+        487
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đế bị che một phần sau biển Hải sản."
+    },
+    {
+      "video_id": "videotest4",
+      "object_id": "V4_OBJ_9",
+      "description": "Phở · nền vàng",
+      "approx_box_xyxy": [
+        705,
+        309,
+        757,
+        392
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển bên phải ở xa."
+    }
+  ]
+}

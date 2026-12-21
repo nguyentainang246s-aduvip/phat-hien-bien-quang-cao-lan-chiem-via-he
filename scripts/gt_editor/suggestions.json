@@ -1,0 +1,740 @@
+{
+  "video_test": {
+    "sha256": "d37cb2f5605cebde85bb7b03213628753ed9305ba2626a5447e584608593e94e",
+    "signs": [
+      [
+        1,
+        "Tóc nam nữ · sát đường",
+        [
+          797,
+          473,
+          940,
+          711
+        ],
+        "V",
+        "Chân biển sát mép đường, kiểm tra cả hai chân."
+      ],
+      [
+        2,
+        "Tóc nam nữ · cạnh xe máy",
+        [
+          349,
+          429,
+          449,
+          606
+        ],
+        "V",
+        "Bị người đi bộ che ở giữa clip."
+      ],
+      [
+        3,
+        "Cơm bình dân",
+        [
+          485,
+          314,
+          562,
+          457
+        ],
+        "V",
+        "Khung đứng trên lối đi."
+      ],
+      [
+        4,
+        "Thảo · cạnh cây",
+        [
+          604,
+          335,
+          664,
+          427
+        ],
+        "V",
+        "Xem kỹ hai chân biển sát gốc cây."
+      ],
+      [
+        5,
+        "Biển đỏ sát mép trái",
+        [
+          0,
+          501,
+          72,
+          719
+        ],
+        "N",
+        "Khung hình cắt mất một phần biển. Đối chiếu đường biên bên trái."
+      ],
+      [
+        6,
+        "Biển xanh phía sau",
+        [
+          311,
+          262,
+          373,
+          334
+        ],
+        "U",
+        "Biển xa ở phía sau mái hiên. Cần kiểm tra chân biển."
+      ]
+    ]
+  },
+  "videotesst2": {
+    "sha256": "497e1d9cb747747af8c4d09e2667a26e579192a244c33606628c4b300eddaccd",
+    "signs": [
+      [
+        1,
+        "Cơm cháo · Phở",
+        [
+          757,
+          252,
+          889,
+          539
+        ],
+        "V",
+        "Biển lớn ở tiền cảnh sát lề đường."
+      ],
+      [
+        2,
+        "Hoa tươi",
+        [
+          569,
+          295,
+          660,
+          456
+        ],
+        "V",
+        "Chỉ đề xuất một biển. Nhãn cũ V2_OBJ_8 nằm trong V2_OBJ_2. Xem lại ở giây 8."
+      ],
+      [
+        3,
+        "Biển trắng sau Hoa tươi",
+        [
+          544,
+          285,
+          586,
+          356
+        ],
+        "U",
+        "Bị che một phần, cần xác định vị trí chân."
+      ],
+      [
+        7,
+        "Cơm cháo · nền đen",
+        [
+          602,
+          213,
+          696,
+          390
+        ],
+        "V",
+        "Có mặt ngay từ đầu clip. Phần dưới khuất sau biển Hoa tươi."
+      ],
+      [
+        9,
+        "Biển đỏ cạnh ô tô trắng",
+        [
+          345,
+          62,
+          388,
+          128
+        ],
+        "U",
+        "Biển xa từng có cảnh báo chưa ghép. Xác nhận vị trí so với vỉa hè."
+      ],
+      [
+        10,
+        "Biển trắng hẹp bên gốc cây",
+        [
+          723,
+          318,
+          755,
+          408
+        ],
+        "U",
+        "Hơi khuất bóng cây, kiểm tra đây có phải biển độc lập."
+      ]
+    ]
+  },
+  "video_test3": {
+    "sha256": "0375333d414cc16354f8eb66aa4742b852f72b790d8e720b764a71404900a755",
+    "signs": [
+      [
+        1,
+        "Chăn ga gối đệm",
+        [
+          572,
+          450,
+          707,
+          650
+        ],
+        "V",
+        "Khung có chân đứng giữa lối đi."
+      ],
+      [
+        2,
+        "Tổng đại lý đệm",
+        [
+          897,
+          479,
+          1046,
+          705
+        ],
+        "V",
+        "Kiểm tra chân biển ở ranh cửa hàng."
+      ],
+      [
+        3,
+        "Sofa giá rẻ",
+        [
+          778,
+          460,
+          860,
+          628
+        ],
+        "V",
+        "Biển đỏ đứng độc lập."
+      ],
+      [
+        4,
+        "Nghỉ trọ",
+        [
+          474,
+          504,
+          576,
+          642
+        ],
+        "V",
+        "Gần mép đường, có chân kim loại."
+      ],
+      [
+        11,
+        "Gối đệm · số 100",
+        [
+          715,
+          405,
+          785,
+          558
+        ],
+        "V",
+        "Đã thấy trước giây 3,92 của nhãn cũ. Kiểm tra từ đầu clip."
+      ],
+      [
+        14,
+        "Sông Hồng · mặt tiền",
+        [
+          1044,
+          317,
+          1266,
+          607
+        ],
+        "N",
+        "Bảng lớn ốp mặt tiền, phân biệt với đệm trưng bày."
+      ],
+      [
+        15,
+        "Biển trắng nhỏ phía xa",
+        [
+          320,
+          109,
+          346,
+          165
+        ],
+        "U",
+        "Từng có cảnh báo chưa ghép. Xem kỹ cạnh biển xanh phía sau."
+      ],
+      [
+        16,
+        "Biển xanh nhỏ phía xa",
+        [
+          342,
+          109,
+          369,
+          166
+        ],
+        "U",
+        "Gần biển trắng. Chưa rõ chân biển độc lập."
+      ],
+      [
+        17,
+        "Biển cam sau Nghỉ trọ",
+        [
+          509,
+          458,
+          570,
+          509
+        ],
+        "U",
+        "Chỉ thấy phần trên, có thể là một biển riêng."
+      ],
+      [
+        18,
+        "Biển bên kia đường",
+        [
+          13,
+          68,
+          40,
+          122
+        ],
+        "N",
+        "Ngoài vỉa hè đang theo dõi."
+      ]
+    ]
+  },
+  "videotest4": {
+    "sha256": "156fa7d47972ab0e2c0bb01a35d99fabceb4bbeb3653bda1b569c4be555b2b4f",
+    "signs": [
+      [
+        1,
+        "Bún bò Huế · bên trái",
+        [
+          193,
+          468,
+          258,
+          576
+        ],
+        "V",
+        "Biển gần mép vỉa hè bên trái."
+      ],
+      [
+        2,
+        "Bảng vàng sáng bên trái",
+        [
+          374,
+          305,
+          408,
+          361
+        ],
+        "V",
+        "Biển đứng trước cửa, gần người đi bộ."
+      ],
+      [
+        3,
+        "Bún · bảng vàng phía sau",
+        [
+          416,
+          279,
+          451,
+          335
+        ],
+        "V",
+        "Nằm trên lối đi phía trái."
+      ],
+      [
+        4,
+        "Biển trắng sau bảng bún",
+        [
+          445,
+          265,
+          466,
+          316
+        ],
+        "U",
+        "Bị che một phần, kích thước nhỏ."
+      ],
+      [
+        5,
+        "Biển sáng ở cuối phố",
+        [
+          477,
+          231,
+          497,
+          258
+        ],
+        "U",
+        "Khó thấy chân do lóa sáng."
+      ],
+      [
+        6,
+        "Nhà nghỉ · nền vàng",
+        [
+          872,
+          525,
+          1012,
+          720
+        ],
+        "U",
+        "Chân biển bị cắt ở mép dưới. Kiểm tra bậc thềm."
+      ],
+      [
+        7,
+        "Hải sản",
+        [
+          763,
+          434,
+          837,
+          568
+        ],
+        "V",
+        "Biển xanh đứng bên phải."
+      ],
+      [
+        8,
+        "Phở gà",
+        [
+          732,
+          378,
+          791,
+          487
+        ],
+        "V",
+        "Đế bị che một phần sau biển Hải sản."
+      ],
+      [
+        9,
+        "Phở · nền vàng",
+        [
+          705,
+          309,
+          757,
+          392
+        ],
+        "V",
+        "Biển bên phải ở xa."
+      ],
+      [
+        10,
+        "Bún bò Huế · trên mái",
+        [
+          141,
+          255,
+          211,
+          375
+        ],
+        "N",
+        "Biển gắn trên mái, không đặt trên mặt hè."
+      ],
+      [
+        11,
+        "Nhà nghỉ · mặt tiền",
+        [
+          1000,
+          330,
+          1112,
+          512
+        ],
+        "N",
+        "Biển lớn gắn trên mái bên phải."
+      ],
+      [
+        12,
+        "Phụ kiện · nền xanh",
+        [
+          859,
+          316,
+          961,
+          406
+        ],
+        "N",
+        "Biển treo trên cao, có dây điện chắn ngang."
+      ]
+    ]
+  },
+  "videotest5": {
+    "sha256": "901a3af1c6a73e008b6e5e48cf592ade7f34510ef509953618bdaf5883b6dd99",
+    "signs": [
+      [
+        1,
+        "Cháo gà · nền vàng",
+        [
+          910,
+          541,
+          1046,
+          712
+        ],
+        "V",
+        "Kiểm tra chân gần mép bậc cửa."
+      ],
+      [
+        2,
+        "Vịt gà · nền trắng",
+        [
+          836,
+          418,
+          937,
+          565
+        ],
+        "V",
+        "Khung đứng trên lối đi."
+      ],
+      [
+        3,
+        "Biển chữ đỏ lớn",
+        [
+          788,
+          271,
+          842,
+          361
+        ],
+        "V",
+        "Xác nhận điểm tựa phía dưới."
+      ],
+      [
+        4,
+        "Bún · biển hẹp",
+        [
+          839,
+          266,
+          869,
+          340
+        ],
+        "U",
+        "Có thể gắn vào cửa hàng, xem chân biển."
+      ],
+      [
+        5,
+        "Biển vàng phía xa",
+        [
+          773,
+          221,
+          803,
+          269
+        ],
+        "V",
+        "Biển nhỏ ở rìa vỉa hè."
+      ],
+      [
+        6,
+        "Bảng vàng khuất một phần",
+        [
+          866,
+          264,
+          891,
+          323
+        ],
+        "U",
+        "Sau bảng bún, xác nhận có phải một biển riêng."
+      ],
+      [
+        7,
+        "Biển trên mái hiên phải",
+        [
+          958,
+          216,
+          1056,
+          386
+        ],
+        "N",
+        "Biển gắn trên cao."
+      ],
+      [
+        8,
+        "Biển dọc bên trái đường",
+        [
+          195,
+          340,
+          227,
+          457
+        ],
+        "N",
+        "Nằm bên kia đường, ngoài vùng theo dõi."
+      ]
+    ]
+  },
+  "videotest6": {
+    "sha256": "3188aa577f963cbc9bc023ce00edab93082dcc36713e8f01c29fc516063cd6b2",
+    "signs": [
+      [
+        1,
+        "Laptop giá rẻ",
+        [
+          918,
+          555,
+          999,
+          696
+        ],
+        "U",
+        "Biển trên nền gạch đỏ, kiểm tra ranh cửa hàng."
+      ],
+      [
+        2,
+        "Bảng giá trước cột điện",
+        [
+          793,
+          531,
+          858,
+          632
+        ],
+        "V",
+        "Biển có khung đứng bên phải."
+      ],
+      [
+        3,
+        "Biển sáng cạnh xe máy",
+        [
+          756,
+          429,
+          818,
+          524
+        ],
+        "V",
+        "Biển vàng sát lề đường."
+      ],
+      [
+        4,
+        "Biển vàng cạnh cột",
+        [
+          810,
+          427,
+          863,
+          503
+        ],
+        "U",
+        "Xem lại điểm tựa dưới biển."
+      ],
+      [
+        5,
+        "Biển vàng xa bên phải",
+        [
+          757,
+          350,
+          784,
+          412
+        ],
+        "U",
+        "Biển nhỏ bị khuất ở rìa mái."
+      ],
+      [
+        6,
+        "Bảng trắng bên mái tôn",
+        [
+          781,
+          353,
+          828,
+          400
+        ],
+        "U",
+        "Có thể treo trên mái. Xác nhận có chân đứng không."
+      ],
+      [
+        7,
+        "Biển đỏ sát lòng đường",
+        [
+          199,
+          568,
+          261,
+          655
+        ],
+        "V",
+        "Biển đỏ đặt bên trái, gần vạch lề."
+      ],
+      [
+        8,
+        "Biển vàng bên trái",
+        [
+          142,
+          534,
+          206,
+          628
+        ],
+        "V",
+        "Chân biển bị xe máy che một phần."
+      ],
+      [
+        9,
+        "Biển đỏ sau xe máy",
+        [
+          72,
+          554,
+          135,
+          640
+        ],
+        "U",
+        "Khó xác định có chân đặt trên hè hay treo."
+      ],
+      [
+        10,
+        "Biển vàng nhỏ phía trên",
+        [
+          140,
+          493,
+          188,
+          538
+        ],
+        "U",
+        "Kiểm tra có phải cùng một biển với bảng vàng phía dưới."
+      ],
+      [
+        11,
+        "Biển trắng trước cửa hàng",
+        [
+          302,
+          420,
+          340,
+          505
+        ],
+        "U",
+        "Sát bậc cửa và xe máy."
+      ],
+      [
+        12,
+        "Hộp đèn xanh bên trái",
+        [
+          492,
+          351,
+          518,
+          398
+        ],
+        "V",
+        "Hộp sáng có chân bên lối đi."
+      ],
+      [
+        13,
+        "Biển đỏ xa bên trái",
+        [
+          530,
+          283,
+          553,
+          321
+        ],
+        "U",
+        "Biển rất nhỏ, kiểm tra ở mức phóng to."
+      ],
+      [
+        14,
+        "Biển xanh xa bên trái",
+        [
+          555,
+          290,
+          578,
+          321
+        ],
+        "U",
+        "Cạnh bảng đỏ, chưa thấy rõ chân."
+      ],
+      [
+        15,
+        "Cháo · bảng ngang",
+        [
+          880,
+          423,
+          989,
+          492
+        ],
+        "N",
+        "Bảng phía trên quầy."
+      ],
+      [
+        16,
+        "Trả góp · mặt tiền phải",
+        [
+          936,
+          0,
+          1056,
+          331
+        ],
+        "N",
+        "Biển treo trên cao."
+      ],
+      [
+        17,
+        "Trả góp · mặt tiền trái",
+        [
+          243,
+          253,
+          327,
+          343
+        ],
+        "N",
+        "Bảng trên mái cửa hàng."
+      ]
+    ]
+  }
+}

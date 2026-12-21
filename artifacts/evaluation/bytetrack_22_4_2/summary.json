@@ -1,0 +1,174 @@
+{
+  "generated_at": "2026-12-20T23:35:29+07:00",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cpu": "Intel64 Family 6 Model 165 Stepping 2, GenuineIntel",
+  "python": "3.12.10",
+  "packages": {
+    "ultralytics": "8.4.152",
+    "onnxruntime": "1.30.0",
+    "scipy": "1.18.1"
+  },
+  "gt": "configs/ground_truth/v1.0/labels.json",
+  "source": "AI_GENERATED",
+  "sha256": {
+    "configs/ground_truth/v1.0/labels.json": "0cc1735921b3d436658362fd913997d0d358b5fd797f871c047896aa0fc8ed34",
+    "configs/video_catalog.json": "bd70576fab39248e31dce5a39cf1e64f7c64ab3734c640d37c7b6b4fa68646b2",
+    "data/videos/video test.mp4": "d37cb2f5605cebde85bb7b03213628753ed9305ba2626a5447e584608593e94e",
+    "data/videos/videotesst2.mp4": "497e1d9cb747747af8c4d09e2667a26e579192a244c33606628c4b300eddaccd",
+    "data/videos/video test3.mp4": "0375333d414cc16354f8eb66aa4742b852f72b790d8e720b764a71404900a755",
+    "data/videos/videotest4.mp4": "156fa7d47972ab0e2c0bb01a35d99fabceb4bbeb3653bda1b569c4be555b2b4f",
+    "data/videos/videotest5.mp4": "901a3af1c6a73e008b6e5e48cf592ade7f34510ef509953618bdaf5883b6dd99",
+    "data/videos/videotest6.mp4": "3188aa577f963cbc9bc023ce00edab93082dcc36713e8f01c29fc516063cd6b2",
+    "configs/roi_videotest5.json": "84fdfd88c1bbc32d728430f33f6fbb897e88c87979967611722c671e1aa18c17",
+    "configs/roi_videotest4.json": "ae839efc5378a96f6059d53701776395f74d4b93cdb7c9575e4ae24e7af74481",
+    "configs/roi_video_test_version_c.json": "eed72b3341b56109434e0b70e10c378542dddf0a7ed6436c72abd67af309766f",
+    "configs/roi_video_test.json": "8c5840b81cd34eaa231a1ed9b7dfc2ad16b4668d8a4acb2c87b4d180bfb99c2c",
+    "configs/roi_video_test3.json": "529ee774742c5d8b5f6a7730dec484f85f0a72755f323e3f9e626b5ae00b9fd9",
+    "configs/roi_video_test_version_b.json": "8c5840b81cd34eaa231a1ed9b7dfc2ad16b4668d8a4acb2c87b4d180bfb99c2c",
+    "configs/roi_video_test_version_a.json": "a47cd6aefe3a88a71af2bf8ffea4b0d61a1b98fd5064e2f60d9e6e96d678500f",
+    "configs/roi_videotesst2.json": "79933d29cf75b569e929dbc1b04ecfd9694b8ff06cab3122b5da89599bbd8263",
+    "configs/roi_videotest6.json": "1a6c71f3ec1f1e81fd12c9c1ce3b174b0d37f3498c23446ea340345c6cdc2bd2",
+    "configs/settings.yaml": "aa7ad8d9d81f022f3ca4876fb693a95f4ee59eef550274814c7a86db553bea66",
+    "configs/bytetrack_custom.yaml": "1c25c9903e64d62b5c77f49de3d62c2eca6c86b3ab4d6d07ebc9334524cc299a",
+    "models/best.onnx": "8c3b397d354b47a26cbb63239180bfaec616013ac0dd1e4ac58daf5f9f7ec958",
+    "artifacts\\evaluation\\gt_v1\\system_eval_results.json": "8b98a9861edca6e9e1dae6482b4c3dc1f5e54b5393c5b960b0a2070da184a0a4",
+    "scripts/compare_bytetrack.py": "493cd1776625ee9feaf7bab34ff71a8df699b008e01cb755ac151c06b459a3fe",
+    "src/evaluation/compare_settings.py": "e2183e706c8d35cf0bc0e565883d1c5a7331a9f73b7e9c22ee20922f5299e9a3",
+    "src/evaluation/evaluate_videos.py": "18b5b59c72d95146efc2675b9a42b2c51f28f3425af7f006ae6072f6fd712e19",
+    "src/evaluation/scoring.py": "00d4cfbc9d6a731b68cf44a0990522933af22382239ab9df6aebfca894a00e70",
+    "src/utils/config_loader.py": "30cbd51f66288484fda4616ce6a0f198876c88c435eaad5a8f66450385a9166d",
+    "src/tracking/session_bytetrack.py": "71e7366513cf678b9d94c5ac251f31c6e0b7621aa26faf8d1e6cdf4c69550c42",
+    "src/tracking/verifier.py": "2c4c772b0780145df4ae2c32d6c873ce164dcd279f12bc62cc987df17b1ae628",
+    "src/tracking/tracker.py": "bde51338d0a6a0c2d4fb06fc1581635f7d203be8d49aa53bc354c67649ffa5ce",
+    "src/tracking/motion_filter.py": "4b2ba7a63d21b503a3812fcd5645599bbebf7422b976c2225c0251592de6ddd0",
+    "artifacts/evaluation/bytetrack_22_4_2/match85.yaml": "fc0809c3f60eae1befb4e1dddc660ee2aa0694069b3cfc7be4c88ca32494fcd8",
+    "artifacts/evaluation/bytetrack_22_4_2/match90.yaml": "fa576d93333a5c0167a283eb9ce335214fd1aef4658ab3f654561b6c3747fe41",
+    "artifacts/evaluation/bytetrack_22_4_2/no_fuse.yaml": "875614ad06161324c585c5b39443176c60b60548c1a60c8aa5ec74d70d3d7680",
+    "artifacts/evaluation/bytetrack_22_4_2/high12.yaml": "9ec0d8a8843b34d51b058c3b8190f7638404cb96b6681f3ef0bcd6d9e96a3752",
+    "artifacts/evaluation/bytetrack_22_4_2/high12_no_fuse.yaml": "ca8b25691bc5c44bb156ca53312754cbc9ef3ca95bcb521703974acb17892bbf"
+  },
+  "parameters": {
+    "default": {
+      "tracker_type": "bytetrack",
+      "track_high_thresh": 0.2,
+      "track_low_thresh": 0.08,
+      "new_track_thresh": 0.2,
+      "track_buffer": 60,
+      "match_thresh": 0.8,
+      "fuse_score": true
+    },
+    "match85": {
+      "tracker_type": "bytetrack",
+      "track_high_thresh": 0.2,
+      "track_low_thresh": 0.08,
+      "new_track_thresh": 0.2,
+      "track_buffer": 60,
+      "match_thresh": 0.85,
+      "fuse_score": true
+    },
+    "match90": {
+      "tracker_type": "bytetrack",
+      "track_high_thresh": 0.2,
+      "track_low_thresh": 0.08,
+      "new_track_thresh": 0.2,
+      "track_buffer": 60,
+      "match_thresh": 0.9,
+      "fuse_score": true
+    },
+    "no_fuse": {
+      "tracker_type": "bytetrack",
+      "track_high_thresh": 0.2,
+      "track_low_thresh": 0.08,
+      "new_track_thresh": 0.2,
+      "track_buffer": 60,
+      "match_thresh": 0.8,
+      "fuse_score": false
+    },
+    "high12": {
+      "tracker_type": "bytetrack",
+      "track_high_thresh": 0.12,
+      "track_low_thresh": 0.08,
+      "new_track_thresh": 0.2,
+      "track_buffer": 60,
+      "match_thresh": 0.8,
+      "fuse_score": true
+    },
+    "high12_no_fuse": {
+      "tracker_type": "bytetrack",
+      "track_high_thresh": 0.12,
+      "track_low_thresh": 0.08,
+      "new_track_thresh": 0.2,
+      "track_buffer": 60,
+      "match_thresh": 0.8,
+      "fuse_score": false
+    }
+  },
+  "order": [
+    [
+      "default",
+      "match85",
+      "match90",
+      "no_fuse",
+      "high12",
+      "high12_no_fuse"
+    ],
+    [
+      "high12_no_fuse",
+      "high12",
+      "no_fuse",
+      "match90",
+      "match85",
+      "default"
+    ]
+  ],
+  "summary": {
+    "default": {
+      "median_cpu_sec": 147.59375,
+      "median_wall_sec": 20.879635,
+      "median_throughput": 69.2515,
+      "all_labels_unchanged": true,
+      "all_alerts_matched": true,
+      "cpu_reduction_pct": 0.0
+    },
+    "match85": {
+      "median_cpu_sec": 149.28125,
+      "median_wall_sec": 21.628635000000003,
+      "median_throughput": 66.63149999999999,
+      "all_labels_unchanged": true,
+      "all_alerts_matched": true,
+      "cpu_reduction_pct": -1.14
+    },
+    "match90": {
+      "median_cpu_sec": 153.82812,
+      "median_wall_sec": 22.045835,
+      "median_throughput": 65.32050000000001,
+      "all_labels_unchanged": false,
+      "all_alerts_matched": true,
+      "cpu_reduction_pct": -4.22
+    },
+    "no_fuse": {
+      "median_cpu_sec": 158.03125,
+      "median_wall_sec": 22.58327,
+      "median_throughput": 63.769,
+      "all_labels_unchanged": false,
+      "all_alerts_matched": true,
+      "cpu_reduction_pct": -7.07
+    },
+    "high12": {
+      "median_cpu_sec": 148.6875,
+      "median_wall_sec": 21.96177,
+      "median_throughput": 65.5815,
+      "all_labels_unchanged": true,
+      "all_alerts_matched": true,
+      "cpu_reduction_pct": -0.74
+    },
+    "high12_no_fuse": {
+      "median_cpu_sec": 153.453125,
+      "median_wall_sec": 22.36507,
+      "median_throughput": 64.3865,
+      "all_labels_unchanged": true,
+      "all_alerts_matched": true,
+      "cpu_reduction_pct": -3.97
+    }
+  }
+}

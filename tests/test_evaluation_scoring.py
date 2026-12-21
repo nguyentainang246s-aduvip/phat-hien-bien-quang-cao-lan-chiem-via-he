@@ -122,11 +122,101 @@ def test_wilson_interval_and_zero_denominator():
         wilson_score_interval(2, 1)
 
 
-def test_frozen_gt_defaults_all_labels_and_no_invented_tracks(monkeypatch):
+@pytest.mark.parametrize("file,positives,short", [
+    (evaluation.GROUND_TRUTH_FILE, 43, []),
+    (evaluation.GROUND_TRUTH, 14, ["V2_OBJ_8"]),
+])
+def test_frozen_gt_defaults_all_labels_and_no_invented_tracks(monkeypatch, file, positives, short):
     monkeypatch.chdir(ROOT)
-    gt = json.loads((ROOT / evaluation.GROUND_TRUTH_FILE).read_text(encoding="utf-8"))
-    m = compute_metrics_from_ground_truth({key: result({}) for key in gt["video_sources"]}, evaluation.GROUND_TRUTH_FILE)
-    assert (m["false_negatives"], m["true_negatives"], m["total_tracks"]) == (14, 2, 0)
-    assert m["short_positive_ids"] == ["V2_OBJ_8"] and m["evaluation_row_count"] == 16
+    gt = json.loads((ROOT / file).read_text(encoding="utf-8"))
+    m = compute_metrics_from_ground_truth({key: result({}) for key in gt["video_sources"]}, file)
+    assert (m["false_negatives"], m["true_negatives"], m["total_tracks"]) == (positives, 2, 0)
+    assert m["short_positive_ids"] == short and m["evaluation_row_count"] == positives + 2
     assert m["precision"] is None and m["f1_score"] == 0
     assert m["unmatched_tn_count"] == 2
+
+
+def sampled(steps, x=0, status="CONFIRMED", width=50):
+    frames = [1 + 3 * k for k in steps]
+    return dict(track(status, frames[0], frames[-1], x), observed_steps=list(steps),
+                total_detections=len(steps), boxes=[[x, 0, x + width, 50] for _ in steps])
+
+
+def sampled_result(tracks):
+    return dict(result(tracks), inference_times=[(1 + 3 * k) / 24 for k in range(80)])
+
+
+@pytest.mark.parametrize("reverse", [True, False])
+@pytest.mark.parametrize("dense_status", ["CONFIRMED", "SUSPECTED"])
+def test_sparse_high_iou_cannot_fill_missing_observations(tmp_path, reverse, dense_status):
+    # Ứng viên 3/80 bám sát hộp hơn, nhưng 77/80 có hỗ trợ thời gian tốt hơn.
+    other = "SUSPECTED" if dense_status == "CONFIRMED" else "CONFIRMED"
+    sparse = sampled([47, 63, 79], 3, other)
+    dense = sampled(range(77), 20, dense_status)
+    tracks = {999: sparse, 7: dense} if reverse else {7: dense, 999: sparse}
+    m = score(tmp_path, [label()], {"clip": sampled_result(tracks)})
+    row = m["item_evaluations"][0]
+    assert row["matched_track_id"] == 7
+    assert (row["observations_in_window"], row["inference_steps_in_window"]) == (77, 80)
+    assert row["temporal_iou"] == pytest.approx(77/80, abs=.00051)
+    assert m["false_positives"] == m["false_negatives"] == int(dense_status != "CONFIRMED")
+
+
+def test_hole_in_track_has_no_real_overlap(tmp_path):
+    r = sampled_result({7: sampled([0, 1, 79])})
+    m = score(tmp_path, [label(start=2, end=8)], {"clip": r})
+    assert m["false_negatives"] == m["unmatched_confirmed_count"] == 1
+
+
+def test_window_uses_real_timestamps_and_outside_samples_in_union(tmp_path):
+    r = dict(result({1: sampled([0, 2, 3])}), inference_times=[.04, .12, .55, .8, .97])
+    row = score(tmp_path, [label(start=.12, end=.8)], {"clip": r})["item_evaluations"][0]
+    assert (row["observations_in_window"], row["inference_steps_in_window"]) == (2, 3)
+    assert row["temporal_iou"] == .5  # 2 / (3 + 1)
+    assert row["match_method"] == "observed_steps_bipartite"
+
+
+def test_spatial_evidence_must_also_be_inside_label_window(tmp_path):
+    t = sampled([0, 1, 30])
+    t["boxes"][-1] = [300, 0, 350, 50]
+    r = sampled_result({7: t})
+    m = score(tmp_path, [label(start=3, end=4)], {"clip": r})
+    assert m["false_negatives"] == m["unmatched_confirmed_count"] == 1
+
+
+def test_single_observation_can_match_a_short_label(tmp_path):
+    r = sampled_result({7: sampled([1])})
+    m = score(tmp_path, [label(start=.12, end=.20)], {"clip": r})
+    assert m["item_evaluations"][0]["temporal_iou"] == 1
+
+
+@pytest.mark.parametrize("steps", [[0, 0], [3, 1], [0, 80], [-1, 5], [0], None])
+def test_invalid_observation_history_is_not_silently_scored(tmp_path, steps):
+    t = sampled([0, 1])
+    t["observed_steps"] = steps
+    with pytest.raises(ValueError):
+        score(tmp_path, [label()], {"clip": sampled_result({7: t})})
+
+
+@pytest.mark.parametrize("times", [[.2, .2], [.2, .1], [.1, float("nan")], None])
+def test_invalid_or_missing_timeline_cannot_revert_to_interval_scoring(tmp_path, times):
+    r = dict(result({1: sampled([0, 1])}), inference_times=times)
+    with pytest.raises(ValueError):
+        score(tmp_path, [label()], {"clip": r})
+
+
+@pytest.mark.parametrize("stride", [1, 3, 12])
+def test_coverage_counts_inferences_not_decoded_frames(tmp_path, stride):
+    frames = list(range(1, 241, stride))
+    t = dict(sampled(range(len(frames))), last_frame=frames[-1], coasted_boxes=50)
+    r = dict(result({1: t}), inference_times=[f / 24 for f in frames])
+    row = score(tmp_path, [label()], {"clip": r})["item_evaluations"][0]
+    assert row["inference_steps_in_window"] == row["observations_in_window"] == len(frames)
+    assert row["temporal_iou"] == 1
+
+
+def test_long_track_with_wrong_location_cannot_outweigh_correct_sparse_track(tmp_path):
+    r = sampled_result({2: sampled(range(80), x=100), 5: sampled([1, 48, 79])})
+    m = score(tmp_path, [label()], {"clip": r})
+    assert m["item_evaluations"][0]["matched_track_id"] == 5
+    assert m["unmatched_confirmed_count"] == 1

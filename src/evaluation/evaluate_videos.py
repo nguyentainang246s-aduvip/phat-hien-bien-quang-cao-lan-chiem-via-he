@@ -1,12 +1,13 @@
 """
 ==============================================================================
 ĐỒ ÁN TỐT NGHIỆP: PHÁT HIỆN BIỂN HIỆU/BIỂN QUẢNG CÁO LẤN CHIẾM VỈA HÈ QUA CCTV
-Đánh giá hệ thống trên ba video mô phỏng góc nhìn CCTV có nhãn đối chiếu.
+Đánh giá hệ thống trên sáu video mô phỏng góc nhìn CCTV có nhãn đối chiếu.
 Tự động hóa 100%: Đo timer từng khâu, ghi log trace từng frame, đối chiếu Ground Truth
-từ configs/video_ground_truth.json và xuất báo cáo Markdown + JSON Single Source of Truth
+từ bộ nhãn GT v1.1 và xuất báo cáo Markdown + JSON Single Source of Truth
 ==============================================================================
 """
 
+import csv
 import os
 import sys
 import time
@@ -38,11 +39,15 @@ if sys_root not in sys.path:
 
 if __name__ == "__main__":
     from evaluation_cli import prepare_run, run_cli
-    destination = prepare_run("labeled", "Chấm ba clip mô phỏng có nhãn, xuất JSON, Markdown, nhật ký và ảnh cắt.")
+    from functools import partial
+    destination, legacy_cli = prepare_run(
+        "labeled", "Chấm 6 clip mô phỏng theo GT v1.1. Xuất JSON, CSV, Markdown, nhật ký và ảnh cắt.",
+        allow_legacy=True)
 
 import cv2
 import numpy as np
 
+from frozen_gt import LABEL_FILE as GROUND_TRUTH_FILE, reference
 from video_catalog import CATALOG, GROUND_TRUTH, LABELED, identify_video, load_catalog, metadata, validate_labels, verified_group
 from camera.video_file import open_video
 from evaluation.observations import OBSERVATION_PROTOCOL, is_observation
@@ -60,12 +65,11 @@ from utils.config_loader import (
 REPORT_FILE = "docs/reports/BAO_CAO_DANH_GIA_VIDEO_MO_PHONG.md"
 JSON_OUTPUT = "artifacts/evaluation/system_eval_results.json"
 LOG_FILE = "artifacts/evaluation/evaluation_run.log"
-GROUND_TRUTH_FILE = GROUND_TRUTH
 
 
 # Giữ các hàm đã được script thí nghiệm nhập từ evaluate_videos.
 from evaluation.scoring import (
-    _compute_best_spatial_iou, compute_box_iou, compute_temporal_iou, compute_metrics_from_ground_truth,
+    SCORING_PROTOCOL, _compute_best_spatial_iou, compute_box_iou, compute_temporal_iou, compute_metrics_from_ground_truth,
     export_metrics, match_gt_to_tracks_robust, wilson_score_interval,
 )
 
@@ -199,6 +203,7 @@ def evaluate_single_video(
             roi_crop_count = 0
 
         tracks_summary = {}
+        inference_times = []
         coasts_by_id = Counter()
         track_latencies = []       # tracker.track time (ms)
         verifier_latencies = []    # verifier.process_frame time (ms)
@@ -236,6 +241,8 @@ def evaluate_single_video(
 
                 # 2. Timer cho Temporal Verifier & Spatial Check
                 simulated_ts = video.timestamp
+                # Một mốc cho mỗi lần chạy AI, kể cả khi không có biển nào.
+                inference_times.append(simulated_ts)
                 t0 = time.perf_counter()
                 verified_objs = verifier.process_frame(
                     tracked_objs, checker, roi_manager.polygons, current_timestamp=simulated_ts
@@ -301,6 +308,7 @@ def evaluate_single_video(
                             "conf_list": [],
                             "overlap_list": [],
                             "boxes": [],
+                            "observed_steps": [],
                             "best_box": [0, 0, 0, 0],
                             "is_spatial_viol_count": 0,
                             "final_status": t_status,
@@ -314,6 +322,7 @@ def evaluate_single_video(
                     t_info["conf_list"].append(conf)
                     t_info["overlap_list"].append(spatial["overlap_ratio"] * 100)
                     t_info["boxes"].append([int(v) for v in box])
+                    t_info["observed_steps"].append(len(inference_times) - 1)
                     t_info["is_spatial_viol_count"] += (1 if spatial["is_violation"] else 0)
                     STATUS_PRIO = {TrackState.NORMAL: 0, TrackState.SUSPECTED: 1, TrackState.CONFIRMED: 2}
                     if STATUS_PRIO.get(t_status, 0) >= STATUS_PRIO.get(t_info.get("final_status", TrackState.NORMAL), 0):
@@ -459,27 +468,46 @@ def evaluate_single_video(
         "avg_fps": avg_fps,
         "latency_stats": latency_stats,
         "tracks": tracks_summary,
+        "inference_times": inference_times,
         "confirmed_count": confirmed_count,
         "suspected_count": suspected_count,
         "normal_count": normal_count
     }
 
 
-def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None, *, out_dir=None):
-    """CLI dùng thư mục riêng. Dashboard giữ đường dẫn dùng chung khi không truyền out_dir."""
-    log_file, report_file, json_output = LOG_FILE, REPORT_FILE, JSON_OUTPUT
-    crop_dir = "artifacts/evaluation/video_eval_crops"
-    crop_options = {}
-    if out_dir is not None:
-        log_file, report_file, json_output = (
-            os.path.join(out_dir, os.path.basename(path)) for path in (log_file, report_file, json_output)
-        )
-        crop_dir = os.path.join(out_dir, "video_eval_crops")
-        crop_options["crop_dir"] = crop_dir
+def _export_tables(folder, report):
+    """UTF-8 with BOM for Excel. Ratios retain the JSON scale of 0–1."""
+    columns = ("total_ground_truth_objects", "true_positives", "false_positives", "false_negatives",
+               "true_negatives", "precision", "recall", "f1_score")
+    with open(os.path.join(folder, "per_video.csv"), "w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(("video_id", "video_path", *columns))
+        for video in report["videos"]:
+            writer.writerow((video["video_id"], video["video_path"], *(video["metrics"][k] for k in columns)))
+    rows = report["metrics_version_b_official"]["item_evaluations"]
+    with open(os.path.join(folder, "per_object.csv"), "w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None, *, out_dir=None, legacy=False):
+    """Default to the frozen six clips. Legacy uses the original three-clip cohort."""
+    if out_dir is None:
+        out_dir = os.path.join("artifacts", "runs", "evaluation", "legacy" if legacy else "gt_v1_1")
+    log_file, report_file, json_output = (
+        os.path.join(out_dir, os.path.basename(path)) for path in (LOG_FILE, REPORT_FILE, JSON_OUTPUT)
+    )
+    crop_dir = os.path.join(out_dir, "video_eval_crops")
     cfg = cfg if cfg is not None else load_settings()
     model = resolve_model_path(cfg)
-    group = verified_group(LABELED, GROUND_TRUTH_FILE)
-    source_meta = metadata(LABELED)
+    gt_file = GROUND_TRUTH if legacy else GROUND_TRUTH_FILE
+    if legacy:
+        group, source_meta = verified_group(LABELED, gt_file), metadata(LABELED)
+        source_meta.update(ground_truth_version="legacy", ground_truth_sha256=compute_file_sha256(gt_file))
+    else:
+        group, source_meta = reference()
+    source_meta["evaluation_mode"] = "legacy" if legacy else "batch"
     baseline, = [v for v in group if "baseline_roi_path" in v]
     print(source_meta["academic_disclosure"])
     for path in (log_file, report_file, json_output):
@@ -504,38 +532,46 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None, *,
         logger.write(f"Thoi gian thuc hien: {time.strftime('%Y-%m-%d %H:%M:%S')}\n")
         logger.write(f"He dieu hanh: {platform.platform()} | Python: {platform.python_version()}\n")
         logger.write(f"Phan cung CPU: {platform.processor()}\n")
-        logger.write(f"Ground Truth: {GROUND_TRUTH_FILE}\n")
+        logger.write(f"Ground Truth: {gt_file}\n")
         logger.write(source_meta["academic_disclosure"] + "\n")
         logger.write(f"===============================================================================\n\n")
 
         # 1. Chay danh gia Version B (Chinh thuc - ROI day du 8 dinh da dong bang)
         videos_to_eval_b = [(v["video_id"], v["video_path"], v["roi_path"]) for v in group]
 
-        results_dict_b = {}
-        for v_idx, (vid_key, vid_path, roi_path) in enumerate(videos_to_eval_b):
-            def _sub_cb(f_idx, f_total, fps_val):
+        # Include the separate ROI A pass and both repeat trials in web progress.
+        passes = len(group) * 3 + 1
+        completed = 0
+
+        def process(key, path, roi, phase):
+            nonlocal completed
+
+            def update(idx, total, fps):
+                fraction = min(1, idx / total) if total else 0
                 if progress_callback:
-                    fraction = min(1, f_idx / f_total) if f_total else 0
-                    pct = int(((v_idx + fraction) / len(videos_to_eval_b)) * 95)
-                    progress_callback(pct, vid_key, f_idx, f_total, fps_val)
-            res = evaluate_single_video(vid_path, roi_path, model_path=model, cfg=cfg,
-                                        log_file_handle=logger, progress_callback=_sub_cb, **crop_options)
-            if not res:
-                raise RuntimeError(f"Không thể đánh giá đủ bộ clip mô phỏng, lỗi ở {vid_path}")
-            results_dict_b[vid_key] = res
+                    progress_callback(int(99 * (completed + fraction) / passes),
+                                      f"{phase} · {key}", idx, total, fps)
+
+            folder = os.path.join(crop_dir, "baseline") if phase == "ROI A" else crop_dir
+            result = evaluate_single_video(path, roi, model_path=model, cfg=cfg, crop_dir=folder,
+                                           log_file_handle=logger, progress_callback=update)
+            if not result:
+                raise RuntimeError(f"{phase} không xử lý được {path}")
+            completed += 1
+            return result
+
+        results_dict_b = {key: process(key, path, roi, "Lượt 1/3")
+                          for key, path, roi in videos_to_eval_b}
 
         logger.write(f"\n[VERSION A] ROI doi chung {baseline['baseline_roi_path']}\n")
-        res_v1_a = evaluate_single_video(baseline["video_path"], baseline["baseline_roi_path"],
-                                         model_path=model, cfg=cfg, log_file_handle=logger, **crop_options)
-        if not res_v1_a:
-            raise RuntimeError("Không thể đánh giá ROI đối chứng")
+        res_v1_a = process(baseline["video_id"], baseline["video_path"], baseline["baseline_roi_path"], "ROI A")
         results_dict_a = {**results_dict_b, baseline["video_id"]: res_v1_a}
 
         # ----------------------------------------------------------------------
         # 3. DOI CHIEU GROUND TRUTH & TINH TOAN DONG METRICS (A & B)
         # ----------------------------------------------------------------------
-        metrics_b = compute_metrics_from_ground_truth(results_dict_b, GROUND_TRUTH_FILE)
-        metrics_a = compute_metrics_from_ground_truth(results_dict_a, GROUND_TRUTH_FILE)
+        metrics_b = compute_metrics_from_ground_truth(results_dict_b, gt_file)
+        metrics_a = compute_metrics_from_ground_truth(results_dict_a, gt_file)
 
         v1_obj3_a = next((x for x in metrics_a["item_evaluations"] if x["object_id"] == "V1_OBJ_3"), None)
         v1_obj3_b = next((x for x in metrics_b["item_evaluations"] if x["object_id"] == "V1_OBJ_3"), None)
@@ -564,14 +600,9 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None, *,
         logger.write(f"===============================================================================\n")
         for t_idx in [2, 3]:
             logger.write(f"\n[STABILITY TRIAL {t_idx}/3] Chay lai cung bo clip mo phong co nhan.\n")
-            t_res = {}
-            for vid_key, vid_path, roi_path in videos_to_eval_b:
-                r = evaluate_single_video(vid_path, roi_path, model_path=model, cfg=cfg,
-                                          log_file_handle=logger, **crop_options)
-                if not r:
-                    raise RuntimeError(f"Lượt {t_idx} không xử lý được {vid_path}")
-                t_res[vid_key] = r
-            t_metrics = compute_metrics_from_ground_truth(t_res, GROUND_TRUTH_FILE)
+            t_res = {key: process(key, path, roi, f"Lượt {t_idx}/3")
+                     for key, path, roi in videos_to_eval_b}
+            t_metrics = compute_metrics_from_ground_truth(t_res, gt_file)
             trial_runs.append({"trial": t_idx, "results": t_res, "metrics": t_metrics})
 
         stability_summary = []
@@ -640,8 +671,11 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None, *,
         # ----------------------------------------------------------------------
         # 4. XUAT FILE SINGLE SOURCE OF TRUTH: reports/system_eval_results.json
         # ----------------------------------------------------------------------
+        if not legacy:
+            # Do not publish scores if a reference file changed during the run.
+            reference()
         tracked_hashes = {
-            GROUND_TRUTH_FILE: compute_file_sha256(GROUND_TRUTH_FILE),
+            gt_file: compute_file_sha256(gt_file),
             CATALOG: source_meta["catalog_sha256"],
             **{v["video_path"]: v["sha256"] for v in group},
         }
@@ -657,14 +691,14 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None, *,
         eval_json_data = {
             "metadata": {
                 **source_meta,
-                "scoring_protocol": "object_alert_v2",
+                "scoring_protocol": SCORING_PROTOCOL,
                 "observation_protocol": OBSERVATION_PROTOCOL,
                 "scoring_unit": "Mỗi nhãn và mỗi track CONFIRMED chưa ghép được tính một lần.",
                 "match_score_scale": "0–1.3, điểm ghép không phải xác suất. match_confidence là khóa cũ.",
                 "tn_definition": "Nhãn NORMAL không có cảnh báo ghép được, kể cả UNKNOWN.",
                 "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
                 "generator_script": "src/evaluation/evaluate_videos.py",
-                "ground_truth_file": GROUND_TRUTH_FILE,
+                "ground_truth_file": gt_file,
                 "hardware_platform": platform.platform(),
                 "processor": platform.processor(),
                 "python_version": platform.python_version()
@@ -729,8 +763,12 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None, *,
 
         by_id = {v["video_id"]: v for v in group}
         for vid_key, r in results_dict_b.items():
+            measured = export_metrics(compute_metrics_from_ground_truth({vid_key: r}, gt_file))
+            measured.pop("item_evaluations")
             v_data = {
                 "video_id": vid_key,
+                "catalog_purpose": by_id[vid_key]["purpose"],
+                "metrics": measured,
                 "source_type": by_id[vid_key]["source_type"],
                 "purpose": LABELED,
                 "video_sha256": by_id[vid_key]["sha256"],
@@ -746,6 +784,7 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None, *,
                                            "inference_count", "inference_hz", "sync_playback")},
                 "fps_throughput": round(r["avg_fps"], 1),
                 "latency_stats": r["latency_stats"],
+                "inference_times": r["inference_times"],
                 "tracks_count": len(r["tracks"]),
                 "observed_boxes": r["observed_boxes"],
                 "coasted_boxes": r["coasted_boxes"],
@@ -757,6 +796,7 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None, *,
             for tid, t in sorted(r["tracks"].items()):
                 v_data["tracks"].append({
                     "track_id": tid,
+                    "observed_steps": t["observed_steps"],
                     "detections": t["total_detections"],
                     "coasted_boxes": t["coasted_boxes"],
                     "first_frame": t["first_frame"],
@@ -768,6 +808,7 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None, *,
                 })
             eval_json_data["videos"].append(v_data)
 
+        _export_tables(out_dir, eval_json_data)
         with open(json_output, "w", encoding="utf-8") as jf:
             json.dump(eval_json_data, jf, ensure_ascii=False, indent=2)
         print(f"[EXPORT] Da xuat du lieu danh gia chuan: {json_output}")
@@ -781,7 +822,7 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None, *,
             mf.write(f"> **Thời gian chạy kiểm thử:** {time.strftime('%Y-%m-%d %H:%M:%S')}  \n")
             mf.write(f"> **Người thực hiện:** Nguyễn Đức Tài Năng (ĐATN 20224083)  \n")
             mf.write(f"> **Cơ chế đo đạc:** Chạy tự động từ `src/evaluation/evaluate_videos.py`, "
-                     f"đối chiếu với `{GROUND_TRUTH_FILE}` và trích xuất `{json_output}`.\n\n")
+                     f"đối chiếu với `{gt_file}` và trích xuất `{json_output}`.\n\n")
             mf.write("---\n\n")
 
             mf.write("## 1. Cấu Hình Phần Cứng & Môi Trường Suy Luận\n\n")
@@ -793,13 +834,22 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None, *,
             mf.write(f"| **Quy tắc không gian** | Overlap ≥ {run['overlap_threshold']:.1%} | Kiểm tra tiếp đất={run['ground_contact_rule']} |\n")
             mf.write(f"| **Bộ lọc thời gian** | confirm_seconds={run['confirm_seconds']}s, min_avg_confidence={run['min_avg_confidence']} | Đứng yên={run['require_stationary']}, cửa sổ={run['stationary_window_seconds']}s, độ dời={run['max_displacement_pixels']}px |\n")
             mf.write(f"| **Mật độ quan sát** | Tối thiểu {run['min_observation_ratio']:.0%} lượt suy luận gần nhất | Mất dấu quá {run['max_observation_gap_seconds']:g}s thì bắt đầu lại. Ngưỡng {run['confirm_frames']} mẫu chỉ áp dụng nếu confirm_seconds=0. |\n")
-            mf.write(f"| **Mẫu đánh giá** | {len(group)} clip mô phỏng có nhãn, {total_frames} khung, {duration:.1f} giây | Không gộp các clip thử tải |\n\n")
+            mf.write(f"| **Mẫu đánh giá** | {len(group)} clip mô phỏng có nhãn, {total_frames} khung, {duration:.1f} giây | Bộ nhãn {source_meta['ground_truth_version']} |\n\n")
             mf.write("---\n\n")
 
             mf.write("## 2. Kết quả từng clip mô phỏng có nhãn\n\n")
             mf.write(f"Quy tắc `{OBSERVATION_PROTOCOL}` chỉ dùng hộp quan sát có ID dương để "
                      "tính trung bình, chọn ảnh và ghép nhãn. Hộp tạm khi mất dấu được đếm riêng. "
                      "Một khung hình có thể chứa nhiều hộp.\n\n")
+            mf.write("| Video | Nhãn | TP | FP | FN | TN | Precision | Recall | F1 |\n"
+                     "|---|---:|---:|---:|---:|---:|---:|---:|---:|\n")
+            for video in eval_json_data["videos"]:
+                per = video["metrics"]
+                mf.write(f"| {video['video_id']} | {per['total_ground_truth_objects']} | "
+                         f"{per['true_positives']} | {per['false_positives']} | {per['false_negatives']} | "
+                         f"{per['true_negatives']} | {_pct(per['precision'])} | {_pct(per['recall'])} | "
+                         f"{_pct(per['f1_score'])} |\n")
+            mf.write("\n")
             for vid_key, r in results_dict_b.items():
                 mf.write(f"### Video: `{r['video_path']}`\n")
                 mf.write(f"* Có {r['observed_boxes']} lượt quan sát và {r['coasted_boxes']} lượt hộp tạm.\n")
@@ -822,16 +872,20 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None, *,
                 mf.write("\n---\n\n")
 
             mf.write("## 3. Đối chiếu nhãn với track ở phiên bản B\n\n")
+            mf.write(f"Quy tắc `{SCORING_PROTOCOL}` dùng các lượt chạy AI trong khoảng nhãn, kể cả hai đầu. "
+                     "IoU thời gian bằng số lượt thấy track trong khoảng nhãn chia cho số lượt thuộc nhãn hoặc thấy track. "
+                     "Chỉ tính hình học trên các hộp quan sát trong khoảng nhãn. ")
             mf.write("Điểm ghép có thể đạt 1,3 do có phần thưởng 0,3 khi tâm nằm trong hộp. "
                      "Đây là điểm xếp hạng. Dấu — ở cột track nghĩa là không ghép được.\n\n")
-            mf.write("| Clip | Mã dòng | Nhãn | Track | IoU không gian | Điểm ghép | Trạng thái | Kết quả | Giải thích |\n")
-            mf.write("|---|---|---|---:|---:|---:|---|---|---|\n")
+            mf.write("| Clip | Mã dòng | Mô tả | Nhãn | Track | IoU không gian | IoU thời gian | Điểm ghép | Trạng thái | Kết quả | Giải thích |\n")
+            mf.write("|---|---|---|---|---:|---:|---:|---:|---|---|---|\n")
             for item in metrics_b["item_evaluations"]:
                 tid = item["matched_track_id"]
                 score = item["match_score"]
                 iou = item["spatial_iou"] if score is not None else "—"
-                mf.write(f"| {item['video_id']} | `{item['object_id']}` | {item['gt_label']} | "
-                         f"{tid if tid is not None else '—'} | {iou} | {score if score is not None else '—'} | "
+                temporal = item["temporal_iou"] if score is not None else "—"
+                mf.write(f"| {item['video_id']} | `{item['object_id']}` | {item['description']} | {item['gt_label']} | "
+                         f"{tid if tid is not None else '—'} | {iou} | {temporal} | {score if score is not None else '—'} | "
                          f"{item['system_status']} | **{item['eval_result']}** | {item['scoring_note']} |\n")
             mf.write("\n")
 
@@ -902,7 +956,8 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None, *,
         return eval_json_data
 
 
-def run_single_video_eval_named(video_filename: str, progress_callback=None, custom_logger=None, cfg=None):
+def run_single_video_eval_named(video_filename: str, progress_callback=None, custom_logger=None, cfg=None,
+                                *, legacy=False, crop_dir=None):
     """Đánh giá 1 video cụ thể theo tên file và trả về kết quả chi tiết kèm đối chiếu Ground Truth."""
     video_dir = "data/videos"
     video_filename = os.path.basename(video_filename)
@@ -912,13 +967,20 @@ def run_single_video_eval_named(video_filename: str, progress_callback=None, cus
         return {"error": f"Không tìm thấy video: {video_filename}"}
 
     source = identify_video(video_path)
-    if source:
+    gt_file = GROUND_TRUTH if legacy else GROUND_TRUTH_FILE
+    labeled = source and (not legacy or source["purpose"] == LABELED)
+    if labeled:
+        if legacy:
+            validate_labels(load_catalog(), gt_file)
+            source_meta = metadata(LABELED)
+            source_meta.update(ground_truth_version="legacy", ground_truth_file=gt_file,
+                               academic_disclosure="Clip mô phỏng đối chứng với bộ nhãn cũ.")
+        else:
+            _, source_meta = reference(source["video_id"])
+        source_meta.update(video_id=source["video_id"], video_sha256=source["sha256"])
+    elif source:
         source_meta = metadata(source["purpose"])
         source_meta.update(video_id=source["video_id"], video_sha256=source["sha256"])
-        source_meta["academic_disclosure"] = (
-            "Clip mô phỏng góc nhìn CCTV bằng AI, có nhãn đối chiếu." if source["purpose"] == LABELED
-            else "Clip thử tải do AI tạo, không có nhãn đối chiếu. Không chấm điểm."
-        )
     else:
         source_meta = {"source_type": "UNVERIFIED", "purpose": "unclassified", "ground_truth_used": False,
                        "academic_disclosure": "Tệp chưa khớp danh mục. Không đối chiếu nhãn."}
@@ -927,7 +989,7 @@ def run_single_video_eval_named(video_filename: str, progress_callback=None, cus
 
     try:
         # Giữ bản đối chứng khi chấm nhãn, không lấy bản vừa chỉnh trong Studio.
-        pinned = source["roi_path"] if source and source["purpose"] == LABELED else None
+        pinned = source["roi_path"] if labeled else None
         roi_path = resolve_roi(video_path, pinned).config_path
     except (ROIError, OSError) as exc:
         return {"error": f"Không thể đánh giá {video_filename}. {exc}"}
@@ -935,19 +997,19 @@ def run_single_video_eval_named(video_filename: str, progress_callback=None, cus
     res = evaluate_single_video(
         video_path=video_path,
         roi_config_path=roi_path,
-        log_file_handle=custom_logger,
+        log_file_handle=custom_logger, crop_dir=crop_dir,
         progress_callback=progress_callback, cfg=cfg
     )
     if not res:
         return {"error": "Lỗi trong quá trình chạy đánh giá video."}
 
     gt_eval = None
-    if source and source["purpose"] == LABELED:
-        validate_labels(load_catalog(), GROUND_TRUTH_FILE)
+    if labeled:
         vid_key = source["video_id"]
-        gt_metrics = compute_metrics_from_ground_truth({vid_key: res}, GROUND_TRUTH_FILE)
+        source_meta["scoring_protocol"] = SCORING_PROTOCOL
+        gt_metrics = compute_metrics_from_ground_truth({vid_key: res}, gt_file)
         vid_items = [it for it in gt_metrics["item_evaluations"] if it["video_id"] == vid_key]
-        gt_eval = {"items": vid_items, "total_ground_truth_objects": gt_metrics["total_ground_truth_objects"],
+        gt_eval = {"items": vid_items, **{k: gt_metrics[k] for k in ("precision", "recall", "f1_score", "total_ground_truth_objects")},
                    "evaluation_row_count": gt_metrics["evaluation_row_count"], **{
             key.lower(): sum(it["eval_result"] == key for it in vid_items)
             for key in ("TP", "FP", "FN", "TN")
@@ -963,4 +1025,4 @@ def run_single_video_eval_named(video_filename: str, progress_callback=None, cus
 
 
 if __name__ == "__main__":
-    raise SystemExit(run_cli(run_full_evaluation, destination))
+    raise SystemExit(run_cli(partial(run_full_evaluation, legacy=legacy_cli), destination))

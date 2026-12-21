@@ -440,3 +440,27 @@ def test_view_only_stream_cannot_request_evidence(role, monkeypatch):
     options = handler.stream_ai_video.call_args.kwargs
     assert options["save_evidence"] is bool(role)
     assert options["force_save"] is bool(role)
+
+def test_eval_rejects_unknown_modes_and_keeps_rbac(dashboard, monkeypatch):
+    monkeypatch.setattr(web, "_EVAL_STATE", dict(web._EVAL_STATE, status="idle"))
+    monkeypatch.setattr(web, "_eval_worker_func", lambda *args: None)
+    assert dashboard("eval/run", {"mode": "batch"}, session("staff", "officer"))[0] == 403
+    token = session("tester", "admin")
+    for body in ({"mode": "other"}, {"mode": "single"}, {"mode": "single", "video": "../movie.mp4"}):
+        assert dashboard("eval/run", body, token)[0] == 400
+    assert web._EVAL_STATE["status"] == "idle"
+
+
+def test_eval_official_or_legacy_is_recorded(dashboard, monkeypatch, records):
+    from threading import Event
+    monkeypatch.setattr(web, "_EVAL_STATE", dict(web._EVAL_STATE, status="idle"))
+    called = Event()
+    monkeypatch.setattr(web, "_eval_worker_func", lambda mode, video: called.set())
+    for mode, key in [("batch", "batch_6_videos"), ("legacy", "batch_3_videos")]:
+        called.clear()
+        web._EVAL_STATE["status"] = "idle"
+        token = session("boss", "supervisor")
+        assert dashboard("eval/run", {"mode": mode}, token)[0] == 200
+        assert called.wait(2)
+        assert records.get_audit_logs()[0]["details"] == key
+        assert dashboard("eval/run", {"mode": mode}, token)[0] == 409

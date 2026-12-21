@@ -1,0 +1,2856 @@
+{
+  "default": [
+    {
+      "case": "both",
+      "offset": 12,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 12,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 12,
+      "observations": {
+        "A": 22,
+        "B": 12
+      },
+      "id_reuse": [
+        1
+      ],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 14,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 14,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 14,
+      "observations": {
+        "A": 22,
+        "B": 11
+      },
+      "id_reuse": [
+        1
+      ],
+      "alerts": [
+        {
+          "step": 27,
+          "sign": "B",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 16,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 16,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 16,
+      "observations": {
+        "A": 22,
+        "B": 11
+      },
+      "id_reuse": [],
+      "alerts": [],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 18,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 18,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 18,
+      "observations": {
+        "A": 22,
+        "B": 11
+      },
+      "id_reuse": [],
+      "alerts": [],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 20,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 20,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 20,
+      "observations": {
+        "A": 22,
+        "B": 11
+      },
+      "id_reuse": [],
+      "alerts": [],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 24,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 24,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 24,
+      "observations": {
+        "A": 22,
+        "B": 11
+      },
+      "id_reuse": [],
+      "alerts": [],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 28,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 28,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 28,
+      "observations": {
+        "A": 22,
+        "B": 11
+      },
+      "id_reuse": [],
+      "alerts": [],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    }
+  ],
+  "match85": [
+    {
+      "case": "both",
+      "offset": 12,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 12,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 12,
+      "observations": {
+        "A": 22,
+        "B": 12
+      },
+      "id_reuse": [
+        1
+      ],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 14,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 14,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 14,
+      "observations": {
+        "A": 22,
+        "B": 12
+      },
+      "id_reuse": [
+        1
+      ],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 16,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 16,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 16,
+      "observations": {
+        "A": 22,
+        "B": 11
+      },
+      "id_reuse": [],
+      "alerts": [],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 18,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 18,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 18,
+      "observations": {
+        "A": 22,
+        "B": 11
+      },
+      "id_reuse": [],
+      "alerts": [],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 20,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 20,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 20,
+      "observations": {
+        "A": 22,
+        "B": 11
+      },
+      "id_reuse": [],
+      "alerts": [],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 24,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 24,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 24,
+      "observations": {
+        "A": 22,
+        "B": 11
+      },
+      "id_reuse": [],
+      "alerts": [],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 28,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 28,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 28,
+      "observations": {
+        "A": 22,
+        "B": 11
+      },
+      "id_reuse": [],
+      "alerts": [],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    }
+  ],
+  "match90": [
+    {
+      "case": "both",
+      "offset": 12,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 12,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 12,
+      "observations": {
+        "A": 22,
+        "B": 12
+      },
+      "id_reuse": [
+        1
+      ],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 14,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 14,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 14,
+      "observations": {
+        "A": 22,
+        "B": 12
+      },
+      "id_reuse": [
+        1
+      ],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 16,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 16,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 16,
+      "observations": {
+        "A": 22,
+        "B": 12
+      },
+      "id_reuse": [
+        1
+      ],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 18,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 18,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 18,
+      "observations": {
+        "A": 22,
+        "B": 12
+      },
+      "id_reuse": [
+        1
+      ],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 20,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 20,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 20,
+      "observations": {
+        "A": 22,
+        "B": 11
+      },
+      "id_reuse": [],
+      "alerts": [],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 24,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 24,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 24,
+      "observations": {
+        "A": 22,
+        "B": 11
+      },
+      "id_reuse": [],
+      "alerts": [],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 28,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 28,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 28,
+      "observations": {
+        "A": 22,
+        "B": 11
+      },
+      "id_reuse": [],
+      "alerts": [],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    }
+  ],
+  "no_fuse": [
+    {
+      "case": "both",
+      "offset": 12,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 12,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 12,
+      "observations": {
+        "A": 22,
+        "B": 12
+      },
+      "id_reuse": [
+        1
+      ],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 14,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 14,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 14,
+      "observations": {
+        "A": 22,
+        "B": 12
+      },
+      "id_reuse": [
+        1
+      ],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 16,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 16,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 16,
+      "observations": {
+        "A": 22,
+        "B": 11
+      },
+      "id_reuse": [],
+      "alerts": [],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 18,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 18,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 18,
+      "observations": {
+        "A": 22,
+        "B": 11
+      },
+      "id_reuse": [],
+      "alerts": [],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 20,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 20,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 20,
+      "observations": {
+        "A": 22,
+        "B": 11
+      },
+      "id_reuse": [],
+      "alerts": [],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 24,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 24,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 24,
+      "observations": {
+        "A": 22,
+        "B": 11
+      },
+      "id_reuse": [],
+      "alerts": [],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 28,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 28,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 28,
+      "observations": {
+        "A": 22,
+        "B": 11
+      },
+      "id_reuse": [],
+      "alerts": [],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    }
+  ],
+  "high12": [
+    {
+      "case": "both",
+      "offset": 12,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 12,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 12,
+      "observations": {
+        "A": 22,
+        "B": 12
+      },
+      "id_reuse": [
+        1
+      ],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 14,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 14,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 14,
+      "observations": {
+        "A": 22,
+        "B": 11
+      },
+      "id_reuse": [
+        1
+      ],
+      "alerts": [
+        {
+          "step": 27,
+          "sign": "B",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 16,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 16,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 16,
+      "observations": {
+        "A": 22,
+        "B": 11
+      },
+      "id_reuse": [],
+      "alerts": [],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 18,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 18,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 18,
+      "observations": {
+        "A": 22,
+        "B": 11
+      },
+      "id_reuse": [],
+      "alerts": [],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 20,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 20,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 20,
+      "observations": {
+        "A": 22,
+        "B": 11
+      },
+      "id_reuse": [],
+      "alerts": [],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 24,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 24,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 24,
+      "observations": {
+        "A": 22,
+        "B": 11
+      },
+      "id_reuse": [],
+      "alerts": [],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 28,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 28,
+      "observations": {
+        "A": 48,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 53,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 0
+    },
+    {
+      "case": "replacement",
+      "offset": 28,
+      "observations": {
+        "A": 22,
+        "B": 11
+      },
+      "id_reuse": [],
+      "alerts": [],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    }
+  ],
+  "high12_no_fuse": [
+    {
+      "case": "both",
+      "offset": 12,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 12,
+      "observations": {
+        "A": 56,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 39,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 8
+    },
+    {
+      "case": "replacement",
+      "offset": 12,
+      "observations": {
+        "A": 22,
+        "B": 12
+      },
+      "id_reuse": [
+        1
+      ],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 14,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 14,
+      "observations": {
+        "A": 56,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 39,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 8
+    },
+    {
+      "case": "replacement",
+      "offset": 14,
+      "observations": {
+        "A": 22,
+        "B": 12
+      },
+      "id_reuse": [
+        1
+      ],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 16,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 16,
+      "observations": {
+        "A": 56,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 39,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 8
+    },
+    {
+      "case": "replacement",
+      "offset": 16,
+      "observations": {
+        "A": 22,
+        "B": 11
+      },
+      "id_reuse": [],
+      "alerts": [],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 18,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 18,
+      "observations": {
+        "A": 56,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 39,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 8
+    },
+    {
+      "case": "replacement",
+      "offset": 18,
+      "observations": {
+        "A": 22,
+        "B": 11
+      },
+      "id_reuse": [],
+      "alerts": [],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 20,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 20,
+      "observations": {
+        "A": 56,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 39,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 8
+    },
+    {
+      "case": "replacement",
+      "offset": 20,
+      "observations": {
+        "A": 22,
+        "B": 11
+      },
+      "id_reuse": [],
+      "alerts": [],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 24,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 24,
+      "observations": {
+        "A": 56,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 39,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 8
+    },
+    {
+      "case": "replacement",
+      "offset": 24,
+      "observations": {
+        "A": 22,
+        "B": 11
+      },
+      "id_reuse": [],
+      "alerts": [],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "both",
+      "offset": 28,
+      "observations": {
+        "A": 64,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "A",
+          "track_id": 1
+        },
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    },
+    {
+      "case": "weak_return",
+      "offset": 28,
+      "observations": {
+        "A": 56,
+        "B": 64
+      },
+      "id_reuse": [],
+      "alerts": [
+        {
+          "step": 25,
+          "sign": "B",
+          "track_id": 2
+        },
+        {
+          "step": 39,
+          "sign": "A",
+          "track_id": 1
+        }
+      ],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      },
+      "weak_recovered": 8
+    },
+    {
+      "case": "replacement",
+      "offset": 28,
+      "observations": {
+        "A": 22,
+        "B": 11
+      },
+      "id_reuse": [],
+      "alerts": [],
+      "id_count": {
+        "A": 1,
+        "B": 1
+      }
+    }
+  ]
+}

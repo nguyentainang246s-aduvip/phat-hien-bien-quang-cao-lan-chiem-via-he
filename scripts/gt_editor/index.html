@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Duyệt nhãn biển · DATN20224083</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/editor.css">
+<script src="/editor.js" defer></script>
+</head>
+<body>
+<header><div class="wrap top">
+ <div class="brand"><span class="logo" data-icon="scan"></span><div><strong>Duyệt nhãn biển</strong><small>DATN20224083 &nbsp; / &nbsp; Ground Truth</small></div></div>
+ <div class="overall"><div id="summary"></div><progress id="total"></progress></div>
+ <div class="actions"><span id="save" role="status">Đang mở…</span>
+ <button id="help" title="Hướng dẫn và phím tắt" aria-label="Hướng dẫn" data-icon="help"></button>
+ <button id="export" class="primary" data-icon="export">Xuất JSON</button></div>
+</div></header>
+<main class="wrap">
+<nav id="clips" aria-label="Chọn video"></nav>
+<div class="layout">
+<section class="viewer card">
+ <div class="toolbar">
+  <button id="add" class="primary" data-icon="plus" title="Kéo trên video để vẽ biển mới (N)">Thêm biển</button>
+  <button id="roi" data-icon="roi" aria-pressed="true" title="Hiện hoặc ẩn vùng vỉa hè (R)">ROI</button>
+  <button id="boxes" data-icon="show" title="Hiện tất cả, chỉ biển đang chọn hoặc ẩn khung (B)">Tất cả</button>
+  <span class="spacer"></span>
+  <button id="undo" title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác" data-icon="undo"></button>
+  <span class="divider"></span>
+  <button id="zoomOut" title="Thu nhỏ" aria-label="Thu nhỏ" data-icon="minus"></button>
+  <button id="resetZoom" title="Về toàn cảnh">100%</button>
+  <button id="zoomIn" title="Phóng to biển đã chọn" aria-label="Phóng to" data-icon="plus"></button>
+ </div>
+ <div id="stage">
+  <div id="layer"><video id="movie" muted playsinline preload="auto"></video></div>
+  <canvas id="overlay" aria-label="Chọn biển, kéo khung hoặc kéo các góc để chỉnh kích thước"></canvas>
+  <span id="mode" hidden></span>
+ </div>
+ <div class="player">
+  <button id="play" aria-label="Phát hoặc dừng" title="Phát / Dừng (Space)" data-icon="play"></button>
+  <button id="prev" aria-label="Khung trước" title="Khung trước (←)" data-icon="prev"></button>
+  <button id="next" aria-label="Khung tiếp" title="Khung tiếp (→)" data-icon="next"></button>
+  <input id="scrub" aria-label="Tua video" type="range" min="0" max="239" step="1" value="0">
+  <span id="clock">0,00 / 10 s</span>
+  <select id="rate" aria-label="Tốc độ phát"><option value=".25">0,25×</option><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+ </div>
+ <div class="legend"><span class="dot VIOLATION">Cần báo</span><span class="dot NORMAL">Không báo</span><span class="dot UNKNOWN">Chưa rõ</span><span class="spacer"></span><span id="frame"></span></div>
+</section>
+<aside class="card" id="editor">
+ <div class="panelTitle"><strong id="itemTitle"></strong><span id="badge"></span></div>
+ <div id="blank" hidden>Chọn một biển trong danh sách hoặc bấm <b>Thêm biển</b> và kéo khung trên video.</div>
+ <div id="edit">
+  <div class="focus"><button id="focusBtn" title="Phóng to biển này"><canvas id="crop" width="180" height="144"></canvas></button>
+   <div><label for="name">Tên biển</label><input id="name" maxlength="120" autocomplete="off"><small id="coords"></small></div>
+  </div>
+  <div class="sectionHead">Theo kịch bản, biển này có cần báo?</div>
+  <div id="decision">
+   <button id="violation" class="VIOLATION dot">Cần báo</button>
+   <button id="normal" class="NORMAL dot">Không báo</button>
+   <button id="unknown" class="UNKNOWN dot">Chưa rõ</button>
+  </div>
+  <div class="sectionHead">Thời gian xuất hiện <button id="whole" class="link">Cả video</button></div>
+  <div class="times">
+   <label>Từ giây <input id="start" type="number" step="0.001" min="0" max="10"></label>
+   <label>Đến giây <input id="end" type="number" step="0.001" min="0" max="10"></label>
+   <button id="setStart" title="Bắt đầu từ khung hiện tại (I)">Lấy mốc đầu</button>
+   <button id="setEnd" title="Kết thúc sau khung hiện tại (O)">Lấy mốc cuối</button>
+  </div>
+  <label for="note" class="sectionHead">Ghi chú</label><textarea id="note" rows="2" maxlength="800" placeholder="Vị trí, tình huống bị che…"></textarea>
+  <div class="review"><button id="remove" data-icon="trash" title="Bỏ biển này khỏi bản xuất (Delete)">Bỏ</button><button id="approve" class="primary" data-icon="check">Duyệt và tiếp</button></div>
+  <button id="skip" class="link">Để sau và xem biển tiếp theo →</button>
+ </div>
+</aside>
+<section id="tray" class="card">
+ <div class="trayHead"><strong id="count"></strong><select id="filter" aria-label="Lọc biển">
+ <option value="active">Đang giữ</option><option value="pending">Chờ duyệt</option><option value="unclear">Chưa rõ</option><option value="done">Đã duyệt</option><option value="removed">Đã bỏ</option></select></div>
+ <div id="list"></div>
+</section>
+</div>
+<div id="foot">Kéo khung để di chuyển, kéo góc để đổi kích thước. Cuộn để phóng to. Bấm ? để xem phím tắt.</div>
+</main>
+<dialog id="guide"><form method="dialog"><button class="close" aria-label="Đóng">×</button></form>
+<h2>Gán nhãn nhanh</h2>
+<p>Chọn biển bằng số trên video hoặc tên trong danh sách. Dùng <b>Thêm biển</b> rồi kéo từ góc này sang góc đối diện. Vẽ vừa đủ cả biển và chân đế.</p>
+<p><b>Cần báo</b> khi biển đứng cố định trên phần hè cần giám sát. Chọn <b>Không báo</b> cho biển treo, biển bên ngoài hoặc đang di chuyển. Nếu chưa chắc, chọn <b>Chưa rõ</b> rồi để sau. Đường ROI màu xanh chỉ để tham khảo.</p>
+<p>Mỗi biển có một hộp cố định và một khoảng xuất hiện. Nếu bị che thoáng qua, giữ cùng một biển. Tua đến khung đầu và khung cuối rồi bấm lấy mốc để đổi thời gian.</p>
+<p>Bấm <b>Duyệt và tiếp</b> để xác nhận. Sửa biển đã duyệt sẽ đưa nó về chờ duyệt. Có thể khôi phục từ bộ lọc <b>Đã bỏ</b>. Các đề xuất có hỗ trợ YOLO, chưa phải nhãn đã kiểm chứng độc lập.</p>
+<p><b>Space</b> phát/dừng · <b>← →</b> từng khung · <b>N</b> vẽ · <b>Esc</b> hủy · <b>I / O</b> mốc đầu/cuối · <b>R</b> ROI · <b>B</b> ẩn/hiện hộp · <b>1 / 2 / 3</b> phân loại · <b>Enter</b> duyệt · <b>Ctrl+Z</b> hoàn tác.</p>
+</dialog>
+<dialog id="output"><form method="dialog"><button class="close" aria-label="Đóng">×</button></form>
+<h2>Xuất nhãn đã duyệt</h2>
+<p>Chọn nhóm đã duyệt hết. Các biển đã bỏ sẽ không được xuất. Tệp gốc trong configs được giữ nguyên.</p>
+<div id="choices"></div>
+<p>Ba video đầu dùng cùng cấu trúc với bộ chấm cũ. Bộ sáu video là bản riêng, gồm cả ba video thử tải.</p>
+<a href="/draft.json" download="nhan_nhap.json">Tải bản nháp có cả các biển chưa duyệt</a>
+</dialog>
+<div role="alert" id="toast" hidden></div>
+</body></html>

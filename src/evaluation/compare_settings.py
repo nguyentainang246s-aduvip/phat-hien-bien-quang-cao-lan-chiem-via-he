@@ -19,8 +19,9 @@ from scipy.optimize import linear_sum_assignment
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from evaluation.evaluate_videos import evaluate_single_video
 from evaluation.observations import OBSERVATION_PROTOCOL
-from evaluation.scoring import compute_box_iou, compute_metrics_from_ground_truth, export_metrics
+from evaluation.scoring import SCORING_PROTOCOL, compute_box_iou, compute_metrics_from_ground_truth, export_metrics
 from utils.config_loader import load_settings, resolve_model_path, with_overrides
+from frozen_gt import LABEL_FILE, VERSION, reference
 from video_catalog import CATALOG, GROUND_TRUTH, LABELED, STRESS, sha256, verified_group
 
 # Mỗi biến thể chỉ thay một lựa chọn. conf dùng đúng cơ chế đồng bộ của CLI.
@@ -33,6 +34,7 @@ PROFILES = {
     "skip_11": {"skip_frames": 11},
     "activation_30": {"conf": 0.30},
     "skip_3": {"skip_frames": 3},
+    "roi_crop": {"roi_crop": True},
 }
 ALERT_IOU = 0.50
 
@@ -88,7 +90,7 @@ def aggregate(clips):
     }
 
 
-def run_profile(cfg, videos):
+def run_profile(cfg, videos, *, legacy=False):
     clips, labeled = [], {}
     config = None
     for video in videos:
@@ -105,17 +107,20 @@ def run_profile(cfg, videos):
             raise RuntimeError(f"Số lượt suy luận không khớp ở {vid}")
         if config["enable_multiscale_confirm"] and not diagnostics["multiscale_active_at_end"]:
             raise RuntimeError(f"Tracker đã tự tắt đa tỉ lệ ở {vid}")
+        if cfg["enhancements"]["roi_crop"]["enabled"] and diagnostics.get("roi_crop_count") != expected:
+            raise RuntimeError(f"Không cắt ROI đủ {expected} lượt ở {vid}")
         clips.append({
             "video_id": vid, "purpose": video["purpose"], "frames": result["total_frames"],
             "duration_sec": result["duration_sec"],
             "tracker_p95_ms": result["latency_stats"]["tracker_p95_ms"], **diagnostics,
         })
-        if video["purpose"] == LABELED:
+        if not legacy or video["purpose"] == LABELED:
             labeled[vid] = result
-    scores = export_metrics(compute_metrics_from_ground_truth(labeled, GROUND_TRUTH))
+    scores = export_metrics(compute_metrics_from_ground_truth(labeled, GROUND_TRUTH if legacy else LABEL_FILE))
     items = scores.pop("item_evaluations")
     scores["rows"] = [{k: row[k] for k in ("video_id", "object_id", "gt_label", "matched_track_id",
-                                           "system_status", "eval_result")} for row in items]
+                                           "system_status", "eval_result", "total_detections",
+                                           "avg_conf", "avg_overlap", "spatial_iou")} for row in items]
     return {
         "configuration": config, "metrics": scores, "clips": clips,
         "groups": {group: aggregate([c for c in clips if c["purpose"] == group])
@@ -166,15 +171,20 @@ def summarize(trials):
     return summary
 
 
-def run(names, repeats):
+def run(names, repeats, *, legacy=False):
     base = load_settings()
+    if "roi_crop" in names and base["enhancements"]["roi_crop"]["enabled"]:
+        raise ValueError("Cần tắt cắt ROI ở cấu hình gốc để so sánh với toàn khung")
     model = resolve_model_path(base)
     if not model.lower().endswith(".onnx") or base["detector"]["device"] != "cpu":
         raise ValueError("Phép so sánh này dùng ONNX trên CPU")
-    videos = verified_group(LABELED) + verified_group(STRESS)
-    files = [CATALOG, GROUND_TRUTH, "configs/settings.yaml", base["tracking"]["tracker_config"], model,
+    # Keep the original two cost cohorts even when all six clips are scored.
+    videos = verified_group(LABELED) + verified_group(STRESS) if legacy else reference()[0]
+    gt_file = GROUND_TRUTH if legacy else LABEL_FILE
+    files = [CATALOG, gt_file, "configs/settings.yaml", base["tracking"]["tracker_config"], model,
              "src/evaluation/scoring.py", "src/evaluation/evaluate_videos.py", "src/evaluation/compare_settings.py",
-             "src/evaluation/observations.py",
+             "src/evaluation/observations.py", "src/roi/geometry.py", "src/tracking/roi_crop.py",
+             "src/tracking/session_bytetrack.py", "src/violation/checker.py", "src/tracking/motion_filter.py",
              "src/tracking/tracker.py", "src/tracking/verifier.py", "src/utils/config_loader.py"]
     files.extend(v[key] for v in videos for key in ("video_path", "roi_path"))
     hashes = {f: sha256(f) for f in files}
@@ -183,7 +193,7 @@ def run(names, repeats):
         trial = {}
         for name in names if i % 2 == 0 else reversed(names):
             print(f"Lượt {i+1}/{repeats} · {name}", flush=True)
-            trial[name] = run_profile(profile_settings(base, name), videos)
+            trial[name] = run_profile(profile_settings(base, name), videos, legacy=legacy)
             m = trial[name]["metrics"]
             cost = trial[name]["combined_cost"]
             print(f"  TP {m['true_positives']} FP {m['false_positives']} FN {m['false_negatives']} "
@@ -199,7 +209,8 @@ def run(names, repeats):
                      "python": platform.python_version(), "logical_cpus": os.cpu_count(),
                      "packages": {p: version(p) for p in ("ultralytics", "scipy", "onnxruntime")},
                      "source_type": "AI_GENERATED", "field_recording": False,
-                     "alert_iou_threshold": ALERT_IOU, "scoring_protocol": "object_alert_v2",
+                     "ground_truth_file": gt_file, "ground_truth_version": "legacy" if legacy else VERSION,
+                     "alert_iou_threshold": ALERT_IOU, "scoring_protocol": SCORING_PROTOCOL,
                      "observation_protocol": OBSERVATION_PROTOCOL,
                      "profiles": {name: PROFILES[name] for name in names}, "sha256": hashes},
         "summary": summarize(trials), "trials": trials,
@@ -208,7 +219,10 @@ def run(names, repeats):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--profiles", nargs="+", choices=list(PROFILES), default=list(PROFILES))
+    parser.add_argument("--legacy", action="store_true", help="Chỉ chấm 3 video với 16 nhãn cũ.")
+    parser.add_argument("--profiles", nargs="+", choices=list(PROFILES),
+                        default=[p for p in PROFILES if p != "roi_crop"],
+                        help="Dùng --profiles roi_crop để so sánh toàn khung với cắt ROI trên mọi lượt.")
     parser.add_argument("--repeats", type=int, default=1)
     parser.add_argument("--output", type=Path, required=True, help="Đường dẫn JSON mới, không ghi đè")
     args = parser.parse_args()
@@ -216,7 +230,7 @@ def main():
     if args.repeats < 1 or args.output.suffix.lower() != ".json" or args.output.exists():
         parser.error("Cần số lượt dương và tên tệp JSON chưa tồn tại")
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    result = run(names, args.repeats)
+    result = run(names, args.repeats, legacy=args.legacy)
     with args.output.open("x", encoding="utf-8") as out:
         json.dump(result, out, indent=2, ensure_ascii=False, allow_nan=False)
         out.write("\n")

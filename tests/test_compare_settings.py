@@ -30,6 +30,10 @@ def test_profiles_never_mutate_base_or_relax_observation_rule(name):
     assert case["enhancements"]["motion_filter"] == base["enhancements"]["motion_filter"]
     if name.startswith("skip_"):
         assert case["performance"]["frame_skip"] == int(name.split("_")[1])
+    elif name == "roi_crop":
+        expected = deepcopy(original)
+        expected["enhancements"]["roi_crop"]["enabled"] = True
+        assert case == expected
     elif name == "single_scale":
         assert not case["enhancements"]["zero_retraining"]["enable_multiscale_confirm"]
     elif name == "activation_30":
@@ -84,7 +88,8 @@ def test_costs_are_weighted_by_total_video_duration_and_wall_time():
     assert totals["tracker_imgsz_counts"] == {"640": 156, "960": 4}
 
 
-def test_only_labeled_clips_are_scored_and_stress_alerts_are_retained(monkeypatch):
+@pytest.mark.parametrize("legacy,objects,positives", [(False, 45, 43), (True, 16, 14)])
+def test_scoring_scope_and_load_cohorts_remain_separate(monkeypatch, legacy, objects, positives):
     def fake_eval(path, roi, *, cfg, crop_dir, diagnostics):
         assert crop_dir is None
         stress = "videotest" in path
@@ -94,9 +99,11 @@ def test_only_labeled_clips_are_scored_and_stress_alerts_are_retained(monkeypatc
         return dict(configuration={"frame_skip": 2, "enable_multiscale_confirm": True},
                     total_frames=240, duration_sec=10, tracks={}, latency_stats={"tracker_p95_ms": 10})
     monkeypatch.setattr(compare, "evaluate_single_video", fake_eval)
-    report = compare.run_profile(load_settings(), load_catalog())
-    assert report["metrics"]["total_ground_truth_objects"] == 16
-    assert report["metrics"]["false_negatives"] == 14
+    report = compare.run_profile(load_settings(), load_catalog(), legacy=legacy)
+    first = report["metrics"]["rows"][0]
+    assert (first["total_detections"], first["avg_conf"], first["avg_overlap"]) == (0, 0, 0)
+    assert report["metrics"]["total_ground_truth_objects"] == objects
+    assert report["metrics"]["false_negatives"] == positives
     assert report["metrics"]["false_positives"] == 0
     assert sum(report["groups"][STRESS]["alert_counts"].values()) == 3
     assert sum(report["groups"][LABELED]["alert_counts"].values()) == 0
@@ -139,3 +146,34 @@ def test_no_crop_mode_measures_exact_frame_and_inference_counts(monkeypatch):
     assert data["process_cpu_sec"] > 0 and data["wall_sec"] > 0
     assert data["first_confirmed_frame"] == {} and not data["alerts"]
     assert all(not track["best_crop_path"] for track in report["tracks"].values())
+
+
+def test_crop_profile_rejects_even_one_uncropped_inference(monkeypatch):
+    cfg = compare.profile_settings(load_settings(), "roi_crop")
+
+    def partial_crop(*args, diagnostics, **kwargs):
+        diagnostics.update(inference_count=80, multiscale_active_at_end=True, roi_crop_count=79)
+        return dict(total_frames=240, configuration={"frame_skip": 2, "enable_multiscale_confirm": True})
+
+    monkeypatch.setattr(compare, "evaluate_single_video", partial_crop)
+    with pytest.raises(RuntimeError, match="ROI"):
+        compare.run_profile(cfg, load_catalog())
+
+
+def test_roi_comparison_rejects_enabled_baseline(monkeypatch):
+    cfg = load_settings()
+    cfg["enhancements"]["roi_crop"]["enabled"] = True
+    monkeypatch.setattr(compare, "load_settings", lambda: cfg)
+    monkeypatch.setattr(compare, "run_profile", lambda *a, **kw: pytest.fail("Already enabled"))
+    with pytest.raises(ValueError, match="ROI"):
+        compare.run(["default", "roi_crop"], 1)
+
+
+def test_exported_comparison_version_follows_active_labels(monkeypatch):
+    monkeypatch.setattr(compare, "run_profile", lambda *a, **k: {"metrics": {
+        "rows": [], "true_positives": 0, "false_positives": 0, "false_negatives": 43, "true_negatives": 2},
+        "combined_cost": {"cpu_sec": 1, "wall_sec": 1, "source_frames_per_wall_sec": 1, "alert_counts": {}},
+        "clips": []})
+    meta = compare.run(["default"], 1)["metadata"]
+    assert meta["ground_truth_version"] == "1.1"
+    assert meta["ground_truth_file"] == "configs/ground_truth/v1.1/labels.json"

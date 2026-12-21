@@ -1,0 +1,906 @@
+[
+  {
+    "n": 1,
+    "title": "So sánh bốn mô hình PyTorch trên tập kiểm thử v13_clean",
+    "columns": [
+      "Mô hình",
+      "Precision",
+      "Recall",
+      "F1",
+      "mAP50",
+      "mAP50–95"
+    ],
+    "data": [
+      [
+        "YOLOv8n (huấn luyện lại)",
+        "87,24",
+        "80,91",
+        "83,96",
+        "87,38",
+        "60,43"
+      ],
+      [
+        "YOLO11n",
+        "85,81",
+        "82,54",
+        "84,14",
+        "87,86",
+        "60,90"
+      ],
+      [
+        "YOLO12n",
+        "87,67",
+        "80,24",
+        "83,79",
+        "86,36",
+        "60,89"
+      ],
+      [
+        "YOLO26n",
+        "85,39",
+        "83,86",
+        "84,62",
+        "88,65",
+        "63,56"
+      ]
+    ],
+    "source": "Thí nghiệm so sánh mô hình, all_models_test_direct.json, nhóm imgsz_960. F1 lấy từ số liệu gốc."
+  },
+  {
+    "n": 2,
+    "title": "Phát hiện biển nhỏ bằng ONNX trước khi bám vết",
+    "columns": [
+      "Bề ngang ở 640",
+      "Số hộp",
+      "Đúng ở 640",
+      "Recall 640 (%)",
+      "Đúng ở 960",
+      "Recall 960 (%)",
+      "Trượt cả hai"
+    ],
+    "data": [
+      [
+        "Rộng ≤ 16 px",
+        "151",
+        "102",
+        "67,55",
+        "119",
+        "78,81",
+        "26"
+      ],
+      [
+        "Rộng > 16 px",
+        "113",
+        "92",
+        "81,42",
+        "97",
+        "85,84",
+        "13"
+      ],
+      [
+        "Tất cả biển nhỏ",
+        "264",
+        "194",
+        "73,48",
+        "216",
+        "81,82",
+        "39"
+      ]
+    ],
+    "source": "Mục 13.9, small.csv và validation.json. Mục 22.4.5, summary.json, nhóm runtime_onnx."
+  },
+  {
+    "n": 3,
+    "title": "Kiểm tra bảy kịch bản khi cắt vùng quan tâm (ROI)",
+    "columns": [
+      "Kịch bản",
+      "Giây",
+      "Báo / dự kiến báo",
+      "Báo / đối chứng",
+      "Để riêng",
+      "Hồ sơ"
+    ],
+    "data": [
+      [
+        "01  Ban ngày",
+        "10",
+        "4/4",
+        "0/2",
+        "2",
+        "4"
+      ],
+      [
+        "02  Biển đang di chuyển",
+        "10",
+        "1/1",
+        "0/2",
+        "1",
+        "1"
+      ],
+      [
+        "03  Che khuất",
+        "10",
+        "4/4",
+        "—",
+        "0",
+        "4"
+      ],
+      [
+        "04  Ngoài ROI",
+        "10",
+        "—",
+        "0/3",
+        "0",
+        "0"
+      ],
+      [
+        "05  Thiếu sáng",
+        "10",
+        "1/1",
+        "0/1",
+        "1",
+        "1"
+      ],
+      [
+        "06  Bóng đổ",
+        "10",
+        "2/2",
+        "—",
+        "0",
+        "2"
+      ],
+      [
+        "07  Đông xe",
+        "8",
+        "4/4",
+        "—",
+        "1",
+        "4"
+      ],
+      [
+        "Tổng",
+        "68",
+        "16/16",
+        "0/8",
+        "5",
+        "16"
+      ]
+    ],
+    "source": "Mục 18, signs.csv và evaluation.json, nhóm edge. Mỗi 12 khung nguồn chỉ xử lý một khung."
+  },
+  {
+    "n": 4,
+    "title": "Kết quả theo đối tượng trên sáu video có nhãn",
+    "columns": [
+      "Chỉ số",
+      "Cách tính",
+      "Kết quả (%)",
+      "Wilson 95% (%)"
+    ],
+    "data": [
+      [
+        "Precision",
+        "40 / (40 + 1)",
+        "97,56",
+        "87,40–99,57"
+      ],
+      [
+        "Recall",
+        "40 / (40 + 4)",
+        "90,91",
+        "78,84–96,41"
+      ],
+      [
+        "F1",
+        "80 / (80 + 1 + 4)",
+        "94,12",
+        "Không tính"
+      ]
+    ],
+    "source": "Mục 22.5, sweep.json, cấu hình base. Quy tắc object_alert_v3 trong src/evaluation/scoring.py, dòng 74–159 và 223–310."
+  },
+  {
+    "n": 5,
+    "title": "Thay đổi ngưỡng giao với ROI, giữ thời gian xác nhận 3 giây",
+    "columns": [
+      "Ngưỡng",
+      "TP",
+      "FP",
+      "FN",
+      "TN",
+      "Precision (%)",
+      "Recall (%)",
+      "F1 (%)"
+    ],
+    "data": [
+      [
+        "10%",
+        "40",
+        "2",
+        "4",
+        "1",
+        "95,24",
+        "90,91",
+        "93,02"
+      ],
+      [
+        "20%",
+        "40",
+        "1",
+        "4",
+        "2",
+        "97,56",
+        "90,91",
+        "94,12"
+      ],
+      [
+        "30%",
+        "40",
+        "1",
+        "4",
+        "2",
+        "97,56",
+        "90,91",
+        "94,12"
+      ],
+      [
+        "40%",
+        "39",
+        "1",
+        "5",
+        "2",
+        "97,50",
+        "88,64",
+        "92,86"
+      ],
+      [
+        "50%",
+        "38",
+        "1",
+        "6",
+        "2",
+        "97,44",
+        "86,36",
+        "91,57"
+      ],
+      [
+        "70%",
+        "36",
+        "1",
+        "8",
+        "2",
+        "97,30",
+        "81,82",
+        "88,89"
+      ],
+      [
+        "75%",
+        "35",
+        "0",
+        "9",
+        "2",
+        "100,00",
+        "79,55",
+        "88,61"
+      ]
+    ],
+    "source": "Mục 22.5, sweep.json, nhóm o10 đến o75 và base. Kiểm tra tỷ lệ giao trong src/violation/checker.py, dòng 65–84."
+  },
+  {
+    "n": 6,
+    "title": "Thay đổi thời gian xác nhận, giữ ngưỡng giao 30%",
+    "columns": [
+      "Ngưỡng (s)",
+      "TP",
+      "FP",
+      "FN",
+      "TN",
+      "F1 (%)",
+      "Trung vị (s)",
+      "Muộn nhất (s)"
+    ],
+    "data": [
+      [
+        "1,0",
+        "40",
+        "1",
+        "4",
+        "2",
+        "94,12",
+        "2,125",
+        "2,625"
+      ],
+      [
+        "2,0",
+        "40",
+        "1",
+        "4",
+        "2",
+        "94,12",
+        "2,125",
+        "2,625"
+      ],
+      [
+        "2,5",
+        "40",
+        "1",
+        "4",
+        "2",
+        "94,12",
+        "2,500",
+        "3,000"
+      ],
+      [
+        "3,0",
+        "40",
+        "1",
+        "4",
+        "2",
+        "94,12",
+        "3,000",
+        "3,500"
+      ],
+      [
+        "3,5",
+        "40",
+        "1",
+        "4",
+        "2",
+        "94,12",
+        "3,500",
+        "4,000"
+      ],
+      [
+        "4,0",
+        "40",
+        "1",
+        "4",
+        "2",
+        "94,12",
+        "4,000",
+        "4,500"
+      ],
+      [
+        "5,0",
+        "40",
+        "1",
+        "4",
+        "2",
+        "94,12",
+        "5,000",
+        "5,500"
+      ]
+    ],
+    "source": "Mục 22.5, sweep.json, nhóm t1 đến t5 và base. Điều kiện xác nhận trong configs/settings.yaml, dòng 42–50 và src/tracking/verifier.py, dòng 164–182, 426–443."
+  },
+  {
+    "n": 7,
+    "title": "Đối chứng hai điều kiện hình học trên cùng các vết bám",
+    "columns": [
+      "Tỷ lệ giao",
+      "Xét đáy",
+      "TP",
+      "FP",
+      "FN",
+      "TN",
+      "Precision (%)",
+      "Recall (%)",
+      "F1 (%)"
+    ],
+    "data": [
+      [
+        "> 0%",
+        "Không",
+        "40",
+        "2",
+        "4",
+        "1",
+        "95,24",
+        "90,91",
+        "93,02"
+      ],
+      [
+        "> 0%",
+        "Có",
+        "40",
+        "2",
+        "4",
+        "1",
+        "95,24",
+        "90,91",
+        "93,02"
+      ],
+      [
+        "≥ 30%",
+        "Không",
+        "40",
+        "1",
+        "4",
+        "2",
+        "97,56",
+        "90,91",
+        "94,12"
+      ],
+      [
+        "≥ 30%",
+        "Có",
+        "40",
+        "1",
+        "4",
+        "2",
+        "97,56",
+        "90,91",
+        "94,12"
+      ]
+    ],
+    "source": "Mục 22.5, sweep.json, nhóm nofoot0, o0, nofoot30 và base. Quy tắc tại src/violation/checker.py, dòng 65–84."
+  },
+  {
+    "n": 8,
+    "title": "Phân bố 46 nhãn theo tỷ lệ giao của hộp tham chiếu với ROI",
+    "columns": [
+      "Khoảng giao",
+      "Nhãn",
+      "Dương",
+      "Âm",
+      "TP",
+      "FN",
+      "Recall (%)"
+    ],
+    "data": [
+      [
+        "Dưới 30%",
+        "2",
+        "0",
+        "2",
+        "0",
+        "0",
+        "—"
+      ],
+      [
+        "Từ 30% đến dưới 50%",
+        "1",
+        "1",
+        "0",
+        "1",
+        "0",
+        "100,00"
+      ],
+      [
+        "Từ 50% đến dưới 75%",
+        "5",
+        "5",
+        "0",
+        "4",
+        "1",
+        "80,00"
+      ],
+      [
+        "Từ 75% đến 100%",
+        "38",
+        "38",
+        "0",
+        "35",
+        "3",
+        "92,11"
+      ],
+      [
+        "Tổng",
+        "46",
+        "44",
+        "2",
+        "40",
+        "4",
+        "90,91"
+      ]
+    ],
+    "source": "Ground Truth v1.0, labels.json, trường approx_box_xyxy và roi_path. Mục 22.5, sweep.json, reference_overlap và base."
+  },
+  {
+    "n": 9,
+    "title": "Kết quả từng tệp với cấu hình mặc định 640/960 px",
+    "columns": [
+      "Tệp video",
+      "Dương",
+      "TP",
+      "FP",
+      "FN",
+      "TN",
+      "P (%)",
+      "R (%)",
+      "F1 (%)"
+    ],
+    "data": [
+      [
+        "video test.mp4",
+        "5",
+        "4",
+        "0",
+        "1",
+        "1",
+        "100,00",
+        "80,00",
+        "88,89"
+      ],
+      [
+        "videotesst2.mp4",
+        "5",
+        "5",
+        "0",
+        "0",
+        "0",
+        "100,00",
+        "100,00",
+        "100,00"
+      ],
+      [
+        "video test3.mp4",
+        "8",
+        "6",
+        "0",
+        "2",
+        "1",
+        "100,00",
+        "75,00",
+        "85,71"
+      ],
+      [
+        "videotest4.mp4",
+        "9",
+        "9",
+        "0",
+        "0",
+        "0",
+        "100,00",
+        "100,00",
+        "100,00"
+      ],
+      [
+        "videotest5.mp4",
+        "5",
+        "5",
+        "0",
+        "0",
+        "0",
+        "100,00",
+        "100,00",
+        "100,00"
+      ],
+      [
+        "videotest6.mp4",
+        "12",
+        "11",
+        "1",
+        "1",
+        "0",
+        "91,67",
+        "91,67",
+        "91,67"
+      ],
+      [
+        "Tổng",
+        "44",
+        "40",
+        "1",
+        "4",
+        "2",
+        "97,56",
+        "90,91",
+        "94,12"
+      ]
+    ],
+    "source": "Mục 22.5, sweep.json, base.rows. Đối chiếu 47 dòng với mục 22.4.3, verified/round_1.json, default.metrics.rows."
+  },
+  {
+    "n": 10,
+    "title": "Số lượt suy luận và quan sát theo cảnh, theo thứ tự Bảng 9",
+    "columns": [
+      "Cảnh",
+      "Lượt 640",
+      "Lượt 960",
+      "Hộp thấy thật",
+      "Hộp tạm",
+      "Cảnh báo"
+    ],
+    "data": [
+      [
+        "Video 1",
+        "77",
+        "3",
+        "430",
+        "17",
+        "4"
+      ],
+      [
+        "Video 2",
+        "78",
+        "2",
+        "400",
+        "0",
+        "5"
+      ],
+      [
+        "Video 3",
+        "75",
+        "5",
+        "587",
+        "95",
+        "6"
+      ],
+      [
+        "Video 4",
+        "75",
+        "5",
+        "714",
+        "6",
+        "9"
+      ],
+      [
+        "Video 5",
+        "77",
+        "3",
+        "395",
+        "5",
+        "5"
+      ],
+      [
+        "Video 6",
+        "76",
+        "4",
+        "1014",
+        "52",
+        "12"
+      ],
+      [
+        "Tổng",
+        "458",
+        "22",
+        "3540",
+        "175",
+        "41"
+      ]
+    ],
+    "source": "Mục 22.4.3, verified/round_1.json, default.clips. Mục 22.5 kiểm tra lại các khung cảnh báo. Mỗi clip có 80 lượt suy luận."
+  },
+  {
+    "n": 11,
+    "title": "Độ nhạy khi thay tham số của ByteTrack",
+    "columns": [
+      "Cấu hình",
+      "Quan sát",
+      "Cảnh báo",
+      "TP",
+      "FP",
+      "FN",
+      "F1 (%)"
+    ],
+    "data": [
+      [
+        "Mặc định",
+        "144",
+        "41",
+        "40",
+        "1",
+        "4",
+        "94,12"
+      ],
+      [
+        "Ngưỡng ghép 0,85",
+        "183",
+        "41",
+        "40",
+        "1",
+        "4",
+        "94,12"
+      ],
+      [
+        "Ngưỡng ghép 0,90",
+        "183",
+        "41",
+        "40",
+        "1",
+        "4",
+        "94,12"
+      ],
+      [
+        "Tắt kết hợp điểm",
+        "186",
+        "41",
+        "40",
+        "1",
+        "4",
+        "94,12"
+      ],
+      [
+        "Ngưỡng cao 0,12",
+        "117",
+        "41",
+        "40",
+        "1",
+        "4",
+        "94,12"
+      ],
+      [
+        "Cao 0,12 và tắt kết hợp điểm",
+        "224",
+        "41",
+        "40",
+        "1",
+        "4",
+        "94,12"
+      ]
+    ],
+    "source": "Mục 22.4.2.2, objects.csv và summary.json, chỉ lấy v3. Tham số gốc trong configs/bytetrack_custom.yaml, dòng 6–11."
+  },
+  {
+    "n": 12,
+    "title": "Chất lượng phát hiện và tốc độ suy luận trên Intel Core i5-10300H",
+    "columns": [
+      "Bản chạy",
+      "Cỡ (px)",
+      "mAP50 (%)",
+      "mAP50–95 (%)",
+      "TB (ms)",
+      "P95 (ms)",
+      "Ảnh/s"
+    ],
+    "data": [
+      [
+        "PyTorch mặc định",
+        "640",
+        "90,19",
+        "59,51",
+        "56,48",
+        "88,59",
+        "17,71"
+      ],
+      [
+        "PyTorch E2E",
+        "640",
+        "88,34",
+        "58,23",
+        "50,97",
+        "79,34",
+        "19,62"
+      ],
+      [
+        "ONNX Runtime",
+        "640",
+        "88,34",
+        "58,23",
+        "24,77",
+        "36,90",
+        "40,37"
+      ],
+      [
+        "PyTorch mặc định",
+        "960",
+        "91,80",
+        "64,28",
+        "91,43",
+        "130,37",
+        "10,94"
+      ],
+      [
+        "PyTorch E2E",
+        "960",
+        "90,31",
+        "62,76",
+        "82,55",
+        "123,45",
+        "12,11"
+      ],
+      [
+        "ONNX Runtime",
+        "960",
+        "90,31",
+        "62,76",
+        "58,53",
+        "86,96",
+        "17,08"
+      ]
+    ],
+    "source": "Mục 13.9, validation.json và runtime.json. Hai lượt đo riêng trên v13_7/valid. Thời gian lấy từ speed.inference sau 5 ảnh khởi động."
+  },
+  {
+    "n": 13,
+    "title": "Ảnh hưởng của lịch suy luận đến cảnh báo và thời gian chạy",
+    "columns": [
+      "Cấu hình",
+      "Lượt 960",
+      "TP/FP/FN",
+      "F1 (%)",
+      "Giây CPU",
+      "Giây chạy",
+      "Lượt AI/s"
+    ],
+    "data": [
+      [
+        "640/960 chu kỳ 16",
+        "22",
+        "40/1/4",
+        "94,12",
+        "144,84",
+        "21,48",
+        "22,34"
+      ],
+      [
+        "640 cố định",
+        "0",
+        "40/1/4",
+        "94,12",
+        "149,12",
+        "21,55",
+        "22,27"
+      ],
+      [
+        "640/960 chu kỳ 4",
+        "87",
+        "40/1/4",
+        "94,12",
+        "174,44",
+        "25,43",
+        "18,88"
+      ],
+      [
+        "960 cố định",
+        "480",
+        "39/0/5",
+        "93,98",
+        "265,90",
+        "38,53",
+        "12,46"
+      ]
+    ],
+    "source": "Mục 22.4.3, verified/summary.csv. Thử bền riêng trên CPU Windows ở mục 18, skip11/summary.json, dòng dữ liệu rss và audit."
+  },
+  {
+    "n": 14,
+    "title": "Bốn biển bỏ sót và một cảnh báo không ghép được nhãn",
+    "columns": [
+      "Đối tượng",
+      "Lỗi",
+      "Hộp gần",
+      "Thấy thật",
+      "Điều quan sát được"
+    ],
+    "data": [
+      [
+        "V1_OBJ_6",
+        "FN",
+        "54",
+        "34",
+        "Khi đủ 3 giây, mật độ cao nhất 11/25, cần 19/25."
+      ],
+      [
+        "V3_OBJ_16",
+        "FN",
+        "77",
+        "39",
+        "Chỉ tích lũy 2,625 giây. Có 38 lượt có hộp gần nhưng vết mất dấu."
+      ],
+      [
+        "V3_OBJ_17",
+        "FN",
+        "57",
+        "25",
+        "Tích lũy tối đa 0,875 giây. Chỉ 8 hộp gần đạt điểm 0,22."
+      ],
+      [
+        "V6_OBJ_13",
+        "FN",
+        "73",
+        "46",
+        "Điểm trung bình cao nhất khi đủ điều kiện khác là 0,3008, dưới 0,40."
+      ],
+      [
+        "Video 6, T11",
+        "FP",
+        "76",
+        "76",
+        "Cả ba điểm đáy ở trong ROI khi thấy thật. Chưa xác định được chân đế."
+      ]
+    ],
+    "source": "Mục 22.3, trace.csv. Mục 22.4.4, t11.csv. Mục 22.4.5, summary.json, nhóm video_gt_v1.focus. Mỗi trường hợp có 80 lượt AI."
+  }
+]

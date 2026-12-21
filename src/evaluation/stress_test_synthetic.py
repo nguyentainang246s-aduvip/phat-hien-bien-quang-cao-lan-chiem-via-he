@@ -7,7 +7,7 @@ Phụ lục Kiểm thử Stress-Test Đa Vỉa Hè (Multi-ROI) trên 3 video mô
 (videotest4.mp4, videotest5.mp4, videotest6.mp4).
 
 Các clip thử tải và clip có nhãn đều mô phỏng góc nhìn CCTV bằng AI.
-Chỉ bộ có nhãn trong configs/video_ground_truth.json được dùng để tính F1.
+Chạy evaluate_videos.py để chấm F1 trên sáu clip với Ground Truth v1.1.
   - Mục đích: kiểm chứng khả năng xử lý Multi-ROI 2 bên vỉa hè, tốc độ suy luận CPU
     khi khung hình có 5–12 biển đồng thời, và khả năng chống spam cảnh báo của
     Spatial Cooldown (R <= 50px) khi xảy ra ID-switch do xe máy che khuất.
@@ -345,7 +345,7 @@ def _export_markdown_report(data: dict, out_path: str, json_output: str):
         f.write("## 3. Kết Luận Kỹ Thuật Từ Stress-Test\n\n")
         f.write(f"1. Với {meta['runtime']} và frame_skip={meta['frame_skip']}, thông lượng đạt {agg['throughput_fps_min']} – {agg['throughput_fps_max']} FPS.\n")
         f.write(f"2. Đa phân giải={meta['enable_multiscale_confirm']}, kích thước cơ sở {meta['imgsz']} px, kích thước xác nhận {meta['confirm_imgsz']} px.\n")
-        f.write("3. Tập thử tải chưa có nhãn đối chiếu để kết luận tỷ lệ báo sai hoặc mức cải thiện của từng kỹ thuật.\n")
+        f.write("3. Phép thử tải chỉ đo tải và cảnh báo. Dùng evaluate_videos.py để chấm theo GT v1.1.\n")
 
 
 if __name__ == "__main__":

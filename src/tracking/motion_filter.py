@@ -58,7 +58,7 @@ class MotionFilter:
         self.max_observation_gap_seconds = max_observation_gap_seconds
         self.tracks = {}
 
-    def update(self, track_id: int, box: tuple, timestamp: float = None, *, observed_dt=None) -> dict:
+    def update(self, track_id: int, box: tuple, timestamp: float = None, *, observed_dt=None, restart_stationary=False) -> dict:
         """
         Cập nhật tọa độ mới cho một track_id và đánh giá ngay trạng thái chuyển động.
 
@@ -67,6 +67,7 @@ class MotionFilter:
             box: Tọa độ Bounding Box (x1, y1, x2, y2).
             timestamp: Mốc thời gian thực hoặc mốc thời gian giả lập từ video clip.
             observed_dt: Phần thời gian thực sự được quan sát giữa hai mẫu, 0 sau che khuất.
+            restart_stationary: Bắt đầu lại thời gian tĩnh, giữ quỹ đạo để vẫn nhận ra chuyển động.
         Returns:
             dict: Kết quả đánh giá chuyển động:
                   {
@@ -132,7 +133,7 @@ class MotionFilter:
         # Vận tốc vượt ngưỡng HOẶC độ dời trong cửa sổ vượt ngưỡng dịch chuyển
         is_moving = (velocity > self.max_velocity_pixels_per_sec) or (max_d > effective_threshold)
 
-        if is_moving:
+        if is_moving or restart_stationary:
             rec["stationary_duration"] = 0.0
         elif not rec["moving"]:
             rec["stationary_duration"] += dt if observed_dt is None else min(dt, max(0.0, observed_dt))

@@ -119,7 +119,7 @@ def test_single_unlabeled_cannot_borrow_labels(tmp_path, monkeypatch, filename, 
     monkeypatch.setattr(evaluation, "evaluate_single_video", lambda **kwargs: {"tracks": {}})
     monkeypatch.setattr(evaluation, "compute_metrics_from_ground_truth",
                         lambda *args: pytest.fail("Không được chấm điểm"))
-    result = evaluation.run_single_video_eval_named(filename)
+    result = evaluation.run_single_video_eval_named(filename, legacy=True)
     assert result["metadata"]["source_type"] == expected
     assert not result["metadata"]["ground_truth_used"] and result["gt_eval"] is None
 
@@ -146,3 +146,10 @@ def test_csv_excludes_stress_and_uses_measured_rows(tmp_path, monkeypatch):
     save(source, data)
     with pytest.raises(ValueError):
         exporter.generate_gt_csv()
+
+
+def test_csv_default_uses_v1_snapshot():
+    from scripts import generate_ground_truth_csv as exporter
+
+    assert exporter.JSON_PATH == ROOT / "artifacts/evaluation/gt_v1_1/verified/system_eval_results.json"
+    assert exporter.CSV_PATH.parent != ROOT / "artifacts/evaluation"

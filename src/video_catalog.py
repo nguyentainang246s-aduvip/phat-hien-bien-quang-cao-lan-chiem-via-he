@@ -14,7 +14,7 @@ DISCLOSURE = {
     LABELED: "Ba clip mô phỏng góc nhìn CCTV do AI tạo từ ảnh, có nhãn đối chiếu. "
              "Kết quả chỉ mô tả mẫu mô phỏng, chưa kiểm chứng bằng camera ngoài đường.",
     STRESS: "Ba clip mô phỏng góc nhìn CCTV do AI tạo từ ảnh, dùng thử tải. "
-            "Không có nhãn đối chiếu và không tham gia tính Precision, Recall hay F1.",
+            "Lượt thử tải không chấm nhãn. Chế độ đánh giá GT v1.1 chấm riêng cả sáu clip.",
 }
 
 

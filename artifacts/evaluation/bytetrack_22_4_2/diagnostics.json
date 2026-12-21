@@ -1,0 +1,241 @@
+{
+  "default": {
+    "V1_OBJ_6": {
+      "observations": 34,
+      "peak_seconds": 3.625,
+      "max_gap_s": 1.375,
+      "reasons": {
+        "SUSPECTED": 27,
+        "THIEU": 7
+      },
+      "peak_at_conf_gate": null
+    },
+    "V3_OBJ_16": {
+      "observations": 39,
+      "peak_seconds": 2.625,
+      "max_gap_s": 2.0,
+      "reasons": {
+        "SUSPECTED": 39
+      },
+      "peak_at_conf_gate": null
+    },
+    "V3_OBJ_17": {
+      "observations": 25,
+      "peak_seconds": 0.875,
+      "max_gap_s": 2.875,
+      "reasons": {
+        "SUSPECTED": 25
+      },
+      "peak_at_conf_gate": null
+    },
+    "V4_OBJ_4": [
+      {
+        "id": 7,
+        "observations": 77,
+        "first": 1,
+        "last": 238,
+        "status": "CONFIRMED",
+        "spatial": 0.418,
+        "temporal": 0.988,
+        "affinity": 1.06,
+        "selected": true
+      }
+    ],
+    "V6_OBJ_13": {
+      "observations": 46,
+      "peak_seconds": 3.625,
+      "max_gap_s": 2.0,
+      "reasons": {
+        "SUSPECTED": 40,
+        "CONF": 6
+      },
+      "peak_at_conf_gate": 0.3008
+    }
+  },
+  "match85": {
+    "V1_OBJ_6": {
+      "observations": 35,
+      "peak_seconds": 3.875,
+      "max_gap_s": 1.375,
+      "reasons": {
+        "SUSPECTED": 27,
+        "THIEU": 8
+      },
+      "peak_at_conf_gate": null
+    },
+    "V3_OBJ_16": {
+      "observations": 65,
+      "peak_seconds": 8.0,
+      "max_gap_s": 0.125,
+      "reasons": {
+        "SUSPECTED": 24,
+        "CONF": 41
+      },
+      "peak_at_conf_gate": 0.2919
+    },
+    "V3_OBJ_17": {
+      "observations": 25,
+      "peak_seconds": 0.875,
+      "max_gap_s": 2.875,
+      "reasons": {
+        "SUSPECTED": 25
+      },
+      "peak_at_conf_gate": null
+    },
+    "V4_OBJ_4": [
+      {
+        "id": 7,
+        "observations": 78,
+        "first": 1,
+        "last": 238,
+        "status": "CONFIRMED",
+        "spatial": 0.418,
+        "temporal": 0.988,
+        "affinity": 1.06,
+        "selected": true
+      },
+      {
+        "id": 10,
+        "observations": 1,
+        "first": 142,
+        "last": 142,
+        "status": "SUSPECTED",
+        "spatial": 0.752,
+        "temporal": 0.0,
+        "affinity": 0.9,
+        "selected": false
+      }
+    ],
+    "V6_OBJ_13": {
+      "observations": 58,
+      "peak_seconds": 5.0,
+      "max_gap_s": 2.0,
+      "reasons": {
+        "SUSPECTED": 41,
+        "CONF": 17
+      },
+      "peak_at_conf_gate": 0.28271
+    }
+  },
+  "high12_no_fuse": {
+    "V1_OBJ_6": {
+      "observations": 43,
+      "peak_seconds": 4.75,
+      "max_gap_s": 0.875,
+      "reasons": {
+        "SUSPECTED": 26,
+        "CONF": 6,
+        "THIEU": 11
+      },
+      "peak_at_conf_gate": 0.30128
+    },
+    "V3_OBJ_16": {
+      "observations": 66,
+      "peak_seconds": 8.125,
+      "max_gap_s": 0.125,
+      "reasons": {
+        "SUSPECTED": 24,
+        "CONF": 42
+      },
+      "peak_at_conf_gate": 0.29093
+    },
+    "V3_OBJ_17": {
+      "observations": 48,
+      "peak_seconds": 5.25,
+      "max_gap_s": 1.375,
+      "reasons": {
+        "SUSPECTED": 28,
+        "CONF": 14,
+        "THIEU": 6
+      },
+      "peak_at_conf_gate": 0.15962
+    },
+    "V4_OBJ_4": [
+      {
+        "id": 7,
+        "observations": 78,
+        "first": 1,
+        "last": 238,
+        "status": "CONFIRMED",
+        "spatial": 0.418,
+        "temporal": 0.988,
+        "affinity": 1.06,
+        "selected": true
+      },
+      {
+        "id": 10,
+        "observations": 2,
+        "first": 142,
+        "last": 190,
+        "status": "SUSPECTED",
+        "spatial": 0.803,
+        "temporal": 0.2,
+        "affinity": 0.981,
+        "selected": false
+      }
+    ],
+    "V6_OBJ_13": {
+      "observations": 67,
+      "peak_seconds": 8.125,
+      "max_gap_s": 1.125,
+      "reasons": {
+        "SUSPECTED": 24,
+        "CONF": 25,
+        "THIEU": 18
+      },
+      "peak_at_conf_gate": 0.28076
+    }
+  },
+  "match90": {
+    "V4_OBJ_4": [
+      {
+        "id": 7,
+        "observations": 77,
+        "first": 1,
+        "last": 235,
+        "status": "CONFIRMED",
+        "spatial": 0.418,
+        "temporal": 0.975,
+        "affinity": 1.056,
+        "selected": false
+      },
+      {
+        "id": 10,
+        "observations": 3,
+        "first": 142,
+        "last": 238,
+        "status": "SUSPECTED",
+        "spatial": 0.88,
+        "temporal": 0.4,
+        "affinity": 1.072,
+        "selected": true
+      }
+    ]
+  },
+  "no_fuse": {
+    "V4_OBJ_4": [
+      {
+        "id": 7,
+        "observations": 77,
+        "first": 1,
+        "last": 235,
+        "status": "CONFIRMED",
+        "spatial": 0.418,
+        "temporal": 0.975,
+        "affinity": 1.056,
+        "selected": false
+      },
+      {
+        "id": 10,
+        "observations": 3,
+        "first": 142,
+        "last": 238,
+        "status": "SUSPECTED",
+        "spatial": 0.88,
+        "temporal": 0.4,
+        "affinity": 1.072,
+        "selected": true
+      }
+    ]
+  }
+}

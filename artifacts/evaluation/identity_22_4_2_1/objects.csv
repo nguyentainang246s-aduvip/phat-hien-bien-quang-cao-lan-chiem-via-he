@@ -1,0 +1,48 @@
+﻿video_id,object_id,gt_label,matched_track_id,description,total_detections,system_status,before,after
+video_test,V1_OBJ_1,VIOLATION,2,Tóc nam nữ · sát đường,80,CONFIRMED,TP,TP
+video_test,V1_OBJ_2,VIOLATION,1,Tóc nam nữ · cạnh xe máy,80,CONFIRMED,TP,TP
+video_test,V1_OBJ_3,VIOLATION,3,Cơm bình dân,80,CONFIRMED,TP,TP
+video_test,V1_OBJ_4,VIOLATION,4,Thảo · cạnh gốc cây,76,CONFIRMED,TP,TP
+video_test,V1_OBJ_5,NORMAL,5,Biển đỏ · mép trái,80,NORMAL,TN,TN
+video_test,V1_OBJ_6,VIOLATION,13,Biển xanh · sau mái hiên,34,SUSPECTED,FN,FN
+videotesst2,V2_OBJ_1,VIOLATION,1,Cơm cháo phở · sát lề,80,CONFIRMED,TP,TP
+videotesst2,V2_OBJ_2,VIOLATION,3,Hoa tươi,80,CONFIRMED,TP,TP
+videotesst2,V2_OBJ_3,VIOLATION,5,Biển trắng · sau Hoa tươi,80,CONFIRMED,TP,TP
+videotesst2,V2_OBJ_7,VIOLATION,2,Cơm cháo · nền đen,80,CONFIRMED,TP,TP
+videotesst2,V2_OBJ_9,VIOLATION,4,Biển đỏ · cạnh ô tô trắng,80,CONFIRMED,TP,TP
+video_test3,V3_OBJ_1,VIOLATION,2,Chăn ga gối đệm,80,CONFIRMED,TP,TP
+video_test3,V3_OBJ_2,VIOLATION,4,Tổng đại lý đệm,80,CONFIRMED,TP,TP
+video_test3,V3_OBJ_3,VIOLATION,3,Sofa giá rẻ,80,CONFIRMED,TP,TP
+video_test3,V3_OBJ_4,VIOLATION,1,Nghỉ trọ,80,CONFIRMED,TP,TP
+video_test3,V3_OBJ_11,VIOLATION,6,Gối đệm · số 100,80,CONFIRMED,TP,TP
+video_test3,V3_OBJ_14,NORMAL,,Sông Hồng · sau dãy đệm,0,UNKNOWN,TN,TN
+video_test3,V3_OBJ_15,VIOLATION,5,Biển trắng nhỏ · phía xa,80,CONFIRMED,TP,TP
+video_test3,V3_OBJ_16,VIOLATION,13,Bảng nền tối · cạnh biển trắng phía xa,39,SUSPECTED,FN,FN
+video_test3,V3_OBJ_17,VIOLATION,9,Biển cam · sau Nghỉ trọ,25,SUSPECTED,FN,FN
+videotest4,V4_OBJ_1,VIOLATION,8,Bún bò Huế · bên trái,80,CONFIRMED,TP,TP
+videotest4,V4_OBJ_2,VIOLATION,3,Bảng vàng sáng · bên trái,80,CONFIRMED,TP,TP
+videotest4,V4_OBJ_3,VIOLATION,5,Bún · bảng vàng phía sau,80,CONFIRMED,TP,TP
+videotest4,V4_OBJ_4,VIOLATION,7,Biển trắng · sau bảng bún,77,CONFIRMED,TP,TP
+videotest4,V4_OBJ_5,VIOLATION,6,Bảng sáng · cuối phố,80,CONFIRMED,TP,TP
+videotest4,V4_OBJ_6,VIOLATION,2,Nhà nghỉ · nền vàng,80,CONFIRMED,TP,TP
+videotest4,V4_OBJ_7,VIOLATION,4,Hải sản,80,CONFIRMED,TP,TP
+videotest4,V4_OBJ_8,VIOLATION,1,Phở gà,79,CONFIRMED,TP,TP
+videotest4,V4_OBJ_9,VIOLATION,9,Phở · nền vàng,78,CONFIRMED,TP,TP
+videotest5,V5_OBJ_1,VIOLATION,5,Cháo gà · nền vàng,78,CONFIRMED,TP,TP
+videotest5,V5_OBJ_2,VIOLATION,4,Vịt gà · nền trắng,80,CONFIRMED,TP,TP
+videotest5,V5_OBJ_3,VIOLATION,3,Bảng chữ đỏ lớn,77,CONFIRMED,TP,TP
+videotest5,V5_OBJ_4,VIOLATION,2,Bảng vàng hẹp · chữ đỏ,80,CONFIRMED,TP,TP
+videotest5,V5_OBJ_5,VIOLATION,1,Biển vàng · phía xa,80,CONFIRMED,TP,TP
+videotest6,V6_OBJ_1,VIOLATION,8,Laptop giá rẻ,80,CONFIRMED,TP,TP
+videotest6,V6_OBJ_2,VIOLATION,3,Bảng giá · trước cột điện,80,CONFIRMED,TP,TP
+videotest6,V6_OBJ_3,VIOLATION,2,Biển sáng · cạnh xe máy,80,CONFIRMED,TP,TP
+videotest6,V6_OBJ_4,VIOLATION,5,Biển vàng · cạnh cột,80,CONFIRMED,TP,TP
+videotest6,V6_OBJ_5,VIOLATION,10,Biển vàng · phía xa bên phải,80,CONFIRMED,TP,TP
+videotest6,V6_OBJ_7,VIOLATION,1,Biển đỏ · sát lòng đường,80,CONFIRMED,TP,TP
+videotest6,V6_OBJ_8,VIOLATION,4,Biển vàng · bên trái,80,CONFIRMED,TP,TP
+videotest6,V6_OBJ_9,VIOLATION,7,Biển đỏ · sau xe máy,80,CONFIRMED,TP,TP
+videotest6,V6_OBJ_11,VIOLATION,12,Biển trắng · trước cửa hàng,78,CONFIRMED,TP,TP
+videotest6,V6_OBJ_12,VIOLATION,6,Hộp đèn xanh · bên trái,78,CONFIRMED,TP,TP
+videotest6,V6_OBJ_13,VIOLATION,16,Bảng đỏ · dưới mái xa bên trái,46,SUSPECTED,FN,FN
+videotest6,V6_OBJ_14,VIOLATION,9,Biển xanh · phía xa bên trái,80,CONFIRMED,TP,TP
+videotest6,UNMATCHED_videotest6_T11,BACKGROUND,11,"Track #11 đã xác nhận, ngoài các cặp ghép",76,CONFIRMED,FP,FP

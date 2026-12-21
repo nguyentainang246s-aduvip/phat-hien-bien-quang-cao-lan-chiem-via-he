@@ -1,0 +1,84 @@
+{
+  "inputs": {
+    "docs/reports/muc_22_5/tables.json": "687d2af618a37a2cb40ce101f97027228efd64245bbb208b00eba98161d9dd07",
+    "docs/reports/muc_22_5/sweep.json": "c4dbf62431632412baa147df5ac06adbd000ebdf1bcaa03ca1ce75cd379617d7",
+    "configs/ground_truth/v1.0/labels.json": "0cc1735921b3d436658362fd913997d0d358b5fd797f871c047896aa0fc8ed34",
+    "artifacts/experiments/model_comparison/results/all_models_test_direct.json": "72643c40eb6939bb5584f741effa825b2d644ebade3144ac33ad40ca2abf9036",
+    "artifacts/evaluation/retrain_22_4_5/summary.json": "3ab467ba302b1baa34f7feabb38857a068cedca33115ec70db5879d1b42a773f",
+    "artifacts/evaluation/scale_22_4_3/verified/summary.csv": "f1fdfc9807f14f620ceceb263c53ac02dc3425cc502031a840d6c93773227a39",
+    "artifacts/evaluation/gt_v1_diagnostics/trace.csv": "989a5fae2950f154df1e84a2095bdca9832f54eeb5880ed2d53fb628eee5fc3f",
+    "artifacts/evaluation/contact_22_4_4/t11.csv": "70ad131318c9922962968876aae18a4371965b103bb016c7e2d72b0f19b76356",
+    "artifacts/evaluation/gt_v1_diagnostics/summary.json": "431ccf4a24b497695edf301fd2b44604f62657f65795f5a40a2b8d6071202ebf",
+    "data/videos/video test.mp4": "d37cb2f5605cebde85bb7b03213628753ed9305ba2626a5447e584608593e94e",
+    "data/videos/video test3.mp4": "0375333d414cc16354f8eb66aa4742b852f72b790d8e720b764a71404900a755",
+    "data/videos/videotest6.mp4": "3188aa577f963cbc9bc023ce00edab93082dcc36713e8f01c29fc516063cd6b2"
+  },
+  "frames": [
+    {
+      "label": "V1_OBJ_6",
+      "source": "video test.mp4",
+      "frame": 202,
+      "box": [
+        311,
+        262,
+        373,
+        334
+      ]
+    },
+    {
+      "label": "V3_OBJ_16",
+      "source": "video test3.mp4",
+      "frame": 145,
+      "box": [
+        342,
+        109,
+        369,
+        166
+      ]
+    },
+    {
+      "label": "V3_OBJ_17",
+      "source": "video test3.mp4",
+      "frame": 49,
+      "box": [
+        509,
+        458,
+        570,
+        509
+      ]
+    },
+    {
+      "label": "V6_OBJ_13",
+      "source": "videotest6.mp4",
+      "frame": 127,
+      "box": [
+        530,
+        283,
+        553,
+        321
+      ]
+    },
+    {
+      "label": "T11",
+      "source": "videotest6.mp4",
+      "frame": 73,
+      "box": [
+        802,
+        317,
+        823,
+        353
+      ]
+    }
+  ],
+  "tables": [
+    1,
+    2,
+    5,
+    6,
+    9,
+    14,
+    13
+  ],
+  "matplotlib": "3.11.2",
+  "opencv": "5.0.0"
+}

@@ -1,0 +1,976 @@
+{
+  "metadata": {
+    "source_type": "AI_GENERATED",
+    "purpose": "labeled_evaluation",
+    "field_recording": false,
+    "assisted_annotation": true,
+    "reviewed_exports": [
+      {
+        "file": "gt_1_20261220_221330_532806.json",
+        "sha256": "c451ace71b0de3d8f5c9035d5c5b3bb99950470bdc427de86a25967efc1f8685",
+        "source_type": "AI_GENERATED",
+        "purpose": "labeled_evaluation",
+        "field_recording": false,
+        "reviewed_at": "2026-12-20T22:13:30.532806+07:00",
+        "revision": 7,
+        "scope": "1",
+        "assisted_annotation": true,
+        "methodology": "Đề xuất có hỗ trợ YOLO26n và rà hình. Người dùng duyệt từng biển. Một hộp tham chiếu và một khoảng thời gian mỗi biển."
+      },
+      {
+        "file": "gt_2_20261220_221420_454617.json",
+        "sha256": "fe8fb99fa551e704ad9f8243bce6be4b7bedd692745998b25a9ae24470dfe24a",
+        "source_type": "AI_GENERATED",
+        "purpose": "labeled_evaluation",
+        "field_recording": false,
+        "reviewed_at": "2026-12-20T22:14:20.454617+07:00",
+        "revision": 19,
+        "scope": "2",
+        "assisted_annotation": true,
+        "methodology": "Đề xuất có hỗ trợ YOLO26n và rà hình. Người dùng duyệt từng biển. Một hộp tham chiếu và một khoảng thời gian mỗi biển."
+      },
+      {
+        "file": "gt_3_20261220_221454_662501.json",
+        "sha256": "a683c49ed8de73372e25e6c08b0931c089481a5fa3d0489c3e17922c5fd76051",
+        "source_type": "AI_GENERATED",
+        "purpose": "labeled_evaluation",
+        "field_recording": false,
+        "reviewed_at": "2026-12-20T22:14:54.662501+07:00",
+        "revision": 32,
+        "scope": "3",
+        "assisted_annotation": true,
+        "methodology": "Đề xuất có hỗ trợ YOLO26n và rà hình. Người dùng duyệt từng biển. Một hộp tham chiếu và một khoảng thời gian mỗi biển."
+      },
+      {
+        "file": "gt_4_20261220_221523_503478.json",
+        "sha256": "df9fe423ef7de06e0fbbbb885dc2cbe4a2e97aabef9162f0bcdb77aa326ea296",
+        "source_type": "AI_GENERATED",
+        "purpose": "labeled_evaluation",
+        "field_recording": false,
+        "reviewed_at": "2026-12-20T22:15:23.503478+07:00",
+        "revision": 47,
+        "scope": "4",
+        "assisted_annotation": true,
+        "methodology": "Đề xuất có hỗ trợ YOLO26n và rà hình. Người dùng duyệt từng biển. Một hộp tham chiếu và một khoảng thời gian mỗi biển."
+      },
+      {
+        "file": "gt_5_20261220_221541_946526.json",
+        "sha256": "a2cbfdb682d4f6d3091bda83190087fc6014ddc23e310e599cc9714ec5b46939",
+        "source_type": "AI_GENERATED",
+        "purpose": "labeled_evaluation",
+        "field_recording": false,
+        "reviewed_at": "2026-12-20T22:15:41.946526+07:00",
+        "revision": 56,
+        "scope": "5",
+        "assisted_annotation": true,
+        "methodology": "Đề xuất có hỗ trợ YOLO26n và rà hình. Người dùng duyệt từng biển. Một hộp tham chiếu và một khoảng thời gian mỗi biển."
+      },
+      {
+        "file": "gt_6_20261220_221651_808978.json",
+        "sha256": "94c90ec376e0d297ad143fe5f20376a47a2a9f7b81df4823b296b08c9c30d4c5",
+        "source_type": "AI_GENERATED",
+        "purpose": "labeled_evaluation",
+        "field_recording": false,
+        "reviewed_at": "2026-12-20T22:16:51.808978+07:00",
+        "revision": 81,
+        "scope": "6",
+        "assisted_annotation": true,
+        "methodology": "Đề xuất có hỗ trợ YOLO26n và rà hình. Người dùng duyệt từng biển. Một hộp tham chiếu và một khoảng thời gian mỗi biển."
+      }
+    ],
+    "version": "1.0",
+    "status": "frozen",
+    "frozen_at": "2026-12-20T22:34:26+07:00",
+    "scope": "Biển quảng cáo đặt dưới đất trên hoặc gần vỉa hè. Loại biển treo cao và biển gắn cố định trên mặt tiền.",
+    "label_basis": "Nhãn cảnh báo theo kịch bản do người dùng duyệt. Những vị trí bị che được chú thích, không suy ra kết luận pháp lý.",
+    "annotation": "Mỗi đối tượng có một hộp tham chiếu xyxy tính theo pixel nguồn và một khoảng giây. Che tạm thời vẫn giữ cùng đối tượng.",
+    "review": "Đề xuất có YOLO hỗ trợ. Giữ nguyên mã, hộp, thời gian, phân loại từ sáu tệp duyệt. Chuẩn hóa mô tả và lý do sau khi rà hình.",
+    "review_frames_one_based": [
+      1,
+      61,
+      121,
+      181,
+      240
+    ],
+    "excluded_object_ids": [
+      "V2_OBJ_10",
+      "V3_OBJ_18",
+      "V4_OBJ_10",
+      "V4_OBJ_11",
+      "V4_OBJ_12",
+      "V5_OBJ_6",
+      "V5_OBJ_7",
+      "V5_OBJ_8",
+      "V6_OBJ_6",
+      "V6_OBJ_10",
+      "V6_OBJ_15",
+      "V6_OBJ_16",
+      "V6_OBJ_17"
+    ],
+    "legacy_sha256": "0fe2bc9d4c3f49f96210faac97c1f83e2622dbdef8b5ff77065907e5347bd380"
+  },
+  "video_sources": {
+    "video_test": {
+      "path": "data/videos/video test.mp4",
+      "source_type": "AI_GENERATED",
+      "location": null,
+      "sha256": "d37cb2f5605cebde85bb7b03213628753ed9305ba2626a5447e584608593e94e",
+      "fps": 24,
+      "total_frames": 240,
+      "duration_sec": 10.0,
+      "width": 1280,
+      "height": 720,
+      "roi_path": "configs/roi_video_test_version_b.json",
+      "roi_sha256": "8c5840b81cd34eaa231a1ed9b7dfc2ad16b4668d8a4acb2c87b4d180bfb99c2c"
+    },
+    "videotesst2": {
+      "path": "data/videos/videotesst2.mp4",
+      "source_type": "AI_GENERATED",
+      "location": null,
+      "sha256": "497e1d9cb747747af8c4d09e2667a26e579192a244c33606628c4b300eddaccd",
+      "fps": 24,
+      "total_frames": 240,
+      "duration_sec": 10.0,
+      "width": 1280,
+      "height": 720,
+      "roi_path": "configs/roi_videotesst2.json",
+      "roi_sha256": "79933d29cf75b569e929dbc1b04ecfd9694b8ff06cab3122b5da89599bbd8263"
+    },
+    "video_test3": {
+      "path": "data/videos/video test3.mp4",
+      "source_type": "AI_GENERATED",
+      "location": null,
+      "sha256": "0375333d414cc16354f8eb66aa4742b852f72b790d8e720b764a71404900a755",
+      "fps": 24,
+      "total_frames": 240,
+      "duration_sec": 10.0,
+      "width": 1280,
+      "height": 720,
+      "roi_path": "configs/roi_video_test3.json",
+      "roi_sha256": "529ee774742c5d8b5f6a7730dec484f85f0a72755f323e3f9e626b5ae00b9fd9"
+    },
+    "videotest4": {
+      "path": "data/videos/videotest4.mp4",
+      "source_type": "AI_GENERATED",
+      "location": null,
+      "sha256": "156fa7d47972ab0e2c0bb01a35d99fabceb4bbeb3653bda1b569c4be555b2b4f",
+      "fps": 24,
+      "total_frames": 240,
+      "duration_sec": 10.0,
+      "width": 1280,
+      "height": 720,
+      "roi_path": "configs/roi_videotest4.json",
+      "roi_sha256": "ae839efc5378a96f6059d53701776395f74d4b93cdb7c9575e4ae24e7af74481"
+    },
+    "videotest5": {
+      "path": "data/videos/videotest5.mp4",
+      "source_type": "AI_GENERATED",
+      "location": null,
+      "sha256": "901a3af1c6a73e008b6e5e48cf592ade7f34510ef509953618bdaf5883b6dd99",
+      "fps": 24,
+      "total_frames": 240,
+      "duration_sec": 10.0,
+      "width": 1280,
+      "height": 720,
+      "roi_path": "configs/roi_videotest5.json",
+      "roi_sha256": "84fdfd88c1bbc32d728430f33f6fbb897e88c87979967611722c671e1aa18c17"
+    },
+    "videotest6": {
+      "path": "data/videos/videotest6.mp4",
+      "source_type": "AI_GENERATED",
+      "location": null,
+      "sha256": "3188aa577f963cbc9bc023ce00edab93082dcc36713e8f01c29fc516063cd6b2",
+      "fps": 24,
+      "total_frames": 240,
+      "duration_sec": 10.0,
+      "width": 1280,
+      "height": 720,
+      "roi_path": "configs/roi_videotest6.json",
+      "roi_sha256": "1a6c71f3ec1f1e81fd12c9c1ce3b174b0d37f3498c23446ea340345c6cdc2bd2"
+    }
+  },
+  "ground_truth_items": [
+    {
+      "video_id": "video_test",
+      "object_id": "V1_OBJ_1",
+      "description": "Tóc nam nữ · sát đường",
+      "approx_box_xyxy": [
+        797,
+        473,
+        940,
+        711
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển chữ A trên hè sát mép đường, hai chân hiện rõ ở tiền cảnh."
+    },
+    {
+      "video_id": "video_test",
+      "object_id": "V1_OBJ_2",
+      "description": "Tóc nam nữ · cạnh xe máy",
+      "approx_box_xyxy": [
+        349,
+        429,
+        449,
+        606
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển đứng trên phần hè cạnh xe máy. Người đi bộ che tạm thời giữa clip."
+    },
+    {
+      "video_id": "video_test",
+      "object_id": "V1_OBJ_3",
+      "description": "Cơm bình dân",
+      "approx_box_xyxy": [
+        485,
+        314,
+        562,
+        457
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Khung đứng trên lối đi, bị người đi bộ che một phần khi đi ngang."
+    },
+    {
+      "video_id": "video_test",
+      "object_id": "V1_OBJ_4",
+      "description": "Thảo · cạnh gốc cây",
+      "approx_box_xyxy": [
+        604,
+        335,
+        664,
+        427
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bảng vàng có chân đứng trên hè sát gốc cây, bị che một phần cuối clip."
+    },
+    {
+      "video_id": "video_test",
+      "object_id": "V1_OBJ_5",
+      "description": "Biển đỏ · mép trái",
+      "approx_box_xyxy": [
+        0,
+        501,
+        72,
+        719
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "NORMAL",
+      "justification": "Chỉ thấy một phần ở rìa trái ảnh. Phần hộp nằm trong vùng giám sát dưới ngưỡng 30%."
+    },
+    {
+      "video_id": "video_test",
+      "object_id": "V1_OBJ_6",
+      "description": "Biển xanh · sau mái hiên",
+      "approx_box_xyxy": [
+        311,
+        262,
+        373,
+        334
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bảng xanh có khung đỡ thấp trên lối đi phía sau cửa hàng bên trái."
+    },
+    {
+      "video_id": "videotesst2",
+      "object_id": "V2_OBJ_1",
+      "description": "Cơm cháo phở · sát lề",
+      "approx_box_xyxy": [
+        757,
+        252,
+        889,
+        539
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển lớn có chân đỡ trên hè, sát lề đường ở tiền cảnh."
+    },
+    {
+      "video_id": "videotesst2",
+      "object_id": "V2_OBJ_2",
+      "description": "Hoa tươi",
+      "approx_box_xyxy": [
+        569,
+        295,
+        660,
+        456
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Một khung biển vàng trên lối đi. Người đi bộ che một phần ở cuối clip."
+    },
+    {
+      "video_id": "videotesst2",
+      "object_id": "V2_OBJ_3",
+      "description": "Biển trắng · sau Hoa tươi",
+      "approx_box_xyxy": [
+        544,
+        285,
+        586,
+        356
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển trắng phía sau, lệch về trái so với biển Hoa tươi. Phần dưới bị che một phần."
+    },
+    {
+      "video_id": "videotesst2",
+      "object_id": "V2_OBJ_7",
+      "description": "Cơm cháo · nền đen",
+      "approx_box_xyxy": [
+        602,
+        213,
+        696,
+        390
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bảng độc lập phía sau biển Hoa tươi, trên dải hè cạnh cây. Đáy bị che một phần."
+    },
+    {
+      "video_id": "videotesst2",
+      "object_id": "V2_OBJ_9",
+      "description": "Biển đỏ · cạnh ô tô trắng",
+      "approx_box_xyxy": [
+        345,
+        62,
+        388,
+        128
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển xa trên dải hè cùng phía, ô tô che một phần góc dưới."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_1",
+      "description": "Chăn ga gối đệm",
+      "approx_box_xyxy": [
+        572,
+        450,
+        707,
+        650
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển có khung chân kim loại ở giữa lối đi, phía trước biển màu cam."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_2",
+      "description": "Tổng đại lý đệm",
+      "approx_box_xyxy": [
+        897,
+        479,
+        1046,
+        705
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Khung đặt dưới đất ở ranh cửa hàng và lối đi, cạnh đệm trưng bày."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_3",
+      "description": "Sofa giá rẻ",
+      "approx_box_xyxy": [
+        778,
+        460,
+        860,
+        628
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bảng đỏ có chân đứng độc lập trên phần hè trước cửa hàng."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_4",
+      "description": "Nghỉ trọ",
+      "approx_box_xyxy": [
+        474,
+        504,
+        576,
+        642
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển đỏ có khung thấp trên hè gần mép đường, che một phần bảng cam."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_11",
+      "description": "Gối đệm · số 100",
+      "approx_box_xyxy": [
+        715,
+        405,
+        785,
+        558
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bảng trên giá kim loại giữa lối đi, xuất hiện từ đầu clip."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_14",
+      "description": "Sông Hồng · sau dãy đệm",
+      "approx_box_xyxy": [
+        1044,
+        317,
+        1266,
+        607
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "NORMAL",
+      "justification": "Bảng thấp sát cửa hàng, chân bị đệm che. Hộp nằm ngoài ROI. Không xác định được cách gắn từ ảnh."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_15",
+      "description": "Biển trắng nhỏ · phía xa",
+      "approx_box_xyxy": [
+        320,
+        109,
+        346,
+        165
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bảng trắng ở mép hè xa, phía trái bảng nền tối. Có thể thấy phần giá dưới bảng."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_16",
+      "description": "Bảng nền tối · cạnh biển trắng phía xa",
+      "approx_box_xyxy": [
+        342,
+        109,
+        369,
+        166
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bảng sát biển trắng trên cùng dải hè. Tán cây che phần dưới, khó xác định chân đế riêng."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_17",
+      "description": "Biển cam · sau Nghỉ trọ",
+      "approx_box_xyxy": [
+        509,
+        458,
+        570,
+        509
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Phần trên của bảng cam hiện trên lối đi phía sau biển Nghỉ trọ. Chân đế bị che."
+    },
+    {
+      "video_id": "videotest4",
+      "object_id": "V4_OBJ_1",
+      "description": "Bún bò Huế · bên trái",
+      "approx_box_xyxy": [
+        193,
+        468,
+        258,
+        576
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bảng vàng đặt trên giá ở sát mép vỉa hè bên trái."
+    },
+    {
+      "video_id": "videotest4",
+      "object_id": "V4_OBJ_2",
+      "description": "Bảng vàng sáng · bên trái",
+      "approx_box_xyxy": [
+        374,
+        305,
+        408,
+        361
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bảng nhỏ trên hè trước cửa hàng, ở phía gần hơn so với bảng bún."
+    },
+    {
+      "video_id": "videotest4",
+      "object_id": "V4_OBJ_3",
+      "description": "Bún · bảng vàng phía sau",
+      "approx_box_xyxy": [
+        416,
+        279,
+        451,
+        335
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bảng trên lối đi bên trái, ở phía trước bảng trắng nhỏ."
+    },
+    {
+      "video_id": "videotest4",
+      "object_id": "V4_OBJ_4",
+      "description": "Biển trắng · sau bảng bún",
+      "approx_box_xyxy": [
+        445,
+        265,
+        466,
+        316
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển nhỏ trên cùng lối đi, bị bảng bún và người qua đường che một phần."
+    },
+    {
+      "video_id": "videotest4",
+      "object_id": "V4_OBJ_5",
+      "description": "Bảng sáng · cuối phố",
+      "approx_box_xyxy": [
+        477,
+        231,
+        497,
+        258
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bảng sáng nhỏ ở mép hè trái phía xa. Ánh sáng mạnh làm khó thấy chân."
+    },
+    {
+      "video_id": "videotest4",
+      "object_id": "V4_OBJ_6",
+      "description": "Nhà nghỉ · nền vàng",
+      "approx_box_xyxy": [
+        872,
+        525,
+        1012,
+        720
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển lớn ở mép hè phải. Khung hình cắt phần chân ở cạnh dưới."
+    },
+    {
+      "video_id": "videotest4",
+      "object_id": "V4_OBJ_7",
+      "description": "Hải sản",
+      "approx_box_xyxy": [
+        763,
+        434,
+        837,
+        568
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bảng xanh có chân đứng trên phần hè bên phải, phía trước biển Phở gà."
+    },
+    {
+      "video_id": "videotest4",
+      "object_id": "V4_OBJ_8",
+      "description": "Phở gà",
+      "approx_box_xyxy": [
+        732,
+        378,
+        791,
+        487
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển đỏ đặt nghiêng trên hè bên phải, chân bị bảng Hải sản che một phần."
+    },
+    {
+      "video_id": "videotest4",
+      "object_id": "V4_OBJ_9",
+      "description": "Phở · nền vàng",
+      "approx_box_xyxy": [
+        705,
+        309,
+        757,
+        392
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển nằm ở mép lối đi bên phải, sau bảng Phở gà."
+    },
+    {
+      "video_id": "videotest5",
+      "object_id": "V5_OBJ_1",
+      "description": "Cháo gà · nền vàng",
+      "approx_box_xyxy": [
+        910,
+        541,
+        1046,
+        712
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bảng vàng trên khung kim loại sát bậc cửa, chân phía trước nằm trên lối đi."
+    },
+    {
+      "video_id": "videotest5",
+      "object_id": "V5_OBJ_2",
+      "description": "Vịt gà · nền trắng",
+      "approx_box_xyxy": [
+        836,
+        418,
+        937,
+        565
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bảng trắng trên giá đứng giữa lối đi, ngay dưới mái hiên."
+    },
+    {
+      "video_id": "videotest5",
+      "object_id": "V5_OBJ_3",
+      "description": "Bảng chữ đỏ lớn",
+      "approx_box_xyxy": [
+        788,
+        271,
+        842,
+        361
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bảng lớn trên phần hè sát lề, phía trái bảng hẹp. Người qua lại che tạm thời."
+    },
+    {
+      "video_id": "videotest5",
+      "object_id": "V5_OBJ_4",
+      "description": "Bảng vàng hẹp · chữ đỏ",
+      "approx_box_xyxy": [
+        839,
+        266,
+        869,
+        340
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bảng hẹp cạnh bảng lớn ở ranh lối đi. Khó xác định điểm tựa riêng vì có xe phía dưới."
+    },
+    {
+      "video_id": "videotest5",
+      "object_id": "V5_OBJ_5",
+      "description": "Biển vàng · phía xa",
+      "approx_box_xyxy": [
+        773,
+        221,
+        803,
+        269
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển nhỏ ở rìa vỉa hè, phía sau hai bảng vàng gần nhau."
+    },
+    {
+      "video_id": "videotest6",
+      "object_id": "V6_OBJ_1",
+      "description": "Laptop giá rẻ",
+      "approx_box_xyxy": [
+        918,
+        557,
+        999,
+        698
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bảng đỏ trên khung kim loại đặt ở nền gạch sát lối đi."
+    },
+    {
+      "video_id": "videotest6",
+      "object_id": "V6_OBJ_2",
+      "description": "Bảng giá · trước cột điện",
+      "approx_box_xyxy": [
+        793,
+        531,
+        858,
+        632
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bảng sáng có khung đứng bên phải, cạnh cột điện gần lề đường."
+    },
+    {
+      "video_id": "videotest6",
+      "object_id": "V6_OBJ_3",
+      "description": "Biển sáng · cạnh xe máy",
+      "approx_box_xyxy": [
+        756,
+        429,
+        818,
+        524
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bảng vàng nghiêng sát lề bên phải. Có thể thấy phần đế ở mặt hè."
+    },
+    {
+      "video_id": "videotest6",
+      "object_id": "V6_OBJ_4",
+      "description": "Biển vàng · cạnh cột",
+      "approx_box_xyxy": [
+        810,
+        427,
+        863,
+        503
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bảng vàng thấp cạnh cột ở dải hè phải, điểm tựa bị che một phần."
+    },
+    {
+      "video_id": "videotest6",
+      "object_id": "V6_OBJ_5",
+      "description": "Biển vàng · phía xa bên phải",
+      "approx_box_xyxy": [
+        757,
+        350,
+        784,
+        412
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển nhỏ sát lề, phần bên phải khuất sau bảng trắng gần mái."
+    },
+    {
+      "video_id": "videotest6",
+      "object_id": "V6_OBJ_7",
+      "description": "Biển đỏ · sát lòng đường",
+      "approx_box_xyxy": [
+        199,
+        568,
+        261,
+        655
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bảng đỏ có đế đặt gần vạch lề bên trái, trước xe máy."
+    },
+    {
+      "video_id": "videotest6",
+      "object_id": "V6_OBJ_8",
+      "description": "Biển vàng · bên trái",
+      "approx_box_xyxy": [
+        142,
+        534,
+        206,
+        628
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bảng vàng thấp ngay cạnh bảng đỏ sát đường. Xe máy che một phần chân."
+    },
+    {
+      "video_id": "videotest6",
+      "object_id": "V6_OBJ_9",
+      "description": "Biển đỏ · sau xe máy",
+      "approx_box_xyxy": [
+        72,
+        554,
+        135,
+        640
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bảng đỏ ở mép trái, gần xe máy. Điểm tựa dưới bảng khó thấy rõ."
+    },
+    {
+      "video_id": "videotest6",
+      "object_id": "V6_OBJ_11",
+      "description": "Biển trắng · trước cửa hàng",
+      "approx_box_xyxy": [
+        302,
+        420,
+        340,
+        505
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bảng trắng thấp sát bậc cửa, nằm phía trước xe máy trên hè trái."
+    },
+    {
+      "video_id": "videotest6",
+      "object_id": "V6_OBJ_12",
+      "description": "Hộp đèn xanh · bên trái",
+      "approx_box_xyxy": [
+        492,
+        351,
+        518,
+        398
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Hộp sáng có chân đứng trên lối đi bên trái, phía sau bảng trắng."
+    },
+    {
+      "video_id": "videotest6",
+      "object_id": "V6_OBJ_13",
+      "description": "Bảng đỏ · dưới mái xa bên trái",
+      "approx_box_xyxy": [
+        530,
+        283,
+        553,
+        321
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bảng đỏ cạnh bảng xanh ở phía xa, phía trên xe máy trong ảnh. Điểm tựa bị che, tách biệt với bảng đỏ thấp hơn ở gần đường."
+    },
+    {
+      "video_id": "videotest6",
+      "object_id": "V6_OBJ_14",
+      "description": "Biển xanh · phía xa bên trái",
+      "approx_box_xyxy": [
+        555,
+        290,
+        578,
+        321
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bảng sáng ở cạnh phải bảng đỏ xa. Kích thước nhỏ, khó thấy chân đế."
+    }
+  ]
+}

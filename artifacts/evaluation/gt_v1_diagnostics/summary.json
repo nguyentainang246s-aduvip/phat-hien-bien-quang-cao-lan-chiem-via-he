@@ -1,0 +1,223 @@
+{
+  "baseline_sha256": "8b98a9861edca6e9e1dae6482b4c3dc1f5e54b5393c5b960b0a2070da184a0a4",
+  "matched_rows": 47,
+  "draft_checked": true,
+  "cases": {
+    "V1_OBJ_6": {
+      "observed": 34,
+      "coast": 13,
+      "missing_steps": {
+        "no_local_box": 26,
+        "no_byte_output": 20
+      },
+      "high_cost_without_byte": 1,
+      "weak_without_byte": 17,
+      "moving": 0,
+      "spatial": 34,
+      "raw_ids": [
+        13
+      ],
+      "max_s": 3.625,
+      "max_stationary": 3.62,
+      "gate_counts": {
+        "time": 27,
+        "density": 7
+      },
+      "first_alert": null,
+      "sizes": {
+        "640": {
+          "steps": 77,
+          "pre": 54,
+          "byte": 33,
+          "observed": 34
+        },
+        "960": {
+          "steps": 3,
+          "pre": 0,
+          "byte": 0,
+          "observed": 0
+        }
+      },
+      "ref_box": [
+        311,
+        262,
+        373,
+        334
+      ]
+    },
+    "V3_OBJ_16": {
+      "observed": 39,
+      "coast": 25,
+      "missing_steps": {
+        "no_byte_output": 38,
+        "no_local_box": 3
+      },
+      "high_cost_without_byte": 13,
+      "weak_without_byte": 22,
+      "moving": 0,
+      "spatial": 39,
+      "raw_ids": [
+        13
+      ],
+      "max_s": 2.625,
+      "max_stationary": 2.62,
+      "gate_counts": {
+        "time": 39
+      },
+      "first_alert": null,
+      "sizes": {
+        "640": {
+          "steps": 75,
+          "pre": 72,
+          "byte": 34,
+          "observed": 34
+        },
+        "960": {
+          "steps": 5,
+          "pre": 5,
+          "byte": 5,
+          "observed": 5
+        }
+      },
+      "ref_box": [
+        342,
+        109,
+        369,
+        166
+      ]
+    },
+    "V3_OBJ_17": {
+      "observed": 25,
+      "coast": 29,
+      "missing_steps": {
+        "candidate_rejected": 1,
+        "no_local_box": 23,
+        "no_byte_output": 31
+      },
+      "high_cost_without_byte": 0,
+      "weak_without_byte": 31,
+      "moving": 0,
+      "spatial": 25,
+      "raw_ids": [
+        9
+      ],
+      "max_s": 0.875,
+      "max_stationary": 0.88,
+      "gate_counts": {
+        "time": 25
+      },
+      "first_alert": null,
+      "sizes": {
+        "640": {
+          "steps": 75,
+          "pre": 52,
+          "byte": 22,
+          "observed": 21
+        },
+        "960": {
+          "steps": 5,
+          "pre": 5,
+          "byte": 1,
+          "observed": 4
+        }
+      },
+      "ref_box": [
+        509,
+        458,
+        570,
+        509
+      ]
+    },
+    "V6_OBJ_13": {
+      "observed": 46,
+      "coast": 27,
+      "missing_steps": {
+        "no_byte_output": 27,
+        "no_local_box": 7
+      },
+      "high_cost_without_byte": 4,
+      "weak_without_byte": 20,
+      "moving": 0,
+      "spatial": 46,
+      "raw_ids": [
+        16
+      ],
+      "max_s": 3.625,
+      "max_stationary": 3.62,
+      "gate_counts": {
+        "time": 40,
+        "confidence": 6
+      },
+      "first_alert": null,
+      "sizes": {
+        "640": {
+          "steps": 76,
+          "pre": 69,
+          "byte": 42,
+          "observed": 42
+        },
+        "960": {
+          "steps": 4,
+          "pre": 4,
+          "byte": 4,
+          "observed": 4
+        }
+      },
+      "ref_box": [
+        530,
+        283,
+        553,
+        321
+      ]
+    },
+    "UNMATCHED_videotest6_T11": {
+      "observed": 76,
+      "coast": 4,
+      "missing_steps": {
+        "no_local_box": 4
+      },
+      "high_cost_without_byte": 0,
+      "weak_without_byte": 0,
+      "moving": 0,
+      "spatial": 76,
+      "raw_ids": [
+        11
+      ],
+      "max_s": 9.0,
+      "max_stationary": 9.0,
+      "gate_counts": {
+        "time": 24,
+        "pass": 52
+      },
+      "first_alert": 73,
+      "sizes": {
+        "640": {
+          "steps": 76,
+          "pre": 76,
+          "byte": 76,
+          "observed": 76
+        },
+        "960": {
+          "steps": 4,
+          "pre": 0,
+          "byte": 0,
+          "observed": 0
+        }
+      },
+      "ref_box": [
+        802,
+        317,
+        823,
+        353
+      ],
+      "excluded_max_iou": {
+        "V6_OBJ_6": 0.0,
+        "V6_OBJ_10": 0.0,
+        "V6_OBJ_15": 0.0,
+        "V6_OBJ_16": 0.0,
+        "V6_OBJ_17": 0.0
+      },
+      "eligible_gt_ids": []
+    }
+  }
+}
