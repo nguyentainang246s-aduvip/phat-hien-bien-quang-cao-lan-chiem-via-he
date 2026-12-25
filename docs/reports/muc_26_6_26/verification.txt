@@ -1,0 +1,26 @@
+26.6.26 · TRIAL
+python -B docs/reports/muc_26_6_26/test_video26.py
+test_missing_reacquisition (__main__.Scoring.test_missing_reacquisition) ... ok
+test_no_positive_no_metrics (__main__.Scoring.test_no_positive_no_metrics) ... ok
+test_one_to_one (__main__.Scoring.test_one_to_one) ... ok
+test_scale (__main__.Scoring.test_scale) ... ok
+test_technical_refs (__main__.Scoring.test_technical_refs) ... ok
+test_truck_gate (__main__.Scoring.test_truck_gate) ... ok
+test_bad_index_and_corruption (__main__.Trace.test_bad_index_and_corruption) ... ok
+test_baselines (__main__.Trace.test_baselines) ... ok
+test_both_trials (__main__.Trace.test_both_trials) ... ok
+test_counts (__main__.Trace.test_counts) ... ok
+test_replay_archive (__main__.Trace.test_replay_archive) ... ok
+test_small_target (__main__.Trace.test_small_target) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 3.126s
+
+OK
+
+python -B -m pytest -q --basetemp <new-temp-dir> -p no:cacheprovider tests/test_evaluation_scoring.py tests/test_temporal_verifier.py tests/test_tracker_startup.py tests/test_evidence_delivery.py tests/test_video_time.py tests/test_six_video_eval.py --maxfail=1 --tb=short
+175 passed in 60.18s (0:01:00)
+
+CLI --resume local · exit 0
+CLI --clips S03 --hz 2 · 20 steps, 4 alerts · exit 0
+monitor + report · local 26 runs, 113 records, 339 JPEGs · six 12 runs, 60 records, 180 JPEGs

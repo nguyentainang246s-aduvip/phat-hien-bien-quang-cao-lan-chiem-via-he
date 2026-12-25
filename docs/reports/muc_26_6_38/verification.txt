@@ -1,0 +1,4 @@
+OK · 26 primary runs · 208 verifier runs · 10,240 steps · 726 scores
+Both rates: ['conf0.35', 'conf0.375', 'roi640', 'verify960']
+Monitor roi640 26 runs 109 records 327 JPEGs
+Monitor conf0.375 4 runs 30 records 90 JPEGs

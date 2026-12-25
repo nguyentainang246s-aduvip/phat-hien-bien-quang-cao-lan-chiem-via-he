@@ -2,7 +2,32 @@ import csv
 import sys
 from pathlib import Path
 
-csv_path = Path("artifacts/evaluation/train_v13_clean/content/artifacts/runs/detect/artifacts/runs/detect/train_v13_clean/results.csv")
+import hashlib
+import json
+
+
+def summarize_release():
+    root = Path(__file__).resolve().parents[1]
+    path = root / "docs/reports/muc_26_6_36/training.json"
+    run = json.loads(path.read_text(encoding="utf8"))
+    with (root / "models/best.pt").open("rb") as f:
+        if hashlib.file_digest(f, "sha256").hexdigest() != run["checkpoint_sha256"]:
+            sys.exit("Trọng số hiện tại khác tệp đã dùng để lập báo cáo.")
+    best, total = run["best_epoch"], run["epochs"]
+    curves = run["curves"]
+    print(f"{run['model']} · {run['dataset']} · checkpoint {best}/{total}")
+    print("Epoch   Train loss   Valid loss   mAP50-95 (log huấn luyện)")
+    for epoch in sorted({1, best, total}):
+        i = epoch - 1
+        print(f"{epoch:5} {curves['train_loss'][i]:12.5f} {curves['val_loss'][i]:12.5f} {curves['ap'][i]:12.5f}")
+
+
+if len(sys.argv) == 1:
+    summarize_release()
+    sys.exit(0)
+
+# Có thể truyền đường dẫn results.csv để xem một lượt huấn luyện riêng.
+csv_path = Path(sys.argv[1])
 if not csv_path.exists():
     print(f"Error: {csv_path} not found")
     sys.exit(1)
@@ -15,13 +40,12 @@ with open(csv_path, mode="r", encoding="utf-8") as f:
 print(f"Total epochs recorded in results.csv: {len(rows)}")
 print("=" * 70)
 
-for ep in [1, 42, 47, 62]:
+for ep in sorted({1, len(rows)}) if rows else []:
     r = rows[ep - 1]
     p = float(r["metrics/precision(B)"])
     rc = float(r["metrics/recall(B)"])
     m50 = float(r["metrics/mAP50(B)"])
     m5095 = float(r["metrics/mAP50-95(B)"])
-    fitness = 0.1 * m50 + 0.9 * m5095
     print(f"Epoch {ep:2d}:")
     print(f"  Train Loss: box={float(r['train/box_loss']):.4f}, cls={float(r['train/cls_loss']):.4f}, dfl={float(r['train/dfl_loss']):.4f}")
     print(f"  Val Loss  : box={float(r['val/box_loss']):.4f}, cls={float(r['val/cls_loss']):.4f}, dfl={float(r['val/dfl_loss']):.4f}")
@@ -29,16 +53,9 @@ for ep in [1, 42, 47, 62]:
     print(f"  Recall    : {rc:.4f}")
     print(f"  mAP@50    : {m50:.4f}")
     print(f"  mAP@50-95 : {m5095:.4f}")
-    print(f"  Fitness   : {fitness:.5f}")
     print("-" * 70)
 
-best_by_fitness = max(rows, key=lambda r: 0.1 * float(r["metrics/mAP50(B)"]) + 0.9 * float(r["metrics/mAP50-95(B)"]))
-print(f"BEST EPOCH BY ULTRALYTICS FITNESS (0.1*mAP50 + 0.9*mAP50-95) -> Epoch {best_by_fitness['epoch']}:")
-print(f"  Precision : {float(best_by_fitness['metrics/precision(B)']):.4f}")
-print(f"  Recall    : {float(best_by_fitness['metrics/recall(B)']):.4f}")
-print(f"  mAP@50    : {float(best_by_fitness['metrics/mAP50(B)']):.4f}")
-print(f"  mAP@50-95 : {float(best_by_fitness['metrics/mAP50-95(B)']):.4f}")
-fitness_best = 0.1 * float(best_by_fitness['metrics/mAP50(B)']) + 0.9 * float(best_by_fitness['metrics/mAP50-95(B)'])
-print(f"  Fitness   : {fitness_best:.5f}")
-print("=" * 70)
-
+if not rows:
+    sys.exit("CSV không có dòng dữ liệu.")
+peak = max(rows, key=lambda r: float(r["metrics/mAP50-95(B)"]))
+print(f"Mức mAP50–95 cao nhất trong CSV tại epoch {peak['epoch']}")

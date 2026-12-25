@@ -1,0 +1,10 @@
+﻿pct,model,hz,scene,ref,frame,track,mean,roi,kind,path,sha256
+37,B_11n,2,video_test,V1_OBJ_6,181,7,0.37124,100.0,hit,examples/37_B_11n_video_test_V1_OBJ_6.jpg,77ccb84c442c0303097b8546643c064a812db33d3a021ebf80aa00392cddbcf3
+37,B_12n,2,videotest4,V4_OBJ_5,181,9,0.38180000000000003,100.0,hit,examples/37_B_12n_videotest4_V4_OBJ_5.jpg,49131166f655cf91475e13caf66843da1786c9d6f02f1ee214bd5c70ee8c7adb
+37,B_26n,2,videotest6,V6_OBJ_14,73,9,0.37247142857142856,100.0,hit,examples/37_B_26n_videotest6_V6_OBJ_14.jpg,051787c6d97fdddf24d1182d03c59a615a8abd07fa9c59464745408b8d3068e5
+37,B_26n,2,S01,01.7,205,6,0.3702875,100.0,hit,examples/37_B_26n_S01_01.7.jpg,a61d5251571dbb1ba8c1ab37b76fb495bfe8e17489da019503e4c85de721b120
+33,B_v8n,2,video_test3,V3_OBJ_16,73,9,0.3304142857142857,100.0,hit,examples/33_B_v8n_video_test3_V3_OBJ_16.jpg,6a66881744b5eaf1e22fc56b5048bfe0f8797a26b576d08f30d34c6c64b59773
+33,B_v8n,2,videotest6,V6_OBJ_11,181,10,0.34045625,65.8,hit,examples/33_B_v8n_videotest6_V6_OBJ_11.jpg,d6c8963a2f4d1441de27a1393b2ce18f3ebefd32c0d8d5e3ca7fdb267a9834b6
+37,B_26n,2,videotest6,UNMATCHED,73,10,0.44892857142857145,77.9,unmatched,examples/37_B_26n_videotest6_UNMATCHED.jpg,a32925573cbf1f4f64bd147fefca285167aa5542b60416bbf3584395d916a416
+35,B_26n,2,videotest5,UNMATCHED,109,5,0.35147,47.7,unmatched,examples/35_B_26n_videotest5_UNMATCHED.jpg,ff777b2e1904fe1342e0c89967f83712af74a9538cae32451dc0f645999d6e72
+31,B_11n,2,videotest6,UNMATCHED,157,10,0.31322500000000003,73.5,unmatched,examples/31_B_11n_videotest6_UNMATCHED.jpg,650182ab24c0fba8f95846945fd45fc96a83adb3fcc2d56a7ef02ace0f0b1fc3

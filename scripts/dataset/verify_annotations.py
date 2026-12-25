@@ -102,7 +102,7 @@ def verify_yolo_labels(image_path: str, label_path: str, class_names=None, outpu
     return img
 
 
-def inspect_sample_from_dataset(dataset_dir: str = "data/datasets/v13_clean"):
+def inspect_sample_from_dataset(dataset_dir: str = "data/datasets/v15_1_final"):
     """Lấy mẫu ngẫu nhiên 1 ảnh có nhãn từ dataset để kiểm tra."""
     img_dir = Path(dataset_dir) / "train" / "images"
     lbl_dir = Path(dataset_dir) / "train" / "labels"
@@ -123,7 +123,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Kiểm tra và trực quan hóa nhãn YOLO")
     parser.add_argument("--image", type=str, default=None, help="Đường dẫn file ảnh")
     parser.add_argument("--label", type=str, default=None, help="Đường dẫn file nhãn .txt")
-    parser.add_argument("--dataset", type=str, default="data/datasets/v13_clean", help="Thư mục dataset")
+    parser.add_argument("--dataset", type=str, default="data/datasets/v15_1_final", help="Thư mục dataset")
     args = parser.parse_args()
     
     print("=" * 65)

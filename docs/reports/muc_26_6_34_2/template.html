@@ -1,0 +1,60 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>26.6.34.2 · Bám vết biển quảng cáo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff4f6;color:#142e41;font:16px/1.55 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102f42;color:white;border-bottom:4px solid #18ac97}main,header div{max-width:1140px;margin:auto;padding:22px}
+header small{letter-spacing:1.3px;color:#96e8d6;font-weight:700}h1,h2,p{margin:4px 0 10px}h1{font-size:clamp(24px,4vw,34px)}h2{font-size:20px}section{border:1px solid #d8e2e7;background:white;margin-bottom:18px;border-radius:12px;padding:19px}
+p{color:#435d71}label,nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-weight:600}nav{margin-bottom:14px}
+select{font:inherit;color:#0e504d;border-radius:7px;padding:7px;border:1px solid #9bb9c3;background:white;max-width:100%}
+.grid{overflow-x:auto;margin:12px 0}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:15px}
+th,td{padding:9px;text-align:right;border-bottom:1px solid #e3ebef}th{background:#f3f6f9;color:#496176}
+td:first-child,th:first-child{text-align:left;font-weight:bold}.pick{background:#def6ee;color:#00594f}.bad{color:#aa3716}a{color:#006763}
+.note{background:#f1f8fa;padding:10px 14px;border-left:3px solid #008678}.minor{font-size:14px}
+@media(max-width:580px){main,header div,section{padding:12px}th,td{padding:7px}}
+</style>
+<header><div><small>DATN20224083 · 26.6.34.2 · v15_1_final</small><h1>Giữ ID lâu hơn có giúp phát hiện thêm biển?</h1>4 mô hình · 13 video mô phỏng · Ngưỡng xác nhận cố định 0,40</div></header>
+<main>
+<section><h2>Kết quả trên sáu video có nhãn</h2>
+<p class="note"><b>Giữ cấu hình đang chạy.</b> Ngưỡng ghép 0,90 cải thiện độ liên tục ở 2 Hz, nhưng số biển đúng và báo thừa vẫn bằng mốc gốc.</p>
+<nav><label>Nhịp <select id="hz"><option value="2">2 Hz · Chính</option><option value="8">8 Hz · Độ nhạy</option></select></label>
+<label>Đối chiếu <select id="variant"></select></label></nav>
+<div id="overview" class="grid"></div>
+<p class="minor">Mỗi dòng cộng số lượt của bốn mô hình trên cùng 43 biển dương. Một lượt thật là một mốc có track quan sát được ghép đúng vị trí. Đổi ID được đếm giữa hai lần thấy biển liên tiếp. Hai chỉ số này giúp chẩn đoán và không thay thế F1.</p>
+<h2 id="title"></h2><div id="models" class="grid"></div>
+<p class="minor">Δ so với cấu hình gốc ở cùng nhịp. Cột cuối ghi số mốc trong vùng được cảnh báo trên bảy video tình huống, tách khỏi F1.</p></section>
+<section><h2>Hai biển gần nhau trên video 3 · YOLO11n</h2>
+<div class="grid" id="pair"></div>
+<p>Mỗi cặp số ghi ID và số lần nó khớp vị trí biển. ID chỉ có ý nghĩa trong một lượt chạy. Ở 0,85 và 2 Hz, ID 7 khớp hai vị trí vào các thời điểm khác nhau. Bộ chấm ghép ID 9 với biển xanh, nên cảnh báo ID 7 bị tính thừa.</p></section>
+<section><h2>Từng khung suy luận ở 2 Hz</h2>
+<label>Biển <select id="ref"><option>V5_OBJ_3</option><option>V6_OBJ_8</option><option>V3_OBJ_16</option></select></label>
+<p id="context"></p><div class="grid" id="timeline"></div>
+<p class="minor">Chi phí là giá trị thấp nhất của các cặp ứng viên vòng đầu cho vị trí đang xem. Dấu gạch biểu thị không có số đo. Hộp giữ tạm không được tính vào cột ID thật. Khi bật ghép điểm, chi phí bằng 1 − IoU × điểm phát hiện.</p></section>
+<section><h2>Kiểm chứng</h2><nav><a href="README.md">Phương pháp</a><a href="summary.csv">48 tổ hợp</a><a href="changes.csv">Thay đổi từng biển</a><a href="diagnostics.csv">Chi phí ghép</a><a href="events.csv">Cảnh báo</a><a href="verification.txt">Kiểm thử</a></nav></section></main>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+const variants={base:"Gốc · Ghép 0,80",match85:"Ghép 0,85",match90:"Ghép 0,90",high25:"Vòng đầu từ 0,25",high30:"Vòng đầu từ 0,30",iou:"Tắt fuse_score"};
+const models={B_11n:"YOLO11n",B_12n:"YOLO12n",B_26n:"YOLO26n",B_v8n:"YOLOv8n"};
+const fmt=(v,n=3)=>v===""?"—":Number(v).toFixed(n).replace(".",",");
+const delta=v=>v>0?"+"+v:v;
+function grid(id,h,rows){
+ $(id).innerHTML="<table><thead><tr>"+h.map(t=>"<th>"+t+"</th>").join("")+"</tr></thead><tbody>"+rows.map(([style,...r])=>'<tr class="'+style+'">'+r.map(x=>"<td>"+x+"</td>").join("")+"</tr>").join("")+"</tbody></table>"
+}
+function draw(){
+ const hz=$("hz").value,v=$("variant").value,ref=$("ref").value;
+ const rows=data.rows.filter(r=>r.hz===hz);
+ grid("overview",["Cấu hình","TP","FP","FN","Lượt thật","Đổi ID","ID khớp nhiều biển","Báo xe S03"],Object.keys(variants).map(k=>{
+  const sums=["tp","fp","fn","live","switches","shared_ids","truck"].map(f=>rows.filter(r=>r.variant===k).reduce((s,r)=>s+Number(r[f]),0));
+  return [k===v?"pick":"",variants[k],...sums]
+ }));
+ $("title").textContent=variants[v]+" · "+hz+" Hz";
+ grid("models",["Mô hình","TP","FP","FN","F1","Lượt thật","Δ lượt","Đổi ID","Δ đổi ID","Tình huống"],rows.filter(r=>r.variant===v).map(r=>[+r.delta_fp?"bad":"",models[r.model],r.tp,r.fp,r.fn,fmt(+r.f1*100,2)+"%",r.live+"/"+r.steps,delta(r.delta_live),r.switches,delta(r.delta_switches),r.reg_hits+"/16"]));
+ grid("pair",["Biển","ID × số lần","Đổi ID","ID ghép GT","Kết quả"],data.items.filter(r=>r.hz===hz&&r.variant===v).map(r=>["",r.ref,Object.entries(JSON.parse(r.ids)).map(([id,n])=>id+" × "+n).join("  /  "),r.switches,r.matched||"—",r.verdict]));
+ const steps=data.diag.filter(r=>r.variant===v&&r.ref===ref);
+ $("context").textContent=models[steps[0].model]+" · "+variants[v]+" · Cố định 2 Hz cho cả ba ví dụ.";
+ grid("timeline",["Khung","Điểm YOLO","Chi phí","Giới hạn","ID ByteTrack","ID thật","Giây","TB chuỗi","Trạng thái"],steps.map(r=>[r.reason?"bad":"",r.frame,fmt(r.raw_peak),fmt(r.best_cost),fmt(r.limit,2),JSON.parse(r.byte_ids).join(", ")||"—",r.track||"—",fmt(r.seconds,1),fmt(r.mean,4),r.reason||r.status||"—"]));
+}
+$("variant").innerHTML=Object.entries(variants).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join("");
+$("variant").value="match90";for(const id of ["variant","hz","ref"])$(id).onchange=draw;
+draw();
+</script></html>

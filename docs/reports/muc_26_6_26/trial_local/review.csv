@@ -1,0 +1,17 @@
+﻿mode,model,hz,role,scene,track,steps,first,last,first_box,alerts
+trial,B_26n,8,gt,video_test3,10,31,40,238,"[15, 70, 38, 117]",0
+trial,B_26n,8,gt,video_test3,16,12,67,112,"[606, 271, 640, 322]",0
+trial,B_26n,8,gt,videotest6,11,76,1,235,"[802, 317, 823, 353]",1
+trial,B_26n,8,gt,videotest6,13,16,1,124,"[524, 328, 540, 349]",0
+trial,B_26n,8,gt,videotest6,16,46,22,238,"[529, 282, 555, 314]",0
+trial,B_26n,8,regression,S01,27,1,226,226,"[0, 193, 13, 243]",0
+trial,B_26n,8,regression,S03,4,2,1,4,"[650, 500, 760, 614]",0
+trial,B_26n,8,regression,S03,12,4,109,118,"[868, 477, 936, 502]",0
+trial,B_26n,8,regression,S07,6,19,58,121,"[929, 240, 991, 336]",0
+trial,B_26n,2,gt,video_test3,8,8,49,181,"[15, 69, 38, 117]",0
+trial,B_26n,2,gt,video_test3,13,4,73,109,"[606, 271, 640, 322]",0
+trial,B_26n,2,gt,videotest6,11,19,1,229,"[802, 317, 823, 353]",1
+trial,B_26n,2,gt,videotest6,13,9,1,169,"[524, 328, 540, 349]",0
+trial,B_26n,2,gt,videotest6,21,8,109,229,"[529, 283, 555, 313]",0
+trial,B_26n,2,regression,S03,4,1,1,1,"[650, 500, 760, 614]",0
+trial,B_26n,2,regression,S07,6,5,73,121,"[929, 238, 988, 333]",0

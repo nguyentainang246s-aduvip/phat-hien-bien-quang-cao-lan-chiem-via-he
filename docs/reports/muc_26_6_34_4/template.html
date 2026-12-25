@@ -1,0 +1,70 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>26.6.34.4 · Lọc chuyển động</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff4f6;color:#142e41;font:16px/1.55 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102f42;color:white;border-bottom:4px solid #18ac97}main,header div{max-width:1140px;margin:auto;padding:22px}
+header small{letter-spacing:1.3px;color:#96e8d6;font-weight:700}h1,h2,p{margin:4px 0 10px}h1{font-size:clamp(24px,4vw,34px)}h2{font-size:20px}section{border:1px solid #d8e2e7;background:white;margin-bottom:18px;border-radius:12px;padding:19px}
+p{color:#435d71}label,nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-weight:600}nav{margin-bottom:14px}
+select{font:inherit;color:#0e504d;border-radius:7px;padding:7px;border:1px solid #9bb9c3;background:white;max-width:100%}
+.grid{overflow-x:auto;margin:12px 0}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:15px}
+th,td{padding:9px;text-align:right;border-bottom:1px solid #e3ebef}th{background:#f3f6f9;color:#496176}
+td:first-child,th:first-child{text-align:left;font-weight:bold}.pick{background:#def6ee;color:#00594f}.bad{color:#aa3716}a{color:#006763}
+.note{background:#f1f8fa;padding:10px 14px;border-left:3px solid #008678}.minor{font-size:14px}
+@media(max-width:580px){main,header div,section{padding:12px}th,td{padding:7px}}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:12px}figure{margin:0}svg{display:block;width:100%}figcaption{margin:6px 0}thead th{position:sticky;top:0} @media(max-width:640px){.shots{grid-template-columns:1fr}}</style>
+<header><div><small>DATN20224083 · 26.6.34.4 · v15_1_final</small><h1>Khi biển đứng yên nhưng tâm hộp dịch chuyển</h1>4 mô hình YOLO · 13 video mô phỏng · 15 cấu hình</div></header>
+<main>
+<section><h2>Biển Cơm cháo nền đen · YOLO12n, 2 Hz, cấu hình gốc</h2>
+<div class="shots" id="shots"></div>
+<p>Khung 49 → 61, mép trên thay đổi 2 px trong khi mép dưới thay đổi 98 px. Bộ lọc đo độ dời lớn nhất trong cửa sổ là 48,09 px. Vượt ngưỡng, hệ thống xóa 2 giây đã tích lũy.</p>
+<p class="note"><b>Giữ bộ lọc đang chạy.</b> Chỉnh từng ngưỡng chưa cải thiện số biển nhận đúng. Tắt lọc giúp YOLO12n nhận lại biển này, nhưng làm mất bước kiểm tra chuyển động độc lập.</p></section>
+<section><h2>Đối chiếu cấu hình</h2><nav><label>Nhịp <select id="hz"><option value="2">2 Hz · Chính</option><option value="8">8 Hz · Đối chiếu</option></select></label><label>Cấu hình <select id="variant"></select></label></nav>
+<h2 id="title"></h2><div class="grid" id="models"></div><p id="changes"></p>
+<p class="minor">Sáu video có nhãn gồm 43 biển dương và 2 biển âm. Biển nhỏ có cạnh ngắn quy đổi dưới 16 px ở đầu vào 640. Kỹ thuật đếm riêng các cảnh báo đúng trên 7 video khác.</p>
+<details><summary>So sánh cả 15 cấu hình, cộng lượt của bốn mô hình</summary>
+<div class="grid" id="overview"></div></details></section>
+<section><h2>Chuyển động trên các lượt quan sát</h2>
+<div class="grid" id="pair"></div>
+<p class="minor">Mỗi phân số đếm số lần gắn cờ di chuyển trên số lượt thật ghép được với biển. Trà sữa (02.M) là biển được di chuyển. Hai biển còn lại đứng tại chỗ. Cột báo chỉ tính cảnh báo cho 02.M.</p>
+<nav><label>Mô hình <select id="ref"></select></label><label>Biển <select id="object"><option value="V2_OBJ_7">Cơm cháo</option><option value="02.M">Trà sữa</option><option value="03.1">Sửa xe</option></select></label></nav>
+<div class="grid" id="timeline" style="max-height:380px"></div>
+<p class="minor">Chỉ hiển thị quan sát thật đã ghép. Với mẫu đầu, giá trị giới hạn là trần danh nghĩa. Dòng tô xanh đánh dấu bộ lọc phát hiện chuyển động. OFF là đối chứng tắt bộ lọc.</p></section>
+<section><h2>Thử nghiệm quỹ đạo giả lập trong ROI</h2>
+<div id="controls" class="grid"></div><p class="minor">Từng ô đếm ca không đạt trên tổng ca thử. Từ trái sang phải là bỏ sót do rung hộp, bỏ sót khi hộp co chiều cao, báo khi biển trôi đều, báo khi khiêng và không báo đúng sau khi đẩy rồi dừng. Đây là thử nghiệm riêng với hộp đầu vào, không gộp vào kết quả video.</p>
+<a href="README.md">Phương pháp</a> · <a href="summary.csv">Tổng hợp</a> · <a href="motion.csv">Chi tiết hộp</a> · <a href="events.csv">Cảnh báo</a> · <a href="monitor.csv">Ghi hồ sơ</a> · <a href="controls.csv">Quỹ đạo</a></section></main>
+<script>
+const [rows,changes,steps,controls,frames]=/*DATA*/;
+const $=id=>document.getElementById(id);
+const variants={base:"Gốc",v25:"25 px/s",v30:"30 px/s",v40:"40 px/s",v45:"45 px/s",d25:"Trần 25 px",d30:"Trần 30 px",d50:"Trần 50 px",w05:"Cửa sổ 0,5 s",w15:"Cửa sổ 1,5 s",w20:"Cửa sổ 2 s",s15:"Đứng yên 1,5 s",s25:"Đứng yên 2,5 s",flat:"Tắt co ngưỡng",off:"Tắt lọc · Đối chứng"};
+[[49,602,212,694,394],[61,605,214,687,296]].forEach(([n,l,t,r,b],i)=>{
+ $("shots").insertAdjacentHTML("beforeend",'<figure><svg viewBox="485 150 400 320" role="img" aria-label="Hộp ID 3 tại khung '+n+'"><image width="1280" height="720" href="data:image/jpeg;base64,'+frames[i]+'"/><rect fill="none" stroke="#00ffcf" stroke-width="2" x="'+l+'" y="'+t+'" width="'+(r-l)+'" height="'+(b-t)+'"/><circle r="4" stroke="black" fill="#00ffcf" cx="'+(l+r)/2+'" cy="'+(t+b)/2+'"/></svg><figcaption>Khung '+n+' · ID 3 · Tâm ('+(l+r)/2+', '+(t+b)/2+')</figcaption></figure>')
+});
+const models={B_v8n:"YOLOv8n",B_11n:"YOLO11n",B_12n:"YOLO12n",B_26n:"YOLO26n"};
+for(const [id,list] of [["variant",variants],["ref",models]])for(const [k,v] of Object.entries(list))$(id).add(new Option(v,k));
+$("ref").value="B_12n";
+function grid(id,headers,data,pick=()=>false){
+ const table=document.createElement("table");
+ const row=(parent,cells,header,chosen)=>{
+ const tr=parent.insertRow();if(chosen)tr.className="pick";
+ for(const c of cells){const el=document.createElement(header?"th":"td");el.textContent=c===""?"—":c;tr.append(el)}
+ };
+ row(table.createTHead(),headers,true,false);
+ const b=table.createTBody();data.forEach(c=>row(b,c,false,pick(c)));
+ $(id).replaceChildren(table);$(id).scrollTop=0;
+}
+const num=x=>x===""?"—":Number(x).toLocaleString("vi-VN");
+function update(){
+ const h=$("hz").value,v=$("variant").value,m=$("ref").value;
+ const chosen=x=>x.hz===h&&x.variant===v;
+ const group=rows.filter(chosen);
+ grid("overview",["Cấu hình","TP","FP","FN","FP phát ra","Kỹ thuật / 64","Trà sữa · Di chuyển","Cơm cháo · Di chuyển"],Object.keys(variants).map(k=>[variants[k],...["tp","fp","fn","event_fp","reg_hits","carry_moving","rice_moving"].map(f=>rows.filter(x=>x.hz===h&&x.variant===k).reduce((s,x)=>s+Number(x[f]),0))]),c=>c[0]===variants[v]);
+ $("title").textContent=variants[v]+" · "+h+" Hz";
+ grid("models",["Mô hình","TP","FP","FN","F1 (%)","Biển nhỏ / 9","Kỹ thuật / 16"],group.map(x=>[models[x.model],x.tp,x.fp,x.fn,num((100*x.f1).toFixed(2)),x.small_tp,x.reg_hits]));
+ $("changes").textContent=changes.filter(chosen).map(x=>models[x.model]+" · "+x.object_id+" "+x.baseline+" → "+x.result).join("  |  ")||"Kết quả theo từng nhãn giữ nguyên so với mốc gốc.";
+ grid("pair",["Mô hình","Trà sữa","Cơm cháo","Sửa xe","Biển nhỏ GT","Báo Trà sữa"],group.map(x=>[models[x.model],...["carry","rice","garage","small"].map(k=>x[k+"_moving"]+" / "+x[k+"_live"]),x.carry_emitted]),c=>c[0]===models[m]);
+ grid("timeline",["Khung","ID","Bộ lọc","px/s","Độ dời (px)","Ngưỡng (px)","Tích lũy (s)","Xác minh","Báo"],steps.filter(x=>x[0]===v&&x[1]===m&&x[2]===h&&x[3]===$("object").value).map(x=>[x[4],x[5],x[6],...[7,8,9].map(i=>v==="off"?"—":num(x[i])),num(x[10]),x[11],x[12]==="True"?"Có":"—"]),c=>c[2]==="MOVING");
+ grid("controls",["Hộp (px)","Rung","Co hộp","Trôi đều","Khiêng","Đẩy rồi dừng"],["24","96","180"].map(w=>{
+ const xs=controls.filter(x=>chosen(x)&&x.width===w);return [w+" × "+xs[0].height,...["jitter","shrink","drift","carry","push_stop"].map(k=>{const ys=xs.filter(x=>x.scenario===k);return ys.filter(x=>x.ok==="False").length+" / "+ys.length})]}));
+}
+document.querySelectorAll("select").forEach(el=>el.onchange=update);update();
+</script></html>

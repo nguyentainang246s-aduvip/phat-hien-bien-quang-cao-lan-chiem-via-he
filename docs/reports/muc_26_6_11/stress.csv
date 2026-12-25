@@ -1,0 +1,9 @@
+﻿profile,mode,model,inside_hit,missed,alerts,outside_moving,repeats,review,unmatched,switches,size960,cropped
+skip2,full,demo,16,[],16,0,0,0,0,0,18,0
+skip2,full,B_26n,13,"[""01.7"", ""03.4"", ""07.3""]",13,0,0,0,0,0,19,0
+skip2,crop,demo,16,[],16,0,0,0,0,0,16,544
+skip2,crop,B_26n,16,[],16,0,0,0,0,0,16,544
+skip11,full,demo,15,"[""01.7""]",15,0,0,0,0,0,3,0
+skip11,full,B_26n,13,"[""01.7"", ""03.4"", ""07.3""]",13,0,0,0,0,0,3,0
+skip11,crop,demo,16,[],16,0,0,0,0,0,3,136
+skip11,crop,B_26n,16,[],16,0,0,0,0,0,1,136

@@ -1,0 +1,7 @@
+**Ưu tiên đưa YOLO26n lên Pi 4 để đo tiếp.** Trên CPU máy tính, mô hình này có tệp nhỏ nhất (9,17 MiB), trung vị độ trễ detector thấp nhất ở cả 640 và 960 (46,07 và 110,64 ms). Chuyển sang 960 làm trung vị tăng khoảng 2,4 lần. Trong đánh giá ảnh, số biển nhỏ phát hiện đúng tăng từ 46 lên 64 trên 89 biển. Đây là lý do để tiếp tục thử cơ chế chuyển kích thước theo nhu cầu.
+
+**Giữ YOLO12n làm đối chứng về chất lượng cảnh báo.** Ở chế độ toàn khung đã đăng ký trước, YOLO12n xác nhận đúng 36/43 biển, YOLO26n xác nhận 35/43. Cả hai không có cảnh báo dư trên sáu clip GT này. YOLO11n ở 960 nhận đúng 73/89 biển nhỏ trên ảnh, nhiều nhất trong bốn mô hình. Thứ tự trên ảnh và trên video có thể khác nhau do các điều kiện bám vết, vị trí và thời gian.
+
+**Pipeline toàn khung trên videotesst2.mp4.** YOLO26n có trung vị tốt nhất (40,69 ms/bước AI), nhưng YOLOv8n có P95 thấp nhất (92,88 ms so với 125,62 ms của YOLO26n). YOLOv8n chỉ dùng 640 trong 60 bước, còn YOLO26n có 3 bước ở 960. Trên cả 24 phiên, không bước nào trong 456 bước sau khởi động vượt 500 ms. Bước đầu khi mở tiến trình mới có thể vượt ngân sách này. Ghi nhận hai lần khởi tạo phiên ONNX trong mỗi lượt video. Cần đo riêng đường khởi động trước khi quy chênh lệch cho kiến trúc mô hình.
+
+Không chọn mô hình triển khai cuối cùng bằng tốc độ máy tính. Quyết định đó còn phụ thuộc phép đo phần cứng đích, kết quả nhóm đối chứng A và tiêu chí đã đăng ký.

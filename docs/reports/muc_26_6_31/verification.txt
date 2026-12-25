@@ -1,0 +1,17 @@
+OK 8 AUDITED_VALID
+OK 2 TRIAL
+OK AUDITED_VALID 8 profiles 4752 samples group_b
+OK TRIAL 2 profiles 1188 samples baseline
+OK · Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz · 5 ONNX · 10 cấu hình · 30 vòng · 5940 mẫu · 5 tệp đối chiếu
+OK · 198 ảnh valid chung · 20 ảnh khởi động/cấu hình · CPUExecutionProvider · 4 luồng
+OK · Mã băm ONNX khớp gói 26.6.29 và mốc 26.6.30 · Tách riêng TRIAL
+test_csv_and_rounds (check31.Test31.test_csv_and_rounds) ... ok
+test_reject_changed_validation_image (check31.Test31.test_reject_changed_validation_image) ... ok
+test_reject_swapped_yolo26 (check31.Test31.test_reject_swapped_yolo26) ... OK AUDITED_VALID 8 profiles 4752 samples group_b
+ok
+test_rendered_report (check31.Test31.test_rendered_report) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.070s
+
+OK

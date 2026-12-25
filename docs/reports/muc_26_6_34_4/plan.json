@@ -1,0 +1,57 @@
+{
+  "dataset": "v15_1_final",
+  "baseline": {
+    "enabled": true,
+    "max_displacement_pixels": 40,
+    "max_velocity_pixels_per_sec": 35,
+    "stationary_window_seconds": 1,
+    "min_stationary_seconds": 2,
+    "adaptive_perspective_scale": true
+  },
+  "variants": {
+    "base": {},
+    "v25": {
+      "max_velocity_pixels_per_sec": 25
+    },
+    "v30": {
+      "max_velocity_pixels_per_sec": 30
+    },
+    "v40": {
+      "max_velocity_pixels_per_sec": 40
+    },
+    "v45": {
+      "max_velocity_pixels_per_sec": 45
+    },
+    "d25": {
+      "max_displacement_pixels": 25
+    },
+    "d30": {
+      "max_displacement_pixels": 30
+    },
+    "d50": {
+      "max_displacement_pixels": 50
+    },
+    "w05": {
+      "stationary_window_seconds": 0.5
+    },
+    "w15": {
+      "stationary_window_seconds": 1.5
+    },
+    "w20": {
+      "stationary_window_seconds": 2
+    },
+    "s15": {
+      "min_stationary_seconds": 1.5
+    },
+    "s25": {
+      "min_stationary_seconds": 2.5
+    },
+    "flat": {
+      "adaptive_perspective_scale": false
+    },
+    "off": {
+      "enabled": false
+    }
+  },
+  "rule": "One factor vs base. Same 104 captures from 34.1. 2 Hz primary and 8 Hz sensitivity. Keep 3s, gap 1.5, density .75, average .40, match .80. Reject lost GT hit, lost emitted hit, new FP, duplicate, moving, outside, truck or review alert at either rate or split S03 identity. Diagnostic off only. Require improvement in both rates and no extra false reports on controlled moving probes or lost jitter positives before considering a change. No deployment."
+}

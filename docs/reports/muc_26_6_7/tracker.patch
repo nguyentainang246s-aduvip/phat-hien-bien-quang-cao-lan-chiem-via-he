@@ -1,0 +1,27 @@
+--- a/src/tracking/tracker.py
++++ b/src/tracking/tracker.py
+@@ -13,6 +13,7 @@
+ import os
+ import cv2
+ import math
++from functools import cached_property
+ from ultralytics import YOLO
+ 
+ if __package__ == "src.tracking":
+@@ -128,11 +129,15 @@
+         if self.spatial_adaptive:
+             print(f"  • Spatial Adaptive: Inside={self.conf_inside_roi:.2f} | Outside={self.conf_outside_roi:.2f}")
+         self.model = YOLO(model_path)
+-        self.class_names = self.model.names
+         if hasattr(self.model, "add_callback"):
+             self.model.add_callback("on_predict_start", start_session_tracker)
+         self.enable_roi_crop = enable_roi_crop and hasattr(self.model, "add_callback")
+         self._roi_crop = RoiCrop(self.model) if self.enable_roi_crop else None
++
++    @cached_property
++    def class_names(self):
++        # Đợi track() tạo predictor. Đọc names sớm khiến Ultralytics mở thêm phiên ONNX tạm.
++        return self.model.names
+ 
+     def set_roi_polygons(self, polygons: list):
+         """Cập nhật danh sách đa giác ROI vỉa hè phục vụ Spatial Adaptive Thresholding."""

@@ -1,0 +1,128 @@
+dataset:
+  id: v14_final
+  sha256: b572ae30653ba5dc8fc1210347f74448b2d3317d45837023c4debfb433ffc69d
+  manifest_sha256: 691fb812afabe1cfe465a598bbc09c13ec69085616028166ebce16608f23ce1a
+  names:
+  - bien-quang-cao
+  counts:
+    train:
+    - 1030
+    - 3200
+    - 94
+    - 572
+    - 677
+    valid:
+    - 137
+    - 395
+    - 9
+    - 73
+    - 89
+    test:
+    - 153
+    - 415
+    - 12
+    - 87
+    - 79
+  fit: train
+  selection: valid
+  final_once: test
+runtime:
+  ultralytics: 8.4.152
+  torch: 2.14.0
+  torchvision: 0.29.0
+  onnxruntime_reference: 1.30.0
+  device: cuda:0
+  checkpoint: best_validation_ap50_95_native
+  initialization: coco
+  resume_final: true
+  fallback_batch: null
+  on_oom: stop
+train:
+  epochs: 100
+  patience: 25
+  seed: 42
+  deterministic: true
+  batch: 8
+  nbs: 64
+  optimizer: AdamW
+  lr0: 0.002
+  lrf: 0.01
+  momentum: 0.937
+  weight_decay: 0.0005
+  warmup_epochs: 3.0
+  warmup_bias_lr: 0.0
+  cos_lr: false
+  amp: true
+  workers: 2
+  cache: false
+  rect: false
+  multi_scale: 0.0
+  augmentations: []
+  fliplr: 0.5
+  flipud: 0.0
+  shear: 0.0
+  perspective: 0.0
+  mixup: 0.0
+  cutmix: 0.0
+  copy_paste: 0.0
+  val: true
+  save: true
+  plots: true
+  exist_ok: false
+augment:
+  control:
+    hsv_h: 0.0
+    hsv_s: 0.0
+    hsv_v: 0.0
+    degrees: 0.0
+    translate: 0.0
+    scale: 0.0
+    mosaic: 0.0
+    close_mosaic: 0
+  edge:
+    hsv_h: 0.015
+    hsv_s: 0.5
+    hsv_v: 0.4
+    degrees: 3.0
+    translate: 0.1
+    scale: 0.3
+    mosaic: 0.5
+    close_mosaic: 15
+runs:
+- id: C_26n
+  family: ultralytics
+  weights: yolo26n.pt
+  size: 960
+  recipe: edge
+  eval:
+  - 640
+  - 960
+  nms: false
+metrics:
+  evaluator: pycocotools.COCOeval
+  category_id: 1
+  iou_type: bbox
+  max_dets:
+  - 1
+  - 10
+  - 100
+  ap_min_score: 0.001
+  nms_iou: 0.5
+  max_predictions: 300
+  operating_score: 0.25
+  match_iou: 0.5
+  small_side_lt_px: 16
+  small_reference_size: 640
+  letterbox_pad: 114
+  group_bootstrap_repetitions: 2000
+export:
+  format: onnx
+  precision: fp32
+  batch: 1
+  yolo_dynamic: true
+  ssd_dynamic: false
+  max_abs_delta_ap: 0.005
+  max_abs_delta_small_recall: 0.02
+version: 26.6.14
+baseline: B_26n
+changed_parameter: nbs

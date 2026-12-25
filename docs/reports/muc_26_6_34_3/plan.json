@@ -1,0 +1,48 @@
+{
+  "dataset": "v15_1_final",
+  "source": "26.6.30/group_b",
+  "baseline": {
+    "confirm_seconds": 3,
+    "max_observation_gap_seconds": 1.5,
+    "min_observation_ratio": 0.75
+  },
+  "variants": {
+    "base": {},
+    "gap20": {
+      "max_observation_gap_seconds": 2
+    },
+    "gap25": {
+      "max_observation_gap_seconds": 2.5
+    },
+    "gap30": {
+      "max_observation_gap_seconds": 3
+    },
+    "gap10": {
+      "max_observation_gap_seconds": 1
+    },
+    "dense67": {
+      "min_observation_ratio": 0.6666666666666666
+    },
+    "dense85": {
+      "min_observation_ratio": 0.85
+    },
+    "sec25": {
+      "confirm_seconds": 2.5
+    },
+    "sec20": {
+      "confirm_seconds": 2
+    },
+    "sec35": {
+      "confirm_seconds": 3.5
+    },
+    "sec40": {
+      "confirm_seconds": 4
+    }
+  },
+  "constants": {
+    "min_avg_confidence": 0.4,
+    "match_thresh": 0.8,
+    "min_stationary_seconds": 2
+  },
+  "rule": "One parameter at a time with all 4 group B models. Primary 2 Hz, sensitivity 8 Hz. Separate label and alert counts. Reject lost TP or lost correct alert, added false positive, duplicate, truck, moving, outside, unmatched or review event, broken S03 identity or loss of its single alert at either rate. No time credit during missing/held steps or crossing a gap. Preserve 3 s as the deployment requirement. Shorter timings are exploratory only. Prefer the smallest extension of the allowed gap giving the best 2 Hz recovery after occlusion at no loss in GT if no change in TP. No deployment."
+}

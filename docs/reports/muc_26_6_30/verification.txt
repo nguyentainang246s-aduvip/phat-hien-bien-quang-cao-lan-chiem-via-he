@@ -1,0 +1,6 @@
+104 lượt đối chiếu · 419 cảnh báo · 419 hồ sơ · 1257 JPEG
+HTML 19 khung · 360 lượt nhãn
+OK · 4 ONNX · 2 nhịp · 104 trace · 104 phiên monitor · 360 lượt nhãn GT · 13 mốc S03
+OK · 5120 bước suy luận ở pha ghi trace · 419 cảnh báo · 419 hồ sơ · 1257 ảnh
+SHA-256 group_b/checksums.json ec1337233d177c920da8188a8c2ec8b5c706322128053016b0a979793676c459
+OK · JS · 104 mốc tương tác, hai nhịp, các bảng, từng FN và FP

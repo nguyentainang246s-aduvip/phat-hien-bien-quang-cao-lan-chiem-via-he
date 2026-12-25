@@ -4,9 +4,11 @@ và khởi tạo đồng nhất các thành phần Pipeline cho main.py, web_app
 evaluate_videos.py và benchmark.py.
 """
 
+import hashlib
 import math
 import os
 from copy import deepcopy
+from functools import partial
 from importlib.metadata import version
 
 import yaml
@@ -72,6 +74,9 @@ def _validate_settings(cfg):
         raise ConfigError("max_observation_gap_seconds và min_observation_ratio phải lớn hơn 0")
     enh = _section(cfg, "enhancements")
     _check(_section(enh, "roi_crop"), enabled=False, padding_ratio=(0.08, 0, 1))
+    _check(_section(enh, "roi_recheck"), enabled=False)
+    if enh["roi_recheck"]["enabled"] and enh["roi_crop"]["enabled"]:
+        raise ConfigError("Xác minh ROI cần luồng chính toàn khung. Hãy tắt Cắt ROI.")
     motion = _section(enh, "motion_filter")
     # Tương thích YAML cũ. Giá trị trong motion_filter luôn có ưu tiên cao hơn.
     for name, legacy in (("enabled", "require_stationary"), ("max_displacement_pixels", "max_displacement_pixels"),
@@ -118,7 +123,7 @@ def load_settings(path: str = "configs/settings.yaml") -> dict:
 def with_overrides(cfg, *, conf=None, imgsz=None, skip_frames=None, target_fps=None,
                    sync_playback=None, overlap=None, confirm_frames=None, confirm_seconds=None,
                    cooldown=None, min_avg_conf=None, require_stationary=None, max_displacement=None,
-                   db=None, evidence_dir=None, roi_crop=None):
+                   db=None, evidence_dir=None, roi_crop=None, roi_recheck=None):
     """Tạo cấu hình cho một lần chạy. Chỉ None mang nghĩa chưa chỉ định."""
     out = deepcopy(cfg)
     enh = out["enhancements"]
@@ -136,6 +141,7 @@ def with_overrides(cfg, *, conf=None, imgsz=None, skip_frames=None, target_fps=N
                                cooldown_seconds=cooldown, min_avg_confidence=min_avg_conf)),
         (enh["motion_filter"], dict(enabled=require_stationary, max_displacement_pixels=max_displacement)),
         (enh["roi_crop"], dict(enabled=roi_crop)),
+        (enh.setdefault("roi_recheck", {}), dict(enabled=roi_recheck)),
         (out["database"], dict(db_path=db)),
         (out["evidence"], dict(base_dir=evidence_dir)),
     ]
@@ -162,6 +168,29 @@ def resolve_model_path(cfg: dict, requested_model: str = None, prefer_onnx: bool
         if os.path.isfile(path):
             return path
     raise ConfigError(f"Không tìm thấy trọng số tại {pt} hoặc {onnx}")
+
+
+def model_sha256(model_path):
+    with open(model_path, "rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def model_label(cfg, model_path, *, require_match=False):
+    """Chỉ gắn nhãn bản phát hành khi nội dung tệp khớp. Gọi ngoài vòng xử lý ảnh."""
+    release = cfg.get("detector", {}).get("release", {})
+    suffix = os.path.splitext(os.fspath(model_path))[1].lower()
+    if isinstance(release, dict) and suffix in (".pt", ".onnx"):
+        expected = release.get(suffix[1:] + "_sha256")
+        label = release.get("label")
+        if expected and isinstance(label, str) and label:
+            try:
+                if model_sha256(model_path) == expected:
+                    return label
+            except OSError:
+                pass
+    if require_match:
+        raise ConfigError(f"Không xác minh được SHA-256 của trọng số {model_path}")
+    return "YOLO"
 
 
 def model_runtime(model_path):
@@ -191,6 +220,7 @@ def pipeline_metadata(tracker, checker, verifier, frame_skip):
         "spatial_adaptive_enabled": tracker.spatial_adaptive,
         "hysteresis_coasting_enabled": tracker.enable_coasting,
         "confirm_imgsz": tracker.confirm_imgsz, "enable_multiscale_confirm": tracker.enable_multiscale_confirm,
+        "roi_recheck_enabled": getattr(tracker, "enable_roi_recheck", False) is True,
         "roi_crop_enabled": tracker.enable_roi_crop, "roi_crop_padding_ratio": tracker.roi_crop_padding_ratio,
     }
 
@@ -200,6 +230,13 @@ def build_evidence_from_settings(cfg, base_dir=None):
     ev = cfg["evidence"]
     return EvidenceSaver(base_dir=base_dir if base_dir is not None else ev["base_dir"],
                          save_crop=ev["save_crop"], save_full=ev["save_full"])
+
+
+def recheck_options(tracker, clean_frame):
+    """Bind the clean image only for this verifier call, never store it on a track."""
+    if getattr(tracker, "enable_roi_recheck", False) is True:
+        return {"roi_recheck": partial(tracker.match_roi, clean_frame)}
+    return {}
 
 
 def build_tracker_from_settings(
@@ -231,6 +268,8 @@ def build_tracker_from_settings(
         spatial_adaptive=sa["enabled"], conf_inside_roi=sa["conf_inside_roi"],
         conf_outside_roi=sa["conf_outside_roi"], roi_polygons=roi_polygons,
         enable_roi_crop=enh["roi_crop"]["enabled"] and allow_roi_crop,
+        enable_roi_recheck=(enh["roi_recheck"]["enabled"] and allow_roi_crop
+                            and enh["motion_filter"]["enabled"]),
         roi_crop_padding_ratio=enh["roi_crop"]["padding_ratio"],
         base_margin=cfg["spatial"]["base_margin"],
         enable_coasting=hyst["enable_coasting"], max_coast_frames=hyst["max_coast_frames"],

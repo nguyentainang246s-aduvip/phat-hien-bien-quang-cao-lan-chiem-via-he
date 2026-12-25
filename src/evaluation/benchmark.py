@@ -26,7 +26,7 @@ from evaluation.observations import OBSERVATION_PROTOCOL, is_observation
 from roi.source import ROIError, resolve_roi
 from video_catalog import identify_video
 from utils.fps_tracker import session_rates
-from utils.config_loader import ConfigError, pipeline_metadata
+from utils.config_loader import ConfigError, model_label, pipeline_metadata, recheck_options
 from utils import (
     mask_source_url,
     load_settings,
@@ -263,7 +263,8 @@ class SystemBenchmark:
             # 4. Bộ lọc xác minh thời gian (Temporal Verifier)
             simulated_ts = reader.captured_at
             verified_objs = verifier.process_frame(
-                tracked_objs, checker, roi_mgr.polygons, current_timestamp=simulated_ts, precomputed_spatial=spatial_results
+                tracked_objs, checker, roi_mgr.polygons, current_timestamp=simulated_ts,
+                precomputed_spatial=spatial_results, **recheck_options(tracker, frame),
             )
             for item in verified_objs:
                 if is_observation(item) and item.get("is_new_alert"):
@@ -297,6 +298,7 @@ class SystemBenchmark:
         hw = self.get_hardware_info()
 
         results = {
+            "model_label": model_label(self.cfg, self.model_path),
             "hardware": hw,
             "configuration": pipeline_metadata(tracker, checker, verifier, frame_skip=0),
             "source_info": {
@@ -369,7 +371,7 @@ class SystemBenchmark:
         print("-" * 78)
         print("4. Phân rã độ trễ (Latency Breakdown):")
         print(f"   • Đọc khung hình (Camera/Video Read) : {lat['camera_read_avg']:6.2f} ms")
-        print(f"   • AI YOLO26n + ByteTrack Tracker     : {lat['yolo_track_avg']:6.2f} ms  <-- Thành phần chiếm tải chính")
+        print(f"   • AI {res.get('model_label', 'YOLO')} + ByteTrack     : {lat['yolo_track_avg']:6.2f} ms  <-- Thành phần chiếm tải chính")
         print(f"   • Phán quyết hình học (Spatial Check): {lat['spatial_check_avg']:6.2f} ms")
         print(f"   • Bộ lọc thời gian (Temporal Verifier): {lat['temporal_verifier_avg']:6.2f} ms")
         print(f"   • Vẽ trực quan (Render Overlay)      : {lat['render_overlay_avg']:6.2f} ms")
@@ -442,7 +444,7 @@ Mỗi khung được suy luận một lần. Bảng tách thời gian đọc, nh
 | STT | Thành phần chức năng | Thời gian trung bình (ms) | Tỷ trọng (%) | Ghi chú kỹ thuật |
 | :---: | :--- | :---: | :---: | :--- |
 | 1 | **Đọc khung hình (Camera Ingestion)** | {lat['camera_read_avg']} ms | {round(lat['camera_read_avg']/lat['total_end_to_end_avg']*100, 1) if lat['total_end_to_end_avg'] else 0}% | Đọc khung từ StreamReader |
-| 2 | **AI Object Detection + ByteTrack** | **{lat['yolo_track_avg']} ms** | **{round(lat['yolo_track_avg']/lat['total_end_to_end_avg']*100, 1) if lat['total_end_to_end_avg'] else 0}%** | **YOLO26n E2E + gán định danh track_id** |
+| 2 | **AI Object Detection + ByteTrack** | **{lat['yolo_track_avg']} ms** | **{round(lat['yolo_track_avg']/lat['total_end_to_end_avg']*100, 1) if lat['total_end_to_end_avg'] else 0}%** | **{results.get('model_label', 'YOLO')} + gán định danh track_id** |
 | 3 | **Phán quyết hình học (Spatial Check)** | {lat['spatial_check_avg']} ms | {round(lat['spatial_check_avg']/lat['total_end_to_end_avg']*100, 1) if lat['total_end_to_end_avg'] else 0}% | Tọa độ chân $P_{{base}} \\in ROI$ & Overlap |
 | 4 | **Bộ lọc thời gian (Temporal Verifier)** | {lat['temporal_verifier_avg']} ms | {round(lat['temporal_verifier_avg']/lat['total_end_to_end_avg']*100, 1) if lat['total_end_to_end_avg'] else 0}% | Ngưỡng {gate} |
 | 5 | **Vẽ & Trực quan hóa (Rendering)** | {lat['render_overlay_avg']} ms | {round(lat['render_overlay_avg']/lat['total_end_to_end_avg']*100, 1) if lat['total_end_to_end_avg'] else 0}% | Vẽ lớp phủ ROI |

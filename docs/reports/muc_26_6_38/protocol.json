@@ -1,0 +1,28 @@
+{
+  "model": "YOLO11n · v15_1_final",
+  "scope": "Exploratory, 6 labelled + 7 regression synthetic clips. No held-out claims.",
+  "rates": [
+    2,
+    8
+  ],
+  "base": 0.4,
+  "thresholds": [
+    0.375,
+    0.35,
+    0.3,
+    0.25,
+    0.2
+  ],
+  "secondary": {
+    "verify960": 960,
+    "roi640": 640
+  },
+  "trigger": "Only a real stationary spatial violation that passed the normal time and observation gates and failed mean confidence. Skip an already alerted track. Never insert detections into tracker.",
+  "min_seconds_between_attempts": 1,
+  "max_attempts_per_candidate": 3,
+  "min_votes": 2,
+  "max_vote_span_sec": 2.5,
+  "min_conf": 0.4,
+  "min_iou": 0.5,
+  "guard": "No extra FP, no former TP lost, fewer FN at both sampling rates, no extra off-target, duplicate or truck alerts in regression. Report extra CPU and calls. Do not change runtime defaults."
+}

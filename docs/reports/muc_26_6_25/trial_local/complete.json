@@ -1,0 +1,14 @@
+{
+  "mode": "TRIAL",
+  "profiles": 2,
+  "files": {
+    "B_26n_640.csv": "430dabdfa87b45e52e0f2a3a7d795e79f0994b387e6c4ce69ad1b1c51222c529",
+    "B_26n_640.json": "b09fc20fcfe352040fa773298bfce8a63022dd1563ae629abfb95bf1c68abd8b",
+    "B_26n_960.csv": "f268c6f3e363820c931eeea7d20043b62e6a934ae187db4c050b7ff3b3040362",
+    "B_26n_960.json": "10d342760a11cf966d7c45345fc99bf50821367878be3c13cf3fc064c97f0764",
+    "inputs.json": "2a1785cd4ddbb2183593f6a33f5c0c248a07791fc4fb27f3eb0a1a3c8c3f4589",
+    "report.md": "47f12c901b0f60c932520b0c6ef7566e2defe58dfd94b1bd53e7d76e7e887bd1",
+    "run.json": "70f4bf593577d20329c525bb6b4695c4e7278b72bc189d30828e52f331f06e23",
+    "summary.csv": "07d5f85d9f9f432dc8285ffdebb36d1174ccd3c07acafc0201016d54c34743b7"
+  }
+}

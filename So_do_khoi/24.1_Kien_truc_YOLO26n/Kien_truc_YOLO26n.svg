@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16cm" height="15.20000cm" viewBox="0 0 800 760" role="img" aria-labelledby="ttl desc">
+<title id="ttl">Kiến trúc YOLO26n khi suy luận trên ảnh 640 × 640 pixel</title><desc id="desc">YOLO26n trích xuất và kết hợp đặc trưng ở ba mức P3, P4 và P5. Đầu phát hiện dùng nhánh một đối một và chọn 300 dự đoán theo điểm tin cậy.</desc>
+<rect width="800" height="760" fill="white"/>
+<g stroke="black" stroke-width="1.55" fill="white" stroke-linejoin="round">
+<text id="in0" x="76" y="46.60" font-family="Arial" font-weight="700" font-size="20" text-anchor="middle" stroke="none" fill="black">Đầu vào</text>
+<rect id="rgb" x="158.0" y="10.0" width="624" height="60" stroke-width="1.5"/>
+<text id="rgb0" x="470" y="46.27" font-family="Arial" font-weight="700" font-size="19" text-anchor="middle" stroke="none" fill="black">Ảnh RGB 640 × 640 pixel</text>
+<text id="back0" x="76" y="146.60" font-family="Arial" font-weight="700" font-size="20" text-anchor="middle" stroke="none" fill="black">Backbone</text>
+<text id="back1" x="76" y="171.94" font-family="Arial" font-weight="400" font-size="18" text-anchor="middle" stroke="none" fill="black">Trích xuất</text>
+<text id="back2" x="76" y="197.94" font-family="Arial" font-weight="400" font-size="18" text-anchor="middle" stroke="none" fill="black">đặc trưng</text>
+<rect id="s3" x="158.0" y="108.0" width="176" height="116" stroke-width="1.5"/>
+<text id="s30" x="246" y="146.27" font-family="Arial" font-weight="700" font-size="19" text-anchor="middle" stroke="none" fill="black">Mức 1/8</text>
+<text id="s31" x="246" y="171.94" font-family="Arial" font-weight="400" font-size="18" text-anchor="middle" stroke="none" fill="black">Conv → C3k2</text>
+<text id="s32" x="246" y="197.94" font-family="Arial" font-weight="400" font-size="18" text-anchor="middle" stroke="none" fill="black">80 × 80</text>
+<rect id="s4" x="382.0" y="108.0" width="176" height="116" stroke-width="1.5"/>
+<text id="s40" x="470" y="146.27" font-family="Arial" font-weight="700" font-size="19" text-anchor="middle" stroke="none" fill="black">Mức 1/16</text>
+<text id="s41" x="470" y="171.94" font-family="Arial" font-weight="400" font-size="18" text-anchor="middle" stroke="none" fill="black">Conv → C3k2</text>
+<text id="s42" x="470" y="197.94" font-family="Arial" font-weight="400" font-size="18" text-anchor="middle" stroke="none" fill="black">40 × 40</text>
+<rect id="s5" x="606.0" y="108.0" width="176" height="116" stroke-width="1.5"/>
+<text id="s50" x="694" y="133.27" font-family="Arial" font-weight="700" font-size="19" text-anchor="middle" stroke="none" fill="black">Mức 1/32</text>
+<text id="s51" x="694" y="158.94" font-family="Arial" font-weight="400" font-size="18" text-anchor="middle" stroke="none" fill="black">Conv → C3k2</text>
+<text id="s52" x="694" y="184.94" font-family="Arial" font-weight="400" font-size="18" text-anchor="middle" stroke="none" fill="black">SPPF → C2PSA</text>
+<text id="s53" x="694" y="210.94" font-family="Arial" font-weight="400" font-size="18" text-anchor="middle" stroke="none" fill="black">20 × 20</text>
+<path id="rgb-s3" d="M246,70 L246,108" fill="none"/>
+<polygon stroke="none" fill="black" points="246,108 250.5,99.0 241.5,99.0"/>
+<path id="s3-s4" d="M334,166 L382,166" fill="none"/>
+<polygon stroke="none" fill="black" points="382,166 373.0,170.5 373.0,161.5"/>
+<path id="s4-s5" d="M558,166 L606,166" fill="none"/>
+<polygon stroke="none" fill="black" points="606,166 597.0,170.5 597.0,161.5"/>
+<text id="neck0" x="76" y="354.60" font-family="Arial" font-weight="700" font-size="20" text-anchor="middle" stroke="none" fill="black">Neck</text>
+<text id="neck1" x="76" y="379.94" font-family="Arial" font-weight="400" font-size="18" text-anchor="middle" stroke="none" fill="black">Kết hợp</text>
+<text id="neck2" x="76" y="405.94" font-family="Arial" font-weight="400" font-size="18" text-anchor="middle" stroke="none" fill="black">đa tỉ lệ</text>
+<rect id="n3" x="158.0" y="262.0" width="176" height="78" stroke-width="1.5"/>
+<text id="n30" x="246" y="294.27" font-family="Arial" font-weight="700" font-size="19" text-anchor="middle" stroke="none" fill="black">Concat → C3k2</text>
+<text id="n31" x="246" y="319.94" font-family="Arial" font-weight="400" font-size="18" text-anchor="middle" stroke="none" fill="black">80 × 80</text>
+<rect id="n4" x="382.0" y="262.0" width="176" height="78" stroke-width="1.5"/>
+<text id="n40" x="470" y="294.27" font-family="Arial" font-weight="700" font-size="19" text-anchor="middle" stroke="none" fill="black">Concat → C3k2</text>
+<text id="n41" x="470" y="319.94" font-family="Arial" font-weight="400" font-size="18" text-anchor="middle" stroke="none" fill="black">40 × 40</text>
+<path id="s3-n3" d="M246,224 L246,262" fill="none"/>
+<polygon stroke="none" fill="black" points="246,262 250.5,253.0 241.5,253.0"/>
+<path id="s4-n4" d="M470,224 L470,262" fill="none"/>
+<polygon stroke="none" fill="black" points="470,262 474.5,253.0 465.5,253.0"/>
+<path id="s5-n4" d="M659,224 V301 H558" fill="none"/><polygon stroke="none" fill="black" points="558,301 567,296.5 567,305.5"/>
+<path id="n4-n3" d="M382,301 L334,301" fill="none"/>
+<polygon stroke="none" fill="black" points="334,301 343.0,296.5 343.0,305.5"/>
+<text id="up4" x="603" y="286.94" font-family="Arial" font-weight="400" font-size="18" text-anchor="middle" stroke="none" fill="black">×2</text>
+<text id="up3" x="358" y="286.94" font-family="Arial" font-weight="400" font-size="18" text-anchor="middle" stroke="none" fill="black">×2</text>
+<rect id="p3" x="158.0" y="391.0" width="176" height="100" stroke-width="1.5"/>
+<text id="p30" x="246" y="434.27" font-family="Arial" font-weight="700" font-size="19" text-anchor="middle" stroke="none" fill="black">P3 / 8</text>
+<text id="p31" x="246" y="459.94" font-family="Arial" font-weight="400" font-size="18" text-anchor="middle" stroke="none" fill="black">80 × 80 × 64</text>
+<rect id="p4" x="382.0" y="391.0" width="176" height="100" stroke-width="1.5"/>
+<text id="p40" x="470" y="421.27" font-family="Arial" font-weight="700" font-size="19" text-anchor="middle" stroke="none" fill="black">P4 / 16</text>
+<text id="p41" x="470" y="446.94" font-family="Arial" font-weight="400" font-size="18" text-anchor="middle" stroke="none" fill="black">Concat → C3k2</text>
+<text id="p42" x="470" y="472.94" font-family="Arial" font-weight="400" font-size="18" text-anchor="middle" stroke="none" fill="black">40 × 40 × 128</text>
+<rect id="p5" x="606.0" y="391.0" width="176" height="100" stroke-width="1.5"/>
+<text id="p50" x="694" y="421.27" font-family="Arial" font-weight="700" font-size="19" text-anchor="middle" stroke="none" fill="black">P5 / 32</text>
+<text id="p51" x="694" y="446.94" font-family="Arial" font-weight="400" font-size="18" text-anchor="middle" stroke="none" fill="black">Concat → C3k2</text>
+<text id="p52" x="694" y="472.94" font-family="Arial" font-weight="400" font-size="18" text-anchor="middle" stroke="none" fill="black">20 × 20 × 256</text>
+<path id="n3-p3" d="M246,340 L246,391" fill="none"/>
+<polygon stroke="none" fill="black" points="246,391 250.5,382.0 241.5,382.0"/>
+<path id="n4-p4" d="M470,340 L470,391" fill="none"/>
+<polygon stroke="none" fill="black" points="470,391 474.5,382.0 465.5,382.0"/>
+<path id="s5-p5" d="M714,224 L714,391" fill="none"/>
+<polygon stroke="none" fill="black" points="714,391 718.5,382.0 709.5,382.0"/>
+<path id="p3-p4" d="M334,441 L382,441" fill="none"/>
+<polygon stroke="none" fill="black" points="382,441 373.0,445.5 373.0,436.5"/>
+<path id="p4-p5" d="M558,441 L606,441" fill="none"/>
+<polygon stroke="none" fill="black" points="606,441 597.0,445.5 597.0,436.5"/>
+<text id="down4" x="358" y="426.94" font-family="Arial" font-weight="400" font-size="18" text-anchor="middle" stroke="none" fill="black">÷2</text>
+<text id="down5" x="582" y="426.94" font-family="Arial" font-weight="400" font-size="18" text-anchor="middle" stroke="none" fill="black">÷2</text>
+<text id="head0" x="76" y="555.60" font-family="Arial" font-weight="700" font-size="20" text-anchor="middle" stroke="none" fill="black">Head</text>
+<text id="head1" x="76" y="580.94" font-family="Arial" font-weight="400" font-size="18" text-anchor="middle" stroke="none" fill="black">Phát hiện</text>
+<text id="head2" x="76" y="606.94" font-family="Arial" font-weight="400" font-size="18" text-anchor="middle" stroke="none" fill="black">đối tượng</text>
+<rect id="detect" x="158.0" y="531.0" width="624" height="88" stroke-width="1.5"/>
+<text id="detect0" x="470" y="568.27" font-family="Arial" font-weight="700" font-size="19" text-anchor="middle" stroke="none" fill="black">Detect · Nhánh một đối một</text>
+<text id="detect1" x="470" y="593.94" font-family="Arial" font-weight="400" font-size="18" text-anchor="middle" stroke="none" fill="black">Hộp bao và điểm tin cậy · Một lớp biển quảng cáo</text>
+<path id="p3-detect" d="M246,491 L246,531" fill="none"/>
+<polygon stroke="none" fill="black" points="246,531 250.5,522.0 241.5,522.0"/>
+<path id="p4-detect" d="M470,491 L470,531" fill="none"/>
+<polygon stroke="none" fill="black" points="470,531 474.5,522.0 465.5,522.0"/>
+<path id="p5-detect" d="M694,491 L694,531" fill="none"/>
+<polygon stroke="none" fill="black" points="694,531 698.5,522.0 689.5,522.0"/>
+<text id="out0" x="76" y="710.60" font-family="Arial" font-weight="700" font-size="20" text-anchor="middle" stroke="none" fill="black">Đầu ra</text>
+<rect id="output" x="158.0" y="662.0" width="624" height="84" stroke-width="1.5"/>
+<text id="output0" x="470" y="697.27" font-family="Arial" font-weight="700" font-size="19" text-anchor="middle" stroke="none" fill="black">Tensor ONNX · 1 × 300 × 6</text>
+<text id="output1" x="470" y="722.94" font-family="Arial" font-weight="400" font-size="18" text-anchor="middle" stroke="none" fill="black">Mỗi hàng gồm 4 tọa độ, điểm tin cậy và mã lớp</text>
+<path id="detect-output" d="M470,619 L470,662" fill="none"/>
+<polygon stroke="none" fill="black" points="470,662 474.5,653.0 465.5,653.0"/>
+<text id="topk" x="514" y="645.94" font-family="Arial" font-weight="400" font-size="18" text-anchor="middle" stroke="none" fill="black">TopK</text>
+<path id="tick0" d="M8,89 L144,89" fill="none"/>
+<path id="tick1" d="M8,243 L144,243" fill="none"/>
+<path id="tick2" d="M8,511 L144,511" fill="none"/>
+<path id="tick3" d="M8,641 L144,641" fill="none"/>
+</g>
+</svg>

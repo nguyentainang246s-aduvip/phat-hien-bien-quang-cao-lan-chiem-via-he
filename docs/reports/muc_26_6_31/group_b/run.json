@@ -1,0 +1,46 @@
+{
+  "mode": "AUDITED_VALID",
+  "profiles": [
+    [
+      "B_v8n",
+      640
+    ],
+    [
+      "B_11n",
+      640
+    ],
+    [
+      "B_12n",
+      640
+    ],
+    [
+      "B_26n",
+      640
+    ],
+    [
+      "B_26n",
+      960
+    ],
+    [
+      "B_12n",
+      960
+    ],
+    [
+      "B_11n",
+      960
+    ],
+    [
+      "B_v8n",
+      960
+    ]
+  ],
+  "config": {
+    "threads": 4,
+    "require_pi4": false,
+    "seconds": 0,
+    "images": 198,
+    "warmup": 20,
+    "rounds": 3
+  },
+  "manifest_sha256": "cbf1d58e960312d086348ac480e730235459a4b64b92fc47d7ea901427784f61"
+}

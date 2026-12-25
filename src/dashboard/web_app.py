@@ -56,7 +56,8 @@ from roi.source import FileROI, resolve_roi
 from roi.storage import ROIConflict, ROIError, write_roi
 from utils.fps_tracker import session_rates
 from utils.config_loader import (
-    ConfigError, build_evidence_from_settings, load_settings, resolve_model_path, with_overrides,
+    ConfigError, build_evidence_from_settings, load_settings, model_label, model_sha256,
+    resolve_model_path, with_overrides, recheck_options,
 )
 
 PORT = 8501
@@ -80,6 +81,13 @@ def player_html(cfg):
     }
     crop_checked = "checked" if cfg["enhancements"]["roi_crop"]["enabled"] else ""
     html = HTML_TEMPLATE.replace("__ROI_CROP_CHECKED__", crop_checked)
+    recheck = cfg["enhancements"]["roi_recheck"]["enabled"]
+    html = html.replace("__ROI_RECHECK_CHECKED__", "checked" if recheck else "")
+    try:
+        label = model_label(cfg, resolve_model_path(cfg))
+    except ConfigError:
+        label = "Chưa có trọng số"
+    html = html.replace("__DETECTOR_LABEL__", escape(label))
     for key, (default, choices, label, unit) in defaults.items():
         options = []
         for value in dict.fromkeys((default, *choices)):
@@ -103,19 +111,21 @@ def player_settings(cfg, query):
     def number(name, cast):
         return cast(query[name][0]) if name in query else None
 
-    roi_crop = None
-    if "roi_crop" in query:
-        values = query["roi_crop"]
+    def switch(name):
+        if name not in query:
+            return None
+        values = query[name]
         if values not in (["0"], ["1"]):
-            raise ValueError("roi_crop phải là 0 hoặc 1")
-        roi_crop = values[0] == "1"
+            raise ValueError(f"{name} phải là 0 hoặc 1")
+        return values[0] == "1"
 
     # Trình phát luôn gửi cả tùy chọn mặc định. Khi đó giữ ngưỡng kích hoạt của YAML.
     conf = number("conf", float)
     if conf == cfg["detector"]["conf_threshold"]:
         conf = None
     return with_overrides(cfg, skip_frames=number("skip", int),
-                          conf=conf, imgsz=number("imgsz", int), roi_crop=roi_crop)
+                          conf=conf, imgsz=number("imgsz", int),
+                          roi_crop=switch("roi_crop"), roi_recheck=switch("roi_recheck"))
 
 
 def evidence_url(path, base_dir):
@@ -1876,8 +1886,14 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                             <label class="player-crop-switch">
                                 <input id="player-roi-crop" type="checkbox" role="switch" autocomplete="off"
                                        aria-describedby="player-crop-status player-crop-hint"
-                                       onchange="onPlayerCropChange()" __ROI_CROP_CHECKED__>
+                                       onchange="onPlayerCropChange(this)" __ROI_CROP_CHECKED__>
                                 Cắt ROI
+                            </label>
+                            <label class="player-crop-switch" title="Kiểm tra thêm biển tĩnh có độ tin cậy thấp ở 640 px. Tự tắt Cắt ROI.">
+                                <input id="player-roi-recheck" type="checkbox" role="switch" autocomplete="off"
+                                       aria-describedby="player-crop-status player-crop-hint"
+                                       onchange="onPlayerCropChange(this)" __ROI_RECHECK_CHECKED__>
+                                Xác minh ROI
                             </label>
                             <div class="player-crop-info">
                                 <span id="player-crop-status" role="status"></span>
@@ -1896,6 +1912,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                                 </button>
                             </div>
 
+                            <small id="detector-label">__DETECTOR_LABEL__</small>
                             <!-- Độ nhạy (Confidence) -->
                             <select id="player-conf-select" class="eval-select" style="width: auto; padding: 6px 10px; font-size: 0.8rem;" onchange="onPlayerSettingChange()" title="Độ nhạy AI (Confidence Threshold)">
                                 __CONF_OPTIONS__
@@ -3056,23 +3073,35 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         let currentPlayerMode = 'ai'; // 'ai' or 'raw'
         let allPlayerVideos = [];
         const cropSwitch = byId('player-roi-crop');
+        const recheckSwitch = byId('player-roi-recheck');
         updatePlayerCropStatus();
 
-        function updatePlayerCropStatus(active = null) {
+        function updatePlayerCropStatus(active = null, data = {}) {
             const status = byId('player-crop-status');
             const raw = currentPlayerMode === 'raw';
-            cropSwitch.disabled = raw;
+            cropSwitch.disabled = recheckSwitch.disabled = raw;
             byId('player-crop-hint').hidden = raw;
-            const fallback = !raw && cropSwitch.checked && active === false;
+            const fallback = !raw && ((cropSwitch.checked && active === false) ||
+                (recheckSwitch.checked && data.roi_recheck_active === false));
             status.classList.toggle('crop-fallback', fallback);
             let text = 'Toàn khung';
             if (raw) text = 'Chỉ dùng với lớp phủ AI';
+            else if (recheckSwitch.checked) {
+                text = 'Toàn khung · Xác minh 640 px';
+                if (data.roi_recheck_failed) text = 'Lỗi xác minh · Vẫn chạy toàn khung';
+                else if (fallback) text = 'Chỉ toàn khung · Kiểm tra ROI và bộ lọc chuyển động';
+                else if (data.roi_recheck_active) text += ' · ' + data.roi_recheck_calls + ' lượt';
+            }
             else if (fallback) text = 'Đang dùng toàn khung · Kiểm tra ROI';
             else if (cropSwitch.checked) text = active ? 'Đang cắt ROI · Ưu tiên biển nhỏ' : 'Ưu tiên biển nhỏ';
             if (status.textContent !== text) status.textContent = text;
         }
 
-        function onPlayerCropChange() {
+        function onPlayerCropChange(changed) {
+            if (changed.checked) {
+                const other = changed === cropSwitch ? recheckSwitch : cropSwitch;
+                other.checked = false;
+            }
             if (currentStreamToken && currentPlayerMode === 'ai') {
                 selectAndPlayVideo(currentStreamVideo);
             } else {
@@ -3214,7 +3243,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         byId('player-live-chips').textContent = 'Kiểm tra video, vùng ROI và mô hình AI hoặc chọn Video Gốc.';
                     };
                     imgPlayer.style.display = 'block';
-                    imgPlayer.src = `/api/stream/video?name=${encodeURIComponent(currentStreamVideo)}&token=${currentStreamToken}&sid=${encodeURIComponent(tabSid)}&skip=${currentFrameSkip}&overlay=1&conf=${currentConfidence}&imgsz=${currentImgsz}&roi_crop=${cropSwitch.checked ? 1 : 0}&force_save=${forceSaveFlag}`;
+                    imgPlayer.src = `/api/stream/video?name=${encodeURIComponent(currentStreamVideo)}&token=${currentStreamToken}&sid=${encodeURIComponent(tabSid)}&skip=${currentFrameSkip}&overlay=1&conf=${currentConfidence}&imgsz=${currentImgsz}&roi_crop=${cropSwitch.checked ? 1 : 0}&roi_recheck=${recheckSwitch.checked ? 1 : 0}&force_save=${forceSaveFlag}`;
                 }
             } else {
                 if (imgPlayer) {
@@ -3330,7 +3359,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 if (!data || token !== currentStreamToken || data.token !== token) return;
                 if (data.status === 'starting') return;
                 if (data.status === 'streaming') byId('player-status-text').textContent = 'Đang phát';
-                updatePlayerCropStatus(data.status === 'stopped' ? null : data.roi_crop_active);
+                updatePlayerCropStatus(data.status === 'stopped' ? null : data.roi_crop_active, data);
                 if (data.status === 'stopped') {
                     stopLiveStream();
                     byId('player-status-text').textContent = data.startup_failed
@@ -4064,8 +4093,13 @@ EVAL_RUNS = Path("artifacts/runs/evaluation")
 EVAL_SNAPSHOT = Path("artifacts/evaluation/gt_v1_1/verified")
 
 
-def latest_batch_result():
+def latest_batch_result(*, cfg=None):
     """A legacy, partial or single-video run must not replace the six-clip default."""
+    if cfg is not None:
+        try:
+            digest = model_sha256(resolve_model_path(cfg))
+        except (ConfigError, OSError):
+            return None
     for folder in [*sorted(EVAL_RUNS.glob("web-batch-*"), reverse=True), EVAL_SNAPSHOT]:
         if not (folder / "COMPLETE").is_file():
             continue
@@ -4074,6 +4108,12 @@ def latest_batch_result():
             from frozen_gt import VERSION, LABEL_SHA256
             from evaluation.scoring import SCORING_PROTOCOL
             meta = result.get("metadata") if isinstance(result, dict) else None
+            if cfg is not None and isinstance(meta, dict):
+                run = result.get("configuration")
+                hashes = result.get("integrity_hashes")
+                if (not isinstance(run, dict) or not isinstance(hashes, dict)
+                        or hashes.get(run.get("model")) != digest):
+                    continue
             if (isinstance(meta, dict) and meta.get("ground_truth_version") == VERSION
                     and meta.get("ground_truth_sha256") == LABEL_SHA256
                     and meta.get("scoring_protocol") == SCORING_PROTOCOL
@@ -4408,7 +4448,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     sim_ts = video.timestamp
                     last_results = verifier.process_frame(
                         tracked_objs, checker, roi_manager.polygons, current_timestamp=sim_ts,
-                        defer_alerts=True,
+                        defer_alerts=True, **recheck_options(tracker, clean_frame),
                     )
 
                     if not session.current():
@@ -4458,6 +4498,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         "sync_playback": True,
                         "video_warning": warning,
                         "roi_crop_active": tracker.last_roi_crop is not None,
+                        "roi_recheck_active": getattr(tracker, "enable_roi_recheck", False) is True,
+                        "roi_recheck_failed": getattr(tracker, "roi_recheck_failed", False) is True,
+                        "roi_recheck_calls": tracker.roi_recheck_calls if cfg["enhancements"]["roi_recheck"]["enabled"] else 0,
                         "roi_ready": bool(roi_manager.polygons),
                         "fps": round(curr_fps, 1),
                         "objects_count": len(last_results),
@@ -4825,7 +4868,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 if _EVAL_STATE.get("results"):
                     res_data = _EVAL_STATE["results"]
             if not res_data:
-                res_data = latest_batch_result()
+                res_data = latest_batch_result(cfg=dashboard_settings())
             self.wfile.write(json.dumps(res_data or {}, ensure_ascii=False).encode("utf-8"))
         elif path == "/api/auth/status":
             pin_configured = bool(os.environ.get("DASHBOARD_OFFICER_PIN", "").strip())

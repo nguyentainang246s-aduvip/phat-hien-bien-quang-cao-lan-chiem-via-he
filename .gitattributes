@@ -86,3 +86,9 @@
 /artifacts/evaluation/retrain_22_4_5/summary.json text eol=crlf
 /artifacts/evaluation/gt_v1_diagnostics/trace.csv text eol=crlf
 /artifacts/evaluation/contact_22_4_4/t11.csv text eol=lf
+
+# Preserve exact file bytes for reproducible checksums in the experiment reports.
+/docs/reports/muc_26_*/** -text
+/docs/reports/kiem_toan_v13_7/** -text
+/docs/reports/kiem_tra_4_yolo_fc57e79/** -text
+/docs/reports/v14_final/** -text

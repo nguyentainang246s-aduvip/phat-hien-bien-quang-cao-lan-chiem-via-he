@@ -1,0 +1,39 @@
+{
+  "work": "artifacts/runs/sweep_26_6_36/web_34cb6171040d40fd97cc6af294d3704a",
+  "mjpeg": 240,
+  "roi_crop": true,
+  "saved": 4,
+  "detector": "YOLO11n · v15_1_final",
+  "batch": {
+    "tp_across_trials": [
+      38,
+      38,
+      38
+    ],
+    "fp_across_trials": [
+      0,
+      0,
+      0
+    ],
+    "fn_across_trials": [
+      5,
+      5,
+      5
+    ],
+    "tn_across_trials": [
+      2,
+      2,
+      2
+    ],
+    "recall_across_trials": [
+      88.37,
+      88.37,
+      88.37
+    ],
+    "precision_across_trials": [
+      100.0,
+      100.0,
+      100.0
+    ]
+  }
+}

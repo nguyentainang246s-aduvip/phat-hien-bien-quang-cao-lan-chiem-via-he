@@ -1,0 +1,33 @@
+{
+  "local_trace_archive": "fc45c61c693a7348f94962f817bd88e2f80fd30fed5ef6cd55fc26ab9ac357bc",
+  "scope": "laptop_demo",
+  "protocol_26_3": "d074797a34328abacdff744556d35b04ed32166059460f6973d029f766c92490",
+  "registered": [
+    "A_ssdlite",
+    "B_v8n",
+    "B_11n",
+    "B_12n",
+    "B_26n"
+  ],
+  "weights": {
+    "demo": "8c3b397d354b47a26cbb63239180bfaec616013ac0dd1e4ac58daf5f9f7ec958",
+    "D_26n": "ef67dd4cfcdf1c79644b9b3c370b92b0a4daad9c6fdce4f39b946d7ed52eea56"
+  },
+  "settings_sha": "aa7ad8d9d81f022f3ca4876fb693a95f4ee59eef550274814c7a86db553bea66",
+  "report_inputs": {
+    "muc_26_6_13/inventory.csv": "6e24473d9336169f29302d4be67d8eed27787920dc05ee5734357fb9932a4689",
+    "muc_26_6_13/links.csv": "b7f4384514a8b0812d39baffaff4883dd9fccbe5bf6e7e67cef9307b89df78f2",
+    "muc_26_6_13/training.csv": "cad09eba7280015d167f3341f8329ac30f5b4d8d3708dc1b979d0c7a1dde68a1",
+    "muc_26_6_17_D/training.json": "4d9f1205bd7c2109ef921a5ea31c8be67e74502adae9b989a6a2be1d9736bf4b",
+    "muc_26_6_17_D/images.csv": "c8ba19dcfeb96ec161b14f9d81b247c082a40db41ac3b652506b595f6b4354fb",
+    "muc_26_6_17_D/video.csv": "d8007151019f2fc21a6685d24d2c0f39ba1401c8c00a6bc632ff8159bf29855e",
+    "muc_26_6_19/summary.csv": "dcca353a6c1ca00b4b037f661d9af2a8b789aab0879d3d38f6a1c1dce04e0d76",
+    "muc_26_6_19/truck.csv": "7fc337858cffcaa33c931e723cb494c5c10ba14ddb6d9284dacd9a93427b8479",
+    "muc_26_6_15/parameters.csv": "4960b0d8c13a065411e3ada2274f142ae116405f97476e995e4d63aa51611118",
+    "muc_26_6_13/compare.py": "3cf1d42167523f89a799ff9d32b48f082c66fda3ce2c8264f9bedd141c1e2ce7",
+    "muc_26_6_13/scan.py": "568900a17a51688d90883833635e47ff9f40aee08e6ab7e1ef23d0e5f02197de",
+    "muc_26_6_11/score.py": "8ff2c25c8b333b6765a4e874896fe8856c691d26e001795f863f84049c47afd9"
+  },
+  "gt_v1_1": "5f63d014a9e773bb29325ff4a2d9a3cff3e1118df728d1029e761f90f0abf50a",
+  "previous_checks": "2915cfb2e6c7f06ce3439eaf45a256bcc919f1c083d4ccbdf9e39d71fd35b147"
+}

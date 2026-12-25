@@ -1,0 +1,44 @@
+﻿ref,video,description,short_at640,B_v8n_full,B_v8n_crop,B_11n_full,B_11n_crop,B_12n_full,B_12n_crop,B_26n_full,B_26n_crop,misses
+V1_OBJ_1,video_test,Tóc nam nữ · sát đường,71.5,TP,TP,TP,TP,TP,TP,TP,TP,0
+V1_OBJ_2,video_test,Tóc nam nữ · cạnh xe máy,50.0,TP,TP,TP,TP,TP,TP,TP,TP,0
+V1_OBJ_3,video_test,Cơm bình dân,38.5,TP,TP,TP,TP,TP,TP,TP,TP,0
+V1_OBJ_4,video_test,Thảo · cạnh cây,30.0,TP,TP,TP,TP,TP,TP,TP,TP,0
+V1_OBJ_6,video_test,Biển xanh phía sau,31.0,FN,FN,FN,FN,FN,FN,FN,FN,8
+V2_OBJ_1,videotesst2,Cơm cháo · Phở,66.0,TP,TP,TP,TP,TP,TP,TP,TP,0
+V2_OBJ_2,videotesst2,Hoa tươi,45.5,TP,TP,TP,TP,TP,TP,TP,TP,0
+V2_OBJ_3,videotesst2,Biển trắng sau Hoa tươi,21.0,TP,TP,TP,TP,TP,TP,TP,TP,0
+V2_OBJ_7,videotesst2,Cơm cháo · nền đen,47.0,TP,TP,TP,FN,TP,TP,TP,TP,1
+V2_OBJ_9,videotesst2,Biển đỏ cạnh ô tô trắng,21.5,FN,TP,FN,FN,TP,TP,TP,TP,3
+V3_OBJ_1,video_test3,Chăn ga gối đệm,67.5,TP,TP,TP,TP,TP,TP,TP,TP,0
+V3_OBJ_2,video_test3,Tổng đại lý đệm,74.5,TP,TP,TP,TP,TP,TP,TP,TP,0
+V3_OBJ_3,video_test3,Sofa giá rẻ,41.0,TP,TP,TP,TP,TP,TP,TP,TP,0
+V3_OBJ_4,video_test3,Nghỉ trọ,51.0,TP,TP,TP,TP,TP,TP,TP,TP,0
+V3_OBJ_11,video_test3,Gối đệm · số 100,35.0,TP,TP,TP,TP,TP,TP,TP,TP,0
+V3_OBJ_15,video_test3,Biển trắng nhỏ phía xa,13.0,TP,TP,TP,TP,TP,TP,TP,TP,0
+V3_OBJ_16,video_test3,Biển xanh nhỏ phía xa,13.5,TP,FN,FN,FN,FN,FN,FN,FN,7
+V3_OBJ_17,video_test3,Biển cam sau Nghỉ trọ,25.5,FN,FN,FN,TP,FN,FN,FN,TP,6
+V4_OBJ_1,videotest4,Bún bò Huế · bên trái,32.5,TP,TP,TP,TP,TP,TP,TP,TP,0
+V4_OBJ_2,videotest4,Bảng vàng sáng bên trái,17.0,TP,TP,TP,TP,TP,TP,TP,TP,0
+V4_OBJ_3,videotest4,Bún · bảng vàng phía sau,17.5,TP,TP,TP,TP,TP,TP,TP,TP,0
+V4_OBJ_4,videotest4,Biển trắng sau bảng bún,10.5,FN,FN,FN,FN,FN,FN,FN,FN,8
+V4_OBJ_5,videotest4,Biển sáng ở cuối phố,10.0,FN,TP,TP,TP,FN,TP,FN,TP,3
+V4_OBJ_6,videotest4,Nhà nghỉ · nền vàng,70.0,TP,TP,TP,TP,TP,TP,TP,TP,0
+V4_OBJ_7,videotest4,Hải sản,37.0,TP,TP,TP,TP,TP,TP,TP,TP,0
+V4_OBJ_8,videotest4,Phở gà,29.5,TP,TP,TP,TP,TP,TP,TP,TP,0
+V4_OBJ_9,videotest4,Phở · nền vàng,26.0,TP,TP,TP,TP,TP,TP,TP,TP,0
+V5_OBJ_1,videotest5,Cháo gà · nền vàng,68.0,TP,TP,TP,TP,TP,TP,TP,TP,0
+V5_OBJ_2,videotest5,Vịt gà · nền trắng,50.5,TP,TP,TP,TP,TP,TP,TP,TP,0
+V5_OBJ_3,videotest5,Biển chữ đỏ lớn,27.0,TP,TP,TP,TP,TP,TP,TP,TP,0
+V5_OBJ_4,videotest5,Bún · biển hẹp,15.0,TP,TP,TP,TP,TP,TP,TP,FN,1
+V5_OBJ_5,videotest5,Biển vàng phía xa,15.0,TP,TP,TP,TP,TP,TP,TP,TP,0
+V6_OBJ_1,videotest6,Laptop giá rẻ,40.5,TP,TP,TP,TP,TP,TP,TP,TP,0
+V6_OBJ_2,videotest6,Bảng giá trước cột điện,32.5,TP,TP,TP,TP,TP,TP,TP,TP,0
+V6_OBJ_3,videotest6,Biển sáng cạnh xe máy,31.0,TP,TP,TP,TP,TP,TP,TP,TP,0
+V6_OBJ_4,videotest6,Biển vàng cạnh cột,26.5,TP,TP,TP,TP,TP,TP,TP,TP,0
+V6_OBJ_5,videotest6,Biển vàng xa bên phải,13.5,TP,TP,FN,FN,TP,FN,FN,TP,4
+V6_OBJ_7,videotest6,Biển đỏ sát lòng đường,31.0,TP,TP,TP,TP,TP,TP,TP,TP,0
+V6_OBJ_8,videotest6,Biển vàng bên trái,32.0,TP,TP,TP,TP,TP,TP,TP,TP,0
+V6_OBJ_9,videotest6,Biển đỏ sau xe máy,31.5,TP,TP,TP,TP,TP,TP,TP,TP,0
+V6_OBJ_11,videotest6,Biển trắng trước cửa hàng,19.0,FN,TP,FN,FN,FN,FN,FN,FN,7
+V6_OBJ_12,videotest6,Hộp đèn xanh bên trái,13.0,TP,TP,TP,TP,TP,TP,TP,TP,0
+V6_OBJ_14,videotest6,Biển xanh xa bên trái,11.5,FN,FN,FN,FN,FN,FN,FN,TP,7

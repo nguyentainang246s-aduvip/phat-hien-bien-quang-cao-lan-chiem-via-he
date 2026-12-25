@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16cm" height="16.58182cm" viewBox="0 0 660 684" role="img" aria-labelledby="ttl desc">
+<title id="ttl">Sơ đồ khối tổng thể hệ thống</title>
+<desc id="desc">Khung hình từ camera hoặc video đi qua YOLO26n và ByteTrack. Vùng vỉa hè hỗ trợ phát hiện và xác minh. Hệ thống lưu ảnh và hồ sơ chờ duyệt để cán bộ thẩm định trên web.</desc>
+<rect width="660" height="684" fill="white"/>
+<g fill="white" stroke="black" stroke-linejoin="round" stroke-width="1.55">
+<g id="camera"><rect x="6" y="6" rx="4" width="176" height="50"/>
+<text x="94.0" y="36.4" font-family="Arial" font-size="16" font-weight="700" text-anchor="middle" stroke="none" fill="black">Camera cố định</text>
+</g>
+<g id="video"><rect x="478" y="6" rx="4" width="176" height="50"/>
+<text x="566.0" y="36.4" font-family="Arial" font-size="16" font-weight="700" text-anchor="middle" stroke="none" fill="black">Tệp video</text>
+</g>
+<g id="read"><rect x="230" y="6" rx="4" width="200" height="50"/>
+<text x="330.0" y="36.4" font-family="Arial" font-size="16" font-weight="700" text-anchor="middle" stroke="none" fill="black">Đọc khung hình</text>
+</g>
+<g id="detect"><rect x="6" y="102" rx="4" width="286" height="66"/>
+<text x="149.0" y="130.4" font-family="Arial" font-size="16" font-weight="700" text-anchor="middle" stroke="none" fill="black">Phát hiện biển</text>
+<text x="149.0" y="151.4" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle" stroke="none" fill="black">YOLO26n trên CPU</text>
+</g>
+<g id="track"><rect x="368" y="102" rx="4" width="286" height="66"/>
+<text x="511.0" y="130.4" font-family="Arial" font-size="16" font-weight="700" text-anchor="middle" stroke="none" fill="black">Bám vết biển</text>
+<text x="511.0" y="151.4" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle" stroke="none" fill="black">ByteTrack</text>
+</g>
+<g id="roi"><rect x="6" y="210" rx="4" width="286" height="66"/>
+<text x="149.0" y="238.4" font-family="Arial" font-size="16" font-weight="700" text-anchor="middle" stroke="none" fill="black">Vùng vỉa hè (ROI)</text>
+<text x="149.0" y="259.4" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle" stroke="none" fill="black">Cấu hình theo từng nguồn</text>
+</g>
+<g id="verify"><rect x="368" y="210" rx="4" width="286" height="66"/>
+<text x="511.0" y="238.4" font-family="Arial" font-size="16" font-weight="700" text-anchor="middle" stroke="none" fill="black">Kiểm tra dấu hiệu lấn chiếm</text>
+<text x="511.0" y="259.4" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle" stroke="none" fill="black">Vị trí, chuyển động và thời gian</text>
+</g>
+<g id="record"><rect x="127" y="322" rx="4" width="406" height="66"/>
+<text x="330.0" y="350.4" font-family="Arial" font-size="16" font-weight="700" text-anchor="middle" stroke="none" fill="black">Lập hồ sơ cảnh báo</text>
+<text x="330.0" y="371.4" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle" stroke="none" fill="black">Kiểm tra trùng và lưu minh chứng</text>
+</g>
+<g id="files"><rect x="6" y="430" rx="4" width="306" height="66"/>
+<text x="159.0" y="458.4" font-family="Arial" font-size="16" font-weight="700" text-anchor="middle" stroke="none" fill="black">Tệp ảnh minh chứng</text>
+<text x="159.0" y="479.4" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle" stroke="none" fill="black">Ảnh gốc, ảnh cắt, ảnh có chú thích</text>
+</g>
+<g id="db"><rect x="348" y="430" rx="4" width="306" height="66"/>
+<text x="501.0" y="458.4" font-family="Arial" font-size="16" font-weight="700" text-anchor="middle" stroke="none" fill="black">Cơ sở dữ liệu SQLite</text>
+<text x="501.0" y="479.4" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle" stroke="none" fill="black">Hồ sơ, đường dẫn ảnh và SHA-256</text>
+</g>
+<g id="web"><rect x="127" y="538" rx="4" width="406" height="60"/>
+<text x="330.0" y="563.4" font-family="Arial" font-size="16" font-weight="700" text-anchor="middle" stroke="none" fill="black">Ứng dụng web</text>
+<text x="330.0" y="584.4" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle" stroke="none" fill="black">Tra cứu hồ sơ và cập nhật trạng thái</text>
+</g>
+<g id="human"><rect x="162" y="636" rx="4" width="336" height="42"/>
+<text x="330.0" y="662.4" font-family="Arial" font-size="16" font-weight="700" text-anchor="middle" stroke="none" fill="black">Cán bộ thẩm định hoặc đội trưởng</text>
+</g>
+<polyline fill="none" points="182,31 230,31"/>
+<polygon stroke="none" fill="black" points="230,31 220.0,26.0 220.0,36.0"/>
+<polyline fill="none" points="478,31 430,31"/>
+<polygon stroke="none" fill="black" points="430,31 440.0,36.0 440.0,26.0"/>
+<polyline fill="none" points="330,56 330,79 149,79 149,102"/>
+<polygon stroke="none" fill="black" points="149,102 154.0,92.0 144.0,92.0"/>
+<polyline fill="none" points="292,135 368,135"/>
+<polygon stroke="none" fill="black" points="368,135 358.0,130.0 358.0,140.0"/>
+<polyline fill="none" points="511,168 511,210"/>
+<polygon stroke="none" fill="black" points="511,210 516.0,200.0 506.0,200.0"/>
+<polyline fill="none" points="149,210 149,168"/>
+<polygon stroke="none" fill="black" points="149,168 144.0,178.0 154.0,178.0"/>
+<polyline fill="none" points="292,243 368,243"/>
+<polygon stroke="none" fill="black" points="368,243 358.0,238.0 358.0,248.0"/>
+<polyline fill="none" points="511,276 511,299 330,299 330,322"/>
+<polygon stroke="none" fill="black" points="330,322 335.0,312.0 325.0,312.0"/>
+<polyline fill="none" points="195,388 195,430"/>
+<polygon stroke="none" fill="black" points="195,430 200.0,420.0 190.0,420.0"/>
+<polyline fill="none" points="465,388 465,430"/>
+<polygon stroke="none" fill="black" points="465,430 470.0,420.0 460.0,420.0"/>
+<polyline fill="none" points="195,496 195,538"/>
+<polygon stroke="none" fill="black" points="195,538 200.0,528.0 190.0,528.0"/>
+<polyline fill="none" points="465,496 465,538"/>
+<polygon stroke="none" fill="black" points="465,538 470.0,528.0 460.0,528.0"/>
+<polygon stroke="none" fill="black" points="465,496 460.0,506.0 470.0,506.0"/>
+<polyline fill="none" points="330,598 330,636"/>
+<polygon stroke="none" fill="black" points="330,636 335.0,626.0 325.0,626.0"/>
+<polygon stroke="none" fill="black" points="330,598 325.0,608.0 335.0,608.0"/>
+</g>
+</svg>

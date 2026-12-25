@@ -1,0 +1,16 @@
+﻿variant,model,hz,object_id,baseline,result
+dense67,B_11n,8,UNMATCHED_video_test3_T7,-,FP
+sec25,B_12n,2,V2_OBJ_7,FN,TP
+sec25,B_26n,2,V6_OBJ_14,FN,TP
+sec20,B_11n,8,UNMATCHED_video_test3_T7,-,FP
+sec20,B_12n,2,V2_OBJ_7,FN,TP
+sec20,B_12n,8,V2_OBJ_7,FN,TP
+sec20,B_26n,2,V6_OBJ_14,FN,TP
+sec20,B_26n,8,V6_OBJ_14,FN,TP
+sec35,B_v8n,2,V3_OBJ_17,TP,FN
+sec35,B_v8n,8,V3_OBJ_17,TP,FN
+sec35,B_11n,2,V3_OBJ_15,TP,FN
+sec40,B_v8n,2,V3_OBJ_17,TP,FN
+sec40,B_v8n,8,V3_OBJ_17,TP,FN
+sec40,B_11n,2,V3_OBJ_15,TP,FN
+sec40,B_26n,2,V2_OBJ_3,TP,FN

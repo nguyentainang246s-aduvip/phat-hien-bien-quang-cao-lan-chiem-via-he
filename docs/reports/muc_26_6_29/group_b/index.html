@@ -1,0 +1,27 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đối chiếu YOLO · v15_1_final</title><style>
+body{margin:0;color:#152e40;background:#f4f7fa;font:16px/1.5 system-ui}main{max-width:1020px;padding:32px 4%;margin:auto;background:white}
+h1,h2{line-height:1.2}h1{margin:10px 0;font-size:32px}h2{font-size:22px;margin-top:32px}
+small,a{color:#14657b;font-weight:650}a{display:inline-block;margin:6px 12px 0 0}
+div{overflow-x:auto}table{border-collapse:collapse;font-size:15px;width:100%;white-space:nowrap}
+th,td{text-align:right;padding:8px 10px;border-bottom:1px solid #d3dfe7;font-variant-numeric:tabular-nums}
+td:first-child,th:first-child{text-align:left;font-weight:650}th{background:#18394c;color:white}
+tr:nth-child(even){background:#f2f7fa}p{max-width:90ch}aside{border-left:4px solid #197386;background:#edf7fa;padding:14px}
+@media print{main{padding:0}body,table{font-size:10pt}th{color:black}h2{margin-top:14px}div{overflow:visible}table{break-inside:avoid}}
+</style><main><small>DATN20224083 &nbsp; / &nbsp; 26.6.29 &nbsp; / &nbsp; v15_1_final</small>
+<h1>So sánh bốn mô hình YOLO trên tập xác thực</h1>
+<p>Nhóm B đã qua kiểm toán 4/4 lượt. Chưa có hai lượt nhóm A. Các điểm bên dưới là kết quả ONNX trên ảnh, chưa dùng để lựa chọn mô hình triển khai.</p>
+<aside>Đã chạy lại 1.584 lượt suy luận trên CPU. 7/8 cấu hình có cùng các chỉ số với dự đoán ONNX từ Colab ở sai số tuyệt đối tối đa 10⁻⁹. Điều này không đòi hỏi từng tọa độ hộp trùng tuyệt đối.</aside>
+<p>YOLO26n ở 960 px · AP50–95 trên Colab 0.583357288998, CPU 0.583358056390, chênh lệch +0.0000007674 trên thang 0–1. Các bảng dưới đây dùng kết quả chấm từ dự đoán Colab.</p>
+<h2>640 px · Cỡ cơ sở</h2>
+<div><table><thead><tr><th>Mô hình</th><th>AP50–95</th><th>AP50</th><th>P</th><th>R</th><th>F1</th><th>TP</th><th>FP</th><th>FN</th><th>Nhỏ / 127</th><th>Ảnh âm có FP / 17</th></tr></thead><tbody><tr><td>YOLOv8n</td><td>55,49</td><td>83,63</td><td>78,33</td><td>81,61</td><td>79,93</td><td>488</td><td>135</td><td>110</td><td>78</td><td>1</td></tr><tr><td>YOLO11n</td><td>55,29</td><td>84,93</td><td>83,54</td><td>80,60</td><td>82,04</td><td>482</td><td>95</td><td>116</td><td>77</td><td>3</td></tr><tr><td>YOLO12n</td><td>54,96</td><td>85,06</td><td>75,27</td><td>82,94</td><td>78,92</td><td>496</td><td>163</td><td>102</td><td>78</td><td>3</td></tr><tr><td>YOLO26n</td><td>56,84</td><td>83,67</td><td>82,50</td><td>77,26</td><td>79,79</td><td>462</td><td>98</td><td>136</td><td>73</td><td>0</td></tr></tbody></table></div>
+<p>F1 cao nhất thuộc về YOLO11n (82,04%). YOLO26n đạt AP50–95 cao nhất (56,84%). Số biển nhỏ phát hiện được nhiều nhất là 78/127 (YOLOv8n, YOLO12n).</p>
+<h2>960 px · Cỡ xác nhận</h2>
+<div><table><thead><tr><th>Mô hình</th><th>AP50–95</th><th>AP50</th><th>P</th><th>R</th><th>F1</th><th>TP</th><th>FP</th><th>FN</th><th>Nhỏ / 127</th><th>Ảnh âm có FP / 17</th></tr></thead><tbody><tr><td>YOLOv8n</td><td>60,03</td><td>87,73</td><td>80,03</td><td>86,45</td><td>83,12</td><td>517</td><td>129</td><td>81</td><td>96</td><td>3</td></tr><tr><td>YOLO11n</td><td>60,89</td><td>88,82</td><td>82,71</td><td>84,78</td><td>83,73</td><td>507</td><td>106</td><td>91</td><td>99</td><td>1</td></tr><tr><td>YOLO12n</td><td>60,77</td><td>88,79</td><td>76,07</td><td>89,30</td><td>82,15</td><td>534</td><td>168</td><td>64</td><td>105</td><td>4</td></tr><tr><td>YOLO26n</td><td>58,34</td><td>86,24</td><td>82,57</td><td>81,61</td><td>82,09</td><td>488</td><td>103</td><td>110</td><td>86</td><td>0</td></tr></tbody></table></div>
+<p>F1 cao nhất thuộc về YOLO11n (83,73%). YOLO11n đạt AP50–95 cao nhất (60,89%). Số biển nhỏ phát hiện được nhiều nhất là 105/127 (YOLO12n).</p>
+<p>AP, P, R và F1 tính theo %. Tập valid gồm 198 ảnh, 598 hộp, trong đó có 127 hộp có cạnh ngắn dưới 16 px quy về 640. P, R và F1 dùng ngưỡng điểm 0,25, IoU ghép 0,50. FP đếm hộp dư trên mọi ảnh. Cột cuối chỉ đếm ảnh nền có ít nhất một hộp dư.</p>
+    <h2>Lịch sử huấn luyện</h2>
+<div><table><thead><tr><th>Mô hình</th><th>Epoch</th><th>Epoch tốt nhất</th><th>Bước cập nhật</th><th>Nối phiên</th><th>Thành phần thứ ba</th><th>Chạy lại khớp</th></tr></thead><tbody><tr><td>YOLOv8n</td><td>100</td><td>80</td><td>1507</td><td>0</td><td>DFL</td><td>2/2</td></tr><tr><td>YOLO11n</td><td>100</td><td>75</td><td>1507</td><td>0</td><td>DFL</td><td>2/2</td></tr><tr><td>YOLO12n</td><td>100</td><td>80</td><td>1508</td><td>0</td><td>DFL</td><td>2/2</td></tr><tr><td>YOLO26n</td><td>100</td><td>76</td><td>1507</td><td>0</td><td>L1</td><td>1/2</td></tr></tbody></table></div>
+<p>Đối chiếu dự đoán PT và ONNX từ ZIP bằng bộ chấm chung. Chỉ chạy lại tệp ONNX. Không mở tập test. Cần kiểm tra sáu video có nhãn, bảy cảnh hồi quy và hiệu năng thiết bị trước khi kết luận.</p>
+    <a href="report.html">Đồ thị 100 epoch</a><a href="valid.csv">Điểm PT và ONNX</a>
+    <a href="training.csv">Lịch sử</a><a href="replay.json">Đối chiếu CPU</a><a href="audit.json">Kiểm toán gốc</a></main></html>

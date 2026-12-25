@@ -1,0 +1,22 @@
+DATN20224083 · YOLO11n · v15_1_final
+Windows x64 · CPU · Python 3.12.16
+pytest · 802 passed, 4 subtests passed in 239.73s (0:03:59)
+scripts/launch_demo.py --check · Python 3.12.10 · 12 packages · OK
+Benchmark · 5 frames per format · ONNX OK · PyTorch OK
+deploy/pi4/run_pi4.py check · Windows CPU · {"model": "YOLO11n · v15_1_final", "providers": ["CPUExecutionProvider"], "tracks_on_frame": 4, "roi_count": 1, "test_event": "synthetic", "journal_mode": "wal", "verified_records": 1, "decoded_images": 3}
+Monitor · OK 1280 steps, 106 records, 318 JPEGs
+GT · 6 clips x 2 rates · TP=38 FP=0 FN=5 TN=2 per rate
+Dashboard · 3 repeated batch evaluations · identical TP FP FN TN
+Dashboard · MJPEG handler with simulated client · ROI crop · 240 JPEG frames · 4 pending
+Monitor --edge-roi · smoke test during parallel tests, not a performance benchmark
+• Tổng số khung hình đã xử lý            : 240
+  • Nhịp phát                              : Đồng bộ
+  • FPS nguồn gần nhất                     : 24 FPS
+  • Thời gian đo toàn phiên                : 12.782421 s
+  • Tốc độ xử lý trung bình                : 18.776 FPS
+  • Số lượt suy luận AI                    : 20
+  • Tần suất suy luận AI                   : 1.565 Hz
+  • Tổng số sự kiện vi phạm được ghi nhận  : 4
+  • Lượt bỏ qua do trùng hồ sơ             : 0
+  • Lượt lưu thất bại sau khi thử lại      : 0
+  • Sự kiện chưa lưu được: 0

@@ -1,0 +1,137 @@
+﻿mode,model,video,ref,label,result,track,small,short_at640,confirmed_s,alert_s,description,status,seen,iou,confidence,note
+full,demo,video_test,V1_OBJ_1,VIOLATION,TP,2,False,71.5,3.0,3.0,Tóc nam nữ · sát đường,CONFIRMED,80,0.979,0.88,Ghép được track đã xác nhận.
+full,demo,video_test,V1_OBJ_2,VIOLATION,TP,1,False,50.0,3.0,3.0,Tóc nam nữ · cạnh xe máy,CONFIRMED,80,0.943,0.882,Ghép được track đã xác nhận.
+full,demo,video_test,V1_OBJ_3,VIOLATION,TP,3,False,38.5,3.0,3.0,Cơm bình dân,CONFIRMED,80,0.974,0.841,Ghép được track đã xác nhận.
+full,demo,video_test,V1_OBJ_4,VIOLATION,TP,4,False,30.0,3.0,3.0,Thảo · cạnh cây,CONFIRMED,76,0.754,0.723,Ghép được track đã xác nhận.
+full,demo,video_test,V1_OBJ_5,NORMAL,TN,5,False,36.0,,,Biển đỏ sát mép trái,NORMAL,80,0.707,0.558,Có track nhưng không có cảnh báo.
+full,demo,video_test,V1_OBJ_6,VIOLATION,FN,13,False,31.0,,,Biển xanh phía sau,SUSPECTED,34,0.897,0.297,Track chưa xác nhận.
+full,demo,videotesst2,V2_OBJ_1,VIOLATION,TP,1,False,66.0,3.0,3.0,Cơm cháo · Phở,CONFIRMED,80,0.959,0.912,Ghép được track đã xác nhận.
+full,demo,videotesst2,V2_OBJ_2,VIOLATION,TP,3,False,45.5,3.0,3.0,Hoa tươi,CONFIRMED,80,0.775,0.741,Ghép được track đã xác nhận.
+full,demo,videotesst2,V2_OBJ_3,VIOLATION,TP,5,False,21.0,3.0,3.0,Biển trắng sau Hoa tươi,CONFIRMED,80,0.796,0.652,Ghép được track đã xác nhận.
+full,demo,videotesst2,V2_OBJ_7,VIOLATION,TP,2,False,47.0,3.0,3.0,Cơm cháo · nền đen,CONFIRMED,80,0.886,0.836,Ghép được track đã xác nhận.
+full,demo,videotesst2,V2_OBJ_9,VIOLATION,TP,4,False,21.5,3.0,3.0,Biển đỏ cạnh ô tô trắng,CONFIRMED,80,0.745,0.731,Ghép được track đã xác nhận.
+full,demo,video_test3,V3_OBJ_1,VIOLATION,TP,2,False,67.5,3.0,3.0,Chăn ga gối đệm,CONFIRMED,80,0.953,0.899,Ghép được track đã xác nhận.
+full,demo,video_test3,V3_OBJ_2,VIOLATION,TP,4,False,74.5,3.0,3.0,Tổng đại lý đệm,CONFIRMED,80,0.892,0.862,Ghép được track đã xác nhận.
+full,demo,video_test3,V3_OBJ_3,VIOLATION,TP,3,False,41.0,3.0,3.0,Sofa giá rẻ,CONFIRMED,80,0.935,0.857,Ghép được track đã xác nhận.
+full,demo,video_test3,V3_OBJ_4,VIOLATION,TP,1,False,51.0,3.0,3.0,Nghỉ trọ,CONFIRMED,80,0.716,0.908,Ghép được track đã xác nhận.
+full,demo,video_test3,V3_OBJ_11,VIOLATION,TP,6,False,35.0,3.0,3.0,Gối đệm · số 100,CONFIRMED,80,0.527,0.848,Ghép được track đã xác nhận.
+full,demo,video_test3,V3_OBJ_14,NORMAL,TN,,False,111.0,,,Sông Hồng · mặt tiền,UNKNOWN,0,0.0,0.0,Không có cảnh báo ghép được. Không chứng minh đã nhận diện biển hợp lệ.
+full,demo,video_test3,V3_OBJ_15,VIOLATION,TP,5,True,13.0,3.0,3.0,Biển trắng nhỏ phía xa,CONFIRMED,80,0.755,0.765,Ghép được track đã xác nhận.
+full,demo,video_test3,V3_OBJ_16,VIOLATION,FN,13,True,13.5,,,Biển xanh nhỏ phía xa,SUSPECTED,39,0.531,0.343,Track chưa xác nhận.
+full,demo,video_test3,V3_OBJ_17,VIOLATION,FN,9,False,25.5,,,Biển cam sau Nghỉ trọ,SUSPECTED,25,0.889,0.195,Track chưa xác nhận.
+full,demo,videotest4,V4_OBJ_1,VIOLATION,TP,8,False,32.5,3.0,3.0,Bún bò Huế · bên trái,CONFIRMED,80,0.919,0.716,Ghép được track đã xác nhận.
+full,demo,videotest4,V4_OBJ_2,VIOLATION,TP,3,False,17.0,3.0,3.0,Bảng vàng sáng bên trái,CONFIRMED,80,0.807,0.89,Ghép được track đã xác nhận.
+full,demo,videotest4,V4_OBJ_3,VIOLATION,TP,5,False,17.5,3.0,3.0,Bún · bảng vàng phía sau,CONFIRMED,80,0.696,0.722,Ghép được track đã xác nhận.
+full,demo,videotest4,V4_OBJ_4,VIOLATION,TP,7,True,10.5,3.0,3.0,Biển trắng sau bảng bún,CONFIRMED,77,0.418,0.394,Ghép được track đã xác nhận.
+full,demo,videotest4,V4_OBJ_5,VIOLATION,TP,6,True,10.0,3.0,3.0,Biển sáng ở cuối phố,CONFIRMED,80,0.741,0.742,Ghép được track đã xác nhận.
+full,demo,videotest4,V4_OBJ_6,VIOLATION,TP,2,False,70.0,3.0,3.0,Nhà nghỉ · nền vàng,CONFIRMED,80,0.887,0.91,Ghép được track đã xác nhận.
+full,demo,videotest4,V4_OBJ_7,VIOLATION,TP,4,False,37.0,3.0,3.0,Hải sản,CONFIRMED,80,0.937,0.859,Ghép được track đã xác nhận.
+full,demo,videotest4,V4_OBJ_8,VIOLATION,TP,1,False,29.5,3.0,3.0,Phở gà,CONFIRMED,79,0.599,0.899,Ghép được track đã xác nhận.
+full,demo,videotest4,V4_OBJ_9,VIOLATION,TP,9,False,26.0,3.0,3.0,Phở · nền vàng,CONFIRMED,78,0.698,0.587,Ghép được track đã xác nhận.
+full,demo,videotest5,V5_OBJ_1,VIOLATION,TP,5,False,68.0,3.5,3.5,Cháo gà · nền vàng,CONFIRMED,78,0.741,0.753,Ghép được track đã xác nhận.
+full,demo,videotest5,V5_OBJ_2,VIOLATION,TP,4,False,50.5,3.0,3.0,Vịt gà · nền trắng,CONFIRMED,80,0.714,0.819,Ghép được track đã xác nhận.
+full,demo,videotest5,V5_OBJ_3,VIOLATION,TP,3,False,27.0,3.5,3.5,Biển chữ đỏ lớn,CONFIRMED,77,0.797,0.755,Ghép được track đã xác nhận.
+full,demo,videotest5,V5_OBJ_4,VIOLATION,TP,2,True,15.0,3.0,3.0,Bún · biển hẹp,CONFIRMED,80,0.785,0.792,Ghép được track đã xác nhận.
+full,demo,videotest5,V5_OBJ_5,VIOLATION,TP,1,True,15.0,3.0,3.0,Biển vàng phía xa,CONFIRMED,80,0.797,0.842,Ghép được track đã xác nhận.
+full,demo,videotest6,V6_OBJ_1,VIOLATION,TP,8,False,40.5,3.0,3.0,Laptop giá rẻ,CONFIRMED,80,0.873,0.543,Ghép được track đã xác nhận.
+full,demo,videotest6,V6_OBJ_2,VIOLATION,TP,3,False,32.5,3.0,3.0,Bảng giá trước cột điện,CONFIRMED,80,0.725,0.9,Ghép được track đã xác nhận.
+full,demo,videotest6,V6_OBJ_3,VIOLATION,TP,2,False,31.0,3.0,3.0,Biển sáng cạnh xe máy,CONFIRMED,80,0.644,0.901,Ghép được track đã xác nhận.
+full,demo,videotest6,V6_OBJ_4,VIOLATION,TP,5,False,26.5,3.0,3.0,Biển vàng cạnh cột,CONFIRMED,80,0.589,0.898,Ghép được track đã xác nhận.
+full,demo,videotest6,V6_OBJ_5,VIOLATION,TP,10,True,13.5,3.0,3.0,Biển vàng xa bên phải,CONFIRMED,80,0.832,0.739,Ghép được track đã xác nhận.
+full,demo,videotest6,V6_OBJ_7,VIOLATION,TP,1,False,31.0,3.0,3.0,Biển đỏ sát lòng đường,CONFIRMED,80,0.691,0.916,Ghép được track đã xác nhận.
+full,demo,videotest6,V6_OBJ_8,VIOLATION,TP,4,False,32.0,3.0,3.0,Biển vàng bên trái,CONFIRMED,80,0.677,0.886,Ghép được track đã xác nhận.
+full,demo,videotest6,V6_OBJ_9,VIOLATION,TP,7,False,31.5,3.0,3.0,Biển đỏ sau xe máy,CONFIRMED,80,0.806,0.73,Ghép được track đã xác nhận.
+full,demo,videotest6,V6_OBJ_11,VIOLATION,TP,12,False,19.0,3.0,3.0,Biển trắng trước cửa hàng,CONFIRMED,78,0.691,0.63,Ghép được track đã xác nhận.
+full,demo,videotest6,V6_OBJ_12,VIOLATION,TP,6,True,13.0,3.0,3.0,Hộp đèn xanh bên trái,CONFIRMED,78,0.766,0.693,Ghép được track đã xác nhận.
+full,demo,videotest6,V6_OBJ_14,VIOLATION,TP,9,True,11.5,3.0,3.0,Biển xanh xa bên trái,CONFIRMED,80,0.61,0.693,Ghép được track đã xác nhận.
+full,demo,videotest6,UNMATCHED_videotest6_T11,BACKGROUND,FP,11,,,3.0,3.0,"Track #11 đã xác nhận, ngoài các cặp ghép",CONFIRMED,76,0.0,0.621,FP theo quy ước. Cần kiểm tra độ đầy đủ của nhãn.
+full,B_26n,video_test,V1_OBJ_1,VIOLATION,TP,2,False,71.5,3.0,3.0,Tóc nam nữ · sát đường,CONFIRMED,80,0.955,0.909,Ghép được track đã xác nhận.
+full,B_26n,video_test,V1_OBJ_2,VIOLATION,TP,1,False,50.0,3.0,3.0,Tóc nam nữ · cạnh xe máy,CONFIRMED,80,0.928,0.895,Ghép được track đã xác nhận.
+full,B_26n,video_test,V1_OBJ_3,VIOLATION,TP,5,False,38.5,3.0,3.0,Cơm bình dân,CONFIRMED,80,0.919,0.816,Ghép được track đã xác nhận.
+full,B_26n,video_test,V1_OBJ_4,VIOLATION,TP,3,False,30.0,3.0,3.0,Thảo · cạnh cây,CONFIRMED,76,0.69,0.857,Ghép được track đã xác nhận.
+full,B_26n,video_test,V1_OBJ_5,NORMAL,TN,4,False,36.0,,,Biển đỏ sát mép trái,NORMAL,80,0.969,0.761,Có track nhưng không có cảnh báo.
+full,B_26n,video_test,V1_OBJ_6,VIOLATION,FN,,False,31.0,,,Biển xanh phía sau,UNKNOWN,0,0.0,0.0,Không ghép được track cho nhãn vi phạm.
+full,B_26n,videotesst2,V2_OBJ_1,VIOLATION,TP,1,False,66.0,3.0,3.0,Cơm cháo · Phở,CONFIRMED,80,0.932,0.875,Ghép được track đã xác nhận.
+full,B_26n,videotesst2,V2_OBJ_2,VIOLATION,TP,4,False,45.5,3.0,3.0,Hoa tươi,CONFIRMED,73,0.696,0.573,Ghép được track đã xác nhận.
+full,B_26n,videotesst2,V2_OBJ_3,VIOLATION,TP,3,False,21.0,3.0,3.0,Biển trắng sau Hoa tươi,CONFIRMED,80,0.774,0.605,Ghép được track đã xác nhận.
+full,B_26n,videotesst2,V2_OBJ_7,VIOLATION,TP,2,False,47.0,3.0,3.0,Cơm cháo · nền đen,CONFIRMED,80,0.904,0.483,Ghép được track đã xác nhận.
+full,B_26n,videotesst2,V2_OBJ_9,VIOLATION,TP,7,False,21.5,4.5,4.5,Biển đỏ cạnh ô tô trắng,CONFIRMED,57,0.715,0.48,Ghép được track đã xác nhận.
+full,B_26n,video_test3,V3_OBJ_1,VIOLATION,TP,1,False,67.5,3.0,3.0,Chăn ga gối đệm,CONFIRMED,80,0.948,0.916,Ghép được track đã xác nhận.
+full,B_26n,video_test3,V3_OBJ_2,VIOLATION,TP,3,False,74.5,3.0,3.0,Tổng đại lý đệm,CONFIRMED,80,0.898,0.904,Ghép được track đã xác nhận.
+full,B_26n,video_test3,V3_OBJ_3,VIOLATION,TP,2,False,41.0,3.0,3.0,Sofa giá rẻ,CONFIRMED,79,0.953,0.89,Ghép được track đã xác nhận.
+full,B_26n,video_test3,V3_OBJ_4,VIOLATION,TP,5,False,51.0,3.0,3.0,Nghỉ trọ,CONFIRMED,79,0.951,0.743,Ghép được track đã xác nhận.
+full,B_26n,video_test3,V3_OBJ_11,VIOLATION,TP,6,False,35.0,3.0,3.0,Gối đệm · số 100,CONFIRMED,80,0.604,0.791,Ghép được track đã xác nhận.
+full,B_26n,video_test3,V3_OBJ_14,NORMAL,TN,,False,111.0,,,Sông Hồng · mặt tiền,UNKNOWN,0,0.0,0.0,Không có cảnh báo ghép được. Không chứng minh đã nhận diện biển hợp lệ.
+full,B_26n,video_test3,V3_OBJ_15,VIOLATION,TP,4,True,13.0,3.0,3.0,Biển trắng nhỏ phía xa,CONFIRMED,80,0.893,0.728,Ghép được track đã xác nhận.
+full,B_26n,video_test3,V3_OBJ_16,VIOLATION,FN,15,True,13.5,,,Biển xanh nhỏ phía xa,SUSPECTED,28,0.756,0.26,Track chưa xác nhận.
+full,B_26n,video_test3,V3_OBJ_17,VIOLATION,FN,8,False,25.5,,,Biển cam sau Nghỉ trọ,SUSPECTED,34,0.848,0.302,Track chưa xác nhận.
+full,B_26n,videotest4,V4_OBJ_1,VIOLATION,TP,6,False,32.5,3.0,3.0,Bún bò Huế · bên trái,CONFIRMED,80,0.821,0.786,Ghép được track đã xác nhận.
+full,B_26n,videotest4,V4_OBJ_2,VIOLATION,TP,1,False,17.0,3.0,3.0,Bảng vàng sáng bên trái,CONFIRMED,80,0.886,0.911,Ghép được track đã xác nhận.
+full,B_26n,videotest4,V4_OBJ_3,VIOLATION,TP,7,False,17.5,3.0,3.0,Bún · bảng vàng phía sau,CONFIRMED,80,0.728,0.585,Ghép được track đã xác nhận.
+full,B_26n,videotest4,V4_OBJ_4,VIOLATION,FN,8,True,10.5,,,Biển trắng sau bảng bún,SUSPECTED,47,0.63,0.319,Track chưa xác nhận.
+full,B_26n,videotest4,V4_OBJ_5,VIOLATION,FN,9,True,10.0,,,Biển sáng ở cuối phố,SUSPECTED,65,0.833,0.289,Track chưa xác nhận.
+full,B_26n,videotest4,V4_OBJ_6,VIOLATION,TP,2,False,70.0,3.0,3.0,Nhà nghỉ · nền vàng,CONFIRMED,80,0.959,0.903,Ghép được track đã xác nhận.
+full,B_26n,videotest4,V4_OBJ_7,VIOLATION,TP,5,False,37.0,3.0,3.0,Hải sản,CONFIRMED,80,0.87,0.663,Ghép được track đã xác nhận.
+full,B_26n,videotest4,V4_OBJ_8,VIOLATION,TP,3,False,29.5,3.0,3.0,Phở gà,CONFIRMED,80,0.503,0.883,Ghép được track đã xác nhận.
+full,B_26n,videotest4,V4_OBJ_9,VIOLATION,TP,4,False,26.0,3.0,3.0,Phở · nền vàng,CONFIRMED,80,0.751,0.882,Ghép được track đã xác nhận.
+full,B_26n,videotest5,V5_OBJ_1,VIOLATION,TP,1,False,68.0,3.0,3.0,Cháo gà · nền vàng,CONFIRMED,80,0.841,0.89,Ghép được track đã xác nhận.
+full,B_26n,videotest5,V5_OBJ_2,VIOLATION,TP,5,False,50.5,3.0,3.0,Vịt gà · nền trắng,CONFIRMED,80,0.842,0.772,Ghép được track đã xác nhận.
+full,B_26n,videotest5,V5_OBJ_3,VIOLATION,TP,2,False,27.0,3.0,3.0,Biển chữ đỏ lớn,CONFIRMED,79,0.799,0.728,Ghép được track đã xác nhận.
+full,B_26n,videotest5,V5_OBJ_4,VIOLATION,TP,4,True,15.0,3.0,3.0,Bún · biển hẹp,CONFIRMED,80,0.814,0.7,Ghép được track đã xác nhận.
+full,B_26n,videotest5,V5_OBJ_5,VIOLATION,TP,3,True,15.0,3.0,3.0,Biển vàng phía xa,CONFIRMED,80,0.794,0.803,Ghép được track đã xác nhận.
+full,B_26n,videotest6,V6_OBJ_1,VIOLATION,TP,4,False,40.5,3.0,3.0,Laptop giá rẻ,CONFIRMED,80,0.936,0.863,Ghép được track đã xác nhận.
+full,B_26n,videotest6,V6_OBJ_2,VIOLATION,TP,2,False,32.5,3.0,3.0,Bảng giá trước cột điện,CONFIRMED,80,0.78,0.892,Ghép được track đã xác nhận.
+full,B_26n,videotest6,V6_OBJ_3,VIOLATION,TP,3,False,31.0,3.0,3.0,Biển sáng cạnh xe máy,CONFIRMED,80,0.603,0.876,Ghép được track đã xác nhận.
+full,B_26n,videotest6,V6_OBJ_4,VIOLATION,TP,7,False,26.5,3.0,3.0,Biển vàng cạnh cột,CONFIRMED,80,0.632,0.819,Ghép được track đã xác nhận.
+full,B_26n,videotest6,V6_OBJ_5,VIOLATION,FN,45,True,13.5,,,Biển vàng xa bên phải,SUSPECTED,9,0.92,0.283,Track chưa xác nhận.
+full,B_26n,videotest6,V6_OBJ_7,VIOLATION,TP,1,False,31.0,3.0,3.0,Biển đỏ sát lòng đường,CONFIRMED,80,0.688,0.916,Ghép được track đã xác nhận.
+full,B_26n,videotest6,V6_OBJ_8,VIOLATION,TP,6,False,32.0,3.0,3.0,Biển vàng bên trái,CONFIRMED,80,0.655,0.806,Ghép được track đã xác nhận.
+full,B_26n,videotest6,V6_OBJ_9,VIOLATION,TP,5,False,31.5,3.0,3.0,Biển đỏ sau xe máy,CONFIRMED,80,0.835,0.852,Ghép được track đã xác nhận.
+full,B_26n,videotest6,V6_OBJ_11,VIOLATION,FN,,False,19.0,,,Biển trắng trước cửa hàng,UNKNOWN,0,0.0,0.0,Không ghép được track cho nhãn vi phạm.
+full,B_26n,videotest6,V6_OBJ_12,VIOLATION,TP,8,True,13.0,3.0,3.0,Hộp đèn xanh bên trái,CONFIRMED,80,0.822,0.662,Ghép được track đã xác nhận.
+full,B_26n,videotest6,V6_OBJ_14,VIOLATION,FN,11,True,11.5,,,Biển xanh xa bên trái,SUSPECTED,78,0.718,0.343,Track chưa xác nhận.
+full,D_26n,video_test,V1_OBJ_1,VIOLATION,TP,1,False,71.5,3.0,3.0,Tóc nam nữ · sát đường,CONFIRMED,80,0.955,0.931,Ghép được track đã xác nhận.
+full,D_26n,video_test,V1_OBJ_2,VIOLATION,TP,2,False,50.0,3.0,3.0,Tóc nam nữ · cạnh xe máy,CONFIRMED,80,0.945,0.917,Ghép được track đã xác nhận.
+full,D_26n,video_test,V1_OBJ_3,VIOLATION,TP,3,False,38.5,3.0,3.0,Cơm bình dân,CONFIRMED,80,0.974,0.906,Ghép được track đã xác nhận.
+full,D_26n,video_test,V1_OBJ_4,VIOLATION,TP,5,False,30.0,3.0,3.0,Thảo · cạnh cây,CONFIRMED,74,0.888,0.602,Ghép được track đã xác nhận.
+full,D_26n,video_test,V1_OBJ_5,NORMAL,TN,4,False,36.0,,,Biển đỏ sát mép trái,NORMAL,80,0.835,0.594,Có track nhưng không có cảnh báo.
+full,D_26n,video_test,V1_OBJ_6,VIOLATION,FN,,False,31.0,,,Biển xanh phía sau,UNKNOWN,0,0.0,0.0,Không ghép được track cho nhãn vi phạm.
+full,D_26n,videotesst2,V2_OBJ_1,VIOLATION,TP,1,False,66.0,3.0,3.0,Cơm cháo · Phở,CONFIRMED,80,0.959,0.932,Ghép được track đã xác nhận.
+full,D_26n,videotesst2,V2_OBJ_2,VIOLATION,TP,3,False,45.5,3.0,3.0,Hoa tươi,CONFIRMED,79,0.853,0.793,Ghép được track đã xác nhận.
+full,D_26n,videotesst2,V2_OBJ_3,VIOLATION,TP,4,False,21.0,3.0,3.0,Biển trắng sau Hoa tươi,CONFIRMED,80,0.758,0.595,Ghép được track đã xác nhận.
+full,D_26n,videotesst2,V2_OBJ_7,VIOLATION,TP,2,False,47.0,3.0,3.0,Cơm cháo · nền đen,CONFIRMED,80,0.914,0.892,Ghép được track đã xác nhận.
+full,D_26n,videotesst2,V2_OBJ_9,VIOLATION,FN,5,False,21.5,,,Biển đỏ cạnh ô tô trắng,SUSPECTED,78,0.781,0.351,Track chưa xác nhận.
+full,D_26n,video_test3,V3_OBJ_1,VIOLATION,TP,4,False,67.5,3.0,3.0,Chăn ga gối đệm,CONFIRMED,80,0.959,0.889,Ghép được track đã xác nhận.
+full,D_26n,video_test3,V3_OBJ_2,VIOLATION,TP,2,False,74.5,3.0,3.0,Tổng đại lý đệm,CONFIRMED,80,0.869,0.931,Ghép được track đã xác nhận.
+full,D_26n,video_test3,V3_OBJ_3,VIOLATION,TP,1,False,41.0,3.0,3.0,Sofa giá rẻ,CONFIRMED,80,0.947,0.93,Ghép được track đã xác nhận.
+full,D_26n,video_test3,V3_OBJ_4,VIOLATION,TP,5,False,51.0,3.0,3.0,Nghỉ trọ,CONFIRMED,80,0.73,0.831,Ghép được track đã xác nhận.
+full,D_26n,video_test3,V3_OBJ_11,VIOLATION,TP,3,False,35.0,3.0,3.0,Gối đệm · số 100,CONFIRMED,80,0.926,0.91,Ghép được track đã xác nhận.
+full,D_26n,video_test3,V3_OBJ_14,NORMAL,TN,,False,111.0,,,Sông Hồng · mặt tiền,UNKNOWN,0,0.0,0.0,Không có cảnh báo ghép được. Không chứng minh đã nhận diện biển hợp lệ.
+full,D_26n,video_test3,V3_OBJ_15,VIOLATION,TP,6,True,13.0,3.0,3.0,Biển trắng nhỏ phía xa,CONFIRMED,80,0.781,0.658,Ghép được track đã xác nhận.
+full,D_26n,video_test3,V3_OBJ_16,VIOLATION,TP,7,True,13.5,3.0,3.0,Biển xanh nhỏ phía xa,CONFIRMED,77,0.658,0.489,Ghép được track đã xác nhận.
+full,D_26n,video_test3,V3_OBJ_17,VIOLATION,TP,8,False,25.5,3.0,3.0,Biển cam sau Nghỉ trọ,CONFIRMED,80,0.858,0.472,Ghép được track đã xác nhận.
+full,D_26n,videotest4,V4_OBJ_1,VIOLATION,TP,2,False,32.5,3.0,3.0,Bún bò Huế · bên trái,CONFIRMED,80,0.907,0.879,Ghép được track đã xác nhận.
+full,D_26n,videotest4,V4_OBJ_2,VIOLATION,TP,5,False,17.0,3.0,3.0,Bảng vàng sáng bên trái,CONFIRMED,80,0.782,0.871,Ghép được track đã xác nhận.
+full,D_26n,videotest4,V4_OBJ_3,VIOLATION,TP,8,False,17.5,3.0,3.0,Bún · bảng vàng phía sau,CONFIRMED,80,0.643,0.715,Ghép được track đã xác nhận.
+full,D_26n,videotest4,V4_OBJ_4,VIOLATION,TP,9,True,10.5,3.0,3.0,Biển trắng sau bảng bún,CONFIRMED,79,0.388,0.602,Ghép được track đã xác nhận.
+full,D_26n,videotest4,V4_OBJ_5,VIOLATION,TP,7,True,10.0,3.0,3.0,Biển sáng ở cuối phố,CONFIRMED,80,0.652,0.786,Ghép được track đã xác nhận.
+full,D_26n,videotest4,V4_OBJ_6,VIOLATION,TP,1,False,70.0,3.0,3.0,Nhà nghỉ · nền vàng,CONFIRMED,80,0.918,0.934,Ghép được track đã xác nhận.
+full,D_26n,videotest4,V4_OBJ_7,VIOLATION,TP,3,False,37.0,3.0,3.0,Hải sản,CONFIRMED,80,0.932,0.903,Ghép được track đã xác nhận.
+full,D_26n,videotest4,V4_OBJ_8,VIOLATION,TP,6,False,29.5,3.0,3.0,Phở gà,CONFIRMED,80,0.594,0.852,Ghép được track đã xác nhận.
+full,D_26n,videotest4,V4_OBJ_9,VIOLATION,TP,4,False,26.0,3.0,3.0,Phở · nền vàng,CONFIRMED,80,0.751,0.9,Ghép được track đã xác nhận.
+full,D_26n,videotest5,V5_OBJ_1,VIOLATION,TP,1,False,68.0,3.0,3.0,Cháo gà · nền vàng,CONFIRMED,80,0.692,0.928,Ghép được track đã xác nhận.
+full,D_26n,videotest5,V5_OBJ_2,VIOLATION,TP,2,False,50.5,3.0,3.0,Vịt gà · nền trắng,CONFIRMED,80,0.682,0.893,Ghép được track đã xác nhận.
+full,D_26n,videotest5,V5_OBJ_3,VIOLATION,TP,5,False,27.0,3.0,3.0,Biển chữ đỏ lớn,CONFIRMED,78,0.748,0.633,Ghép được track đã xác nhận.
+full,D_26n,videotest5,V5_OBJ_4,VIOLATION,TP,4,True,15.0,3.0,3.0,Bún · biển hẹp,CONFIRMED,80,0.785,0.798,Ghép được track đã xác nhận.
+full,D_26n,videotest5,V5_OBJ_5,VIOLATION,TP,3,True,15.0,3.0,3.0,Biển vàng phía xa,CONFIRMED,80,0.801,0.833,Ghép được track đã xác nhận.
+full,D_26n,videotest6,V6_OBJ_1,VIOLATION,TP,1,False,40.5,3.0,3.0,Laptop giá rẻ,CONFIRMED,80,0.881,0.914,Ghép được track đã xác nhận.
+full,D_26n,videotest6,V6_OBJ_2,VIOLATION,TP,5,False,32.5,3.25,3.25,Bảng giá trước cột điện,CONFIRMED,76,0.715,0.7,Ghép được track đã xác nhận.
+full,D_26n,videotest6,V6_OBJ_3,VIOLATION,TP,6,False,31.0,3.25,3.25,Biển sáng cạnh xe máy,CONFIRMED,79,0.671,0.764,Ghép được track đã xác nhận.
+full,D_26n,videotest6,V6_OBJ_4,VIOLATION,TP,23,False,26.5,7.125,7.125,Biển vàng cạnh cột,CONFIRMED,69,0.648,0.441,Ghép được track đã xác nhận.
+full,D_26n,videotest6,V6_OBJ_5,VIOLATION,TP,9,True,13.5,3.0,3.0,Biển vàng xa bên phải,CONFIRMED,80,0.822,0.539,Ghép được track đã xác nhận.
+full,D_26n,videotest6,V6_OBJ_7,VIOLATION,TP,2,False,31.0,3.0,3.0,Biển đỏ sát lòng đường,CONFIRMED,80,0.694,0.892,Ghép được track đã xác nhận.
+full,D_26n,videotest6,V6_OBJ_8,VIOLATION,TP,3,False,32.0,3.0,3.0,Biển vàng bên trái,CONFIRMED,80,0.691,0.885,Ghép được track đã xác nhận.
+full,D_26n,videotest6,V6_OBJ_9,VIOLATION,TP,7,False,31.5,3.0,3.0,Biển đỏ sau xe máy,CONFIRMED,80,0.864,0.787,Ghép được track đã xác nhận.
+full,D_26n,videotest6,V6_OBJ_11,VIOLATION,FN,,False,19.0,,,Biển trắng trước cửa hàng,UNKNOWN,0,0.0,0.0,Không ghép được track cho nhãn vi phạm.
+full,D_26n,videotest6,V6_OBJ_12,VIOLATION,TP,4,True,13.0,3.0,3.0,Hộp đèn xanh bên trái,CONFIRMED,79,0.845,0.604,Ghép được track đã xác nhận.
+full,D_26n,videotest6,V6_OBJ_14,VIOLATION,TP,8,True,11.5,3.0,3.0,Biển xanh xa bên trái,CONFIRMED,80,0.631,0.459,Ghép được track đã xác nhận.

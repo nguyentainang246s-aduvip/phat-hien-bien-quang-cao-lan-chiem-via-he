@@ -1,0 +1,29 @@
+{
+  "version": "26.6.27",
+  "dataset": "v15_1_final",
+  "phase": "development_only",
+  "control": "A_26n",
+  "candidates": [
+    "A_ssdlite",
+    "B_v8n",
+    "B_11n",
+    "B_12n",
+    "B_26n"
+  ],
+  "primary_hz": 2,
+  "sensitivity_hz": 8,
+  "base_px": {
+    "A": 320,
+    "B": 640
+  },
+  "ranking": [
+    "video_f1_desc",
+    "valid_small_recall_desc",
+    "valid_ap_desc"
+  ],
+  "tie": "keep_all",
+  "max_s03_truck_alerts": 0,
+  "require_monitor": true,
+  "min_saved_gt_hits": 1,
+  "pi4_decision": null
+}

@@ -1,0 +1,5 @@
+﻿mode,model,video,ref,result,track,gate,raw,raw_ge20,raw_peak,raw_best_iou,byte,seen,spatial,moving,added,seconds,best_density_after_3s,ready,peak_ready_mean,alert_s,box,max_gt_iou
+full,D_26n,video_test,V1_OBJ_6,FN,,NO_ACCEPTED_SAMPLE,2,2,0.35317,0.8714,0,0,0,0,0,0,,0,,,311 262 373 334,
+full,D_26n,videotesst2,V2_OBJ_9,FN,5,CONF,80,63,0.69675,0.853,78,78,78,0,78,9.5,25,54,0.3945,,345 62 388 128,
+full,D_26n,videotest6,V6_OBJ_4,TP,23,OK,80,79,0.66594,0.7776,69,69,69,0,69,8.375,25,44,0.440864,7.125,810 427 863 503,
+full,D_26n,videotest6,V6_OBJ_11,FN,,NO_BOX_AT_030,0,0,,0.0,0,0,0,0,0,0,,0,,,302 420 340 505,

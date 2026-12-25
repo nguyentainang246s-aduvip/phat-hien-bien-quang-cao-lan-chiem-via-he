@@ -1,0 +1,63 @@
+Kiểm thử 26.6.27. Các dòng AUDITED_VALID trong kiểm thử tích hợp chỉ là mẫu giả lập tạm thời. Không dùng để xếp hạng thực nghiệm.
+
+python -B -X utf8 docs\reports\muc_26_6_27\select27.py --check
+OK · 26.6.27 · 6 lượt, 5 ứng viên, 1 đối chứng. Chưa chấm mô hình.
+
+python -B -X utf8 docs\reports\muc_26_6_27\test_selection27.py
+test_complete_pipeline_on_temporary_fixtures (__main__.Integration.test_complete_pipeline_on_temporary_fixtures) ... ok
+test_conversion_forged_pass (__main__.Rules.test_conversion_forged_pass) ... ok
+test_gt_recount (__main__.Rules.test_gt_recount) ... ok
+test_locked (__main__.Rules.test_locked) ... ok
+test_missing_or_duplicate (__main__.Rules.test_missing_or_duplicate) ... ok
+test_no_actual_alerts (__main__.Rules.test_no_actual_alerts) ... ok
+test_no_candidates (__main__.Rules.test_no_candidates) ... ok
+test_small_then_ap (__main__.Rules.test_small_then_ap) ... ok
+test_ssd_can_lead (__main__.Rules.test_ssd_can_lead) ... ok
+test_tied_no_laptop_tiebreak (__main__.Rules.test_tied_no_laptop_tiebreak) ... ok
+test_trial_rejected (__main__.Rules.test_trial_rejected) ... ok
+test_wrong_rate_wrong_size_and_nan (__main__.Rules.test_wrong_rate_wrong_size_and_nan) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.461s
+
+OK
+OK AUDITED_VALID 10 profiles 5940 samples cpu
+OK AUDITED_VALID 10 profiles 5940 samples cpu
+OK AUDITED_VALID 10 profiles 5940 samples cpu
+
+python -B -X utf8 docs\reports\muc_26_6_26\test_video26.py
+test_missing_reacquisition (__main__.Scoring.test_missing_reacquisition) ... ok
+test_no_positive_no_metrics (__main__.Scoring.test_no_positive_no_metrics) ... ok
+test_one_to_one (__main__.Scoring.test_one_to_one) ... ok
+test_scale (__main__.Scoring.test_scale) ... ok
+test_technical_refs (__main__.Scoring.test_technical_refs) ... ok
+test_truck_gate (__main__.Scoring.test_truck_gate) ... ok
+test_bad_index_and_corruption (__main__.Trace.test_bad_index_and_corruption) ... ok
+test_baselines (__main__.Trace.test_baselines) ... ok
+test_both_trials (__main__.Trace.test_both_trials) ... ok
+test_counts (__main__.Trace.test_counts) ... ok
+test_replay_archive (__main__.Trace.test_replay_archive) ... ok
+test_small_target (__main__.Trace.test_small_target) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 2.726s
+
+OK
+.\artifacts\runs\tmp5pvx567h\scores
+.\artifacts\runs\tmp55e1ou69\scores
+
+python -B -X utf8 docs\reports\muc_26_6_25\test_bench25.py
+test_audit_zip_read_without_extraction (__main__.TestBenchmark.test_audit_zip_read_without_extraction) ... ok
+test_contract (__main__.TestBenchmark.test_contract) ... ok
+test_decode_and_nms (__main__.TestBenchmark.test_decode_and_nms) ... ok
+test_guard_overwrite (__main__.TestBenchmark.test_guard_overwrite) ... ok
+test_percentiles_and_throughput (__main__.TestBenchmark.test_percentiles_and_throughput) ... ok
+test_pi_gate_and_missing_readings (__main__.TestBenchmark.test_pi_gate_and_missing_readings) ... ok
+test_raw_log_tamper (__main__.TestBenchmark.test_raw_log_tamper) ... ok
+test_round_weighting (__main__.TestBenchmark.test_round_weighting) ... ok
+test_session_shapes_and_cpu_only (__main__.TestBenchmark.test_session_shapes_and_cpu_only) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 4.018s
+
+OK

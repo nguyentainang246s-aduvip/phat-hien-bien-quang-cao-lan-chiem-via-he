@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>26.6.19 · Đối chiếu 7 cảnh</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f6;color:#142f3c;font:15px/1.5 "Segoe UI",Arial,sans-serif}header{background:#10323e;color:white;padding:18px 3%}small{font-weight:650;color:#84ead5;letter-spacing:1.2px}h1{margin:3px 0;font-size:25px}main{margin:18px auto;width:94%;max-width:1800px}
+nav,section,footer{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:12px 0}button,select{background:white;color:inherit;border:1px solid #becfd6;border-radius:7px;padding:8px 12px;font:inherit;cursor:pointer}button:hover,select:hover{border-color:#148477}button:disabled{opacity:.5}input{accent-color:#087b6d}#slider{flex:1;min-width:160px}output{font-variant-numeric:tabular-nums;min-width:165px;text-align:center;font-weight:650}article{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.panel{background:white;overflow:hidden;border-radius:10px;border:1px solid #d3dfe2}.panel b{display:flex;justify-content:space-between;padding:10px 13px}.panel span{color:#526972;font-weight:450}canvas{display:block;width:100%;cursor:zoom-in;background:#142f3c;aspect-ratio:16/9}canvas:fullscreen{object-fit:contain;cursor:zoom-out}p{margin:8px 0;color:#405866}aside{padding:10px 13px;min-height:67px;font-size:14px}#info{color:#075b55}footer{font-size:14px;color:#50646c}#hint{padding:10px 14px;border-left:4px solid #128676;background:#e2f2ef}strong{color:#0b645b}@media(max-width:860px){article{grid-template-columns:1fr}h1{font-size:20px}}
+</style>
+<header><small>DATN20224083　 /　 26.6.19</small><h1>Đối chiếu Demo và D_26n</h1>7 cảnh mô phỏng · CPU laptop · Cùng video và ROI</header>
+<main>
+<nav><select id="scene" aria-label="Video"></select>
+<select id="rate" aria-label="Nhịp lấy mẫu"><option value="8">8 Hz · Laptop</option><option value="2">2 Hz · Giả lập lấy mẫu</option></select>
+<label><input type="checkbox" id="roi" checked> ROI</label>
+<label><input type="checkbox" id="raw"> Hộp trước bám vết</label>
+<label><input type="checkbox" id="track" checked> ID và trạng thái</label></nav>
+<section><button id="prev">← Trước</button><input id="slider" aria-label="Vị trí khung" type="range" min="0" value="0"><output id="pos"></output><button id="next">Tiếp →</button></section>
+<article id="panels"></article>
+<p id="info" role="status">Đang tải dữ liệu cục bộ…</p>
+<nav id="jumps"></nav><p id="hint"></p>
+<footer>Viền xanh ngọc là quan sát trực tiếp, vàng đứt nét là vị trí dự đoán, đỏ là trạng thái đã xác nhận. Viền hồng là hộp trước bám vết. Dấu ★ chỉ thời điểm phát cảnh báo mới. ID chỉ có ý nghĩa trong từng lượt chạy.</footer>
+<footer>Dùng phím ← → để chuyển khung, bấm ảnh để phóng to. Các ảnh JPEG chỉ dùng để xem lại. Số liệu được đo trên video gốc.</footer></main>
+<script src="../../../artifacts/runs/report_26_6_19/data.js"></script>
+<script>
+const $=id=>document.getElementById(id), keys=['demo','D_26n'], labels=['Ban ngày','Mang biển','Xe tải che biển','Ngoài ROI','Thiếu sáng','Bóng đổ','Đông xe'];
+const tips=['Theo dõi biển đỏ phía xa ở 2 Hz. Demo có ID nhưng chưa đủ độ tin cậy để cảnh báo.','Người mang biển Trà sữa đi qua. Cảnh báo dành cho biển Bánh mì đứng yên.','Quan sát nóc xe ở đầu clip, sau đó theo dõi biển Sửa xe khi xe đi qua. Xem ở 2 Hz để so sánh thời điểm cảnh báo.','Không có cảnh báo ở cả hai nhịp lấy mẫu.','CLAHE hoạt động trên toàn bộ lượt lấy mẫu.','Đối chiếu hai biển Cà phê và Nước mía.','Theo dõi biển Ép kính ở gần camera.'];
+if(typeof scenes==='undefined')$('info').textContent='Thiếu dữ liệu cục bộ. Cần chạy export19.py trước.';
+else {
+let seq=0;
+Object.keys(scenes).forEach((k,i)=>$('scene').add(new Option(k+' · '+labels[i],k)));
+$('scene').value='S03';
+keys.forEach((key,i)=>{
+ const el=document.createElement('div');el.className='panel';
+ el.innerHTML='<b>'+(i?'D_26n · v14_final':'Demo · v13_clean')+'<span id="stats'+i+'"></span></b><canvas id="cv'+i+'"></canvas><aside id="txt'+i+'"></aside>';
+ $('panels').append(el); $('cv'+i).onclick=()=>document.fullscreenElement?document.exitFullscreen():$('cv'+i).requestFullscreen();
+});
+function render(index){
+ const token=++seq,s=$('scene').value,hz=+$('rate').value,data=scenes[s],frames=data.frames[hz],max=frames.demo.length-1;
+ index=Math.max(0,Math.min(max,+index));$('slider').max=max;$('slider').value=index;
+ const ref=frames.demo[index];$('pos').textContent='Khung '+ref.f+' · '+ref.t.toFixed(3)+' s';
+ $('prev').disabled=index===0;$('next').disabled=index===max;
+ $('hint').textContent=tips[$('scene').selectedIndex];
+ $('info').textContent='Đang đọc ảnh…';
+ const im=new Image();
+ im.onerror=()=>{if(token===seq)$('info').textContent='Không tải được khung '+ref.f};
+ im.onload=()=>{
+ if(token!==seq)return;
+ keys.forEach((key,i)=>{
+ const f=frames[key][index],cv=$('cv'+i),ctx=cv.getContext('2d');
+ cv.width=im.width;cv.height=im.height;ctx.drawImage(im,0,0);
+ const u=im.width/1280;ctx.lineWidth=3*u;ctx.font='bold '+16*u+'px Arial';
+ if($('roi').checked)for(const poly of data.roi){ctx.strokeStyle='#ffe84b';ctx.lineWidth=2*u;ctx.beginPath();poly.forEach(([x,y],j)=>j?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.stroke()}
+ function box(b,color,text,dash){
+ let [x,y,r,bottom]=b;ctx.strokeStyle=color;ctx.setLineDash(dash?[8*u,5*u]:[]);ctx.strokeRect(x,y,r-x,bottom-y);ctx.setLineDash([]);
+ const w=ctx.measureText(text).width+10*u;x=Math.min(x,cv.width-w);y=Math.max(y,24*u);
+ ctx.fillStyle=color;ctx.fillRect(x,y-23*u,w,22*u);ctx.fillStyle='#091e2c';ctx.fillText(text,x+5*u,y-6*u)}
+ if($('raw').checked)f.raw.forEach(b=>box(b,'#fc94ef',Math.round(b[4]*100)+'%',false));
+ if($('track').checked)f.tracks.forEach(t=>box(t.b,t.coast?'#ffd25f':t.state==='CONFIRMED'?'#ff887d':'#60ffde',(t.alert?'★ ':'')+'#'+t.id+(t.coast?' · giữ':''),t.coast));
+ $('stats'+i).textContent=f.size+' px'+(f.clahe?' · CLAHE':'')+' · '+frames[key].slice(0,index+1).reduce((n,r)=>n+r.tracks.filter(t=>t.alert).length,0)+' cảnh báo tích lũy';
+ $('txt'+i).textContent=f.tracks.map(t=>'#'+t.id+' '+(t.coast?'giữ vị trí':t.moving?'di chuyển':t.state==='NORMAL'?'bình thường':t.state==='CONFIRMED'?'đã xác nhận':'đang xét')+(t.alert?' ★':'')).join('　')||'Không có ID';
+ });
+ $('info').textContent=data.video+' · '+hz+' Hz';document.body.dataset.frame=s+'-'+hz+'-'+ref.f;
+ };
+ im.src='../../../artifacts/runs/report_26_6_19/frames/'+s+'/'+ref.f+'.jpg';
+}
+for(const [text,s,hz,frame] of [['Nóc xe','S03',8,1],['Phần biển lộ ra','S03',8,115],['Bám lại','S03',8,133],['Biển xa · 2 Hz','S01',2,109],['Xe che · 2 Hz','S03',2,73],['Xác nhận muộn','S03',2,205]]){
+ const b=document.createElement('button');b.textContent=text;b.onclick=()=>{$('scene').value=s;$('rate').value=hz;render((frame-1)*hz/24)};$('jumps').append(b)}
+$('scene').onchange=()=>render(0);$('rate').onchange=()=>render(0);
+for(const id of ['roi','raw','track','slider'])$(id).oninput=()=>render($('slider').value);
+$('prev').onclick=()=>render(+$('slider').value-1);$('next').onclick=()=>render(+$('slider').value+1);
+document.onkeydown=e=>{if(['INPUT','SELECT'].includes(e.target.tagName))return;if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();render(+$('slider').value+(e.key==='ArrowLeft'?-1:1))}};
+render(0);
+}
+</script></html>

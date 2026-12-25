@@ -1,0 +1,63 @@
+{
+  "status": "PREFLIGHT_ONLY",
+  "sha256": {
+    "docs/reports/muc_26_3/protocol.yaml": "d074797a34328abacdff744556d35b04ed32166059460f6973d029f766c92490",
+    "docs/reports/muc_26_3/README.md": "cd946ec11449df92cea2a78a4041fc6b7dddb9d26956c40c92cf40a4dfe43f6c",
+    "docs/reports/muc_26_3/verify_protocol.py": "2a46dd7cef4158bd66962a5e2b2879a8cf6cd8a4e7b550cdae276508da8e03c2",
+    "docs/reports/muc_26_3/test_protocol.py": "92e1f0447e4069bc1cb5b5b3cb8f31d570483c77891874d8d12491b24928f1da",
+    "docs/reports/muc_26_3/decision.py": "9d997bfd02f7e2d219989c5d8a759ccb1a735dbde8c72d85c15aedb6b633187f",
+    "configs/settings.yaml": "aa7ad8d9d81f022f3ca4876fb693a95f4ee59eef550274814c7a86db553bea66",
+    "configs/bytetrack_custom.yaml": "1c25c9903e64d62b5c77f49de3d62c2eca6c86b3ab4d6d07ebc9334524cc299a",
+    "src/tracking/tracker.py": "15a06841d7b2de7b91bfd75b9f11a4bffc8113e46dbfbf7617b028d3d4a19467",
+    "deploy/pi4/pi_runtime.py": "5ecb1ccce25fc5f4406eb5efba15bee7692985246e249de01b5ccee2141ecaf3",
+    "docs/reports/v14_final/approval.json": "55965e1aeefe513a09c56177c40814dd193fc17f26d01879185afde29dc1c259",
+    "deploy/pi4/benchmark_pi4.py": "0c0a08016644ffcf922776ab71a1e807ef4719727b3fe1a5f08c591afdf73f17",
+    "configs/ground_truth/v1.1/labels.json": "5f63d014a9e773bb29325ff4a2d9a3cff3e1118df728d1029e761f90f0abf50a",
+    "src/evaluation/scoring.py": "56ddf819ba128717030ad9662a78d41d35857b25671199a498bb0ea57e21a998",
+    "data/videos/gemini_generated_video_bb75d25e.mp4": "0ee3d94c5fff667c014a5e51807e18e6443c73f631a3b5cbb26ed1774abd35ce",
+    "configs/roi_gemini_generated_video_bb75d25e.json": "0757f45fdbce441d54d05f2f127404bd545e4de12e8d0a4e8b412c51ee91273d",
+    "docs/reports/muc_18/signs.csv": "ef6d0d1bd0e38a30a54a340572deceec4c1e3386217844c81745ee62e7aebf9c"
+  },
+  "splits": {
+    "train": [
+      1030,
+      3200,
+      94,
+      572,
+      677
+    ],
+    "valid": [
+      137,
+      395,
+      9,
+      73,
+      89
+    ],
+    "test": [
+      153,
+      415,
+      12,
+      87,
+      79
+    ]
+  },
+  "inputs": {
+    "videos": 6,
+    "gt": {
+      "VIOLATION": 43,
+      "NORMAL": 2
+    },
+    "target_hz": 2.0,
+    "budget_ms": 500.0
+  },
+  "checks": {
+    "versions": {
+      "torch": "2.14.0+cpu",
+      "torchvision": "0.29.0+cpu",
+      "ultralytics": "8.4.152"
+    },
+    "yolo_argument_sets": 5,
+    "ssd_classes_including_background": 2,
+    "ssd_empty_target_classification_loss_probe": 0.0
+  }
+}

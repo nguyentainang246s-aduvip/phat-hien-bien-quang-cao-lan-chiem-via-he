@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ảnh huấn luyện và 6 cảnh video · 26.6.18</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#173547;font:15px/1.45 "Segoe UI",Arial,sans-serif}
+header{background:#112e3c;color:white}header>div,main{max-width:1540px;margin:auto;padding:17px 3vw}
+small{font:bold 12px monospace;color:#94ebd8;letter-spacing:1.4px}h1{font-size:clamp(19px,2.3vw,27px);margin:4px 0}a{color:#006b61;text-underline-offset:3px}
+header a{color:white}h2{font-size:18px;margin:8px 0}p{margin:8px 0 14px}
+.row,nav{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.spread{justify-content:space-between}
+nav{margin-bottom:15px}button,select{background:white;border:1px solid #bfd0d6;border-radius:8px;padding:8px 12px;color:inherit;font:inherit;cursor:pointer;max-width:100%}nav button{border-radius:25px}
+.active,button:hover{background:#006b5d;color:white;border-color:#006b5d}label{cursor:pointer}
+#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px;margin:0 0 14px}
+#stats div,article,.panel{background:white;border:1px solid #d4e1e5;border-radius:11px;overflow:hidden}
+#stats div{padding:9px 14px;color:#486471;font-size:14px}#stats b{display:block;font-size:22px;color:#006959}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr));gap:14px}
+article strong{display:block;background:#163846;color:#fff;padding:9px 12px}
+article a{display:block;font-size:13px;overflow-wrap:anywhere;margin:8px 12px}
+canvas{background:#102530;width:100%;display:block;aspect-ratio:16/10;object-fit:contain;cursor:zoom-in}
+canvas:fullscreen{object-fit:contain;cursor:zoom-out}.panel{margin:14px 0;padding:12px 16px;overflow:auto}
+#gallery{display:grid;gap:13px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));margin-top:12px}
+#gallery p{padding:0 12px;margin:9px 0}table{border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:8px;border-bottom:1px solid #e0e8eb}td:first-child,th:first-child{text-align:left}
+th{font-size:14px;color:#456173}td.alert{font-weight:bold;color:#aa4024;background:#fff4ed}tr:hover{background:#f1f6f5}
+footer{padding:14px 0;color:#506775;font-size:14px}#warn{color:#954214} [hidden]{display:none!important}
+</style>
+<header><div class="row spread"><div><small>DATN20224083 &nbsp; / &nbsp; 26.6.18</small>
+<h1>Ảnh huấn luyện và 6 cảnh video</h1></div><a href="README.md">Phương pháp kiểm toán ↗</a></div></header>
+<main>
+<nav><button id="compare" class="active">Đối chiếu cảnh</button><button id="sample">Góc nhìn và ánh sáng</button><button id="sign">Từng biển trong video</button></nav>
+<div id="stats">
+<div><b>107 / 150</b>Góc cao · mẫu train</div><div><b>243 / 1.030</b>Train có từ 5 biển</div>
+<div><b>31 / 1.030</b>Train cùng 4 đặc điểm</div><div><b>4 / 6</b>Video cùng 4 đặc điểm</div><div><b>0 / 480</b>Lượt bật CLAHE mỗi mô hình</div></div>
+<p>Bốn đặc điểm gồm góc cao bao quát đường, từ 5 biển có nhãn, có biển nhỏ và ánh sáng chiều tối hoặc đêm.</p>
+<div id="pairs">
+<div class="row spread"><div class="row"><select id="vid" aria-label="Video"></select><select id="candidate" aria-label="Ảnh đối chiếu"></select></div>
+<div class="row"><label><input id="pt" type="checkbox" checked> Điểm khớp</label><label><input id="gt" type="checkbox"> Nhãn biển</label></div></div>
+<h2 id="title"></h2><p id="why"></p><div class="grid" id="photos"></div>
+<div class="panel" id="note"></div>
+</div>
+<div id="browse" hidden>
+<div class="row"><select id="scope" aria-label="Mẫu"><option value="challenge">Cùng 4 đặc điểm</option><option value="dense">Toàn bộ ảnh từ 5 biển</option><option value="random">Mẫu góc nhìn ban đầu</option><option value="all">Mọi ảnh đã xem</option></select>
+<select id="split" aria-label="Tập"><option value="">Train và valid</option><option>train</option><option>valid</option></select>
+<select id="angle" aria-label="Góc"><option value="">Mọi góc</option><option value="H">Góc cao</option><option value="M">Hơi cao</option><option value="L">Gần tầm mắt</option></select>
+<select id="light" aria-label="Ánh sáng"><option value="">Mọi ánh sáng</option><option value="D">Ban ngày</option><option value="T">Chạng vạng</option><option value="N">Đêm</option></select>
+<button id="back">←</button><b id="position"></b><button id="next">→</button></div>
+<p>Đã xem 420 ảnh riêng biệt. Mẫu ban đầu gồm 150 train và 48 valid. Xem bổ sung 222 ảnh còn lại có từ 5 biển. Nhấn ảnh để phóng to.</p>
+<div id="gallery"></div>
+</div>
+<div id="diag" hidden>
+<div class="row"><select id="which" aria-label="Chọn video"></select><label><input type="checkbox" id="fn" checked> Chỉ biển bị bỏ sót ở ít nhất một mô hình</label></div>
+<div class="panel"><table id="results"></table></div>
+<p>Cột 640 và 960 là số khung ghép đúng hộp trong 80 lượt ở cỡ cố định trước bám vết. Cột cuối của mỗi mô hình ghi kết quả toàn hệ thống chạy thích ứng. TIME là chưa đủ thời gian, DENSITY là thiếu quan sát theo thời gian, CONF là chưa đạt độ tin cậy. NO_BOX_AT_030 và NO_ACCEPTED_SAMPLE là hai trường hợp không có hộp khớp ở ngưỡng IoU 0,30 hoặc không có mẫu được nhận theo mục 26.6.12.</p>
+</div>
+<p id="warn"></p><footer>Giao diện chỉ đọc · <a href="sample.csv">Ảnh đã xem</a> · <a href="breakdown.csv">Phép đo đầu dò</a> · <a href="sensitivity.csv">Phân tích độ nhạy</a> · <a href="../muc_26_6_17/objects.csv">Kết quả hệ thống</a></footer>
+</main><script src="review_data.js"></script><script>
+"use strict";
+const $=id=>document.getElementById(id),{clips,sample,signs}=audit;
+const textMap={H:"Cao",M:"Hơi cao",L:"Tầm mắt",D:"Ngày",N:"Đêm",T:"Chạng vạng",W:"Dọc đường",P:"Vỉa hè",J:"Giao lộ",F:"Mặt tiền"};
+const scopes={compare:"pairs",sample:"browse",sign:"diag"};
+for(const [id,section] of Object.entries(scopes))$(id).onclick=()=>{for(const [key,v] of Object.entries(scopes)){$(key).classList.toggle("active",key===id);$(v).hidden=v!==section}if(id==="sample")gallery(0);if(id==="sign")table()};
+$("which").add(new Option("Cả 6 video",""));
+for(const [id,c] of Object.entries(clips))for(const k of ["vid","which"])$(k).add(new Option(c.name,id));
+function card(parent,r,heading,points,boxes){
+ const a=document.createElement("article"),h=document.createElement("strong"),cv=document.createElement("canvas"),link=document.createElement("a");
+ h.textContent=heading;link.href=r.url;link.target="_blank";link.rel="noopener";link.textContent=r.name;
+ a.append(h,cv,link);parent.append(a);
+ const img=new Image();
+ img.onload=()=>{
+  cv.width=img.naturalWidth;cv.height=img.naturalHeight;
+  const g=cv.getContext("2d");g.drawImage(img,0,0);
+  g.lineWidth=Math.max(2,cv.width/500);
+  for(const [x,y,u,v] of boxes){g.strokeStyle="#4affc7";g.strokeRect(x,y,u-x,v-y)}
+  for(const [x,y] of points){g.beginPath();g.arc(x*cv.width,y*cv.height,Math.max(3,cv.width/210),0,2*Math.PI);g.strokeStyle="#102530";g.stroke();g.fillStyle="#ffdb42";g.fill()}
+ };
+ img.onerror=()=>{$("warn").textContent="Thiếu ảnh tại "+r.url};
+ img.src=r.url;
+ cv.onclick=()=>document.fullscreenElement?document.exitFullscreen():cv.requestFullscreen();
+ return a
+}
+function select(){
+ const c=clips[$("vid").value];$("candidate").replaceChildren();
+ c.pairs.forEach((r,i)=>$("candidate").add(new Option(r.split+" #"+r.index+" · "+r.support+" điểm",i)));
+ comparePair()
+}
+function comparePair(){
+ const c=clips[$("vid").value],r=c.pairs[+$("candidate").value],pts=$("pt").checked?r.points:[],gt=$("gt").checked;
+ $("title").textContent=r.flag?"Cụm biển tương tự · cần lưu ý nguồn ảnh":"Ứng viên tìm theo đặc trưng cục bộ";
+ $("why").textContent=r.flag?c.why:"Điểm khớp có thể nằm trên chữ, dấu thời gian hoặc các chi tiết phổ biến. Chưa xác nhận quan hệ nguồn.";
+ $("photos").replaceChildren();
+ card($("photos"),c,"Video · khung 1 · "+c.count+" biển",pts.map(p=>p.slice(0,2)),gt?c.boxes:[]);
+ card($("photos"),r,r.split+" #"+r.index+" · "+r.count+" biển · nhóm "+r.source,pts.map(p=>p.slice(2)),gt?r.boxes:[]);
+ $("note").textContent="Có "+r.support+" điểm phù hợp hình học"+(r.flip?" khi dò ảnh lật":"")+". "+(r.support<5?"Không vẽ điểm khi có dưới 5 điểm. ":"")+"Tương quan toàn khung cao nhất qua 5 mốc là "+r.ncc.toFixed(3)+". Các chỉ số chỉ hỗ trợ tìm ảnh để xem lại. Chưa thể kết luận hai tệp có chung ảnh gốc. Nhấn ảnh để phóng to."
+}
+let page=0;
+function gallery(n){
+ const data=sample.filter(r=>["angle","split","light"].every(k=>!$(k).value||r[k]===$(k).value)&&
+ ({all:true,challenge:r.challenge,dense:r.count>=5,random:r.random}[$("scope").value]));
+ page=Math.max(0,Math.min(n,Math.ceil(data.length/12)-1));$("back").disabled=!page;$("next").disabled=12*(page+1)>=data.length;
+ $("position").textContent=data.length?(12*page+1)+"–"+Math.min(data.length,(page+1)*12)+" / "+data.length:"0 ảnh";
+ $("gallery").replaceChildren();
+ for(const r of data.slice(page*12,page*12+12)){
+  const a=card($("gallery"),r,r.split+" #"+r.index+" · "+textMap[r.angle]+" · "+textMap[r.context],[],r.boxes);
+  const p=document.createElement("p");p.textContent=textMap[r.light]+" · Xám "+r.luma.toFixed(1)+" · "+r.count+" biển · "+r.small+" nhỏ";a.append(p)
+ }
+}
+function table(){
+ const t=$("results");t.replaceChildren();
+ const data=signs.filter(r=>(!$("which").value||r.video===$("which").value)&&(!$("fn").checked||r.values.some(v=>v.startsWith("FN"))));
+ for(const cols of [["Mã biển","Cạnh 640","Demo 640","Demo 960","Demo","B 640","B 960","B_26n"],...data.map(r=>[r.ref,r.side+" px",...r.values])]){
+  const tr=t.insertRow();for(const val of cols){const td=document.createElement(t.rows.length===1?"th":"td");td.textContent=val;if(val.startsWith("FN"))td.className="alert";tr.append(td)}
+ }
+ if(!data.length)t.insertRow().insertCell().textContent="Không có biển khớp bộ lọc."
+}
+$("vid").onchange=select;
+for(const id of ["gt","pt","candidate"])$(id).onchange=comparePair;
+for(const id of ["scope","split","angle","light"])$(id).onchange=()=>gallery(0);
+$("back").onclick=()=>gallery(page-1);$("next").onclick=()=>gallery(page+1);
+$("which").onchange=$("fn").onchange=table;
+$("vid").value="videotesst2";select()
+</script></html>

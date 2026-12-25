@@ -1,0 +1,221 @@
+{
+ "source_fingerprint": "e2d15b0532f3bd7353c2a2dd4997ad1800e517ce95acbd83c90c20c1aee4cc6d",
+ "source_zip_sha256": "1abd9d651bc0fe0af4af3e0c0253326b7d741120f8f748dc5def09f274fb85b0",
+ "input": {
+  "train": {
+   "images": 2042,
+   "groups": 631,
+   "boxes": 6254,
+   "negative": 161,
+   "multi": 1422,
+   "named_ai": 1251,
+   "short_lt4_at640": 6,
+   "short_lt8_at640": 163,
+   "short_lt16_at640": 1240,
+   "short_lt4_at960": 0,
+   "short_lt8_at960": 36,
+   "short_lt16_at960": 436
+  },
+  "valid": {
+   "images": 257,
+   "groups": 82,
+   "boxes": 704,
+   "negative": 17,
+   "multi": 157,
+   "named_ai": 187,
+   "short_lt4_at640": 0,
+   "short_lt8_at640": 23,
+   "short_lt16_at640": 151,
+   "short_lt4_at960": 0,
+   "short_lt8_at960": 4,
+   "short_lt16_at960": 58
+  },
+  "test": {
+   "images": 267,
+   "groups": 87,
+   "boxes": 718,
+   "negative": 20,
+   "multi": 165,
+   "named_ai": 196,
+   "short_lt4_at640": 0,
+   "short_lt8_at640": 23,
+   "short_lt16_at640": 139,
+   "short_lt4_at960": 0,
+   "short_lt8_at960": 6,
+   "short_lt16_at960": 49
+  },
+  "total": {
+   "images": 2566,
+   "groups": 733,
+   "boxes": 7676,
+   "negative": 198,
+   "multi": 1744,
+   "named_ai": 1634,
+   "short_lt4_at640": 6,
+   "short_lt8_at640": 209,
+   "short_lt16_at640": 1530,
+   "short_lt4_at960": 0,
+   "short_lt8_at960": 46,
+   "short_lt16_at960": 543
+  }
+ },
+ "twins": 1079,
+ "exact_excess": 4,
+ "source_conflicts": 58,
+ "out_of_bounds": 32,
+ "excluded_history": {
+  "records": 81,
+  "unique": 78,
+  "reintroduced": 0
+ },
+ "actions": {
+  "train": {
+   "source_overlap": 149,
+   "twin_flip": 417,
+   "keep": 1030,
+   "twin": 441,
+   "mixed_height": 4,
+   "montage": 1
+  },
+  "valid": {
+   "keep": 137,
+   "twin": 58,
+   "twin_flip": 52,
+   "source_overlap": 10
+  },
+  "test": {
+   "keep": 153,
+   "twin_flip": 51,
+   "twin": 60,
+   "scene_repeat": 3
+  }
+ },
+ "candidate": {
+  "train": {
+   "images": 1030,
+   "groups": 572,
+   "boxes": 3200,
+   "negative": 94,
+   "multi": 733,
+   "named_ai": 612,
+   "short_lt4_at640": 2,
+   "short_lt8_at640": 85,
+   "short_lt16_at640": 677,
+   "short_lt4_at960": 0,
+   "short_lt8_at960": 17,
+   "short_lt16_at960": 242
+  },
+  "valid": {
+   "images": 137,
+   "groups": 73,
+   "boxes": 395,
+   "negative": 9,
+   "multi": 89,
+   "named_ai": 101,
+   "short_lt4_at640": 0,
+   "short_lt8_at640": 12,
+   "short_lt16_at640": 89,
+   "short_lt4_at960": 0,
+   "short_lt8_at960": 2,
+   "short_lt16_at960": 32
+  },
+  "test": {
+   "images": 153,
+   "groups": 87,
+   "boxes": 415,
+   "negative": 12,
+   "multi": 95,
+   "named_ai": 114,
+   "short_lt4_at640": 0,
+   "short_lt8_at640": 13,
+   "short_lt16_at640": 79,
+   "short_lt4_at960": 0,
+   "short_lt8_at960": 3,
+   "short_lt16_at960": 29
+  },
+  "total": {
+   "images": 1320,
+   "groups": 732,
+   "boxes": 4010,
+   "negative": 115,
+   "multi": 917,
+   "named_ai": 827,
+   "short_lt4_at640": 2,
+   "short_lt8_at640": 110,
+   "short_lt16_at640": 845,
+   "short_lt4_at960": 0,
+   "short_lt8_at960": 22,
+   "short_lt16_at960": 303
+  }
+ },
+ "edited": 71,
+ "edits": {
+  "merge": 11,
+  "add": 41,
+  "round": 17,
+  "remove": 6,
+  "extend": 1
+ },
+ "screening": {
+  "640": {
+   "sha": "8c3b397d354b47a26cbb63239180bfaec616013ac0dd1e4ac58daf5f9f7ec958",
+   "size": 640,
+   "ort": "1.30.0",
+   "images": 2299,
+   "unmatched": 322,
+   "at_50": 12
+  },
+  "960": {
+   "sha": "8c3b397d354b47a26cbb63239180bfaec616013ac0dd1e4ac58daf5f9f7ec958",
+   "size": 960,
+   "ort": "1.30.0",
+   "images": 2299,
+   "unmatched": 409,
+   "at_50": 97
+  }
+ },
+ "review_ids": [
+  13,
+  41,
+  51,
+  68,
+  73,
+  142,
+  240,
+  275,
+  276,
+  286,
+  289,
+  305,
+  324,
+  333,
+  402,
+  441,
+  445,
+  495,
+  533,
+  633,
+  657,
+  662,
+  756,
+  1026,
+  1120,
+  1647,
+  1675,
+  1821,
+  1823,
+  1842,
+  1901,
+  2047,
+  2065,
+  2067,
+  2072,
+  2075,
+  2096,
+  2143,
+  2251,
+  2254
+ ],
+ "zip_sha256": "b572ae30653ba5dc8fc1210347f74448b2d3317d45837023c4debfb433ffc69d",
+ "zip_bytes": 269749417
+}

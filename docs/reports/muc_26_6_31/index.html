@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>26.6.31 · Tốc độ và độ chính xác của năm bản YOLO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f4f6;color:#122f45;font:16px/1.55 'Segoe UI',Arial,sans-serif}
+main,header>div{max-width:1160px;padding:22px;margin:auto}
+header{background:#102b3e;color:white;border-bottom:4px solid #21a89b}
+header>div{padding:32px 22px}
+.eyebrow{color:#8dd9cf;letter-spacing:1.3px;font-size:13px;font-weight:700}
+h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(27px,4vw,38px);line-height:1.18;margin-top:12px;letter-spacing:-.7px}
+h2{font-size:22px}h3{font-size:18px;margin-top:24px}p{color:#435d6b}
+header p{color:#c9dfe7;margin:0}
+section,article{padding:25px;border:1px solid #d6e1e5;background:#fff;border-radius:14px;margin:0 0 22px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:11px 10px;font-size:15px;border-bottom:1px solid #dce4e8}
+th{font-size:14px;color:#486271;background:#edf3f6;font-weight:600}
+th:first-child,td:first-child{text-align:left}
+tbody tr:last-child{background:#fcf6e9}tbody tr:hover{background:#e7f8f5}
+small{display:inline-block;font-size:12px;font-weight:600;margin-left:3px;color:#8a5315}
+a,strong,b{color:#00665e}a{text-underline-offset:3px}a:hover{color:#103648}
+.track{background:#e1eaed;width:clamp(94px,13vw,180px);height:13px;border-radius:3px;margin-left:auto}
+.track div{background:#087e78;height:100%;border-radius:3px}
+tr:last-child .track div{background:#bb7d2e}
+label{display:inline-block;border:1px solid #9db2be;border-radius:7px;padding:8px 19px;font-weight:600;background:white;margin:0 6px 12px 0;cursor:pointer}
+input[type=radio]{position:absolute;opacity:0;width:1px;height:1px}
+input:checked+label{background:#12485b;border-color:#12485b;color:white}
+input:focus-visible+label{outline:3px solid #d38a25;outline-offset:1px}
+#r640:checked~#size960,#r960:checked~#size640{display:none}
+.muted{font-size:14px;margin-top:12px}
+summary{cursor:pointer;font-weight:650;margin:12px 0;color:#005e58}
+.links{display:flex;gap:9px 22px;flex-wrap:wrap}
+@media(max-width:670px){section,article,main{padding:12px}td,th{padding:9px 7px}header>div{padding:22px 14px}body{font-size:15px}}
+@media print{@page{size:A4 landscape;margin:10mm}main,header>div{padding:0}header,body{background:white;color:black}header p,.eyebrow{color:black}label,input{display:none}article{display:block!important;break-before:page}td,th{font-size:12px;padding:6px}.scroll{overflow:visible}a{color:black}.track{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><div>
+<div class="eyebrow">DATN20224083　 /　 26.6.31　 /　 CPU</div>
+<h1>Năm bản YOLO ở 640 và 960 px</h1>
+<p>Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz · AMD64 · ONNX Runtime 1.30.0</p>
+</div></header>
+<main>
+<section>
+<h2>Tốc độ phát hiện và kết quả video</h2>
+<p>Hai cột FPS đo trên cùng 198 ảnh valid. Ba cột cuối lấy từ mục 26.6.30, nơi hệ thống tự chuyển giữa hai kích thước và lấy mẫu 2 lần mỗi giây.</p>
+<div class="scroll"><table><thead><tr><th>Mô hình</th><th>ONNX (MiB)</th><th>FPS 640</th><th>FPS 960</th><th>TB 960/640</th><th>TP / FP / FN</th><th>F1 video</th><th>Tình huống</th></tr></thead><tbody><tr><td>YOLOv8n</td><td>11,53</td><td>22,82</td><td>8,40</td><td>2,72×</td><td>38 / 0 / 5</td><td><b>93,83%</b></td><td>15/16</td></tr><tr><td>YOLO11n</td><td>9,94</td><td>23,79</td><td>8,93</td><td>2,66×</td><td>38 / 0 / 5</td><td><b>93,83%</b></td><td>15/16</td></tr><tr><td>YOLO12n</td><td>9,94</td><td>17,87</td><td>5,94</td><td>3,01×</td><td>37 / 0 / 6</td><td><b>92,50%</b></td><td>15/16</td></tr><tr><td>YOLO26n mới</td><td>9,17</td><td>24,67</td><td>10,09</td><td>2,44×</td><td>36 / 1 / 7</td><td><b>90,00%</b></td><td>14/16</td></tr><tr><td>YOLO26n cũ <small>mốc</small></td><td>9,63</td><td>23,75</td><td>10,16</td><td>2,34×</td><td>40 / 1 / 3</td><td><b>95,24%</b></td><td>15/16</td></tr></tbody></table></div>
+<p class="muted"><b>Hai bản YOLO26n.</b> Ở 960 px, bản cũ đạt 10,16 FPS và P95 115,13 ms. Bản mới đạt 10,09 FPS và P95 127,64 ms. Khoảng FPS qua ba vòng chồng lấn, nên chênh lệch 0,07 FPS chưa đủ để kết luận bản nào nhanh hơn. Đổi lại, RSS đỉnh mẫu ở 960 px của bản cũ cao hơn 77,5 MiB (503,1 so với 425,6 MiB).</p>
+<p class="muted">TB 960/640 là tỷ số độ trễ trung bình. F1 tính trên 6 video có 45 nhãn đã duyệt. Cột tình huống đếm 16 biển cần cảnh báo ở 7 video còn lại. Dòng nền vàng là mô hình cũ đã được đo lại trên CPU, lưu riêng theo chế độ TRIAL.</p>
+</section>
+<input type="radio" name="size" id="r640" checked><label for="r640">640 px</label>
+<input type="radio" name="size" id="r960"><label for="r960">960 px</label>
+<article id="size640"><h2>Đầu vào 640 × 640 px</h2><p><b>YOLO26n mới</b> có tốc độ trung bình cao nhất trong bốn bản mới ở 640 px. Cột cuối cùng đếm số lần riêng bộ phát hiện mất hơn 125 ms, tương ứng khoảng cách giữa hai lần lấy mẫu ở 8 Hz.</p><div class="scroll"><table><thead><tr><th>Mô hình</th><th>Tốc độ</th><th>FPS</th><th>TB (ms)</th><th>P50</th><th>P95</th><th>P99</th><th>RSS (MiB)</th><th>&gt;125 ms</th></tr></thead><tbody><tr><td>YOLO26n mới</td><td><div class="track"><div style="width:100.0000%"></div></div></td><td><strong>24,67</strong></td><td>40,53</td><td>38,50</td><td>58,29</td><td>86,90</td><td>377,0</td><td>3/594</td></tr><tr><td>YOLO11n</td><td><div class="track"><div style="width:96.4115%"></div></div></td><td><strong>23,79</strong></td><td>42,04</td><td>41,71</td><td>51,88</td><td>58,50</td><td>386,3</td><td>1/594</td></tr><tr><td>YOLOv8n</td><td><div class="track"><div style="width:92.4925%"></div></div></td><td><strong>22,82</strong></td><td>43,82</td><td>43,53</td><td>54,48</td><td>60,23</td><td>370,3</td><td>1/594</td></tr><tr><td>YOLO12n</td><td><div class="track"><div style="width:72.4293%"></div></div></td><td><strong>17,87</strong></td><td>55,96</td><td>55,64</td><td>67,88</td><td>79,14</td><td>382,6</td><td>1/594</td></tr><tr><td>YOLO26n cũ <small>mốc</small></td><td><div class="track"><div style="width:96.2436%"></div></div></td><td><strong>23,75</strong></td><td>42,11</td><td>42,06</td><td>50,96</td><td>62,91</td><td>406,7</td><td>1/594</td></tr></tbody></table></div><p class="muted">Độ dài thanh dùng cùng thang FPS ở hai kích thước. P95 là phân vị 95 của thời gian xử lý một ảnh. RSS là bộ nhớ tiến trình lớn nhất quan sát được sau mỗi ảnh.</p><h3>Từng vòng đo</h3><p>Ba vòng xử lý cùng 198 ảnh theo cùng thứ tự. Bấm vào tên mô hình để mở tệp CSV gốc.</p><div class="scroll"><table><thead><tr><th>Mô hình</th><th>FPS 1</th><th>FPS 2</th><th>FPS 3</th><th>Δ P50 3/1</th><th>CPU máy</th><th>FPS gồm đọc ảnh</th></tr></thead><tbody><tr><td><a href="group_b/B_26n_640.csv">YOLO26n mới</a></td><td>27,48</td><td>26,01</td><td>21,39</td><td>21,8%</td><td>69,9%</td><td>21,87</td></tr><tr><td><a href="group_b/B_11n_640.csv">YOLO11n</a></td><td>24,31</td><td>23,27</td><td>23,80</td><td>5,8%</td><td>61,4%</td><td>21,49</td></tr><tr><td><a href="group_b/B_v8n_640.csv">YOLOv8n</a></td><td>23,74</td><td>22,19</td><td>22,58</td><td>8,8%</td><td>57,7%</td><td>20,75</td></tr><tr><td><a href="group_b/B_12n_640.csv">YOLO12n</a></td><td>18,86</td><td>17,49</td><td>17,34</td><td>6,7%</td><td>60,9%</td><td>16,46</td></tr><tr><td><a href="baseline/B_26n_640.csv">YOLO26n cũ <small>mốc</small></a></td><td>24,97</td><td>23,75</td><td>22,64</td><td>8,0%</td><td>63,4%</td><td>21,11</td></tr></tbody></table></div><p class="muted">Δ P50 dương nghĩa là vòng cuối có độ trễ trung vị cao hơn vòng đầu. CPU máy bao gồm cả phần mềm khác đang chạy.</p><details><summary>Chi phí từng giai đoạn và mức dùng CPU</summary><div class="scroll"><table><thead><tr><th>Mô hình</th><th>Chuẩn bị (ms)</th><th>ONNX (ms)</th><th>Hậu xử lý (ms)</th><th>CPU tiến trình</th><th>Δ RSS (MiB)</th></tr></thead><tbody><tr><td>YOLO26n mới</td><td>2,78</td><td>37,22</td><td>0,54</td><td>385,0%</td><td>0,07</td></tr><tr><td>YOLO11n</td><td>2,37</td><td>38,74</td><td>0,92</td><td>393,8%</td><td>0,03</td></tr><tr><td>YOLOv8n</td><td>2,33</td><td>40,59</td><td>0,90</td><td>395,3%</td><td>-0,01</td></tr><tr><td>YOLO12n</td><td>2,53</td><td>52,43</td><td>0,99</td><td>394,6%</td><td>0,21</td></tr><tr><td>YOLO26n cũ <small>mốc</small></td><td>2,69</td><td>38,88</td><td>0,54</td><td>391,2%</td><td>0,04</td></tr></tbody></table></div><p>CPU tiến trình tính 100% cho một lõi logic. Δ RSS là chênh lệch trung vị giữa vòng ba và vòng một. Phép đo ngắn này chưa kiểm tra được rò rỉ bộ nhớ dài hạn.</p></details></article>
+<article id="size960"><h2>Đầu vào 960 × 960 px</h2><p><b>YOLO26n mới</b> có tốc độ trung bình cao nhất trong bốn bản mới ở 960 px. Cột cuối cùng đếm số lần riêng bộ phát hiện mất hơn 125 ms, tương ứng khoảng cách giữa hai lần lấy mẫu ở 8 Hz.</p><div class="scroll"><table><thead><tr><th>Mô hình</th><th>Tốc độ</th><th>FPS</th><th>TB (ms)</th><th>P50</th><th>P95</th><th>P99</th><th>RSS (MiB)</th><th>&gt;125 ms</th></tr></thead><tbody><tr><td>YOLO26n mới</td><td><div class="track"><div style="width:40.9064%"></div></div></td><td><strong>10,09</strong></td><td>99,08</td><td>95,88</td><td>127,64</td><td>160,22</td><td>425,6</td><td>37/594</td></tr><tr><td>YOLO11n</td><td><div class="track"><div style="width:36.2084%"></div></div></td><td><strong>8,93</strong></td><td>111,94</td><td>110,00</td><td>133,31</td><td>143,91</td><td>428,6</td><td>94/594</td></tr><tr><td>YOLOv8n</td><td><div class="track"><div style="width:34.0526%"></div></div></td><td><strong>8,40</strong></td><td>119,03</td><td>116,92</td><td>142,08</td><td>156,51</td><td>403,4</td><td>166/594</td></tr><tr><td>YOLO12n</td><td><div class="track"><div style="width:24.0802%"></div></div></td><td><strong>5,94</strong></td><td>168,32</td><td>163,61</td><td>199,74</td><td>234,82</td><td>504,0</td><td>594/594</td></tr><tr><td>YOLO26n cũ <small>mốc</small></td><td><div class="track"><div style="width:41.1739%"></div></div></td><td><strong>10,16</strong></td><td>98,44</td><td>97,16</td><td>115,13</td><td>132,33</td><td>503,1</td><td>10/594</td></tr></tbody></table></div><p class="muted">Độ dài thanh dùng cùng thang FPS ở hai kích thước. P95 là phân vị 95 của thời gian xử lý một ảnh. RSS là bộ nhớ tiến trình lớn nhất quan sát được sau mỗi ảnh.</p><h3>Từng vòng đo</h3><p>Ba vòng xử lý cùng 198 ảnh theo cùng thứ tự. Bấm vào tên mô hình để mở tệp CSV gốc.</p><div class="scroll"><table><thead><tr><th>Mô hình</th><th>FPS 1</th><th>FPS 2</th><th>FPS 3</th><th>Δ P50 3/1</th><th>CPU máy</th><th>FPS gồm đọc ảnh</th></tr></thead><tbody><tr><td><a href="group_b/B_26n_960.csv">YOLO26n mới</a></td><td>10,24</td><td>10,50</td><td>9,58</td><td>8,7%</td><td>65,4%</td><td>9,46</td></tr><tr><td><a href="group_b/B_11n_960.csv">YOLO11n</a></td><td>8,99</td><td>8,80</td><td>9,01</td><td>1,3%</td><td>59,0%</td><td>8,46</td></tr><tr><td><a href="group_b/B_v8n_960.csv">YOLOv8n</a></td><td>8,37</td><td>8,57</td><td>8,28</td><td>2,5%</td><td>58,7%</td><td>7,98</td></tr><tr><td><a href="group_b/B_12n_960.csv">YOLO12n</a></td><td>6,00</td><td>5,98</td><td>5,84</td><td>4,8%</td><td>63,7%</td><td>5,72</td></tr><tr><td><a href="baseline/B_26n_960.csv">YOLO26n cũ <small>mốc</small></a></td><td>10,19</td><td>9,72</td><td>10,60</td><td>-3,5%</td><td>62,1%</td><td>9,55</td></tr></tbody></table></div><p class="muted">Δ P50 dương nghĩa là vòng cuối có độ trễ trung vị cao hơn vòng đầu. CPU máy bao gồm cả phần mềm khác đang chạy.</p><details><summary>Chi phí từng giai đoạn và mức dùng CPU</summary><div class="scroll"><table><thead><tr><th>Mô hình</th><th>Chuẩn bị (ms)</th><th>ONNX (ms)</th><th>Hậu xử lý (ms)</th><th>CPU tiến trình</th><th>Δ RSS (MiB)</th></tr></thead><tbody><tr><td>YOLO26n mới</td><td>10,21</td><td>88,34</td><td>0,53</td><td>391,9%</td><td>0,02</td></tr><tr><td>YOLO11n</td><td>9,06</td><td>101,51</td><td>1,37</td><td>396,4%</td><td>0,06</td></tr><tr><td>YOLOv8n</td><td>8,90</td><td>108,77</td><td>1,35</td><td>395,3%</td><td>0,06</td></tr><tr><td>YOLO12n</td><td>10,17</td><td>156,73</td><td>1,42</td><td>394,4%</td><td>0,05</td></tr><tr><td>YOLO26n cũ <small>mốc</small></td><td>10,51</td><td>87,39</td><td>0,54</td><td>393,0%</td><td>0,30</td></tr></tbody></table></div><p>CPU tiến trình tính 100% cho một lõi logic. Δ RSS là chênh lệch trung vị giữa vòng ba và vòng một. Phép đo ngắn này chưa kiểm tra được rò rỉ bộ nhớ dài hạn.</p></details></article>
+<section>
+<h2>Đọc kết quả đúng phạm vi</h2>
+<p>Mỗi cấu hình dùng một tiến trình riêng, 4 luồng ONNX Runtime, FP32, batch 1. Sau 20 lượt khởi động là 3 vòng × 198 ảnh. Tổng cộng 5.940 phép đo trên CPU máy tính.</p>
+<p>FPS detector bao gồm chuẩn bị ảnh, suy luận và hậu xử lý. Các bước đọc ảnh, bám vết, xác minh, lưu chứng cứ và hiển thị web nằm ngoài khoảng đo này. Tải nền và chế độ nguồn có thể ảnh hưởng đến kết quả.</p>
+<p>Cả 13 video đều do AI tạo. Chưa có số đo trên Raspberry Pi 4. Các kết quả dùng để đối chiếu trong giai đoạn phát triển.</p>
+<div class="links"><a href="comparison.csv">Mười cấu hình</a><a href="rounds.csv">Ba mươi vòng</a><a href="video.csv">Nguồn video và SHA-256</a><a href="../muc_26_6_30/index.html">Xem từng biển</a><a href="verification.txt">Kiểm tra dữ liệu</a></div>
+</section>
+</main></body></html>

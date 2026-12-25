@@ -1,0 +1,27 @@
+{
+  "zip_sha256": "b572ae30653ba5dc8fc1210347f74448b2d3317d45837023c4debfb433ffc69d",
+  "zip_files": 2641,
+  "zip_crc": true,
+  "byte_match": true,
+  "loader": "8.4.152",
+  "groups": 732,
+  "duplicate_pixels_or_exact_flip": 0,
+  "group_overlap": 0,
+  "splits": {
+    "train": {
+      "images": 1030,
+      "boxes": 3200,
+      "negative": 94
+    },
+    "valid": {
+      "images": 137,
+      "boxes": 395,
+      "negative": 9
+    },
+    "test": {
+      "images": 153,
+      "boxes": 415,
+      "negative": 12
+    }
+  }
+}

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 630" width="1100" height="630" role="img" aria-labelledby="title desc">
+<title id="title">Độ trễ phát hiện biển trên CPU</title>
+<desc id="desc">Độ trễ trung vị và phân vị 95 của bốn mô hình trên 137 ảnh validation ở hai cỡ đầu vào. Thấp hơn là nhanh hơn.</desc>
+<rect width="100%" height="100%" fill="#fff"/>
+<g font-family="Arial, sans-serif" fill="#142f39">
+<text x="32" y="43" font-size="29" text-anchor="start" font-weight="700" fill="#142f39">Độ trễ phát hiện biển trên CPU</text>
+<text x="32" y="77" font-size="18" text-anchor="start" font-weight="400" fill="#142f39">Thời gian mỗi ảnh (ms)  ·  Gồm tiền xử lý, suy luận ONNX và hậu xử lý</text>
+<path stroke="#13675f" stroke-width="13" d="M785 42 L821 42"/>
+<text x="834" y="48" font-size="18" text-anchor="start" font-weight="700" fill="#142f39">P50</text>
+<path stroke="#152e3b" stroke-width="4" d="M934 30 L934 54"/>
+<text x="950" y="48" font-size="18" text-anchor="start" font-weight="700" fill="#142f39">P95</text>
+<text x="182.0" y="119" font-size="16" text-anchor="middle" font-weight="400" fill="#142f39">0</text>
+<path stroke="#d5dfe1" stroke-width="1" d="M182.0 158 L182.0 322"/>
+<path stroke="#d5dfe1" stroke-width="1" d="M182.0 370 L182.0 536"/>
+<text x="312.0" y="119" font-size="16" text-anchor="middle" font-weight="400" fill="#142f39">50</text>
+<path stroke="#d5dfe1" stroke-width="1" d="M312.0 158 L312.0 322"/>
+<path stroke="#d5dfe1" stroke-width="1" d="M312.0 370 L312.0 536"/>
+<text x="442.0" y="119" font-size="16" text-anchor="middle" font-weight="400" fill="#142f39">100</text>
+<path stroke="#d5dfe1" stroke-width="1" d="M442.0 158 L442.0 322"/>
+<path stroke="#d5dfe1" stroke-width="1" d="M442.0 370 L442.0 536"/>
+<text x="572.0" y="119" font-size="16" text-anchor="middle" font-weight="400" fill="#142f39">150</text>
+<path stroke="#d5dfe1" stroke-width="1" d="M572.0 158 L572.0 322"/>
+<path stroke="#d5dfe1" stroke-width="1" d="M572.0 370 L572.0 536"/>
+<text x="702.0" y="119" font-size="16" text-anchor="middle" font-weight="400" fill="#142f39">200</text>
+<path stroke="#d5dfe1" stroke-width="1" d="M702.0 158 L702.0 322"/>
+<path stroke="#d5dfe1" stroke-width="1" d="M702.0 370 L702.0 536"/>
+<text x="832.0" y="119" font-size="16" text-anchor="middle" font-weight="400" fill="#142f39">250</text>
+<path stroke="#d5dfe1" stroke-width="1" d="M832.0 158 L832.0 322"/>
+<path stroke="#d5dfe1" stroke-width="1" d="M832.0 370 L832.0 536"/>
+<text x="930" y="119" font-size="17" text-anchor="end" font-weight="700" fill="#142f39">P50</text>
+<text x="1042" y="119" font-size="17" text-anchor="end" font-weight="700" fill="#142f39">P95</text>
+<text x="32" y="149" font-size="18" text-anchor="start" font-weight="700" fill="#142f39">640 × 640</text>
+<text x="32" y="186" font-size="18" text-anchor="start" font-weight="400" fill="#142f39">YOLO26n</text>
+<path stroke="#13675f" stroke-width="15" d="M182.0 180 L301.77342 180"/>
+<path stroke="#152e3b" stroke-width="2" d="M301.77342 180 L316.34785 180"/>
+<path stroke="#152e3b" stroke-width="4" d="M316.34785 170 L316.34785 190"/>
+<text x="930" y="186" font-size="18" text-anchor="end" font-weight="700" fill="#142f39">46,1</text>
+<text x="1042" y="186" font-size="18" text-anchor="end" font-weight="400" fill="#142f39">51,7</text>
+<text x="32" y="226" font-size="18" text-anchor="start" font-weight="400" fill="#142f39">YOLO11n</text>
+<path stroke="#13675f" stroke-width="15" d="M182.0 220 L325.39988 220"/>
+<path stroke="#152e3b" stroke-width="2" d="M325.39988 220 L347.05631999999997 220"/>
+<path stroke="#152e3b" stroke-width="4" d="M347.05631999999997 210 L347.05631999999997 230"/>
+<text x="930" y="226" font-size="18" text-anchor="end" font-weight="700" fill="#142f39">55,2</text>
+<text x="1042" y="226" font-size="18" text-anchor="end" font-weight="400" fill="#142f39">63,5</text>
+<text x="32" y="266" font-size="18" text-anchor="start" font-weight="400" fill="#142f39">YOLOv8n</text>
+<path stroke="#13675f" stroke-width="15" d="M182.0 260 L330.43192 260"/>
+<path stroke="#152e3b" stroke-width="2" d="M330.43192 260 L364.4264 260"/>
+<path stroke="#152e3b" stroke-width="4" d="M364.4264 250 L364.4264 270"/>
+<text x="930" y="266" font-size="18" text-anchor="end" font-weight="700" fill="#142f39">57,1</text>
+<text x="1042" y="266" font-size="18" text-anchor="end" font-weight="400" fill="#142f39">70,2</text>
+<text x="32" y="306" font-size="18" text-anchor="start" font-weight="400" fill="#142f39">YOLO12n</text>
+<path stroke="#13675f" stroke-width="15" d="M182.0 300 L365.8941 300"/>
+<path stroke="#152e3b" stroke-width="2" d="M365.8941 300 L400.72266 300"/>
+<path stroke="#152e3b" stroke-width="4" d="M400.72266 290 L400.72266 310"/>
+<text x="930" y="306" font-size="18" text-anchor="end" font-weight="700" fill="#142f39">70,7</text>
+<text x="1042" y="306" font-size="18" text-anchor="end" font-weight="400" fill="#142f39">84,1</text>
+<text x="32" y="363" font-size="18" text-anchor="start" font-weight="700" fill="#142f39">960 × 960</text>
+<text x="32" y="400" font-size="18" text-anchor="start" font-weight="400" fill="#142f39">YOLO26n</text>
+<path stroke="#13675f" stroke-width="15" d="M182.0 394 L469.66270000000003 394"/>
+<path stroke="#152e3b" stroke-width="2" d="M469.66270000000003 394 L510.22543 394"/>
+<path stroke="#152e3b" stroke-width="4" d="M510.22543 384 L510.22543 404"/>
+<text x="930" y="400" font-size="18" text-anchor="end" font-weight="700" fill="#142f39">110,6</text>
+<text x="1042" y="400" font-size="18" text-anchor="end" font-weight="400" fill="#142f39">126,2</text>
+<text x="32" y="440" font-size="18" text-anchor="start" font-weight="400" fill="#142f39">YOLO11n</text>
+<path stroke="#13675f" stroke-width="15" d="M182.0 434 L534.50618 434"/>
+<path stroke="#152e3b" stroke-width="2" d="M534.50618 434 L606.85768 434"/>
+<path stroke="#152e3b" stroke-width="4" d="M606.85768 424 L606.85768 444"/>
+<text x="930" y="440" font-size="18" text-anchor="end" font-weight="700" fill="#142f39">135,6</text>
+<text x="1042" y="440" font-size="18" text-anchor="end" font-weight="400" fill="#142f39">163,4</text>
+<text x="32" y="480" font-size="18" text-anchor="start" font-weight="400" fill="#142f39">YOLOv8n</text>
+<path stroke="#13675f" stroke-width="15" d="M182.0 474 L559.9729199999999 474"/>
+<path stroke="#152e3b" stroke-width="2" d="M559.9729199999999 474 L610.39771 474"/>
+<path stroke="#152e3b" stroke-width="4" d="M610.39771 464 L610.39771 484"/>
+<text x="930" y="480" font-size="18" text-anchor="end" font-weight="700" fill="#142f39">145,4</text>
+<text x="1042" y="480" font-size="18" text-anchor="end" font-weight="400" fill="#142f39">164,8</text>
+<text x="32" y="520" font-size="18" text-anchor="start" font-weight="400" fill="#142f39">YOLO12n</text>
+<path stroke="#13675f" stroke-width="15" d="M182.0 514 L702.88608 514"/>
+<path stroke="#152e3b" stroke-width="2" d="M702.88608 514 L800.9034799999998 514"/>
+<path stroke="#152e3b" stroke-width="4" d="M800.9034799999998 504 L800.9034799999998 524"/>
+<text x="930" y="520" font-size="18" text-anchor="end" font-weight="700" fill="#142f39">200,3</text>
+<text x="1042" y="520" font-size="18" text-anchor="end" font-weight="400" fill="#142f39">238,0</text>
+<path stroke="#b8c9ca" stroke-width="1" d="M32 551 L1060 551"/>
+<text x="32" y="581" font-size="16" text-anchor="start" font-weight="400" fill="#142f39">Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz  ·  ONNX Runtime 1.30.0  ·  4 luồng  ·  Batch 1</text>
+<text x="32" y="609" font-size="16" text-anchor="start" font-weight="400" fill="#142f39">Mỗi cấu hình đo 3 vòng × 137 ảnh validation sau 20 lượt làm nóng. Thời gian đọc ảnh được loại khỏi độ trễ.</text>
+</g>
+</svg>

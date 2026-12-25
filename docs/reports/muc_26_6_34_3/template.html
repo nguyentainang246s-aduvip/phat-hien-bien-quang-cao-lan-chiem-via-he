@@ -1,0 +1,66 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>26.6.34.3 · Thời gian xác nhận</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff4f6;color:#142e41;font:16px/1.55 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102f42;color:white;border-bottom:4px solid #18ac97}main,header div{max-width:1140px;margin:auto;padding:22px}
+header small{letter-spacing:1.3px;color:#96e8d6;font-weight:700}h1,h2,p{margin:4px 0 10px}h1{font-size:clamp(24px,4vw,34px)}h2{font-size:20px}section{border:1px solid #d8e2e7;background:white;margin-bottom:18px;border-radius:12px;padding:19px}
+p{color:#435d71}label,nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-weight:600}nav{margin-bottom:14px}
+select{font:inherit;color:#0e504d;border-radius:7px;padding:7px;border:1px solid #9bb9c3;background:white;max-width:100%}
+.grid{overflow-x:auto;margin:12px 0}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:15px}
+th,td{padding:9px;text-align:right;border-bottom:1px solid #e3ebef}th{background:#f3f6f9;color:#496176}
+td:first-child,th:first-child{text-align:left;font-weight:bold}.pick{background:#def6ee;color:#00594f}.bad{color:#aa3716}a{color:#006763}
+.note{background:#f1f8fa;padding:10px 14px;border-left:3px solid #008678}.minor{font-size:14px}
+@media(max-width:580px){main,header div,section{padding:12px}th,td{padding:7px}}
+</style>
+<header><div><small>DATN20224083 · 26.6.34.3 · v15_1_final</small><h1>Biển bị che bao lâu thì phải đếm lại?</h1>4 mô hình YOLO · 13 video mô phỏng · 11 cấu hình</div></header>
+<main>
+<section><h2>Giữ mốc xác nhận 3 giây</h2>
+<p class="note">Giữ khoảng gián đoạn tối đa 1,5 giây và tỷ lệ quan sát tối thiểu 75%. Nới khoảng gián đoạn giúp một số biển xác nhận lại sớm hơn sau khi xe đi qua. Số biển được nhận đúng trên sáu video có nhãn giữ nguyên.</p>
+<nav><label>Nhịp <select id="hz"><option value="2">2 Hz · Chính</option><option value="8">8 Hz · Đối chiếu</option></select></label>
+<label>Cấu hình <select id="variant"></select></label></nav>
+<div class="grid" id="overview"></div>
+<p class="minor">Mỗi hàng cộng bốn lần đánh giá cùng 43 biển dương và 2 biển âm. TP, FP, FN chấm theo nhãn. FP phát ra đếm cảnh báo thừa thực sự. Cột cuối tách riêng số lượt đúng trên 7 video kỹ thuật, tối đa 4 × 16.</p>
+<h2 id="title"></h2><div class="grid" id="models"></div><p id="changes"></p></section>
+<section><h2>Xe tải che biển Sửa xe · S03</h2><p>Biển xuất hiện lại ở giây 5,5. So sánh mốc gốc → cấu hình đã chọn, tính từ đầu video. Một biển đã có hồ sơ có thể được xác nhận lại mà không tạo thêm hồ sơ.</p>
+<div class="grid" id="pair"></div>
+<nav><label>Xem từng bước <select id="ref"></select></label></nav>
+<p class="minor">Giữ ID là hộp dự đoán khi thiếu quan sát. Chỉ một lần phát cảnh báo mới được tô xanh. Dấu gạch ngang chỉ dữ liệu thiếu hoặc không có sự kiện.</p>
+<div class="grid" style="max-height:410px" id="timeline"></div></section>
+<section><h2>Kiểm tra bằng chuỗi mô phỏng riêng</h2><p>Ba dòng đầu ngắt đúng 3 giây khi chỉ còn thiếu một lần quan sát. Đọc thời gian tích lũy ngay khi thấy lại biển. Hai dòng cuối thử một biển dừng tạm và một biển chỉ thấy hai trong ba bước.</p>
+<div id="controls" class="grid"></div><p class="minor">Hai ca đầu tiếp tục thêm gần 6 giây sau khi biển trở lại. Ca dừng xử lý kết thúc ngay ở lần thấy lại. Mốc báo tính từ đầu mỗi chuỗi.</p>
+<a href="README.md">Phương pháp</a> · <a href="summary.csv">Tổng hợp</a> · <a href="changes.csv">Biển thay đổi</a> · <a href="events.csv">Cảnh báo</a> · <a href="monitor.csv">Kiểm tra ghi hồ sơ</a> · <a href="controls.csv">Chuỗi mô phỏng</a>
+</section></main>
+<script>
+const [rows,changes,steps,controls]=/*DATA*/;
+const $=id=>document.getElementById(id);
+const variants={base:"Gốc",gap10:"Gián đoạn 1 s",gap20:"Gián đoạn 2 s",gap25:"Gián đoạn 2,5 s",gap30:"Gián đoạn 3 s",dense67:"Quan sát 66,67%",dense85:"Quan sát 85%",sec20:"Xác nhận 2 s",sec25:"Xác nhận 2,5 s",sec35:"Xác nhận 3,5 s",sec40:"Xác nhận 4 s"};
+const models={B_v8n:"YOLOv8n",B_11n:"YOLO11n",B_12n:"YOLO12n",B_26n:"YOLO26n"};
+for(const [id,list] of [["variant",variants],["ref",models]])for(const [k,v] of Object.entries(list))$(id).add(new Option(v,k));
+$("variant").value="gap30"; $("ref").value="B_11n";
+function grid(id,headers,data,pick=()=>false){
+ const table=document.createElement("table");
+ const row=(parent,cells,header,chosen)=>{
+ const tr=parent.insertRow();if(chosen)tr.className="pick";
+ for(const c of cells){const el=document.createElement(header?"th":"td");el.textContent=c===""?"—":c;tr.append(el)}
+ };
+ row(table.createTHead(),headers,true,false);
+ const b=table.createTBody();data.forEach(c=>row(b,c,false,pick(c)));
+ $(id).replaceChildren(table);$(id).scrollTop=0;
+}
+const num=x=>x===""?"—":Number(x).toLocaleString("vi-VN");
+const msg=x=>JSON.parse(x).map(num).join(", ")||"—";
+function update(){
+ const h=$("hz").value,v=$("variant").value,m=$("ref").value;
+ const chosen=x=>x.hz===h&&x.variant===v;
+ const group=rows.filter(chosen);
+ grid("overview",["Cấu hình","TP","FP","FN","Báo phát ra (GT)","FP phát ra","Kỹ thuật / 64"],Object.keys(variants).map(k=>[variants[k],...["tp","fp","fn","alerts","event_fp","reg_hits"].map(f=>rows.filter(x=>x.hz===h&&x.variant===k).reduce((s,x)=>s+Number(x[f]),0))]),c=>c[0]===variants[v]);
+ $("title").textContent=variants[v]+" · "+h+" Hz";
+ grid("models",["Mô hình","TP","FP","FN","F1 (%)","Biển nhỏ / 9","Kỹ thuật / 16"],group.map(x=>[models[x.model],x.tp,x.fp,x.fn,num((100*x.f1).toFixed(2)),x.small_tp,x.reg_hits]));
+ $("changes").textContent=changes.filter(chosen).map(x=>models[x.model]+" · "+x.object_id+" "+x.baseline+" → "+x.result).join("  |  ")||"Kết quả theo từng nhãn giữ nguyên so với mốc gốc.";
+ grid("pair",["Mô hình","ID trước → sau","Cách nhau (s)","Giữ ID / vắng","Xác nhận lại (s)","Phát báo (s)"],group.map(x=>[models[x.model],x.id_pre+" → "+x.id_back,num(x.between_live_s),x.held+" / "+x.absent,num(x.base_confirm)+" → "+num(x.confirmed_after_s),msg(x.base_alert)+" → "+msg(x.alert_s)]),c=>c[0]===models[m]);
+ grid("timeline",["Khung","Giây","Nguồn","ID","Trạng thái","Tích lũy (s)","Báo mới"],steps.filter(x=>chosen(x)&&x.model===m).map(x=>[x.frame,num(x.time),({held:"Giữ ID",absent:"Vắng",live:"Quan sát"})[x.status],x.track,x.state,num(x.seconds),x.alert==="True"?"Có":"—"]),c=>c[6]==="Có");
+ const cases={held:"Giữ ID",absent:"Vắng",no_call:"Dừng xử lý",brief_stop:"Dừng tạm 2,5 s",sparse:"Thấy 2/3 bước"};
+ grid("controls",["Ca thử","Trước (s)","Sau (s)","Báo đầu (s)"],Object.keys(cases).map(k=>{const x=controls.find(x=>chosen(x)&&x.scenario===k&&(!x.gap||x.gap==="3"));return [cases[k],num(x.before),num(x.after),num(x.first)]}));
+}
+document.querySelectorAll("select").forEach(el=>el.onchange=update);update();
+</script></html>

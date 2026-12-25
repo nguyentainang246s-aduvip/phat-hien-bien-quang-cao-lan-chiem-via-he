@@ -1,0 +1,20 @@
+test_audit_zip_read_without_extraction (__main__.TestBenchmark.test_audit_zip_read_without_extraction) ... ok
+test_contract (__main__.TestBenchmark.test_contract) ... ok
+test_decode_and_nms (__main__.TestBenchmark.test_decode_and_nms) ... ok
+test_guard_overwrite (__main__.TestBenchmark.test_guard_overwrite) ... ok
+test_percentiles_and_throughput (__main__.TestBenchmark.test_percentiles_and_throughput) ... ok
+test_pi_gate_and_missing_readings (__main__.TestBenchmark.test_pi_gate_and_missing_readings) ... ok
+test_raw_log_tamper (__main__.TestBenchmark.test_raw_log_tamper) ... ok
+test_round_weighting (__main__.TestBenchmark.test_round_weighting) ... ok
+test_session_shapes_and_cpu_only (__main__.TestBenchmark.test_session_shapes_and_cpu_only) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 7.228s
+
+OK
+
+Independent CSV checks (NumPy)
+OK TRIAL_QUICK 10 profiles 80 samples check
+OK TRIAL 2 profiles 1188 samples trial_local
+OK TRIAL 1 profiles 1188 samples steady
+TRIAL_QUICK: archived 26.4/26.5 weights. TRIAL trial_local: models/best.onnx. TRIAL steady: archived A_ssdlite, requested minimum 20 seconds. CPU Windows only.

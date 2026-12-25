@@ -1,0 +1,70 @@
+{
+  "subsets": {
+    "train": {
+      "images": 1448,
+      "flipped": 250,
+      "negatives": 124,
+      "boxes": 4435,
+      "variants": 524,
+      "small640": 928
+    },
+    "valid": {
+      "images": 198,
+      "flipped": 0,
+      "negatives": 17,
+      "boxes": 601,
+      "variants": 0,
+      "small640": 127
+    },
+    "test": {
+      "images": 198,
+      "flipped": 0,
+      "negatives": 17,
+      "boxes": 602,
+      "variants": 0,
+      "small640": 127
+    },
+    "reserve/valid": {
+      "images": 113,
+      "flipped": 53,
+      "negatives": 9,
+      "boxes": 349,
+      "variants": 113,
+      "small640": 72
+    },
+    "reserve/test": {
+      "images": 112,
+      "flipped": 54,
+      "negatives": 9,
+      "boxes": 348,
+      "variants": 112,
+      "small640": 72
+    }
+  },
+  "source_groups": {
+    "train": 506,
+    "valid": 113,
+    "test": 113
+  },
+  "duplicate_sha256": 0,
+  "overlapping_sources": 0,
+  "checked_zips": 3,
+  "checked_images": 2069,
+  "migration": {
+    "train": {
+      "test": 154,
+      "train": 731,
+      "valid": 145
+    },
+    "valid": {
+      "train": 91,
+      "test": 23,
+      "valid": 23
+    },
+    "test": {
+      "train": 102,
+      "test": 21,
+      "valid": 30
+    }
+  }
+}

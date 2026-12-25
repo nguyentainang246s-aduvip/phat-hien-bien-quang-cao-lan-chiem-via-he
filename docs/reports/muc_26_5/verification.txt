@@ -1,0 +1,43 @@
+DATN20224083 | 26.5 | CPU verification only | No Colab, CUDA or Pi 4 measurements
+Windows Python 3.12.10 | torch 2.14.0+cpu | torchvision 0.29.0+cpu | ultralytics 8.4.152
+onnx 1.24.0 | onnxruntime 1.30.0 | pycocotools 2.0.11 | nbformat 5.11.1
+Local Python environment and filesystem substituted for Colab setup and Drive.
+Notebook checks using official COCO files. ONNX probes use unfitted heads.
+SHA-256 giao thức d074797a34328abacdff744556d35b04ed32166059460f6973d029f766c92490
+Geometry OK • RGB, boxes, flip, empty targets
+Đã kiểm tra ZIP, 1030 train, 137 valid và 2 cấu hình nhóm A. Batch 8
+COCO SSD a79551df90c79834bcd3bb3845ef9d966b5449a3a9b2833ae8404778ca5d65d2
+PROBE A_ssdlite 320 [1, 'detections_count', 6] keys 428
+COCO YOLO 9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef
+PROBE A_26n 320 (1, 300, 6)
+KIỂM TRA ĐẠT • thử ONNX CPU. Cần CUDA để huấn luyện.
+Warnings during SSD export: Torchvision tensor copies and TorchScript deprecation.
+
+Offline unittest suite. Synthetic training only, 4 images, random weights, CPU, batch 2, no AMP.
+OK
+OK
+OK
+test_flip (__main__.TestPair.test_flip) ... ok
+test_isolation (__main__.TestPair.test_isolation) ... ok
+test_limits_and_lr (__main__.TestPair.test_limits_and_lr) ... ok
+test_metrics (__main__.TestPair.test_metrics) ... ok
+test_no_double_nms (__main__.TestPair.test_no_double_nms) ... ok
+test_notebook (__main__.TestPair.test_notebook) ... ok
+test_oom (__main__.TestPair.test_oom) ... ok
+test_pair_inputs (__main__.TestPair.test_pair_inputs) ... ok
+test_recovery (__main__.TestPair.test_recovery) ... ok
+test_synthetic_end_to_end (__main__.TestPair.test_synthetic_end_to_end)
+SYNTHETIC CPU A_ssdlite 1 epoch, 2 steps, valid PT + ORT
+SYNTHETIC CPU A_26n 1 epoch, 2 steps, valid PT + ORT
+Bootstrap 2 / 2
+test_transfer (__main__.TestPair.test_transfer) ... ok
+Ran 11 tests in 32.592s
+OK
+
+SHA-256
+d13875f4dc5b3041cfb6235fc7c1eff91d15cbd130e9f7046b16424930f6e717  build_notebook.py
+5eaf614bbb4f236f359a684e6b9b4f43abadbe421c4a93e291f6f54b03367038  control.py
+66dd09f86f3dab81d9f1283202f9752c1acbb2ec6324ae02743b23d22e3b3fa2  DATN_26_5_Doi_chung_320.ipynb
+a6b9085c94c67f540d087946b543f5dee9e1caeb16e83bac77764047840d82a2  pairdata.py
+7a0bc192a7672633d7404e612b925b6ea4270bce16d2b45c2b3298e0a9e8403d  README.md
+670060625b05c3f6451eee49b7832acf2a636927a4362a8564e72b32849c190c  test_control.py

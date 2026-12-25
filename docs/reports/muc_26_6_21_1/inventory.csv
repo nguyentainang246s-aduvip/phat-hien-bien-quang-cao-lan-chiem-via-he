@@ -1,0 +1,4 @@
+﻿split,images,groups,boxes,negative,small,dense,low,angle_known
+train,1030,572,3200,94,677,243,104,354
+valid,137,73,395,9,89,29,19,66
+test,153,87,415,12,79,25,,

@@ -10,9 +10,11 @@ TASK: 21 - Module tracking/tracker.py tích hợp ByteTrack & Bộ giải pháp 
 ==============================================================================
 """
 
+import logging
 import os
 import cv2
 import math
+from functools import cached_property
 from ultralytics import YOLO
 
 if __package__ == "src.tracking":
@@ -62,6 +64,7 @@ class ObjectTracker:
         base_margin: float = 15.0,
         enable_roi_crop: bool = False,
         roi_crop_padding_ratio: float = 0.08,
+        enable_roi_recheck: bool = False,
     ):
         self.model_path = model_path
         self.conf_threshold = conf_threshold
@@ -128,11 +131,68 @@ class ObjectTracker:
         if self.spatial_adaptive:
             print(f"  • Spatial Adaptive: Inside={self.conf_inside_roi:.2f} | Outside={self.conf_outside_roi:.2f}")
         self.model = YOLO(model_path)
-        self.class_names = self.model.names
         if hasattr(self.model, "add_callback"):
             self.model.add_callback("on_predict_start", start_session_tracker)
         self.enable_roi_crop = enable_roi_crop and hasattr(self.model, "add_callback")
         self._roi_crop = RoiCrop(self.model) if self.enable_roi_crop else None
+        self.enable_roi_recheck = enable_roi_recheck and not enable_roi_crop
+        self.roi_recheck_calls = 0
+        self.roi_recheck_failed = False
+        self._recheck_model = None
+
+    def match_roi(self, frame, items, checker, polygons):
+        """Return matched IDs in original coordinates. Never invoke ByteTrack twice."""
+        if not self.enable_roi_recheck:
+            return set()
+        height, width = frame.shape[:2]
+        bounds = inference_crop(polygons, width, height, self.roi_crop_padding_ratio)
+        if bounds is None:
+            return set()
+        left, top, right, bottom = bounds
+        try:
+            if self._recheck_model is None:
+                self._recheck_model = YOLO(self.model_path, task="detect")
+            crop = self.preprocess_lowlight(frame)[top:bottom, left:right]
+            self.roi_recheck_calls += 1
+            result, = self._recheck_model.predict(
+                source=crop, imgsz=640, conf=self.retention_conf, iou=self.iou,
+                device=self.device or "cpu", verbose=False,
+            )
+            detections = result.boxes.data.cpu().tolist()
+        except Exception:
+            # Disable this optional pass once per stream. Primary inference stays live.
+            logging.getLogger(__name__).exception("Tắt xác minh ROI cho phiên này do lỗi suy luận phụ")
+            self._recheck_model = None
+            self.enable_roi_recheck = False
+            self.roi_recheck_failed = True
+            return set()
+
+        choices = []
+        for j, (x1, y1, x2, y2, score, cls) in enumerate(detections):
+            if not all(map(math.isfinite, (x1, y1, x2, y2, score, cls))) or score < 0.40:
+                continue
+            box = x1 + left, y1 + top, x2 + left, y2 + top
+            if not checker.check_multi(tuple(map(int, box)), polygons)["is_violation"]:
+                continue
+            for item in items:
+                tid = item["track_id"]
+                if tid <= 0 or item.get("is_coasted") or cls != item["class_id"]:
+                    continue
+                iou = self.calc_iou(item["box"], box)
+                if iou >= 0.50:
+                    choices.append((iou, score, tid, j))
+        # Include strong neighbours in matching so their detections cannot vote twice.
+        matched, used = set(), set()
+        for _, _, tid, j in sorted(choices, reverse=True):
+            if tid not in matched and j not in used:
+                matched.add(tid)
+                used.add(j)
+        return matched
+
+    @cached_property
+    def class_names(self):
+        # Đợi track() tạo predictor. Đọc names sớm khiến Ultralytics mở thêm phiên ONNX tạm.
+        return self.model.names
 
     def set_roi_polygons(self, polygons: list):
         """Cập nhật danh sách đa giác ROI vỉa hè phục vụ Spatial Adaptive Thresholding."""

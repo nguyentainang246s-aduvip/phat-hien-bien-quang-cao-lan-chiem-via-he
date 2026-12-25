@@ -1,0 +1,23 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C_26n · 26.6.14</title><style>
+body{max-width:880px;margin:5vh auto;padding:20px;color:#102e3e;background:#f1f6f8;font:17px/1.6 Arial,sans-serif}
+section{padding:24px;background:white;border:1px solid #cad8df;border-radius:12px}
+h1{font-size:27px;line-height:1.25}b,a{color:#006961}code{overflow-wrap:anywhere}
+button{background:#07635f;color:white;padding:13px;border:0;font-size:17px;border-radius:8px;cursor:pointer}
+textarea{width:100%;height:240px;white-space:pre;margin:15px 0;box-sizing:border-box;font:14px/1.4 Consolas,monospace}</style>
+<section><b>DATN20224083　/　26.6.14</b><h1>YOLO26n trên v14_final · nbs 64</h1>
+<ol><li>Kiểm tra <code>MyDrive/DATN26/v14_final.zip</code> trên tài khoản Google của bạn.</li>
+<li>Mở <a href="https://colab.research.google.com/" target="_blank" rel="noopener">Google Colab</a>, tạo notebook mới và chọn T4 GPU.</li>
+<li>Sao chép vào một ô mã, chạy và cấp quyền Drive. Khi ngắt giữa chừng, đợi phiên cũ dừng rồi chạy lại trên cùng Drive.</li></ol>
+<button id="copy">Sao chép toàn bộ cell</button> <span id="status" role="status"></span>
+<textarea id="cell" readonly spellcheck="false">@@CELL@@</textarea>
+<a href="C_26n.ipynb" download>Tải notebook một ô</a>　<a href="C_26n.txt">Mở mã nguồn</a>
+</section><script>
+const cell=document.getElementById('cell')
+document.getElementById('copy').onclick=async()=>{
+ cell.focus()
+ cell.select()
+ try{await navigator.clipboard.writeText(cell.value);document.getElementById('status').textContent='Đã sao chép'}
+ catch{document.getElementById('status').textContent='Đã chọn mã. Nhấn Ctrl+C để sao chép.'}
+}
+</script></html>

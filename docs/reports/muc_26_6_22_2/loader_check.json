@@ -1,0 +1,13 @@
+{
+  "torch": "2.14.0+cpu",
+  "torchvision": "0.29.0+cpu",
+  "ultralytics": "8.4.152",
+  "train": {
+    "images": 1448,
+    "boxes": 4403
+  },
+  "val": {
+    "images": 198,
+    "boxes": 598
+  }
+}

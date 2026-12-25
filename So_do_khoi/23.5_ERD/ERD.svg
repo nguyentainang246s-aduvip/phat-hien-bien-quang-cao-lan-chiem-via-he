@@ -1,0 +1,165 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16cm" height="19.28889cm" viewBox="0 0 720 868" role="img" aria-labelledby="ttl desc">
+<title id="ttl">Sơ đồ thực thể – liên kết của cơ sở dữ liệu</title>
+<desc id="desc">Bốn bảng dữ liệu. Khóa ngoại duy nhất nối hồ sơ bổ sung với hồ sơ trước trong bảng violations. Các nét đứt mô tả đối chiếu thông tin tài khoản và đối tượng thao tác ở tầng ứng dụng.</desc>
+<rect width="720" height="868" fill="white"/>
+<g fill="white" stroke="black" stroke-linejoin="round" stroke-width="1.55">
+<g id="violations"><rect x="54" y="6" width="274" height="792"/>
+<text id="violations_title" x="63" y="30.066" font-family="Arial" font-weight="700" font-size="18" text-anchor="start" stroke="none" fill="black">violations</text>
+<text id="violations_desc" x="319" y="29.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">Hồ sơ cảnh báo</text>
+<path d="M54 42 L328 42" stroke-width="1.55"/>
+<text id="violations-id_key" x="62" y="67.5605" font-family="Arial" font-weight="700" font-size="16.5" text-anchor="start" stroke="none" fill="black">PK</text>
+<text id="violations-id_name" x="96" y="67.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">id</text>
+<text id="violations-id_type" x="319" y="67.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">INTEGER</text>
+<text id="violations-camera_id_name" x="96" y="95.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">camera_id</text>
+<text id="violations-camera_id_type" x="319" y="95.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="violations-track_id_name" x="96" y="123.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">track_id</text>
+<text id="violations-track_id_type" x="319" y="123.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">INTEGER</text>
+<text id="violations-timestamp_name" x="96" y="151.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">timestamp</text>
+<text id="violations-timestamp_type" x="319" y="151.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">DATETIME</text>
+<text id="violations-violation_type_name" x="96" y="179.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">violation_type</text>
+<text id="violations-violation_type_type" x="319" y="179.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="violations-confidence_name" x="96" y="207.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">confidence</text>
+<text id="violations-confidence_type" x="319" y="207.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">REAL</text>
+<text id="violations-overlap_pct_name" x="96" y="235.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">overlap_pct</text>
+<text id="violations-overlap_pct_type" x="319" y="235.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">REAL</text>
+<path d="M54 246 L328 246" stroke-width="0.85"/>
+<text id="violations-bbox_x1_name" x="96" y="267.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">bbox_x1</text>
+<text id="violations-bbox_x1_type" x="319" y="267.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">INTEGER</text>
+<text id="violations-bbox_y1_name" x="96" y="295.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">bbox_y1</text>
+<text id="violations-bbox_y1_type" x="319" y="295.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">INTEGER</text>
+<text id="violations-bbox_x2_name" x="96" y="323.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">bbox_x2</text>
+<text id="violations-bbox_x2_type" x="319" y="323.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">INTEGER</text>
+<text id="violations-bbox_y2_name" x="96" y="351.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">bbox_y2</text>
+<text id="violations-bbox_y2_type" x="319" y="351.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">INTEGER</text>
+<text id="violations-frame_width_name" x="96" y="379.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">frame_width</text>
+<text id="violations-frame_width_type" x="319" y="379.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">INTEGER</text>
+<text id="violations-frame_height_name" x="96" y="407.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">frame_height</text>
+<text id="violations-frame_height_type" x="319" y="407.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">INTEGER</text>
+<text id="violations-sidewalk_index_name" x="96" y="435.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">sidewalk_index</text>
+<text id="violations-sidewalk_index_type" x="319" y="435.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">INTEGER</text>
+<path d="M54 446 L328 446" stroke-width="0.85"/>
+<text id="violations-status_name" x="96" y="467.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">status</text>
+<text id="violations-status_type" x="319" y="467.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="violations-reviewed_by_name" x="96" y="495.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">reviewed_by</text>
+<text id="violations-reviewed_by_type" x="319" y="495.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="violations-dismiss_reason_name" x="96" y="523.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">dismiss_reason</text>
+<text id="violations-dismiss_reason_type" x="319" y="523.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="violations-reviewed_at_name" x="96" y="551.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">reviewed_at</text>
+<text id="violations-reviewed_at_type" x="319" y="551.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">DATETIME</text>
+<path d="M54 562 L328 562" stroke-width="0.85"/>
+<text id="violations-full_image_path_name" x="96" y="583.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">full_image_path</text>
+<text id="violations-full_image_path_type" x="319" y="583.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="violations-crop_image_path_name" x="96" y="611.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">crop_image_path</text>
+<text id="violations-crop_image_path_type" x="319" y="611.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="violations-raw_image_path_name" x="96" y="639.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">raw_image_path</text>
+<text id="violations-raw_image_path_type" x="319" y="639.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="violations-evidence_sha256_name" x="96" y="667.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">evidence_sha256</text>
+<text id="violations-evidence_sha256_type" x="319" y="667.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="violations-raw_sha256_name" x="96" y="695.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">raw_sha256</text>
+<text id="violations-raw_sha256_type" x="319" y="695.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="violations-crop_sha256_name" x="96" y="723.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">crop_sha256</text>
+<text id="violations-crop_sha256_type" x="319" y="723.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<path d="M54 734 L328 734" stroke-width="0.85"/>
+<text id="violations-created_at_name" x="96" y="755.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">created_at</text>
+<text id="violations-created_at_type" x="319" y="755.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">DATETIME</text>
+<text id="violations-supplements_id_key" x="62" y="783.5605" font-family="Arial" font-weight="700" font-size="16.5" text-anchor="start" stroke="none" fill="black">FK</text>
+<text id="violations-supplements_id_name" x="96" y="783.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">supplements_id</text>
+<text id="violations-supplements_id_type" x="319" y="783.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">INTEGER</text>
+</g>
+<g id="users"><rect x="392" y="6" width="274" height="202"/>
+<text id="users_title" x="401" y="30.066" font-family="Arial" font-weight="700" font-size="18" text-anchor="start" stroke="none" fill="black">users</text>
+<text id="users_desc" x="657" y="29.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">Tài khoản</text>
+<path d="M392 42 L666 42" stroke-width="1.55"/>
+<text id="users-id_key" x="400" y="64.5605" font-family="Arial" font-weight="700" font-size="16.5" text-anchor="start" stroke="none" fill="black">PK</text>
+<text id="users-id_name" x="434" y="64.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">id</text>
+<text id="users-id_type" x="657" y="64.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">INTEGER</text>
+<text id="users-username_key" x="400" y="86.5605" font-family="Arial" font-weight="700" font-size="16.5" text-anchor="start" stroke="none" fill="black">UK</text>
+<text id="users-username_name" x="434" y="86.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">username</text>
+<text id="users-username_type" x="657" y="86.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="users-full_name_name" x="434" y="108.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">full_name</text>
+<text id="users-full_name_type" x="657" y="108.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="users-role_name" x="434" y="130.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">role</text>
+<text id="users-role_type" x="657" y="130.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="users-password_hash_name" x="434" y="152.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">password_hash</text>
+<text id="users-password_hash_type" x="657" y="152.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="users-is_active_name" x="434" y="174.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">is_active</text>
+<text id="users-is_active_type" x="657" y="174.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">INTEGER</text>
+<text id="users-created_at_name" x="434" y="196.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">created_at</text>
+<text id="users-created_at_type" x="657" y="196.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">DATETIME</text>
+</g>
+<g id="audit_logs"><rect x="392" y="224" width="274" height="268"/>
+<text id="audit_logs_title" x="401" y="248.066" font-family="Arial" font-weight="700" font-size="18" text-anchor="start" stroke="none" fill="black">audit_logs</text>
+<text id="audit_logs_desc" x="657" y="247.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">Nhật ký</text>
+<path d="M392 260 L666 260" stroke-width="1.55"/>
+<text id="audit_logs-id_key" x="400" y="282.5605" font-family="Arial" font-weight="700" font-size="16.5" text-anchor="start" stroke="none" fill="black">PK</text>
+<text id="audit_logs-id_name" x="434" y="282.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">id</text>
+<text id="audit_logs-id_type" x="657" y="282.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">INTEGER</text>
+<text id="audit_logs-timestamp_name" x="434" y="304.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">timestamp</text>
+<text id="audit_logs-timestamp_type" x="657" y="304.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">DATETIME</text>
+<text id="audit_logs-username_name" x="434" y="326.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">username</text>
+<text id="audit_logs-username_type" x="657" y="326.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="audit_logs-full_name_name" x="434" y="348.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">full_name</text>
+<text id="audit_logs-full_name_type" x="657" y="348.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="audit_logs-role_name" x="434" y="370.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">role</text>
+<text id="audit_logs-role_type" x="657" y="370.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="audit_logs-action_name" x="434" y="392.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">action</text>
+<text id="audit_logs-action_type" x="657" y="392.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="audit_logs-target_type_name" x="434" y="414.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">target_type</text>
+<text id="audit_logs-target_type_type" x="657" y="414.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="audit_logs-target_id_name" x="434" y="436.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">target_id</text>
+<text id="audit_logs-target_id_type" x="657" y="436.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="audit_logs-details_name" x="434" y="458.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">details</text>
+<text id="audit_logs-details_type" x="657" y="458.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="audit_logs-client_ip_name" x="434" y="480.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">client_ip</text>
+<text id="audit_logs-client_ip_type" x="657" y="480.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+</g>
+<g id="roi_audit_pending"><rect x="392" y="508" width="274" height="290"/>
+<text id="roi_audit_pending_title" x="401" y="532.066" font-family="Arial" font-weight="700" font-size="18" text-anchor="start" stroke="none" fill="black">roi_audit_pending</text>
+<text id="roi_audit_pending_desc" x="657" y="531.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">Đối soát</text>
+<path d="M392 544 L666 544" stroke-width="1.55"/>
+<text id="roi_audit_pending-source_sha256_key" x="400" y="566.5605" font-family="Arial" font-weight="700" font-size="16.5" text-anchor="start" stroke="none" fill="black">PK</text>
+<text id="roi_audit_pending-source_sha256_name" x="434" y="566.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">source_sha256</text>
+<text id="roi_audit_pending-source_sha256_type" x="657" y="566.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="roi_audit_pending-operation_id_key" x="400" y="588.5605" font-family="Arial" font-weight="700" font-size="16.5" text-anchor="start" stroke="none" fill="black">UK</text>
+<text id="roi_audit_pending-operation_id_name" x="434" y="588.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">operation_id</text>
+<text id="roi_audit_pending-operation_id_type" x="657" y="588.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="roi_audit_pending-old_revision_name" x="434" y="610.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">old_revision</text>
+<text id="roi_audit_pending-old_revision_type" x="657" y="610.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="roi_audit_pending-new_revision_name" x="434" y="632.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">new_revision</text>
+<text id="roi_audit_pending-new_revision_type" x="657" y="632.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="roi_audit_pending-video_name" x="434" y="654.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">video</text>
+<text id="roi_audit_pending-video_type" x="657" y="654.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="roi_audit_pending-timestamp_name" x="434" y="676.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">timestamp</text>
+<text id="roi_audit_pending-timestamp_type" x="657" y="676.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="roi_audit_pending-username_name" x="434" y="698.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">username</text>
+<text id="roi_audit_pending-username_type" x="657" y="698.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="roi_audit_pending-full_name_name" x="434" y="720.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">full_name</text>
+<text id="roi_audit_pending-full_name_type" x="657" y="720.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="roi_audit_pending-role_name" x="434" y="742.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">role</text>
+<text id="roi_audit_pending-role_type" x="657" y="742.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="roi_audit_pending-client_ip_name" x="434" y="764.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">client_ip</text>
+<text id="roi_audit_pending-client_ip_type" x="657" y="764.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+<text id="roi_audit_pending-summary_name" x="434" y="786.8975" font-family="Arial" font-weight="400" font-size="17.5" text-anchor="start" stroke="none" fill="black">summary</text>
+<text id="roi_audit_pending-summary_type" x="657" y="786.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="end" stroke="none" fill="black">TEXT</text>
+</g>
+<polyline id="supplement" points="54,62.0 7,62.0 7,778.0 54,778.0" stroke-width="1.5" fill="none"/>
+<text id="card_old" x="33" y="53.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="middle" stroke="none" fill="black">0..1</text>
+<text id="card_new" x="33" y="769.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="middle" stroke="none" fill="black">0..*</text>
+<polyline id="status" points="328,62.0 360,62.0 360,431.0 392,431.0" stroke-width="1.5" fill="none" stroke-dasharray="7.5 4.5"/>
+<text id="card_issue" x="348" y="52.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="middle" stroke="none" fill="black">0..1</text>
+<text id="card_audit_target" x="373" y="451.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="middle" stroke="none" fill="black">0..*</text>
+<polyline id="account_roi" points="666,76.0 713,76.0 713,693.0 666,693.0" stroke-width="1.5" fill="none" stroke-dasharray="7.5 4.5"/>
+<text id="card_account" x="686" y="67.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="middle" stroke="none" fill="black">0..1</text>
+<text id="card_roi_author" x="686" y="712.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="middle" stroke="none" fill="black">0..*</text>
+<polyline id="account_log" points="666,86.0 701,86.0 701,321.0 666,321.0" stroke-width="1.5" fill="none" stroke-dasharray="7.5 4.5"/>
+<text id="card_log_user" x="683" y="105.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="middle" stroke="none" fill="black">0..1</text>
+<text id="card_log_author" x="683" y="312.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="middle" stroke="none" fill="black">0..*</text>
+<text id="pk_help" x="54" y="824.729" font-family="Arial" font-weight="400" font-size="17" text-anchor="start" stroke="none" fill="black">PK   Khóa chính</text>
+<text id="fk_help" x="296" y="824.729" font-family="Arial" font-weight="400" font-size="17" text-anchor="start" stroke="none" fill="black">FK   Khóa ngoại</text>
+<text id="uk_help" x="666" y="824.729" font-family="Arial" font-weight="400" font-size="17" text-anchor="end" stroke="none" fill="black">UK   Giá trị duy nhất</text>
+<path d="M54 850 L99 850" stroke-width="1.5"/>
+<text id="physical_help" x="109" y="855.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="start" stroke="none" fill="black">Khóa ngoại khai báo trong SQLite</text>
+<path d="M392 850 L437 850" stroke-width="1.5" stroke-dasharray="7.5 4.5"/>
+<text id="logical_help" x="447" y="855.5605" font-family="Arial" font-weight="400" font-size="16.5" text-anchor="start" stroke="none" fill="black">Liên hệ ở tầng ứng dụng</text>
+</g>
+</svg>

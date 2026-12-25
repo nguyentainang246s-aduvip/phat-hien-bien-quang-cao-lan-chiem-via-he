@@ -1,0 +1,14 @@
+{
+  "model": "yolov8n_retrain_960",
+  "split": "val",
+  "seconds": 37.508939027786255,
+  "metrics": {
+    "metrics/precision(B)": 0.8509623778585552,
+    "metrics/recall(B)": 0.8280669215832426,
+    "metrics/mAP50(B)": 0.8782356471778248,
+    "metrics/mAP50-95(B)": 0.6239175531132574,
+    "fitness": 0.6239175531132574
+  },
+  "instances": 724,
+  "sha": "1cc45750c48f430a3ef19d7501495784733a89aee66797493459f9e338c84718"
+}

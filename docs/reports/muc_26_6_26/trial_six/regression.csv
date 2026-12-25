@@ -1,0 +1,7 @@
+﻿mode,model,hz,clips,targets,alerts,hits,missed,duplicates,spatial_repeats,unmatched,small_n,small_hits,switches,live,steps,outside,moving,review
+trial,B_11n,2,1,4,4,4,[],0,0,0,1,1,0,75,80,0,0,0
+trial,B_12n,2,1,4,4,4,[],0,0,0,1,1,0,75,80,0,0,0
+trial,B_v8n,2,1,4,4,4,[],0,0,0,1,1,0,75,80,0,0,0
+trial,B_26n,2,1,4,3,3,"[""03.4""]",0,0,0,1,0,0,71,80,0,0,0
+trial,A_26n,2,1,4,3,3,"[""03.4""]",0,0,0,1,0,0,53,80,0,0,0
+trial,A_ssdlite,2,1,4,1,1,"[""03.1"", ""03.2"", ""03.4""]",0,0,0,1,0,0,20,80,0,0,0

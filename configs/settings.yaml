@@ -1,6 +1,6 @@
 # ==============================================================================
 # HỆ THỐNG GIÁM SÁT & PHÁT HIỆN BIỂN QUẢNG CÁO LẤN CHIẾM VỈA HÈ QUA CCTV
-# DATN v2.0 · YOLO26n v13 Clean. Đường dẫn tương đối tính từ thư mục gốc dự án.
+# DATN · YOLO11n · v15_1_final. Đường dẫn tương đối tính từ thư mục gốc dự án.
 # ==============================================================================
 
 system:
@@ -15,11 +15,15 @@ camera:
   # Luồng trực tiếp luôn đọc nền để giữ khung mới nhất.
 
 detector:
-  model_path: "models/best.pt" # Trọng số YOLO26n Version 13 Clean đã huấn luyện (5.44 MB, mAP50 88.65% @960 trên Test)
-  onnx_path: "models/best.onnx" # Bản xuất tối ưu ONNX Runtime YOLO26n End-to-End NMS-Free (10.10 MB, Dynamic Shape [batch,300,6])
+  model_path: "models/best.pt"
+  onnx_path: "models/best.onnx"
+  release:
+    label: "YOLO11n · v15_1_final"
+    pt_sha256: "ad2e59fa89055495ceaf021f127e725c52f2b49908e805aa26f9c5efd8557608"
+    onnx_sha256: "3314083d49cd96a08f1a98ca0d76d707540422118a04d4bbb064ffe03582cfef"
   imgsz: 640                   # Kích thước ảnh chuẩn khi suy luận (640x640 tối ưu cho CPU)
   conf_threshold: 0.25         # Ngưỡng tin cậy tối thiểu cho bounding box
-  iou_threshold: 0.50          # Ngưỡng IoU (dùng cho ByteTrack / nhánh raw; nhánh End-to-End YOLO26n tự khử trùng lặp)
+  iou_threshold: 0.50          # Ngưỡng IoU cho NMS của YOLO11n
   device: "cpu"                # 'cpu' hoặc 'cuda:0'
 
 performance:
@@ -55,6 +59,11 @@ temporal:
 # CÁC KỸ THUẬT HẬU XỬ LÝ KHÔNG CẦN HUẤN LUYỆN LẠI
 # ==============================================================================
 enhancements:
+  # Chạy thêm YOLO 640 px khi biển tĩnh đủ thời gian nhưng độ tin cậy thấp.
+  # Chỉ dùng với luồng chính toàn khung, ROI có độ phân giải và lọc chuyển động.
+  roi_recheck:
+    enabled: false
+
   # Cắt ảnh trước khi chạy YOLO. Giữ nguyên đa giác xét vi phạm và ảnh bằng chứng.
   roi_crop:
     enabled: false          # Bật riêng khi camera có ROI đúng nguồn, hoặc dùng --roi-crop.

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đối chiếu biến thể · 26.6.16</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f7;color:#142e3c;font:15px/1.46 "Segoe UI",Arial,sans-serif}
+main,header>div{max-width:1540px;margin:auto;padding:16px 3vw}
+header{background:#122e39;color:white}h1{font-size:clamp(21px,2.4vw,30px);margin:4px 0 0}
+small{font-size:12px;font-weight:700;letter-spacing:1.4px;color:#82ead0}
+.row,nav,.tools,.facts{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.row{justify-content:space-between}a{color:inherit;text-underline-offset:4px}
+nav{margin:4px 0 14px}nav button{border-radius:20px}button,select,input{font:inherit;padding:8px 11px;background:white;border:1px solid #bdced4;border-radius:7px;max-width:100%;color:inherit}
+select,button,label{cursor:pointer}input[type=search]{width:220px;flex:1;min-width:155px}
+button:hover{border-color:#006354}button[aria-pressed=true],.next{color:white;background:#006959;border-color:#006959}
+:focus-visible{outline:3px solid #d39124}button:disabled{opacity:.48;cursor:default}
+h2{font-size:20px;margin:0}section{margin:18px 0 10px}.facts{margin:10px 0 14px;font-size:14px}
+.facts span{background:#e2ebef;border-radius:6px;padding:5px 9px}.facts b{color:#006653}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}article{min-width:0;background:white;overflow:hidden;border:1px solid #cbd9df;border-radius:10px}
+article strong{display:block;background:#173746;color:white;padding:10px 13px}
+canvas{width:100%;display:block;aspect-ratio:16/10;background:#0e2028}
+.info{padding:10px 13px;overflow-wrap:anywhere;font-size:13px}#notes{color:#475e69;max-width:1000px}
+#status{margin:10px 0;color:#833a09}#legend{margin:12px 0;font-size:14px}
+[hidden]{display:none!important} @media(max-width:760px){.grid{grid-template-columns:1fr}.row{gap:7px}main{padding:12px}}
+</style>
+<header><div class="row"><div><small>DATN20224083 &nbsp; / &nbsp; 26.6.16</small>
+<h1>Đối chiếu biến thể của v13_clean</h1></div><a href="README.md">Đọc phương pháp đo ↗</a></div></header>
+<main>
+<nav id="nav" aria-label="Chọn tập"></nav>
+<div class="tools">
+<input id="q" type="search" placeholder="ID, tên ảnh, nhóm nguồn…" aria-label="Tìm cặp">
+<select id="detail" aria-label="Mức chi tiết"><option value="">Mọi mức chi tiết</option><option value="B">B có nhiều chi tiết hơn</option><option value="A">A có nhiều chi tiết hơn</option><option value="unclear">Chưa rõ chênh lệch</option><option value="unscored">Không đủ dữ liệu</option></select>
+<select id="type" aria-label="Đặc điểm"><option value="">Mọi đặc điểm</option><option value="flip">Lật ngang</option><option value="straight">Cùng chiều</option><option value="bright">Lệch sáng ≥ 10</option><option value="small640">Có biển nhỏ ở 640</option><option value="small960">Có biển nhỏ ở 960</option><option value="weak">Thay đổi ít</option><option value="overlap">Liên quan valid / test</option></select>
+<button id="reset">Xóa bộ lọc</button>
+</div>
+<div id="status" role="status">Đang tải dữ liệu…</div>
+<div id="view" hidden>
+<section class="row"><h2 id="title"></h2><div class="tools"><button id="prev">← Trước</button><b id="pos"></b><button id="next" class="next">Tiếp →</button></div></section>
+<div id="facts" class="facts"></div>
+<div class="row" style="margin-bottom:12px">
+<div class="tools"><select id="box" aria-label="Phóng to biển"></select>
+<label><input type="checkbox" id="marks" checked> Vẽ khung</label>
+<label><input type="checkbox" id="align" checked> Căn B theo A</label></div>
+<span id="spec"></span></div>
+<div class="grid">
+<article><strong id="headA"></strong><canvas id="A" width="1440" height="900"></canvas><div class="info" id="infoA"></div></article>
+<article><strong id="headB"></strong><canvas id="B" width="1440" height="900"></canvas><div class="info" id="infoB"></div></article>
+</div>
+<div id="legend"></div>
+</div>
+<p id="notes">“Xem độ sáng” ưu tiên cặp có ít nhất một biển ở B giảm từ 15 điểm phần trăm diện tích rất tối hoặc rất sáng (mức xám ≤ 5 hoặc ≥ 250) so với A. Tỷ lệ này có thể phản ánh cả màu nền và chữ. Không mặc định B tốt hơn A. Ảnh lấy từ v13_clean. A là đại diện theo thứ tự tên tệp. Chưa xác định được bản gốc Roboflow. Các khung tham chiếu dùng chung cho hai bên. Chỉ số chi tiết có thể tăng do nhiễu hoặc nén. Dùng phím ← / → để đổi cặp. Giao diện chỉ đọc, không mở tập test. ID dùng theo manifest v13_7.</p>
+</main>
+<script src="review_data.js"></script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const group=[
+ ["Cần xem trước",r=>r.split==="train"&&r.kept&&r.edge_gain>=.15],
+ ["Train còn A",r=>r.split==="train"&&r.kept],
+ ["Train loại cả hai",r=>r.split==="train"&&!r.kept],
+ ["Toàn bộ train",r=>r.split==="train"],
+ ["Valid cũ",r=>r.split==="valid"]];
+const names={A:"A nhiều chi tiết hơn",B:"B nhiều chi tiết hơn",unclear:"Chưa rõ chênh lệch",unscored:"Không đủ dữ liệu"};
+const reason={keep:"A có trong v14_final",source_overlap:"Loại do trùng nhóm nguồn",mixed_height:"Loại theo nhãn mixed_height",montage:"Loại do ảnh ghép",scene_repeat:"Cảnh lặp"};
+let active=0,rows=[],i=0,gen=0,images={};
+function check(r,key){
+ switch(key){
+ case "straight":return !r.flip;
+ case "bright":return Math.abs(r.delta)>=10;
+ case "overlap":return r.split==="train"&&(r.linked_valid||r.linked_test||r.direct_valid);
+ default:return !key||r[key];
+ }
+}
+function filter(){
+ const word=el("q").value.toLowerCase().trim(),d=el("detail").value;
+ rows=auditRows.filter(r=>group[active][1](r)&&(!d||r.detail===d)&&check(r,el("type").value)&&
+ (!word||[r.id,r.b_id,r.source].includes(word)||(!/^\d+$/.test(word)&&(r.A+" "+r.B).toLowerCase().includes(word))));
+ if(active===0)rows.sort((a,b)=>b.edge_gain-a.edge_gain);
+ i=0;render();
+}
+function choose(k){
+ active=k;for(const t of ["q","detail","type"])el(t).value="";
+ Array.from(el("nav").children).forEach((b,j)=>b.setAttribute("aria-pressed",String(j===k)));filter();
+}
+function draw(){
+ const r=rows[i];if(!r)return;
+ const index=Number(el("box").value)-1,sel=r.roi[index];
+ el("spec").textContent=sel?"Cạnh ngắn ở 640 / 960 · "+sel[4].toFixed(1)+" / "+sel[5].toFixed(1)+" px · Rất tối hoặc sáng A / B "+(sel[7]*100).toFixed(1)+"% / "+(sel[8]*100).toFixed(1)+"%":r.scored+" / "+r.boxes+" vùng biển đủ điều kiện đo";
+ for(const id of ["A","B"]){
+  const canvas=el(id),c=canvas.getContext("2d"),im=images[id],W=canvas.width,H=canvas.height;
+  c.clearRect(0,0,W,H);
+  if(!im||!im.naturalWidth)continue;
+  const flip=id==="B"&&r.flip,raw=flip&&!el("align").checked;
+  const rect=t=>[raw?r.width-t[0]-t[2]:t[0],t[1],t[2],t[3]];
+  const [x,y,w,h]=sel?rect(sel):[0,0,r.width,r.height];
+  const scale=Math.min(W/w,H/h)*(sel ? .66 : 1),ox=(W-w*scale)/2-x*scale,oy=(H-h*scale)/2-y*scale;
+  c.save();c.translate(ox,oy);c.scale(scale,scale);
+  if(flip&&!raw){c.translate(r.width,0);c.scale(-1,1)}
+  c.imageSmoothingEnabled=scale<3;c.drawImage(im,0,0);c.restore();
+  if(el("marks").checked)r.roi.forEach((z,j)=>{
+   if(sel&&index!==j)return;
+   const [a,b,u,v]=rect(z),xx=ox+a*scale,yy=oy+b*scale;
+   c.strokeStyle="#092232";c.lineWidth=6;c.strokeRect(xx,yy,u*scale,v*scale);
+   c.strokeStyle="#5bfad0";c.lineWidth=3;c.strokeRect(xx,yy,u*scale,v*scale);
+   c.font="bold 23px Arial";c.fillStyle="#092232";c.fillRect(xx,Math.max(0,yy-30),35,30);
+   c.fillStyle="#fff";c.fillText(j+1,xx+5,Math.max(24,yy-6));
+  });
+ }
+}
+function render(){
+ const token=++gen;images={};
+ const r=rows[i];el("view").hidden=!r;
+ el("status").textContent=r?"":"Không có cặp phù hợp. Hãy xóa bộ lọc.";
+ if(!r)return;
+ el("title").textContent="Cặp "+r.id+" / "+r.b_id+" · "+reason[r.action];
+ el("pos").textContent=(i+1)+" / "+rows.length;
+ el("prev").disabled=i===0;el("next").disabled=i+1>=rows.length;
+ el("align").disabled=!r.flip;
+ el("facts").replaceChildren();
+ const tags=[names[r.detail],r.flip?"Lật ngang":"Cùng chiều","NCC "+r.ncc.toFixed(4),"Độ sáng B − A · "+r.delta.toFixed(1),"Nhóm "+r.source];
+ if(r.edge_gain>=.15)tags.push("B giảm "+(r.edge_gain*100).toFixed(1)+" điểm % vùng rất tối hoặc rất sáng");
+ if(r.lap!==null)tags.push("Chi tiết B/A · Laplacian "+r.lap.toFixed(2)+"× · Sobel "+r.grad.toFixed(2)+"×");
+ if(r.split==="train"&&(r.linked_valid||r.linked_test))tags.push("Cùng nhóm với "+[r.linked_valid?"valid":"",r.linked_test?"test":""].filter(Boolean).join(" + "));
+ for(const tag of tags){const span=document.createElement("span");span.textContent=tag;el("facts").append(span)}
+ el("box").replaceChildren(new Option("Toàn cảnh","0"));
+ for(let j=0;j<r.roi.length;j++)el("box").add(new Option("Biển "+(j+1)+" · "+r.roi[j][2]+" × "+r.roi[j][3]+" px",String(j+1)));
+ el("box").value="0";
+ if(active===0&&r.roi.length)el("box").value=String(1+r.roi.reduce((best,z,j)=>z[7]-z[8]>r.roi[best][7]-r.roi[best][8]?j:best,0));
+ el("headA").textContent="A · "+(r.kept?"Giữ trong v14_final":"Đã loại")+" · Độ sáng "+r.luma_A.toFixed(1);
+ el("headB").textContent="B · Đã loại · Độ sáng "+r.luma_B.toFixed(1);
+ el("legend").textContent="Khung tham chiếu từ "+r.ref+" · "+r.width+" × "+r.height+" px. "+(r.split==="valid"?"Chỉ kiểm tra lịch sử valid. Không đưa ảnh này vào train.":"");
+ draw();
+ for(const id of ["A","B"]){
+  const im=new Image(),link=document.createElement("a");
+  const rel="../../../data/datasets/v13_clean/"+r.split+"/images/"+encodeURIComponent(r[id]);
+  link.href=rel;link.textContent=r[id];link.target="_blank";link.rel="noopener";el("info"+id).replaceChildren(link);
+  im.onload=()=>{if(token===gen){images[id]=im;draw()}};
+  im.onerror=()=>{if(token===gen)el("status").textContent="Thiếu ảnh "+id+". Mở trang trong thư mục báo cáo của dự án có v13_clean."};
+  im.src=rel;
+ }
+}
+function move(step){if(rows[i+step]){i+=step;render()}}
+group.forEach(([name,pred],j)=>{const b=document.createElement("button");b.textContent=name+" · "+auditRows.filter(pred).length;b.onclick=()=>choose(j);el("nav").append(b)});
+for(const id of ["detail","type","q"])el(id).oninput=filter;
+for(const id of ["align","box","marks"])el(id).onchange=draw;
+el("prev").onclick=()=>move(-1);el("next").onclick=()=>move(1);el("reset").onclick=()=>choose(3);
+document.addEventListener("keydown",e=>{if(["INPUT","SELECT"].includes(e.target.tagName))return;if(e.key==="ArrowLeft")move(-1);if(e.key==="ArrowRight")move(1)});
+choose(0);
+</script>
+</html>

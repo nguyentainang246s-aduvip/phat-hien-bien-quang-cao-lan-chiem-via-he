@@ -1,0 +1,130 @@
+﻿pct,model,hz,role,scene,ref,name,small,old,new,old_emitted,emitted,old_frame,frame,time,track,mean_at_alert,samples
+39,B_26n,8,regression,S01,01.7,Đỏ phía xa,True,,,0,1,,97,4.0,9,0.3960615384615384,26
+39,B_26n,8,regression,S07,07.3,Cơm tấm,False,,,1,1,82,73,3.0,7,0.394896,25
+38,B_v8n,2,gt,videotest6,V6_OBJ_14,Biển xanh xa bên trái,True,TP,TP,1,1,133,73,3.0,9,0.3834142857142857,7
+38,B_11n,2,gt,video_test,V1_OBJ_6,Biển xanh phía sau,False,FN,TP,0,1,,205,8.5,7,0.382925,12
+38,B_12n,2,gt,videotest4,V4_OBJ_5,Biển sáng ở cuối phố,True,FN,TP,0,1,,181,7.5,9,0.38180000000000003,16
+38,B_26n,8,regression,S01,01.7,Đỏ phía xa,True,,,0,1,,97,4.0,9,0.3960615384615384,26
+38,B_26n,8,regression,S07,07.3,Cơm tấm,False,,,1,1,82,73,3.0,7,0.394896,25
+37,B_v8n,2,gt,videotest6,V6_OBJ_14,Biển xanh xa bên trái,True,TP,TP,1,1,133,73,3.0,9,0.3834142857142857,7
+37,B_11n,2,gt,video_test,V1_OBJ_6,Biển xanh phía sau,False,FN,TP,0,1,,181,7.5,7,0.37124,10
+37,B_11n,8,gt,video_test,V1_OBJ_6,Biển xanh phía sau,False,FN,TP,0,1,,142,5.875,10,0.3745107142857143,28
+37,B_12n,2,gt,videotest4,V4_OBJ_5,Biển sáng ở cuối phố,True,FN,TP,0,1,,181,7.5,9,0.38180000000000003,16
+37,B_12n,8,gt,videotest4,V4_OBJ_5,Biển sáng ở cuối phố,True,FN,TP,0,1,,142,5.875,9,0.37542499999999995,48
+37,B_26n,2,gt,videotest6,V6_OBJ_14,Biển xanh xa bên trái,True,FN,TP,0,1,,73,3.0,9,0.37247142857142856,7
+37,B_26n,2,regression,S01,01.7,Đỏ phía xa,True,,,0,1,,205,8.5,6,0.3702875,16
+37,B_26n,8,gt,videotest6,V6_OBJ_14,Biển xanh xa bên trái,True,FN,TP,0,1,,73,3.0,9,0.37996800000000003,25
+37,B_26n,8,regression,S01,01.7,Đỏ phía xa,True,,,0,1,,97,4.0,9,0.3960615384615384,26
+37,B_26n,8,regression,S07,07.3,Cơm tấm,False,,,1,1,82,73,3.0,7,0.394896,25
+36,B_v8n,2,gt,videotest6,V6_OBJ_14,Biển xanh xa bên trái,True,TP,TP,1,1,133,73,3.0,9,0.3834142857142857,7
+36,B_11n,2,gt,video_test,V1_OBJ_6,Biển xanh phía sau,False,FN,TP,0,1,,181,7.5,7,0.37124,10
+36,B_11n,8,gt,video_test,V1_OBJ_6,Biển xanh phía sau,False,FN,TP,0,1,,133,5.5,10,0.36430399999999996,25
+36,B_12n,2,gt,videotest4,V4_OBJ_5,Biển sáng ở cuối phố,True,FN,TP,0,1,,181,7.5,9,0.38180000000000003,16
+36,B_12n,8,gt,videotest4,V4_OBJ_5,Biển sáng ở cuối phố,True,FN,TP,0,1,,79,3.25,9,0.3602592592592593,27
+36,B_26n,2,gt,videotest6,V6_OBJ_14,Biển xanh xa bên trái,True,FN,TP,0,1,,73,3.0,9,0.37247142857142856,7
+36,B_26n,2,regression,S01,01.7,Đỏ phía xa,True,,,0,1,,181,7.5,6,0.36153571428571424,14
+36,B_26n,2,regression,S07,07.3,Cơm tấm,False,,,0,1,,121,5.0,7,0.3634818181818182,11
+36,B_26n,8,gt,videotest5,V5_OBJ_3,Biển chữ đỏ lớn,False,FN,TP,0,1,,142,5.875,6,0.36026571428571424,35
+36,B_26n,8,gt,videotest6,V6_OBJ_14,Biển xanh xa bên trái,True,FN,TP,0,1,,73,3.0,9,0.37996800000000003,25
+36,B_26n,8,regression,S01,01.7,Đỏ phía xa,True,,,0,1,,97,4.0,9,0.3960615384615384,26
+36,B_26n,8,regression,S07,07.3,Cơm tấm,False,,,1,1,82,73,3.0,7,0.394896,25
+35,B_v8n,2,gt,videotest6,V6_OBJ_14,Biển xanh xa bên trái,True,TP,TP,1,1,133,73,3.0,9,0.3834142857142857,7
+35,B_11n,2,gt,video_test,V1_OBJ_6,Biển xanh phía sau,False,FN,TP,0,1,,145,6.0,7,0.35007142857142853,7
+35,B_11n,8,gt,video_test,V1_OBJ_6,Biển xanh phía sau,False,FN,TP,0,1,,133,5.5,10,0.36430399999999996,25
+35,B_12n,2,gt,videotest4,V4_OBJ_5,Biển sáng ở cuối phố,True,FN,TP,0,1,,133,5.5,9,0.3511583333333333,12
+35,B_12n,8,gt,videotest4,V4_OBJ_5,Biển sáng ở cuối phố,True,FN,TP,0,1,,73,3.0,9,0.359596,25
+35,B_26n,2,gt,videotest6,V6_OBJ_14,Biển xanh xa bên trái,True,FN,TP,0,1,,73,3.0,9,0.37247142857142856,7
+35,B_26n,2,regression,S01,01.7,Đỏ phía xa,True,,,0,1,,97,4.0,6,0.35238571428571425,7
+35,B_26n,2,regression,S07,07.3,Cơm tấm,False,,,0,1,,121,5.0,7,0.3634818181818182,11
+35,B_26n,8,gt,videotest5,V5_OBJ_3,Biển chữ đỏ lớn,False,FN,TP,0,1,,142,5.875,6,0.36026571428571424,35
+35,B_26n,8,gt,videotest6,V6_OBJ_14,Biển xanh xa bên trái,True,FN,TP,0,1,,73,3.0,9,0.37996800000000003,25
+35,B_26n,8,regression,S01,01.7,Đỏ phía xa,True,,,0,1,,97,4.0,9,0.3960615384615384,26
+35,B_26n,8,regression,S07,07.3,Cơm tấm,False,,,1,1,82,73,3.0,7,0.394896,25
+34,B_v8n,2,gt,videotest6,V6_OBJ_11,Biển trắng trước cửa hàng,False,FN,TP,0,1,,181,7.5,10,0.34045625,16
+34,B_v8n,2,gt,videotest6,V6_OBJ_14,Biển xanh xa bên trái,True,TP,TP,1,1,133,73,3.0,9,0.3834142857142857,7
+34,B_v8n,8,gt,video_test3,V3_OBJ_16,Biển xanh nhỏ phía xa,True,FN,TP,0,1,,115,4.75,9,0.3419535714285714,28
+34,B_11n,2,gt,video_test,V1_OBJ_6,Biển xanh phía sau,False,FN,TP,0,1,,145,6.0,7,0.35007142857142853,7
+34,B_11n,8,gt,video_test,V1_OBJ_6,Biển xanh phía sau,False,FN,TP,0,1,,133,5.5,10,0.36430399999999996,25
+34,B_12n,2,gt,videotest4,V4_OBJ_5,Biển sáng ở cuối phố,True,FN,TP,0,1,,73,3.0,9,0.3471,7
+34,B_12n,8,gt,videotest4,V4_OBJ_5,Biển sáng ở cuối phố,True,FN,TP,0,1,,73,3.0,9,0.359596,25
+34,B_26n,2,gt,videotest6,V6_OBJ_14,Biển xanh xa bên trái,True,FN,TP,0,1,,73,3.0,9,0.37247142857142856,7
+34,B_26n,2,regression,S01,01.7,Đỏ phía xa,True,,,0,1,,97,4.0,6,0.35238571428571425,7
+34,B_26n,2,regression,S07,07.3,Cơm tấm,False,,,0,1,,121,5.0,7,0.3634818181818182,11
+34,B_26n,8,gt,videotest5,V5_OBJ_3,Biển chữ đỏ lớn,False,FN,TP,0,1,,136,5.625,6,0.347569696969697,33
+34,B_26n,8,gt,videotest6,V6_OBJ_14,Biển xanh xa bên trái,True,FN,TP,0,1,,73,3.0,9,0.37996800000000003,25
+34,B_26n,8,regression,S01,01.7,Đỏ phía xa,True,,,0,1,,97,4.0,9,0.3960615384615384,26
+34,B_26n,8,regression,S07,07.3,Cơm tấm,False,,,1,1,82,73,3.0,7,0.394896,25
+33,B_v8n,2,gt,video_test3,V3_OBJ_16,Biển xanh nhỏ phía xa,True,FN,TP,0,1,,73,3.0,9,0.3304142857142857,7
+33,B_v8n,2,gt,videotest6,V6_OBJ_11,Biển trắng trước cửa hàng,False,FN,TP,0,1,,181,7.5,10,0.34045625,16
+33,B_v8n,2,gt,videotest6,V6_OBJ_14,Biển xanh xa bên trái,True,TP,TP,1,1,133,73,3.0,9,0.3834142857142857,7
+33,B_v8n,8,gt,video_test3,V3_OBJ_16,Biển xanh nhỏ phía xa,True,FN,TP,0,1,,115,4.75,9,0.3419535714285714,28
+33,B_v8n,8,gt,videotest6,V6_OBJ_11,Biển trắng trước cửa hàng,False,FN,TP,0,1,,169,7.0,10,0.3328280701754386,57
+33,B_11n,2,gt,video_test,V1_OBJ_6,Biển xanh phía sau,False,FN,TP,0,1,,145,6.0,7,0.35007142857142853,7
+33,B_11n,8,gt,video_test,V1_OBJ_6,Biển xanh phía sau,False,FN,TP,0,1,,133,5.5,10,0.36430399999999996,25
+33,B_12n,2,gt,videotest4,V4_OBJ_5,Biển sáng ở cuối phố,True,FN,TP,0,1,,73,3.0,9,0.3471,7
+33,B_12n,2,regression,S01,01.7,Đỏ phía xa,True,,,0,1,,217,9.0,9,0.3344111111111111,9
+33,B_12n,8,gt,videotest4,V4_OBJ_5,Biển sáng ở cuối phố,True,FN,TP,0,1,,73,3.0,9,0.359596,25
+33,B_26n,2,gt,videotest6,V6_OBJ_14,Biển xanh xa bên trái,True,FN,TP,0,1,,73,3.0,9,0.37247142857142856,7
+33,B_26n,2,regression,S01,01.7,Đỏ phía xa,True,,,0,1,,97,4.0,6,0.35238571428571425,7
+33,B_26n,2,regression,S07,07.3,Cơm tấm,False,,,0,1,,109,4.5,7,0.33648,10
+33,B_26n,8,gt,videotest5,V5_OBJ_3,Biển chữ đỏ lớn,False,FN,TP,0,1,,136,5.625,6,0.347569696969697,33
+33,B_26n,8,gt,videotest6,V6_OBJ_14,Biển xanh xa bên trái,True,FN,TP,0,1,,73,3.0,9,0.37996800000000003,25
+33,B_26n,8,regression,S01,01.7,Đỏ phía xa,True,,,0,1,,97,4.0,9,0.3960615384615384,26
+33,B_26n,8,regression,S07,07.3,Cơm tấm,False,,,1,1,82,73,3.0,7,0.394896,25
+32,B_v8n,2,gt,video_test3,V3_OBJ_16,Biển xanh nhỏ phía xa,True,FN,TP,0,1,,73,3.0,9,0.3304142857142857,7
+32,B_v8n,2,gt,videotest6,V6_OBJ_11,Biển trắng trước cửa hàng,False,FN,TP,0,1,,181,7.5,10,0.34045625,16
+32,B_v8n,2,gt,videotest6,V6_OBJ_14,Biển xanh xa bên trái,True,TP,TP,1,1,133,73,3.0,9,0.3834142857142857,7
+32,B_v8n,8,gt,video_test3,V3_OBJ_16,Biển xanh nhỏ phía xa,True,FN,TP,0,1,,115,4.75,9,0.3419535714285714,28
+32,B_v8n,8,gt,videotest4,V4_OBJ_4,Biển trắng sau bảng bún,True,FN,TP,0,1,,94,3.875,9,0.32363103448275865,29
+32,B_v8n,8,gt,videotest6,V6_OBJ_11,Biển trắng trước cửa hàng,False,FN,TP,0,1,,157,6.5,10,0.32067924528301883,53
+32,B_11n,2,gt,video_test,V1_OBJ_6,Biển xanh phía sau,False,FN,TP,0,1,,145,6.0,7,0.35007142857142853,7
+32,B_11n,8,gt,video_test,V1_OBJ_6,Biển xanh phía sau,False,FN,TP,0,1,,133,5.5,10,0.36430399999999996,25
+32,B_12n,2,gt,videotest4,V4_OBJ_5,Biển sáng ở cuối phố,True,FN,TP,0,1,,73,3.0,9,0.3471,7
+32,B_12n,2,regression,S01,01.7,Đỏ phía xa,True,,,0,1,,217,9.0,9,0.3344111111111111,9
+32,B_12n,8,gt,videotest4,V4_OBJ_5,Biển sáng ở cuối phố,True,FN,TP,0,1,,73,3.0,9,0.359596,25
+32,B_12n,8,regression,S01,01.7,Đỏ phía xa,True,,,0,1,,163,6.75,28,0.320672,25
+32,B_26n,2,gt,videotest6,V6_OBJ_14,Biển xanh xa bên trái,True,FN,TP,0,1,,73,3.0,9,0.37247142857142856,7
+32,B_26n,2,regression,S01,01.7,Đỏ phía xa,True,,,0,1,,97,4.0,6,0.35238571428571425,7
+32,B_26n,2,regression,S07,07.3,Cơm tấm,False,,,0,1,,109,4.5,7,0.33648,10
+32,B_26n,8,gt,videotest5,V5_OBJ_3,Biển chữ đỏ lớn,False,FN,TP,0,1,,136,5.625,6,0.347569696969697,33
+32,B_26n,8,gt,videotest6,V6_OBJ_14,Biển xanh xa bên trái,True,FN,TP,0,1,,73,3.0,9,0.37996800000000003,25
+32,B_26n,8,regression,S01,01.7,Đỏ phía xa,True,,,0,1,,97,4.0,9,0.3960615384615384,26
+32,B_26n,8,regression,S07,07.3,Cơm tấm,False,,,1,1,82,73,3.0,7,0.394896,25
+31,B_v8n,2,gt,video_test3,V3_OBJ_16,Biển xanh nhỏ phía xa,True,FN,TP,0,1,,73,3.0,9,0.3304142857142857,7
+31,B_v8n,2,gt,videotest6,V6_OBJ_11,Biển trắng trước cửa hàng,False,FN,TP,0,1,,181,7.5,10,0.34045625,16
+31,B_v8n,2,gt,videotest6,V6_OBJ_14,Biển xanh xa bên trái,True,TP,TP,1,1,133,73,3.0,9,0.3834142857142857,7
+31,B_v8n,8,gt,video_test3,V3_OBJ_16,Biển xanh nhỏ phía xa,True,FN,TP,0,1,,115,4.75,9,0.3419535714285714,28
+31,B_v8n,8,gt,videotest4,V4_OBJ_4,Biển trắng sau bảng bún,True,FN,TP,0,1,,88,3.625,9,0.3118321428571429,28
+31,B_v8n,8,gt,videotest6,V6_OBJ_11,Biển trắng trước cửa hàng,False,FN,TP,0,1,,94,3.875,10,0.3125625,32
+31,B_11n,2,gt,video_test,V1_OBJ_6,Biển xanh phía sau,False,FN,TP,0,1,,145,6.0,7,0.35007142857142853,7
+31,B_11n,8,gt,video_test,V1_OBJ_6,Biển xanh phía sau,False,FN,TP,0,1,,133,5.5,10,0.36430399999999996,25
+31,B_12n,2,gt,videotest4,V4_OBJ_5,Biển sáng ở cuối phố,True,FN,TP,0,1,,73,3.0,9,0.3471,7
+31,B_12n,2,regression,S01,01.7,Đỏ phía xa,True,,,0,1,,217,9.0,9,0.3344111111111111,9
+31,B_12n,8,gt,videotest4,V4_OBJ_5,Biển sáng ở cuối phố,True,FN,TP,0,1,,73,3.0,9,0.359596,25
+31,B_12n,8,regression,S01,01.7,Đỏ phía xa,True,,,0,1,,163,6.75,28,0.320672,25
+31,B_26n,2,gt,videotest6,V6_OBJ_14,Biển xanh xa bên trái,True,FN,TP,0,1,,73,3.0,9,0.37247142857142856,7
+31,B_26n,2,regression,S01,01.7,Đỏ phía xa,True,,,0,1,,97,4.0,6,0.35238571428571425,7
+31,B_26n,2,regression,S07,07.3,Cơm tấm,False,,,0,1,,109,4.5,7,0.33648,10
+31,B_26n,8,gt,videotest5,V5_OBJ_3,Biển chữ đỏ lớn,False,FN,TP,0,1,,136,5.625,6,0.347569696969697,33
+31,B_26n,8,gt,videotest6,V6_OBJ_14,Biển xanh xa bên trái,True,FN,TP,0,1,,73,3.0,9,0.37996800000000003,25
+31,B_26n,8,regression,S01,01.7,Đỏ phía xa,True,,,0,1,,97,4.0,9,0.3960615384615384,26
+31,B_26n,8,regression,S07,07.3,Cơm tấm,False,,,1,1,82,73,3.0,7,0.394896,25
+30,B_v8n,2,gt,video_test3,V3_OBJ_16,Biển xanh nhỏ phía xa,True,FN,TP,0,1,,73,3.0,9,0.3304142857142857,7
+30,B_v8n,2,gt,videotest6,V6_OBJ_11,Biển trắng trước cửa hàng,False,FN,TP,0,1,,169,7.0,10,0.30994666666666665,15
+30,B_v8n,2,gt,videotest6,V6_OBJ_14,Biển xanh xa bên trái,True,TP,TP,1,1,133,73,3.0,9,0.3834142857142857,7
+30,B_v8n,8,gt,video_test3,V3_OBJ_16,Biển xanh nhỏ phía xa,True,FN,TP,0,1,,115,4.75,9,0.3419535714285714,28
+30,B_v8n,8,gt,videotest4,V4_OBJ_4,Biển trắng sau bảng bún,True,FN,TP,0,1,,85,3.5,9,0.30988518518518515,27
+30,B_v8n,8,gt,videotest6,V6_OBJ_11,Biển trắng trước cửa hàng,False,FN,TP,0,1,,73,3.0,10,0.304932,25
+30,B_11n,2,gt,video_test,V1_OBJ_6,Biển xanh phía sau,False,FN,TP,0,1,,145,6.0,7,0.35007142857142853,7
+30,B_11n,8,gt,video_test,V1_OBJ_6,Biển xanh phía sau,False,FN,TP,0,1,,133,5.5,10,0.36430399999999996,25
+30,B_12n,2,gt,videotest4,V4_OBJ_5,Biển sáng ở cuối phố,True,FN,TP,0,1,,73,3.0,9,0.3471,7
+30,B_12n,2,regression,S01,01.7,Đỏ phía xa,True,,,0,1,,217,9.0,9,0.3344111111111111,9
+30,B_12n,8,gt,videotest4,V4_OBJ_5,Biển sáng ở cuối phố,True,FN,TP,0,1,,73,3.0,9,0.359596,25
+30,B_12n,8,regression,S01,01.7,Đỏ phía xa,True,,,0,1,,163,6.75,28,0.320672,25
+30,B_26n,2,gt,videotest6,V6_OBJ_14,Biển xanh xa bên trái,True,FN,TP,0,1,,73,3.0,9,0.37247142857142856,7
+30,B_26n,2,regression,S01,01.7,Đỏ phía xa,True,,,0,1,,97,4.0,6,0.35238571428571425,7
+30,B_26n,2,regression,S07,07.3,Cơm tấm,False,,,0,1,,97,4.0,7,0.3034555555555556,9
+30,B_26n,8,gt,videotest5,V5_OBJ_3,Biển chữ đỏ lớn,False,FN,TP,0,1,,136,5.625,6,0.347569696969697,33
+30,B_26n,8,gt,videotest6,V6_OBJ_14,Biển xanh xa bên trái,True,FN,TP,0,1,,73,3.0,9,0.37996800000000003,25
+30,B_26n,8,regression,S01,01.7,Đỏ phía xa,True,,,0,1,,97,4.0,9,0.3960615384615384,26
+30,B_26n,8,regression,S07,07.3,Cơm tấm,False,,,1,1,82,73,3.0,7,0.394896,25

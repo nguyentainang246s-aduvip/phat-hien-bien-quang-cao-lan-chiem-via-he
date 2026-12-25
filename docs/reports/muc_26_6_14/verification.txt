@@ -1,0 +1,10 @@
+CPU synthetic integration only. T4 training not started.
+One-cell notebook = TXT = HTML textarea
+SHA-256 cell 7a9b5bd8da206aeec8b015d2753904813cbce0dc981156ac64d51de9e072a78d
+PROBE C_26n 640 (1, 300, 6)
+PROBE C_26n 960 (1, 300, 6)
+RESUME CPU PASS 3
+EXPORT CPU PASS 4
+Ran 4 tests in 26.486s
+OK
+797 passed, 4 subtests passed in 151.59s (0:02:31)

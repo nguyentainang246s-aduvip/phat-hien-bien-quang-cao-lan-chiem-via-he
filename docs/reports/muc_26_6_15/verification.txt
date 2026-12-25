@@ -1,0 +1,13 @@
+CPU synthetic integration only. T4 training not started.
+One-cell notebook = TXT = HTML textarea
+Ultralytics 8.4.152 / 114 stored checkpoint args match old YAML / save_dir only in YAML
+C_26n package unchanged
+SHA-256 cell 99b7f2b438591cc4625469e793d844d48763bf06c70a462aac83fd27d728dccf
+PROBE D_26n 640 (1, 300, 6)
+PROBE D_26n 960 (1, 300, 6)
+RESUME CPU PASS 3
+EXPORT CPU PASS 4
+LEGACY MATCH 111 fields plus 4 identifiers and paths
+Ran 5 tests in 30.436s
+OK
+797 passed, 4 subtests passed in 147.65s (0:02:27)

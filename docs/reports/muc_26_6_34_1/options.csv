@@ -1,0 +1,12 @@
+﻿pct,eligible,reasons,gain_2hz,fp_delta_2hz,reg_delta_2hz,extras_delta_2hz,gain_8hz,fp_delta_8hz,reg_delta_8hz,extras_delta_8hz,selected
+40,1,,0,0,0,0,0,0,0,0,0
+39,1,,0,0,0,0,0,0,1,0,0
+38,1,,2,0,0,0,0,0,1,0,0
+37,1,,3,0,1,0,3,0,1,0,1
+36,1,,3,0,2,0,4,0,1,0,0
+35,0,"B_26n/2: new_fp,new_extras",3,1,2,1,4,0,1,0,0
+34,0,"B_26n/2: new_fp,new_extras",4,1,2,1,5,0,1,0,0
+33,0,"B_26n/2: new_fp,new_extras | B_26n/8: new_fp,new_extras",5,1,3,1,6,1,1,1,0
+32,0,"B_26n/2: new_fp,new_extras | B_26n/8: new_fp,new_extras",5,1,3,1,7,1,2,1,0
+31,0,"B_11n/2: new_fp,new_extras | B_11n/8: new_fp,new_extras | B_26n/2: new_fp,new_extras | B_26n/8: new_fp,new_extras",5,2,3,2,7,2,2,2,0
+30,0,"B_11n/2: new_fp,new_extras | B_11n/8: new_fp,new_extras | B_26n/2: new_fp,new_extras | B_26n/8: new_fp,new_extras",5,2,3,2,7,2,2,2,0

@@ -1,0 +1,31 @@
+Boundary · 24 pass, 6 incompatible gap30 cases (test_observation_time.py:44)
+OK · 1144 replays, 56320 steps, 13827 held boxes, 572 controls, 15 verdict changes
+variant Hz TP FP FN eventFP engineeringHits
+base 2 149 1 23 1 59
+base 8 149 1 23 1 60
+gap20 2 149 1 23 1 59
+gap20 8 149 1 23 1 60
+gap25 2 149 1 23 1 59
+gap25 8 149 1 23 1 60
+gap30 2 149 1 23 1 59
+gap30 8 149 1 23 1 60
+gap10 2 149 1 23 1 59
+gap10 8 149 1 23 1 60
+dense67 2 149 1 23 1 59
+dense67 8 149 2 23 1 60
+dense85 2 149 1 23 1 59
+dense85 8 149 1 23 1 60
+sec25 2 151 1 21 1 59
+sec25 8 149 1 23 1 60
+sec20 2 151 1 21 1 59
+sec20 8 151 2 21 1 60
+sec35 2 147 1 25 1 59
+sec35 8 148 1 24 1 60
+sec40 2 146 1 26 1 59
+sec40 8 148 1 24 1 59
+OK · 34 isolated monitors, 1280 steps, 175 saved alerts, 525 verified JPEGs
+OK · 88 UI combinations, 390/768/1350 px
+pytest tests/test_observation_time.py tests/test_temporal_verifier.py tests/test_video_time.py
+........................................................................ [ 76%]
+......................                                                   [100%]
+94 passed in 9.03s

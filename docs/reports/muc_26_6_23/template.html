@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sáu ô Colab · DATN20224083</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f6f8;color:#173442;margin:0;font:16px/1.5 system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:38px 22px}small{letter-spacing:1px;text-transform:uppercase;color:#126953;font-weight:700}
+h1{font-size:clamp(24px,4vw,36px);margin:5px 0 12px;line-height:1.2}h2{font-size:18px;margin:26px 0 8px}
+code,textarea{font:14px/1.5 Consolas,monospace;overflow-wrap:anywhere}
+a{color:#05604f}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(188px,1fr));gap:12px}
+article{display:flex;flex-direction:column;gap:9px;background:white;padding:16px;border:1px solid #ced8db;border-radius:12px}
+article:focus-within{outline:2px solid #078265}article a{font-size:14px;text-align:center}
+button{border:0;cursor:pointer;background:#096856;color:#fff;font-size:16px;font-weight:bold;padding:12px 9px;border-radius:7px}
+button:hover{background:#034c40}textarea{width:100%;border:1px solid #9cadb2;border-radius:8px;padding:12px;white-space:pre}
+#msg{padding:12px 0 4px;color:#094839;font-weight:600}footer{font-size:14px}
+</style>
+<main><small>DATN20224083 &nbsp; / &nbsp; 26.6.23 &nbsp; / &nbsp; v15_1_final</small>
+<h1>Sao chép một ô huấn luyện</h1>
+<ol><li>Đặt <a href="../../../data/datasets/v15_1_final_fit.zip">v15_1_final_fit.zip</a> vào <code>MyDrive/DATN26/</code> và giữ nguyên tệp ZIP.</li>
+<li>Mở <a href="https://colab.research.google.com/" target="_blank" rel="noopener">Google Colab</a>, tạo notebook và chọn GPU T4.</li>
+<li>Chọn nút dưới đây, dán vào một ô mã, bấm Shift + Enter rồi cấp quyền Drive.</li></ol>
+<h2>Nhóm B · So sánh bốn YOLO ở 960 px</h2><section id="B"></section>
+<h2>Nhóm A · Đối chứng cùng đầu vào 320 px</h2><section id="A"></section>
+<p id="msg" role="status">Chọn mô hình để sao chép mã.</p>
+<textarea id="src" aria-label="Mã Python đầy đủ" rows="6" readonly placeholder="Mã của ô đã chọn sẽ hiện tại đây."></textarea>
+<footer><p id="result">Theo dõi từng epoch trong results.csv trên Drive.</p>
+Nếu Colab bị ngắt, đợi phiên cũ dừng rồi chạy lại đúng ô trên cùng Drive. Không chạy hai phiên cùng ghi một mô hình. Chỉ dùng checkpoint do chính bạn tạo. Khi hoàn tất, xem metrics.json để so sánh trên cùng bộ valid.</footer>
+</main><script id="models" type="application/json">__DATA__</script>
+<script>
+const codes=JSON.parse(document.getElementById('models').textContent);
+const area=document.getElementById('src'),msg=document.getElementById('msg');
+const names=['YOLOv8n','YOLO11n','YOLO12n','YOLO26n','YOLO26n','SSDLite MobileNetV3'];
+Object.keys(codes).forEach((k,i)=>{
+  const card=document.createElement('article'),button=document.createElement('button');
+  const a=document.createElement('a'),heading=document.createElement('strong');
+  heading.textContent=names[i];button.textContent='Sao chép '+k;a.href='cells/'+k+'.txt';a.textContent='Mở mã .txt';
+  button.onclick=async()=>{
+    area.value=codes[k];let ok=false;
+    try{await navigator.clipboard.writeText(area.value);ok=true}
+    catch{area.focus();area.select();try{ok=document.execCommand('copy')}catch{}}
+    msg.textContent=ok?'Đã sao chép '+k+'. Dán vào một ô Colab bằng Ctrl + V.':'Mã '+k+' đã chọn. Bấm Ctrl + A trong ô mã rồi Ctrl + C.';
+    document.getElementById('result').textContent='Bảng kết quả trên Drive · DATN26/26_6_23/'+k+'/results.csv';
+  };
+  card.append(heading,button,a);document.getElementById(k[0]).append(card)
+});
+</script></html>

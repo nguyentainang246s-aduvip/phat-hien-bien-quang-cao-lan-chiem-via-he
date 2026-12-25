@@ -1,0 +1,39 @@
+OK · 1560 replays, 76800 steps, 18855 held boxes, 2430 controls, 2 verdict changes
+variant Hz TP FP FN eventFP engineeringHits
+base 2 149 1 23 1 59
+base 8 149 1 23 1 60
+v25 2 149 1 23 1 59
+v25 8 149 1 23 1 60
+v30 2 149 1 23 1 59
+v30 8 149 1 23 1 60
+v40 2 149 1 23 1 59
+v40 8 149 1 23 1 60
+v45 2 149 1 23 1 59
+v45 8 149 1 23 1 60
+d25 2 149 1 23 1 59
+d25 8 149 1 23 1 60
+d30 2 149 1 23 1 59
+d30 8 149 1 23 1 60
+d50 2 149 1 23 1 59
+d50 8 149 1 23 1 60
+w05 2 149 1 23 1 59
+w05 8 149 1 23 1 60
+w15 2 149 1 23 1 59
+w15 8 149 1 23 1 60
+w20 2 149 1 23 1 59
+w20 8 149 1 23 1 60
+s15 2 149 1 23 1 59
+s15 8 149 1 23 1 60
+s25 2 149 1 23 1 59
+s25 8 149 1 23 1 60
+flat 2 149 1 23 1 59
+flat 8 149 1 23 1 60
+off 2 150 1 22 1 59
+off 8 150 1 22 1 60
+OK · 25 isolated monitors, 1340 steps, 54 saved alerts, 162 verified JPEGs
+OK · 360 UI combinations, 390/768/1350 px
+pytest tests/test_observation_time.py tests/test_temporal_verifier.py tests/test_video_time.py tests/test_configuration.py tests/test_tracker.py tests/test_tracking_identity.py
+........................................................................ [ 41%]
+........................................................................ [ 83%]
+.............................                                            [100%]
+173 passed in 20.02s

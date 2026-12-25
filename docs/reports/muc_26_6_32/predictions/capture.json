@@ -1,0 +1,40 @@
+{
+  "onnx": "8c3b397d354b47a26cbb63239180bfaec616013ac0dd1e4ac58daf5f9f7ec958",
+  "inputs": "cbf1d58e960312d086348ac480e730235459a4b64b92fc47d7ea901427784f61",
+  "runtime": "53afa7896a00b7fdb3feb5f2c68645c4aac6c698ae00a884077c83c481377703",
+  "ort": "1.30.0",
+  "cv2": "5.0.0",
+  "torch": "2.14.0+cpu",
+  "provider": [
+    "CPUExecutionProvider"
+  ],
+  "images": 198,
+  "metrics": {
+    "max_dets": [
+      1,
+      10,
+      100
+    ],
+    "ap_min_score": 0.001,
+    "nms_iou": 0.5,
+    "max_predictions": 300,
+    "operating_score": 0.25,
+    "match_iou": 0.5,
+    "small_side_lt_px": 16,
+    "small_reference_size": 640,
+    "letterbox_pad": 114
+  },
+  "files": {
+    "B_v8n_640.json": "4bd89f1522743b3ead2c790dd7eff889722a8a09ec3ab3b04fac1ea68d5b52d2",
+    "B_v8n_960.json": "3a3809347e84cb85504f6a1a9510b69b4621104503d7b6dc8256348a0bdfaa50",
+    "B_11n_640.json": "a332796b1bff6b0b1b094c13197bd4171491235e0bfb9c26a29460b42ba73a2a",
+    "B_11n_960.json": "fac9e3952b8e11cb3e8cdfae1251c2a65142ea750cd6388ad5926718935d9f31",
+    "B_12n_640.json": "a266ef413db3244735e90fd5325e29a101ac4d6c593f5fbf426756bd76fcb4ae",
+    "B_12n_960.json": "41fc6c75f9fe814957436917d0ed394eb48e4bb79c55af470107e6e17d56bb00",
+    "B_26n_640.json": "4adc13ad9b03f330c56b495169fed3739eee5047edc3f6d38cf68b8f56585bc4",
+    "B_26n_960.json": "b9e753e52773ec4e4fc6210213d4f12d2a83633da1bfc346ae9252ce1e630c32",
+    "gt.json": "c918036b004aa70503b9b786938661dfcc4c15fdd2b08723474231ad26f23d0f",
+    "old_26n_640.json": "5701a791eca5737f5ac996da9348c1d1de8c61f9209db4e487ce0aa17f76fcbd",
+    "old_26n_960.json": "f0851dd278286754d83cf10a6143899c70d292a64fb669dc6b61557a973c6129"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "archive_sha256": "8589a784bff125c93f9b92726bf5cb410978b4f5831d3bab7ef3e597af80007f",
+  "fit_sha256": "ce12c99c7c5c73386a2fa2f186c37010a40763873f5653f17f78090159e356f4",
+  "train": 2140,
+  "valid": 198,
+  "ncc_pairs": 423720,
+  "ncc_threshold": 0.85,
+  "mirror": true,
+  "inventory": "6e24473d9336169f29302d4be67d8eed27787920dc05ee5734357fb9932a4689",
+  "manifest": "3b1ccd5f31f32aedb83b356c1356144dc969b18bc8559b0729bcff570b5d6a9b",
+  "plan": "0371c70dc2047e1965aa5691e7ce12f7fc926fbfa40237f8bc9505d686bce04e",
+  "legacy_manifest": "691fb812afabe1cfe465a598bbc09c13ec69085616028166ebce16608f23ce1a",
+  "lineage": "68a1743d1f6ee1200fef181164f22e29119bb79e5ef64ed25af2445c623c23d1",
+  "stats": {
+    "exact": {
+      "images": 149,
+      "groups": 83,
+      "boxes": 425,
+      "prior": {
+        "train": 149
+      }
+    },
+    "related": {
+      "images": 20,
+      "groups": 11,
+      "boxes": 81,
+      "prior": {
+        "valid": 17,
+        "test": 3
+      }
+    },
+    "unlinked": {
+      "images": 29,
+      "groups": 14,
+      "boxes": 92,
+      "prior": {
+        "valid": 18,
+        "test": 11
+      }
+    }
+  }
+}

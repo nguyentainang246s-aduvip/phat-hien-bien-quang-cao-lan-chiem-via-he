@@ -1,0 +1,4 @@
+OK · 49 runs · 2416 inference steps · 46 official FN + 9 technical misses · 2716 target steps
+OK · original 419 emissions = 419 saved · no lost writes or reassigned misses
+OK · 20 summary rows · 11 distinct labels at 2 Hz · CSV + HTML reproducible
+OK · JS · 16 filter combinations · 55 case tables

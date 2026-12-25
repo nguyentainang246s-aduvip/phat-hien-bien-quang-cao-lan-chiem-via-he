@@ -1,0 +1,49 @@
+26.6.2 | CPU local | verification only
+No Colab, Drive, T4 or Pi 4 measurement. No real training.
+Project suite (tests)
+795 passed, 4 subtests passed in 201.06s (0:03:21)
+Standalone notebooks and CSV isolation
+Ran 7 tests in 0.716s
+
+OK
+Node VM | clipboard and fallback | both OK
+Synthetic CPU | 4 train + 4 valid | interrupt, damaged slots, recovery, PT and ONNX
+OK
+OK
+OK
+ĐÃ LƯU EPOCH 1 • A_ssdlite • slot1
+ĐÃ LƯU EPOCH 2 • A_ssdlite • slot0
+SSDLite đã khôi phục epoch 1 • bước AdamW 2
+ĐÃ LƯU EPOCH 2 • A_ssdlite • slot0
+ĐÃ LƯU EPOCH 3 • A_ssdlite • slot1
+SSDLite đã khôi phục epoch 3 • bước AdamW 6
+SYNTHETIC CPU A_ssdlite 3 epochs, 6 steps, valid PT + ORT
+ĐÃ LƯU EPOCH 1 • A_26n • slot1
+ĐÃ LƯU EPOCH 2 • A_26n • slot0
+RESUME A_26n • tiếp tục epoch 3 / 3
+ĐÃ LƯU EPOCH 3 • A_26n • slot1
+SYNTHETIC CPU A_26n 3 epochs, 6 steps, valid PT + ORT
+Bootstrap 2 / 2
+ok
+Ran 1 test in 44.661s
+OK
+COCO weight check + ZIP + probe | Torchvision tensor copy and TorchScript deprecation warnings
+Đã kiểm tra ZIP, 1030 train, 137 valid và 2 cấu hình nhóm A. Batch 8
+COCO SSD a79551df90c79834bcd3bb3845ef9d966b5449a3a9b2833ae8404778ca5d65d2
+PROBE A_ssdlite 320 [1, 'detections_count', 6] keys 428
+COCO YOLO 9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef
+PROBE A_26n 320 (1, 300, 6)
+OK prepare + probe x2
+SHA-256
+04d043d86e3a517b0f571377faf88555f14ecf674ae49f22b6175e0e40c95aba  build_cells.py
+03a491ef4ccf500b16283718d70a943b32b64a6b5df4a35880446d469c28289d  COPY_2_CELLS.html
+367d896f438bb7b7d9a24ede932b7ccdd7682ff5b87cc4eca82945da8c671544  copy_template.html.in
+1d11c65cf89e56e083ba8218aff6816e805c23d92ffc2dbdf59da98c77ab1b3a  probe_local.py
+25753ab4ed206c53eef5de6b4b34a97ef43b99ccdb0693cf3f85b68bd6101565  README.md
+7d127256b6920b2c1d531e4a040160ddd068fdc398ba48c26a9351016bcc864b  resume_a.py
+051f7e8e3600dcf69b0f1e5f6cc74f2b792ba754f4a2a08eed0e5411cf6ab458  SSDLite320.ipynb
+8d666a41d7ebad84134b604c74402857e4c66e6d99a7639e3dd17a2a6a2a9798  SSDLite320.txt
+9f7fc5845cec7fe44ec1c2c189b02a04b3ba693733d93ba589683de5a1fd11f6  test_pair.py
+c725dbdb29544e30754d6ce78736c46537f8dd28af91548eb3d1ae64e4f0f224  verify_cells.py
+b4492b607f3198413184d925c4ff6a5c1f1cb148111dac688af8c79cffd05a35  YOLO26n_320.ipynb
+00e9bdb6e58c67e0877eef90be21797cbbf8566f4021ed938364eaf24c204c37  YOLO26n_320.txt

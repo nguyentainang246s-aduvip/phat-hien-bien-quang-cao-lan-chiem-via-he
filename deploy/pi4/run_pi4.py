@@ -27,6 +27,10 @@ ROI = "configs/roi_videotesst2.json"
 def check_install(cfg):
     """Chạy suy luận thật và một sự kiện giả định độc lập trên SQLite tạm."""
     from dashboard.web_app import player_html
+    from utils.config_loader import model_label
+
+    path = cpu_model(cfg)
+    label = model_label(cfg, path, require_match=Path(path) == Path("models/best.onnx"))
 
     if "reviewDialog" not in player_html(cfg):
         raise RuntimeError("Thiếu tài nguyên Dashboard")
@@ -43,7 +47,7 @@ def check_install(cfg):
     if not roi.validate_resolution(w, h) or not roi.polygons:
         raise ValueError("Thiếu đa giác ROI hợp lệ")
     tracker = build_tracker_from_settings(
-        cfg, model_path=cpu_model(cfg), roi_polygons=roi.polygons,
+        cfg, model_path=path, roi_polygons=roi.polygons,
         effective_fps=fps / (cfg["performance"]["pi4_frame_skip"] + 1),
     )
     tracks = tracker.track(frame)
@@ -59,7 +63,7 @@ def check_install(cfg):
         if not recorder.record(fixture, frame, overlay):
             raise RuntimeError("Lỗi ghi hồ sơ thử")
         result = verify_records(database, 1)
-    return {"providers": providers, "tracks_on_frame": len(tracks),
+    return {"model": label, "providers": providers, "tracks_on_frame": len(tracks),
             "roi_count": len(roi.polygons), "test_event": "synthetic", **result}
 
 

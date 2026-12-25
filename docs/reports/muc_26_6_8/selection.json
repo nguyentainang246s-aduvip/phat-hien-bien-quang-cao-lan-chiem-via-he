@@ -1,0 +1,113 @@
+{
+  "scope": "development_snapshot_26.6.8",
+  "control_only": {
+    "A_26n": "Chưa có số liệu đối chứng 320."
+  },
+  "development_order_before_pi": [
+    "B_12n",
+    "B_v8n",
+    "B_11n",
+    "B_26n"
+  ],
+  "selected_for_deployment": null,
+  "eligible": {
+    "A_ssdlite": false,
+    "B_v8n": false,
+    "B_11n": false,
+    "B_12n": false,
+    "B_26n": false
+  },
+  "summaries": {
+    "A_ssdlite": {
+      "status": "unavailable",
+      "reason": "Chưa có kết quả nhóm A, tích hợp video hoặc phép đo Pi 4 trong bộ dữ liệu đã kiểm tra."
+    },
+    "B_v8n": {
+      "status": "measured",
+      "split": "valid",
+      "integrated": true,
+      "six_clips_checked": true,
+      "valid_ap": 0.5436668931373609,
+      "valid_small_recall": 0.5168539325842697,
+      "video_f1": 0.9,
+      "truck_fp": 0,
+      "max_abs_delta_ap": 6.257622015337638e-06,
+      "max_abs_delta_small_recall": 0.0,
+      "pi_runs": []
+    },
+    "B_11n": {
+      "status": "measured",
+      "split": "valid",
+      "integrated": true,
+      "six_clips_checked": true,
+      "valid_ap": 0.537191639548109,
+      "valid_small_recall": 0.5393258426966292,
+      "video_f1": 0.8974358974358975,
+      "truck_fp": 0,
+      "max_abs_delta_ap": 0.0,
+      "max_abs_delta_small_recall": 0.0,
+      "pi_runs": []
+    },
+    "B_12n": {
+      "status": "measured",
+      "split": "valid",
+      "integrated": true,
+      "six_clips_checked": true,
+      "valid_ap": 0.5171226546160453,
+      "valid_small_recall": 0.48314606741573035,
+      "video_f1": 0.9113924050632911,
+      "truck_fp": 0,
+      "max_abs_delta_ap": 1.2299243357105638e-07,
+      "max_abs_delta_small_recall": 0.0,
+      "pi_runs": []
+    },
+    "B_26n": {
+      "status": "measured",
+      "split": "valid",
+      "integrated": true,
+      "six_clips_checked": true,
+      "valid_ap": 0.5546784080516548,
+      "valid_small_recall": 0.5168539325842697,
+      "video_f1": 0.8974358974358975,
+      "truck_fp": 0,
+      "max_abs_delta_ap": 0.0,
+      "max_abs_delta_small_recall": 0.0,
+      "pi_runs": []
+    }
+  },
+  "ranking": [
+    "video_f1_desc",
+    "valid_small_recall_desc",
+    "valid_ap_desc",
+    "worst_pi_p95_ms_asc",
+    "run_id_asc"
+  ],
+  "edge": {
+    "benchmark": "deploy/pi4/benchmark_pi4.py",
+    "board": "Raspberry Pi 4",
+    "provider": "CPUExecutionProvider",
+    "source": "data/videos/videotesst2.mp4",
+    "roi": "configs/roi_videotesst2.json",
+    "fps": 24,
+    "skip": 11,
+    "batch": 1,
+    "yolo_profile": {
+      "base": 640,
+      "confirm": 960,
+      "adaptive": true
+    },
+    "ssd_profile": {
+      "base": 320,
+      "adaptive": false
+    },
+    "duration_s": 1800,
+    "repetitions": 3,
+    "paced_tolerance": 0.01,
+    "max_save_failures": 0,
+    "require_no_throttle": true,
+    "max_rss_growth_mib": 32,
+    "rss_window_s": 300,
+    "rss_warmup_s": 300,
+    "max_confirmed_truck_fp": 0
+  }
+}

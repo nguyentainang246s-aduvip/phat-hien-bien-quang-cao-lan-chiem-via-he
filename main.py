@@ -39,8 +39,8 @@ if _SRC_DIR not in sys.path:
     sys.path.insert(0, _SRC_DIR)
 
 from utils.config_loader import (
-    ConfigError, build_evidence_from_settings, load_settings, model_runtime,
-    resolve_model_path, with_overrides,
+    ConfigError, build_evidence_from_settings, load_settings, model_label, model_runtime,
+    resolve_model_path, with_overrides, recheck_options,
 )
 
 if hasattr(sys.stdout, 'reconfigure'):
@@ -79,6 +79,7 @@ def settings_for_cli(args):
         target_fps=args.target_fps, sync_playback=sync, overlap=args.overlap,
         confirm_frames=args.confirm_frames, cooldown=args.cooldown, min_avg_conf=args.min_avg_conf,
         require_stationary=False if args.allow_moving else None, max_displacement=args.max_displacement,
+        roi_recheck=getattr(args, "roi_recheck", None),
         db=args.db, evidence_dir=args.evidence_dir, roi_crop=True if args.edge_roi else args.roi_crop,
     )
     if args.onnx or args.edge or args.edge_roi:
@@ -184,7 +185,10 @@ def run_monitor_mode(args):
         sync_str = "Ảnh tĩnh"
     print(f"[*] Nguồn cấp dữ liệu : {mask_source_url(source)}")
     print(f"[*] Cấu hình Vỉa hè   : {config_path} ({len(roi_manager.polygons)} vùng vỉa hè, {total_pts} đỉnh)")
-    print(f"[*] Model AI Detector : {tracker.model_path} (Imgsz: {tracker.imgsz})")
+    print(f"[*] Model AI Detector : {model_label(cfg, tracker.model_path)} | {tracker.model_path} (Imgsz: {tracker.imgsz})")
+    if cfg["enhancements"]["roi_recheck"]["enabled"]:
+        print("[*] Xác minh ROI 640 px" if tracker.enable_roi_recheck else
+              "[*] Bỏ qua xác minh ROI do thiếu độ phân giải ROI hoặc tắt lọc chuyển động.")
     if cfg["enhancements"]["roi_crop"]["enabled"]:
         if tracker.enable_roi_crop:
             print(f"[*] Cắt ảnh theo ROI khi phù hợp, đệm {tracker.roi_crop_padding_ratio:.1%} mỗi bên")
@@ -366,7 +370,7 @@ def run_monitor_mode(args):
                 current_ts = reader.captured_at
                 verified_objects = verifier.process_frame(
                     tracked_objects, checker, roi_manager.polygons, current_timestamp=current_ts,
-                    defer_alerts=True,
+                    defer_alerts=True, **recheck_options(tracker, clean_frame),
                 )
 
                 current_frame_confirmed = 0
@@ -597,6 +601,8 @@ Ví dụ sử dụng:
                         help="Ưu tiên detector.onnx_path khi có tệp ONNX")
     parser.add_argument("--imgsz", type=int, default=None,
                         help="Ghi đè detector.imgsz")
+    parser.add_argument("--roi-recheck", action=argparse.BooleanOptionalAction, default=None,
+                        help="Xác minh thêm biển tĩnh có độ tin cậy thấp bằng ROI 640 px (cần toàn khung)")
     parser.add_argument("--roi-crop", action=argparse.BooleanOptionalAction, default=None,
                         help="Bật/tắt cắt vùng vỉa hè trước suy luận cho phiên này")
     parser.add_argument("--skip-frames", type=int, default=None,

@@ -40,7 +40,7 @@ from roi.roi_manager import ROIManager
 from tracking.verifier import TrackState
 from utils.fps_tracker import session_rates
 from utils.config_loader import (
-    load_settings, pipeline_metadata,
+    load_settings, pipeline_metadata, recheck_options,
     resolve_model_path,
     build_tracker_from_settings,
     build_checker_from_settings,
@@ -103,7 +103,7 @@ def run_synthetic_stress_test(*, out_dir=None) -> dict:
                 model_path=model_path,
                 imgsz=imgsz,
                 roi_polygons=roi_mgr.polygons,
-                effective_fps=eff_fps,
+                effective_fps=eff_fps, allow_roi_crop=roi_mgr.has_resolution,
             )
             checker = build_checker_from_settings(cfg)
             verifier = build_verifier_from_settings(cfg, source_fps=eff_fps)
@@ -129,7 +129,8 @@ def run_synthetic_stress_test(*, out_dir=None) -> dict:
                 tracked = tracker.track(frame, imgsz=imgsz, roi_polygons=roi_mgr.polygons)
                 inference_count += 1
                 t2 = time.perf_counter()
-                verified = verifier.process_frame(tracked, checker, roi_mgr.polygons, current_timestamp=sim_ts)
+                verified = verifier.process_frame(tracked, checker, roi_mgr.polygons,
+                                                  current_timestamp=sim_ts, **recheck_options(tracker, frame))
                 t3 = time.perf_counter()
 
                 # Loại bỏ frame khởi động đầu tiên khỏi thống kê latency ổn định

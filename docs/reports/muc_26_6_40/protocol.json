@@ -1,0 +1,23 @@
+{
+  "modes": [
+    "installed",
+    "no_fusion",
+    "fixed960"
+  ],
+  "rates": [
+    2,
+    8
+  ],
+  "targets": [
+    "V2_OBJ_9",
+    "V3_OBJ_17",
+    "V6_OBJ_14"
+  ],
+  "control": "V1_OBJ_6",
+  "reference": "YOLO11n v15_1_final, full frame adaptive 640/960 with selective ROI 640 on CPU. Ground truth used only in analysis.",
+  "changes": {
+    "no_fusion": "Disable ByteTrack fuse_score in memory. Keep all thresholds.",
+    "fixed960": "Run the main pass at 960 on every sample. Keep recheck 640."
+  },
+  "limits": "6 labelled clips scored separately from 7 regression clips. GT diagnostic IoU >= 0.30. Same 13 clips at each rate. No lost positives, no additional FP or regression alerts, check duplicate and truck behaviour. Exploratory only."
+}

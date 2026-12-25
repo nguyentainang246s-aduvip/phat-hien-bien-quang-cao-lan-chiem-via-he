@@ -1,0 +1,66 @@
+left,right,g1,g2,before,rescan,bind,note,split1,split2
+47,207,47,207,same_split,0,1,"Similar boards, pavement and traffic layout. Keep together conservatively.",train,train
+54,1339,54,1339,group,1,1,"Cây, vạch qua đường, cửa hàng trà, biển bún và dãy xe trùng bố cục.",train,train
+75,344,75,344,rescan,1,1,"Matching Banh mi lettering, roadside market, gate and shelter.",train,train
+78,1341,78,1339,group,1,1,"Biển dịch vụ, biển bún, biển trà sữa và xe máy cùng vị trí trên hè ướt.",train,train
+94,110,94,110,review,1,1,"Same sign, motorcycles, pole and curb. Road background differs.",train,train
+103,130,103,130,same_split,0,1,"Repeated scene, already in one split.",train,train
+106,1343,106,1339,same_split,1,1,"Repeated scene, already in one split.",train,train
+130,157,130,157,group,0,1,"Cùng dãy biển bánh mì, bún, đậu xanh và trà tắc, cây và xe máy. Khác góc và độ phóng đại.",train,train
+150,255,150,255,review,0,1,"Same corner, roof lines, cables and shop structure. Shop text differs.",valid,valid
+174,176,174,176,same_split,0,0,"Only overlay, logo, text or generic street similarity.",train,train
+195,2540,195,170,group,1,1,"Biển Cơm tấm, biển đỏ trên cột, cây và cửa hàng tương ứng.",train,train
+216,1632,216,1632,same_split,1,1,"Repeated scene, already in one split.",test,test
+226,239,226,239,group,1,1,"Biển Bò nướng, xe bán hàng, bàn kim loại, ghế xanh và mái hiên.",train,train
+226,249,226,249,group,1,1,"Biển Bò nướng, xe bán hàng, bàn kim loại, ghế xanh và mái hiên.",train,train
+278,357,278,357,skip,0,0,Bố cục phố và công trình không đủ tương đồng. Không ghép chỉ vì chữ hoặc hình chữ nhật giống nhau.,valid,test
+305,1254,305,1252,rescan,1,0,"Only overlay, logo, text or generic street similarity.",valid,train
+324,407,324,407,group,1,1,"Cụm Cơm cháo, Phở lươn, Hoa tươi, hàng cây và xe đỗ. Ô tô thay đổi.",train,train
+324,2380,324,459,same_split,1,1,"Repeated scene, already in one split.",train,train
+407,2380,407,459,group,1,1,"Cụm Phở lươn, Cơm cháo và Hoa tươi cùng dưới tán cây.",train,train
+410,706,410,704,rescan,1,1,Same Thu Trang pharmacy and street under rain in daylight and at night.,train,train
+415,1636,415,1632,same_split,1,1,"Repeated scene, already in one split.",test,test
+458,1638,458,1632,same_split,1,1,"Repeated scene, already in one split.",test,test
+511,2327,511,489,skip,0,0,Bố cục phố và công trình không đủ tương đồng. Không ghép chỉ vì chữ hoặc hình chữ nhật giống nhau.,train,valid
+528,529,528,529,group,0,1,"Cùng mặt tiền Hồng Lam, tủ điện, cây và mái che. Ảnh âm và ảnh có biển di động.",test,test
+528,533,528,533,group,0,1,"Mặt tiền Hồng Lam, dãy nhà, tủ điện và góc nhìn tương ứng. Khác biển trên hè.",test,test
+529,533,529,533,group,1,1,"Cửa hàng Hồng Lam, bố cục vỉa hè và cửa hàng liền kề. Có lật ngang.",test,test
+557,569,557,569,group,1,1,"Góc phố Bia Phố Cổ, mái sọc, dây điện và nhà vàng cùng vị trí. Có thay đổi vật thể.",train,train
+557,572,557,572,same_split,1,1,"Repeated scene, already in one split.",train,train
+569,572,569,572,group,1,1,"Góc phố Bia Phố Cổ, mái sọc, dây điện và nhà vàng cùng vị trí. Có thay đổi vật thể.",train,train
+581,590,581,590,group,1,1,"Cùng nhà góc màu vàng, chữ POSTER, mái hiên và cửa sổ.",train,train
+581,596,581,596,group,1,1,"Cùng nhà góc màu vàng, chữ POSTER, mái hiên và cửa sổ.",train,train
+590,596,590,596,same_split,1,1,"Repeated scene, already in one split.",train,train
+650,651,650,651,rescan,1,0,"Only overlay, logo, text or generic street similarity.",train,train
+745,1733,743,1733,same_split,1,1,"Repeated scene, already in one split.",train,train
+750,1733,743,1733,same_split,1,1,"Repeated scene, already in one split.",train,train
+839,1649,839,1647,group,1,1,"Dãy xe máy cùng thứ tự, bàn ghế xanh và gốc cây khớp ở hai góc nhìn.",train,train
+841,894,841,892,group,1,1,"Cùng cụm cửa hàng điện thoại, gốc cây, biển Apple, người mặc áo vàng và xe máy.",valid,valid
+841,896,841,892,group,1,1,"Cùng cụm cửa hàng điện thoại, gốc cây, biển Apple, người mặc áo vàng và xe máy.",valid,valid
+852,2537,850,170,group,1,1,"Quán bia, cờ, menu, bàn ghế xanh, cây có dây và hai người đi bộ.",train,train
+872,2354,872,2354,same_split,1,1,"Repeated scene, already in one split.",train,train
+981,1073,980,1071,group,1,1,"Cụm Quang Nhung, Chuyên ẩm thực, Đá sạch và gốc cây. Khác nhãn thời gian, cùng nền.",train,train
+981,1074,980,1071,group,1,1,"Cụm Quang Nhung, Chuyên ẩm thực, Đá sạch và gốc cây. Khác nhãn thời gian, cùng nền.",train,train
+981,1076,980,1071,group,1,1,"Cụm Quang Nhung, Chuyên ẩm thực, Đá sạch và gốc cây. Khác nhãn thời gian, cùng nền.",train,train
+983,1073,980,1071,group,1,1,"Cụm Quang Nhung, Chuyên ẩm thực, Đá sạch và gốc cây. Khác nhãn thời gian, cùng nền.",train,train
+983,1074,980,1071,group,1,1,"Cụm Quang Nhung, Chuyên ẩm thực, Đá sạch và gốc cây. Khác nhãn thời gian, cùng nền.",train,train
+983,1076,980,1071,group,1,1,"Cụm Quang Nhung, Chuyên ẩm thực, Đá sạch và gốc cây. Khác nhãn thời gian, cùng nền.",train,train
+1060,1935,1060,1933,group,1,1,"Cùng biển Sữa Bỉm, biển 68A, quầy hàng và cây. Thay đổi ánh sáng.",test,test
+1062,1935,1060,1933,group,1,1,"Cùng biển Sữa Bỉm, biển 68A, quầy hàng và cây. Thay đổi ánh sáng.",test,test
+1175,1591,1175,1590,rescan,1,1,"Bun bo Hue scene, same family as A01176 and A01591.",valid,valid
+1176,1591,1175,1590,group,1,1,"Biển Bún bò Huế, cửa xếp, mái hiên, xe và vạch xanh cùng bố cục, khác sáng tối.",valid,valid
+1176,1593,1175,1590,group,0,1,"Biển Bún bò Huế, cửa xếp, mái hiên, xe và vạch xanh cùng bố cục, khác sáng tối.",valid,valid
+1518,2163,1515,1136,same_split,1,1,"Repeated scene, already in one split.",train,train
+1595,1677,1590,1674,same_split,1,0,"Only overlay, logo, text or generic street similarity.",valid,train
+1595,1735,1590,1733,same_split,1,0,"Only overlay, logo, text or generic street similarity.",valid,train
+1595,2444,1590,735,same_split,1,0,"Only overlay, logo, text or generic street similarity.",valid,test
+1647,2026,1647,2026,same_split,1,1,"Repeated scene, already in one split.",train,train
+1677,1735,1674,1733,same_split,1,1,"Repeated scene, already in one split.",train,train
+1677,2444,1674,735,same_split,1,0,"Only overlay, logo, text or generic street similarity.",train,test
+1735,2444,1733,735,same_split,1,0,"Only overlay, logo, text or generic street similarity.",train,test
+1743,2248,1740,2243,rescan,1,0,"Only overlay, logo, text or generic street similarity.",valid,train
+1781,1859,1374,1856,skip,1,0,Bố cục phố và công trình không đủ tương đồng. Không ghép chỉ vì chữ hoặc hình chữ nhật giống nhau.,train,train
+2034,2435,2034,2431,group,1,1,"Cùng dãy xe máy, sọt hoa quả, gạch hè, cây và ô dù, khác tỷ lệ khung.",train,train
+2038,2161,2038,2160,group,1,1,"Biển điện máy đỏ, biển kính xanh, lối lát gạch và hàng xe khớp.",train,train
+2046,2148,2046,92,group,1,1,"Cùng cụm biển LED của quán, hàng cây, đèn đường và tòa nhà, có lật ngang.",valid,valid
+2297,2437,2297,2431,same_split,1,1,"Repeated scene, already in one split.",train,train

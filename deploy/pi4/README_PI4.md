@@ -1,6 +1,6 @@
-# Raspberry Pi 4 Model B · ONNX CPU
+# Raspberry Pi 4 Model B · YOLO11n v15 · ONNX CPU
 
-Mục tiêu là một camera cố định trên Linux ARM64. Dùng Python 64 bit, ưu tiên CPython 3.11 vì đây là cấu hình đã kiểm tra phụ thuộc. Số liệu trong [báo cáo mục 11](../../docs/reports/muc_11_6f5cbfe/bao_cao.md) được đo trên Windows. Hiện chưa có phép đo phần cứng Pi 4.
+Mục tiêu là một camera cố định trên Linux ARM64, ưu tiên Python 3.11 64 bit. Dùng `models/best.onnx` của YOLO11n huấn luyện trên `v15_1_final`. Lệnh `check` kiểm tra SHA-256 của trọng số mặc định theo `configs/settings.yaml`. [Kết quả tích hợp v15](../../docs/reports/muc_26_6_36/README.md) được đo trên Windows. Cần đo trực tiếp trên Pi 4 trước khi chốt cấu hình triển khai.
 
 ## 1. Chuẩn bị môi trường
 

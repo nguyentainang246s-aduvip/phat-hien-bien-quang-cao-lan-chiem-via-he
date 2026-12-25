@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>26.6.34.1 · Chọn ngưỡng xác nhận biển</title>
+<style>
+:root{--navy:#102e40;--teal:#00665e;--muted:#496073;--edge:#d6e1e6;--tint:#e3f5f1;--warn:#a33d24}
+*{box-sizing:border-box}body{margin:0;background:#f2f5f7;color:var(--navy);font:16px/1.52 'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums}
+header{background:#102e40;color:white;border-bottom:4px solid #3bc5af}main,header>div{max-width:1170px;margin:auto;padding:20px 24px}
+header>div{padding-block:26px}header small{color:#9ae6d9;font-size:13px;font-weight:700;letter-spacing:1.4px}header p{margin:4px 0 0;color:#deedf2}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,3.4vw,35px);letter-spacing:-.8px;margin-top:5px}h2{font-size:21px}h3{font-size:17px}
+p{color:var(--muted)}section{background:white;border:1px solid var(--edge);border-radius:13px;padding:20px 22px;margin-bottom:17px}
+.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}button,select{font:inherit;color:var(--navy);background:white;border:1px solid #a8bfc9;border-radius:7px;cursor:pointer;padding:6px 10px}
+button:hover,select:hover,button:focus-visible,a:focus-visible{outline:2px solid #19998b;outline-offset:2px}select{font-weight:600}b{font-weight:650}
+#scale{display:grid;grid-template-columns:repeat(11,1fr);gap:7px;margin:17px 0 12px}
+#scale button{font-weight:700;padding:7px 1px}#scale small{font-size:12px;display:block;font-weight:500}
+#scale .good{color:var(--teal);background:#f1faf8;border-color:#addad1}#scale .bad{color:var(--warn);background:#fffcf8;border-color:#ead6ca}
+#scale [aria-pressed=true]{color:white;background:var(--navy);border-color:var(--navy)}
+#note{border-left:3px solid var(--teal);padding:9px 12px;background:#eef8f6;color:#164640;border-radius:3px;margin:10px 0}
+#note.warn{border-color:#cf613c;background:#fff5ee;color:var(--warn)}
+.meta{font-size:14px;color:var(--muted);margin:6px 0}a{color:var(--teal);text-underline-offset:3px}
+.scroll{overflow-x:auto;margin:12px -3px 8px}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:15px}th,td{padding:10px 11px;text-align:right;border-bottom:1px solid #e2eaef}
+th{color:#526878;background:#f3f7f9;font-size:14px}td:first-child,th:first-child{text-align:left}td:first-child{font-weight:650}
+.pos{color:var(--teal);font-weight:650}.neg{color:var(--warn);font-weight:650}.pill{color:var(--teal);font-weight:650;background:var(--tint);border-radius:5px;padding:3px 8px;font-size:14px}
+#changes td:nth-child(2),#changes th:nth-child(2){text-align:left}#changes td:nth-child(2) small{display:block;color:var(--muted)}
+#cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:15px 0 5px}figure{margin:0;border-radius:8px;overflow:hidden;border:1px solid var(--edge);background:#fbfdfe}
+img{width:100%;height:auto;display:block;aspect-ratio:16/9;object-fit:contain;background:#eff3f5}figcaption{padding:10px 12px;font-size:14px}figcaption small{display:block;font-size:13px;color:var(--muted)}
+nav{display:flex;gap:10px 20px;flex-wrap:wrap;margin-top:12px}details{margin-top:14px}summary{font-weight:650;cursor:pointer}
+@media(max-width:850px){#scale{grid-template-columns:repeat(6,1fr)}#cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){main,header>div{padding:13px}section{padding:15px}#scale{grid-template-columns:repeat(4,1fr)}#cards{grid-template-columns:1fr}h2{font-size:19px}th,td{padding:7px 8px}.row{align-items:start}}
+@media print{section,figure{break-inside:avoid}body{background:white}.scroll{overflow:visible}table{font-size:11px}th,td{padding:4px}header{color:black;background:white}header small,header p{color:black}}
+</style></head><body>
+<header><div><small>DATN20224083 &nbsp; / &nbsp; 26.6.34.1 &nbsp; / &nbsp; v15_1_final</small>
+<h1>Ngưỡng xác nhận thay đổi kết quả ra sao?</h1>
+<p>Thử trên 13 video mô phỏng. Giữ nguyên YOLO, ByteTrack, ROI, chuyển động và thời gian xác nhận 3 giây.</p></div></header>
+<main>
+<section>
+<div class="row"><h2>Độ tin cậy trung bình của chuỗi quan sát</h2>
+<select id="hz" aria-label="Nhịp suy luận"><option value="2">2 Hz · Nhịp chính</option><option value="8">8 Hz · Độ nhạy</option></select></div>
+<p class="meta">Chọn một ngưỡng để so với 0,40. Dòng dưới mỗi nút cho biết số FP tăng thêm ở nhịp đang xem, cộng theo bốn mô hình.</p>
+<div id="scale" role="group" aria-label="Các ngưỡng"></div>
+<div id="note" aria-live="polite"></div>
+<p class="meta">Đề xuất chung 0,37. Cấu hình đang chạy vẫn là 0,40. Ngưỡng ở đây chỉ tác động đến bước xác nhận sau bám vết.</p>
+</section>
+<section><div class="row"><h2 id="title">Sáu video có nhãn</h2><span class="pill">43 dương · 2 âm · 9 biển nhỏ trong 43</span></div>
+<div class="scroll" id="metrics"></div>
+<p class="meta">TP là biển đúng, FP là xác nhận thừa, FN là biển sót. F1 tính trên tổng sáu clip. Cột cuối là số mốc trong vùng có cảnh báo trên bảy video tình huống, tính riêng.</p>
+<p id="extra" class="meta"></p>
+<details><summary>Vì sao 0,37 được ưu tiên cho cả bốn mô hình?</summary>
+<p>Chỉ giữ ngưỡng không làm mất biển đã nhận đúng, không phát sinh FP, cảnh báo thừa, lặp hay lỗi kiểm tra xe tải ở cả hai nhịp. Trên sáu video có nhãn, 0,36 và 0,37 đều tăng ba lượt đúng ở 2 Hz. Khi hòa, chọn ngưỡng cao hơn. Ở 8 Hz, 0,36 cải thiện thêm một lượt của YOLO26n.</p>
+<p>Riêng YOLOv8n ở 0,33 đạt 40 TP và 0 FP tại 2 Hz. Đây là kết quả khảo sát sau khi xem dữ liệu. Không dùng cấu hình này để xếp hạng chung với các mô hình chạy ở 0,37.</p></details>
+</section>
+<section><div class="row"><h2>Cảnh báo thay đổi so với 0,40</h2><select id="model" aria-label="Lọc mô hình"><option value="">Cả bốn mô hình</option></select></div>
+<div id="changes" class="scroll"></div><p class="meta">Khung đầu tiên đánh số 1. Điểm trung bình được lấy trực tiếp tại bước phát cảnh báo. Hàng “Sớm hơn” không làm tăng TP.</p></section>
+<section><h2>Hồ sơ để đối chiếu ở 2 Hz</h2>
+<p class="meta">Chín ví dụ cố định từ lượt chạy kiểm chứng riêng. Mở ảnh để xem đầy đủ vị trí và vùng ROI. Phần trăm in trên ảnh là diện tích giao với ROI. Điểm tin cậy trung bình nằm dưới ảnh.</p>
+<div id="cards"></div></section>
+<section><h2>Phạm vi kết luận</h2>
+<p>Ở 0,37, YOLO11n đứng đầu F1 khi dùng cả sáu clip. Bỏ video 1 thì ba mô hình cùng điểm, bỏ video 3 thì hai mô hình cùng điểm. Các clip đã dùng để phát triển. Chưa đánh giá trên bộ test ảnh hoặc Pi 4.</p>
+<nav><a href="README.md">Phương pháp</a><a href="summary.csv">Bảng 88 cấu hình</a><a href="official.csv">Ghép từng nhãn</a><a href="events.csv">Cảnh báo</a><a href="sensitivity.csv">Bỏ lần lượt từng clip</a><a href="writes.csv">Kiểm tra lưu</a><a href="verification.txt">Xác minh</a></nav></section>
+</main>
+<script>
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+const labels={B_v8n:"YOLOv8n",B_11n:"YOLO11n",B_12n:"YOLO12n",B_26n:"YOLO26n"};
+const number=(n,digits=2)=>Number(n).toFixed(digits).replace(".",",");
+const level=p=>number(p/100);
+const score=v=>number(v*100)+"%";
+const plus=n=>n>0?"+"+n:String(n);
+const table=(fields,rows)=>"<table><thead><tr>"+fields.map(x=>"<th>"+x+"</th>").join("")+"</tr></thead><tbody>"+rows.map(r=>"<tr>"+r.map(x=>"<td>"+x+"</td>").join("")+"</tr>").join("")+"</tbody></table>";
+let current=Number(data.options.find(x=>+x.selected).pct);
+function draw(){
+ const hz=$("hz").value, model=$("model").value;
+ const chosen=data.options.find(r=>+r.pct===current);
+ const rows=data.summary.filter(r=>+r.pct===current&&r.hz===hz);
+ const base=k=>data.summary.find(r=>r.pct==="40"&&r.hz===hz&&r.model===k);
+ $("scale").innerHTML=data.options.map(r=>{
+   const fp=+r["fp_delta_"+hz+"hz"];
+   return '<button type="button" class="'+(+r.eligible?'good':'bad')+'" aria-pressed="'+(+r.pct===current)+'" data-p="'+r.pct+'">'+level(r.pct)+'<small>'+plus(fp)+' FP</small></button>'
+ }).join("");
+ const gain=chosen["gain_"+hz+"hz"], fp=chosen["fp_delta_"+hz+"hz"];
+ const danger=!+chosen.eligible;
+ $("note").className=danger?"warn":"";
+ $("note").innerHTML="<b>"+(current===40?"Đối chứng":+chosen.selected?"Đề xuất chung":danger?"Loại khi dùng chung":"Qua kiểm tra chung")+" · "+level(current)+"</b> &nbsp; "+
+   plus(+gain)+" lượt đúng, "+plus(+fp)+" FP so với 0,40 ở "+hz+" Hz."+
+   (danger?" Có thêm FP ở ít nhất một mô hình khi xét cả hai nhịp.":"");
+ $("title").textContent="Sáu video có nhãn · "+level(current)+" · "+hz+" Hz";
+ $("metrics").innerHTML=table(["Mô hình","TP","FP","FN","Nhỏ","Precision","Recall","F1 gốc","F1 đang xét","7 tình huống"],rows.map(r=>
+  [labels[r.model],r.tp,r.fp_delta>0?'<span class="neg">'+r.fp+'</span>':r.fp,r.fn,r.small_tp+"/9",score(r.precision),score(r.recall),score(base(r.model).f1),
+   '<span class="'+(Number(r.f1)>Number(base(r.model).f1)?"pos":Number(r.f1)<Number(base(r.model).f1)?"neg":"")+'">'+score(r.f1)+'</span>',r.reg_hits+"/16"]));
+ $("extra").textContent="Cảnh báo vùng xe S03, biển di chuyển, ngoài ROI và lặp đều bằng 0 trong phép thử. YOLO26n vẫn có FP ở video 6 từ mốc 0,40.";
+ const changed=data.changes.filter(r=>+r.pct===current&&r.hz===hz&&(!model||model===r.model));
+ const items=changed.map(r=>[labels[r.model],r.ref+"<small>"+r.name+"</small>",r.old_frame?"Sớm hơn":r.role==="gt"?'<span class="pos">FN → TP</span>':"Thêm mốc",r.old_frame||"—",r.frame,r.track,number(r.mean_at_alert,5)]);
+ for(const r of data.falseAlerts.filter(r=>r.pct===current&&r.hz===hz&&(!model||model===r.model))){
+   items.push([labels[r.model],r.scene+'<small>Không ghép được nhãn</small>','<span class="neg">FP mới</span>',"—",r.frame,r.track,number(r.mean_at_alert,5)]);
+ }
+ $("changes").innerHTML=items.length?table(["Mô hình","Nhãn / video","Thay đổi","Khung gốc","Khung mới","ID","TB tại cảnh báo"],items):'<p class="meta">Không có thay đổi về nhãn hoặc khung phát cảnh báo trong lựa chọn này.</p>';
+}
+$("model").innerHTML+=Object.entries(labels).map(([v,l])=>'<option value="'+v+'">'+l+'</option>').join("");
+$("hz").onchange=$("model").onchange=draw;
+$("scale").onclick=e=>{
+ const b=e.target.closest("button");
+ if(b){current=+b.dataset.p;draw();$("scale").querySelector('[aria-pressed="true"]').focus({preventScroll:true})}
+};
+$("cards").innerHTML=data.examples.map(r=>{
+ const title=labels[r.model]+" · "+level(r.pct)+" · "+(r.kind==="hit"?r.ref:"FP "+r.scene);
+ return '<figure><a href="'+r.path+'" target="_blank" rel="noopener"><img loading="lazy" src="'+r.path+'" alt="'+title+'"></a><figcaption><b class="'+(r.kind==="hit"?"pos":"neg")+'">'+title+'</b><small>Khung '+r.frame+' · ID '+r.track+' · TB '+number(r.mean,5)+'</small></figcaption></figure>'
+}).join("");
+draw();
+</script></body></html>

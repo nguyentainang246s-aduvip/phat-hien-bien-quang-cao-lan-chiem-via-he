@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16cm" height="19.09677cm" viewBox="0 0 744 888" role="img" aria-labelledby="ttl desc">
+<title id="ttl">Sơ đồ tuần tự tạo và xét duyệt hồ sơ cảnh báo</title>
+<desc id="desc">Bộ giám sát gửi cảnh báo. Bộ ghi kiểm tra trùng, lưu ảnh và tạo hồ sơ chờ duyệt. Người duyệt xem minh chứng, xác nhận hoặc bác bỏ. Hệ thống lưu quyết định và nhật ký trong cùng giao dịch.</desc>
+<rect width="744" height="888" fill="white"/>
+<g fill="white" stroke="black" stroke-width="1.5" stroke-linejoin="round">
+<rect id="ai_name" x="5" y="6" width="124" height="55" fill="white"/>
+<text id="ai_t" x="67" y="28.994" font-family="Arial" font-size="18" font-weight="700" text-anchor="middle" fill="black" stroke="none">Giám sát</text>
+<text id="ai_u" x="67" y="49.994" font-family="Arial" font-size="18" font-weight="700" text-anchor="middle" fill="black" stroke="none">AI</text>
+<path id="ai_life" d="M67 61L67 877" stroke-width="1.3" stroke-dasharray="6 5"/>
+<rect id="store_name" x="150" y="6" width="124" height="55" fill="white"/>
+<text id="store_t" x="212" y="28.994" font-family="Arial" font-size="18" font-weight="700" text-anchor="middle" fill="black" stroke="none">Bộ ghi</text>
+<text id="store_u" x="212" y="49.994" font-family="Arial" font-size="18" font-weight="700" text-anchor="middle" fill="black" stroke="none">minh chứng</text>
+<path id="store_life" d="M212 61L212 877" stroke-width="1.3" stroke-dasharray="6 5"/>
+<rect id="db_name" x="310" y="6" width="124" height="55" fill="white"/>
+<text id="db_t" x="372" y="28.994" font-family="Arial" font-size="18" font-weight="700" text-anchor="middle" fill="black" stroke="none">Tầng dữ liệu</text>
+<text id="db_u" x="372" y="49.994" font-family="Arial" font-size="18" font-weight="700" text-anchor="middle" fill="black" stroke="none">SQLite</text>
+<path id="db_life" d="M372 61L372 877" stroke-width="1.3" stroke-dasharray="6 5"/>
+<rect id="web_name" x="470" y="6" width="124" height="55" fill="white"/>
+<text id="web_t" x="532" y="28.994" font-family="Arial" font-size="18" font-weight="700" text-anchor="middle" fill="black" stroke="none">Ứng dụng</text>
+<text id="web_u" x="532" y="49.994" font-family="Arial" font-size="18" font-weight="700" text-anchor="middle" fill="black" stroke="none">web</text>
+<path id="web_life" d="M532 61L532 877" stroke-width="1.3" stroke-dasharray="6 5"/>
+<rect id="review_name" x="615" y="6" width="124" height="55" fill="white"/>
+<text id="review_t" x="677" y="28.994" font-family="Arial" font-size="18" font-weight="700" text-anchor="middle" fill="black" stroke="none">Người</text>
+<text id="review_u" x="677" y="49.994" font-family="Arial" font-size="18" font-weight="700" text-anchor="middle" fill="black" stroke="none">xét duyệt</text>
+<path id="review_life" d="M677 61L677 877" stroke-width="1.3" stroke-dasharray="6 5"/>
+<rect id="opt" x="84" y="181" width="356" height="180" fill="none"/>
+<rect id="opt_tab" x="84" y="181" width="46" height="28" fill="white"/>
+<text id="opt_kind" x="107" y="200.8275" font-family="Arial" font-size="17.5" font-weight="700" text-anchor="middle" fill="black" stroke="none">opt</text>
+<text id="opt_guard" x="292" y="202.8275" font-family="Arial" font-size="17.5" font-weight="700" text-anchor="middle" fill="black" stroke="none">[Không trùng]</text>
+<rect id="alt" x="106" y="603" width="505" height="170" fill="none"/>
+<rect id="alt_tab" x="106" y="603" width="46" height="28" fill="white"/>
+<text id="alt_kind" x="129" y="622.8275" font-family="Arial" font-size="17.5" font-weight="700" text-anchor="middle" fill="black" stroke="none">alt</text>
+<text id="alt_guard" x="290" y="624.8275" font-family="Arial" font-size="17.5" font-weight="700" text-anchor="middle" fill="black" stroke="none">[Xác nhận]</text>
+<path id="separator" d="M106 678L611 678" stroke-width="1.3" stroke-dasharray="6 5"/>
+<text id="reject_guard" x="292" y="702.8275" font-family="Arial" font-size="17.5" font-weight="700" text-anchor="middle" fill="black" stroke="none">[Bác bỏ]</text>
+<rect id="run" x="62" y="76" width="10" height="330" fill="white"/>
+<rect id="rec" x="207" y="103" width="10" height="293" fill="white"/>
+<rect id="dup" x="367" y="137" width="10" height="31" fill="white"/>
+<rect id="save" x="199" y="256" width="10" height="21" fill="white"/>
+<rect id="create" x="367" y="312" width="10" height="34" fill="white"/>
+<rect id="view" x="672" y="407" width="10" height="103" fill="white"/>
+<rect id="page" x="527" y="417" width="10" height="85" fill="white"/>
+<rect id="read" x="367" y="443" width="10" height="30" fill="white"/>
+<rect id="choose" x="672" y="526" width="10" height="356" fill="white"/>
+<rect id="decision" x="527" y="539" width="10" height="336" fill="white"/>
+<rect id="role" x="519" y="570" width="10" height="20" fill="white"/>
+<rect id="verify" x="367" y="635" width="10" height="41" fill="white"/>
+<rect id="digest" x="359" y="656" width="10" height="15" fill="white"/>
+<rect id="reason" x="519" y="708" width="10" height="19" fill="white"/>
+<rect id="dismiss" x="367" y="758" width="10" height="13" fill="white"/>
+<rect id="apply" x="367" y="775" width="10" height="70" fill="white"/>
+<rect id="commit" x="359" y="823" width="10" height="17" fill="white"/>
+<polyline id="alert" points="72,103 207,103" fill="none"/>
+<polygon points="198,98.5 207,103 198,107.5" fill="black"/>
+<text id="alert_label0" x="139" y="92.8275" font-family="Arial" font-size="17.5" font-weight="400" text-anchor="middle" fill="black" stroke="none">Cảnh báo mới</text>
+<polyline id="check" points="217,137 367,137" fill="none"/>
+<polygon points="358,132.5 367,137 358,141.5" fill="black"/>
+<text id="check_label0" x="292" y="126.8275" font-family="Arial" font-size="17.5" font-weight="400" text-anchor="middle" fill="black" stroke="none">Kiểm tra trùng</text>
+<polyline id="match" points="367,168 217,168" fill="none" stroke-dasharray="6 4"/>
+<polyline points="226,163.5 217,168 226,172.5" fill="none"/>
+<text id="match_label0" x="292" y="157.8275" font-family="Arial" font-size="17.5" font-weight="400" text-anchor="middle" fill="black" stroke="none">Kết quả</text>
+<polyline id="images" points="207,256 123,256 123,277 199,277" fill="none"/>
+<polygon points="190,272.5 199,277 190,281.5" fill="black"/>
+<text id="images_label0" x="145" y="226.8275" font-family="Arial" font-size="17.5" font-weight="400" text-anchor="middle" fill="black" stroke="none">Lưu 3 ảnh,</text>
+<text id="images_label1" x="145" y="246.8275" font-family="Arial" font-size="17.5" font-weight="400" text-anchor="middle" fill="black" stroke="none">tính SHA-256</text>
+<polyline id="insert" points="217,312 367,312" fill="none"/>
+<polygon points="358,307.5 367,312 358,316.5" fill="black"/>
+<text id="insert_label0" x="292" y="283.8275" font-family="Arial" font-size="17.5" font-weight="400" text-anchor="middle" fill="black" stroke="none">Tạo hồ sơ</text>
+<text id="insert_label1" x="292" y="303.8275" font-family="Arial" font-size="17.5" font-weight="400" text-anchor="middle" fill="black" stroke="none">chờ duyệt</text>
+<polyline id="created" points="367,346 217,346" fill="none" stroke-dasharray="6 4"/>
+<polyline points="226,341.5 217,346 226,350.5" fill="none"/>
+<text id="created_label0" x="292" y="335.8275" font-family="Arial" font-size="17.5" font-weight="400" text-anchor="middle" fill="black" stroke="none">Mã hồ sơ</text>
+<polyline id="delivery" points="207,396 72,396" fill="none" stroke-dasharray="6 4"/>
+<polyline points="81,391.5 72,396 81,400.5" fill="none"/>
+<text id="delivery_label0" x="139" y="385.8275" font-family="Arial" font-size="17.5" font-weight="400" text-anchor="middle" fill="black" stroke="none">Kết quả ghi</text>
+<polyline id="open" points="672,417 537,417" fill="none"/>
+<polygon points="546,412.5 537,417 546,421.5" fill="black"/>
+<text id="open_label0" x="604" y="406.8275" font-family="Arial" font-size="17.5" font-weight="400" text-anchor="middle" fill="black" stroke="none">Mở hồ sơ</text>
+<polyline id="lookup" points="527,443 377,443" fill="none"/>
+<polygon points="386,438.5 377,443 386,447.5" fill="black"/>
+<text id="lookup_label0" x="452" y="433.8275" font-family="Arial" font-size="17.5" font-weight="400" text-anchor="middle" fill="black" stroke="none">Tra cứu hồ sơ</text>
+<polyline id="record" points="377,473 527,473" fill="none" stroke-dasharray="6 4"/>
+<polyline points="518,468.5 527,473 518,477.5" fill="none"/>
+<text id="record_label0" x="452" y="463.328" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle" fill="black" stroke="none">Hồ sơ, đường dẫn</text>
+<polyline id="display" points="537,502 672,502" fill="none" stroke-dasharray="6 4"/>
+<polyline points="663,497.5 672,502 663,506.5" fill="none"/>
+<text id="display_label0" x="604" y="491.8275" font-family="Arial" font-size="17.5" font-weight="400" text-anchor="middle" fill="black" stroke="none">Hồ sơ và ảnh</text>
+<polyline id="choice" points="672,539 537,539" fill="none"/>
+<polygon points="546,534.5 537,539 546,543.5" fill="black"/>
+<text id="choice_label0" x="604" y="527.8275" font-family="Arial" font-size="17.5" font-weight="400" text-anchor="middle" fill="black" stroke="none">Gửi quyết định</text>
+<polyline id="rights" points="527,570 418,570 418,590 519,590" fill="none"/>
+<polygon points="510,585.5 519,590 510,594.5" fill="black"/>
+<text id="rights_label0" x="452" y="559.8275" font-family="Arial" font-size="17.5" font-weight="400" text-anchor="middle" fill="black" stroke="none">Kiểm tra quyền</text>
+<polyline id="integrity" points="527,635 377,635" fill="none"/>
+<polygon points="386,630.5 377,635 386,639.5" fill="black"/>
+<text id="integrity_label0" x="452" y="625.8275" font-family="Arial" font-size="17.5" font-weight="400" text-anchor="middle" fill="black" stroke="none">Xác nhận</text>
+<polyline id="digest_check" points="367,656 264,656 264,671 359,671" fill="none"/>
+<polygon points="350,666.5 359,671 350,675.5" fill="black"/>
+<text id="digest_check_label0" x="292" y="646.8275" font-family="Arial" font-size="17.5" font-weight="400" text-anchor="middle" fill="black" stroke="none">Kiểm tra mã băm</text>
+<polyline id="reject" points="527,708 418,708 418,727 519,727" fill="none"/>
+<polygon points="510,722.5 519,727 510,731.5" fill="black"/>
+<text id="reject_label0" x="452" y="697.8275" font-family="Arial" font-size="17.5" font-weight="400" text-anchor="middle" fill="black" stroke="none">Kiểm tra lý do</text>
+<polyline id="dismiss_msg" points="527,758 377,758" fill="none"/>
+<polygon points="386,753.5 377,758 386,762.5" fill="black"/>
+<text id="dismiss_msg_label0" x="452" y="747.8275" font-family="Arial" font-size="17.5" font-weight="400" text-anchor="middle" fill="black" stroke="none">Bác bỏ kèm lý do</text>
+<polyline id="write" points="367,823 264,823 264,840 359,840" fill="none"/>
+<polygon points="350,835.5 359,840 350,844.5" fill="black"/>
+<text id="write_label0" x="292" y="794.8275" font-family="Arial" font-size="17.5" font-weight="400" text-anchor="middle" fill="black" stroke="none">Lưu quyết định</text>
+<text id="write_label1" x="292" y="814.8275" font-family="Arial" font-size="17.5" font-weight="400" text-anchor="middle" fill="black" stroke="none">và nhật ký</text>
+<polyline id="ack" points="377,845 527,845" fill="none" stroke-dasharray="6 4"/>
+<polyline points="518,840.5 527,845 518,849.5" fill="none"/>
+<text id="ack_label0" x="452" y="833.8275" font-family="Arial" font-size="17.5" font-weight="400" text-anchor="middle" fill="black" stroke="none">Kết quả</text>
+<polyline id="notify" points="537,875 672,875" fill="none" stroke-dasharray="6 4"/>
+<polyline points="663,870.5 672,875 663,879.5" fill="none"/>
+<text id="notify_label0" x="604" y="864.8275" font-family="Arial" font-size="17.5" font-weight="400" text-anchor="middle" fill="black" stroke="none">Thông báo</text>
+</g>
+</svg>

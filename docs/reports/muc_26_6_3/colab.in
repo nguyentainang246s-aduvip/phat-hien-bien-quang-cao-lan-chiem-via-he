@@ -1,0 +1,34 @@
+#@title 26.6.3 · Kiểm tra và tổng hợp 6 lượt A/B · CPU
+MODE = "KIEM_TRA" #@param ["KIEM_TRA","TONG_HOP"]
+DRIVE_FOLDER = "DATN26" #@param {type:"string"}
+
+# EMBED_REFERENCE
+# EMBED_REVIEW
+
+from google.colab import drive
+import importlib.metadata
+import sys
+import subprocess
+
+require(MODE in ("KIEM_TRA","TONG_HOP"),"Sai MODE")
+require(DRIVE_FOLDER not in ("",".","..") and Path(DRIVE_FOLDER).name==DRIVE_FOLDER,
+        "Chỉ nhập tên thư mục trên Drive của tôi")
+drive.mount("/content/drive")
+ROOT = Path("/content/drive/MyDrive")/DRIVE_FOLDER
+if MODE=="TONG_HOP":
+    try:
+        version = importlib.metadata.version("pycocotools")
+    except importlib.metadata.PackageNotFoundError:
+        version = None
+    if version!="2.0.11":
+        require("pycocotools" not in sys.modules,"Hãy dùng một phiên CPU mới để chạy TONG_HOP")
+        subprocess.run([sys.executable,"-m","pip","install","-q","pycocotools==2.0.11"],check=True)
+    require(importlib.metadata.version("pycocotools")=="2.0.11","Sai pycocotools")
+output = run(ROOT, MODE=="TONG_HOP")
+if output:
+    import pandas as pd
+    from IPython.display import display
+    for group in ("A","B"):
+        print("Nhóm",group,"· valid · 137 ảnh")
+        display(pd.read_csv(output/f"valid_{group}.csv"))
+    print("Chưa xếp hạng triển khai hoặc chấm tập test.")

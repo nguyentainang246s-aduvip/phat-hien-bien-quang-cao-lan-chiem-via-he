@@ -1,0 +1,138 @@
+[BẰNG CHỨNG #1] ID #1 -> DB record #1
+[BẰNG CHỨNG #2] ID #3 -> DB record #2
+[BẰNG CHỨNG #3] ID #4 -> DB record #3
+[BẰNG CHỨNG #4] ID #2 -> DB record #4
+[DEDUP] Đã có hồ sơ hiệu lực cho ID #5 (videotesst2)
+B_v8n full 1 72.74 ms 4 records
+[BẰNG CHỨNG #1] ID #1 -> DB record #1
+[BẰNG CHỨNG #2] ID #3 -> DB record #2
+[BẰNG CHỨNG #3] ID #2 -> DB record #3
+[BẰNG CHỨNG #4] ID #4 -> DB record #4
+[BẰNG CHỨNG #5] ID #5 -> DB record #5
+B_v8n crop 1 142.16 ms 5 records
+[BẰNG CHỨNG #1] ID #1 -> DB record #1
+[BẰNG CHỨNG #2] ID #2 -> DB record #2
+[BẰNG CHỨNG #3] ID #3 -> DB record #3
+[BẰNG CHỨNG #4] ID #4 -> DB record #4
+B_11n crop 1 120.729 ms 4 records
+[BẰNG CHỨNG #1] ID #1 -> DB record #1
+[BẰNG CHỨNG #2] ID #2 -> DB record #2
+[BẰNG CHỨNG #3] ID #3 -> DB record #3
+[BẰNG CHỨNG #4] ID #4 -> DB record #4
+B_11n full 1 94.536 ms 4 records
+[BẰNG CHỨNG #1] ID #1 -> DB record #1
+[BẰNG CHỨNG #2] ID #2 -> DB record #2
+[BẰNG CHỨNG #3] ID #3 -> DB record #3
+[BẰNG CHỨNG #4] ID #4 -> DB record #4
+[BẰNG CHỨNG #5] ID #5 -> DB record #5
+B_12n full 1 129.092 ms 5 records
+[BẰNG CHỨNG #1] ID #1 -> DB record #1
+[BẰNG CHỨNG #2] ID #2 -> DB record #2
+[BẰNG CHỨNG #3] ID #4 -> DB record #3
+[BẰNG CHỨNG #4] ID #3 -> DB record #4
+[BẰNG CHỨNG #5] ID #5 -> DB record #5
+B_12n crop 1 280.488 ms 5 records
+[BẰNG CHỨNG #1] ID #1 -> DB record #1
+[BẰNG CHỨNG #2] ID #4 -> DB record #2
+[BẰNG CHỨNG #3] ID #2 -> DB record #3
+[BẰNG CHỨNG #4] ID #3 -> DB record #4
+[BẰNG CHỨNG #5] ID #5 -> DB record #5
+B_26n crop 1 108.329 ms 5 records
+[BẰNG CHỨNG #1] ID #1 -> DB record #1
+[BẰNG CHỨNG #2] ID #4 -> DB record #2
+[BẰNG CHỨNG #3] ID #3 -> DB record #3
+[BẰNG CHỨNG #4] ID #2 -> DB record #4
+[BẰNG CHỨNG #5] ID #5 -> DB record #5
+B_26n full 1 109.541 ms 5 records
+[BẰNG CHỨNG #1] ID #1 -> DB record #1
+[BẰNG CHỨNG #2] ID #2 -> DB record #2
+[BẰNG CHỨNG #3] ID #3 -> DB record #3
+[BẰNG CHỨNG #4] ID #4 -> DB record #4
+B_11n crop 2 113.516 ms 4 records
+[BẰNG CHỨNG #1] ID #1 -> DB record #1
+[BẰNG CHỨNG #2] ID #2 -> DB record #2
+[BẰNG CHỨNG #3] ID #3 -> DB record #3
+[BẰNG CHỨNG #4] ID #4 -> DB record #4
+B_11n full 2 68.572 ms 4 records
+[BẰNG CHỨNG #1] ID #1 -> DB record #1
+[BẰNG CHỨNG #2] ID #2 -> DB record #2
+[BẰNG CHỨNG #3] ID #3 -> DB record #3
+[BẰNG CHỨNG #4] ID #4 -> DB record #4
+[BẰNG CHỨNG #5] ID #5 -> DB record #5
+B_12n full 2 136.616 ms 5 records
+[BẰNG CHỨNG #1] ID #1 -> DB record #1
+[BẰNG CHỨNG #2] ID #2 -> DB record #2
+[BẰNG CHỨNG #3] ID #4 -> DB record #3
+[BẰNG CHỨNG #4] ID #3 -> DB record #4
+[BẰNG CHỨNG #5] ID #5 -> DB record #5
+B_12n crop 2 91.769 ms 5 records
+[BẰNG CHỨNG #1] ID #1 -> DB record #1
+[BẰNG CHỨNG #2] ID #4 -> DB record #2
+[BẰNG CHỨNG #3] ID #2 -> DB record #3
+[BẰNG CHỨNG #4] ID #3 -> DB record #4
+[BẰNG CHỨNG #5] ID #5 -> DB record #5
+B_26n crop 2 123.444 ms 5 records
+[BẰNG CHỨNG #1] ID #1 -> DB record #1
+[BẰNG CHỨNG #2] ID #4 -> DB record #2
+[BẰNG CHỨNG #3] ID #3 -> DB record #3
+[BẰNG CHỨNG #4] ID #2 -> DB record #4
+[BẰNG CHỨNG #5] ID #5 -> DB record #5
+B_26n full 2 111.63 ms 5 records
+[BẰNG CHỨNG #1] ID #1 -> DB record #1
+[BẰNG CHỨNG #2] ID #3 -> DB record #2
+[BẰNG CHỨNG #3] ID #4 -> DB record #3
+[BẰNG CHỨNG #4] ID #2 -> DB record #4
+[DEDUP] Đã có hồ sơ hiệu lực cho ID #5 (videotesst2)
+B_v8n full 2 76.418 ms 4 records
+[BẰNG CHỨNG #1] ID #1 -> DB record #1
+[BẰNG CHỨNG #2] ID #3 -> DB record #2
+[BẰNG CHỨNG #3] ID #2 -> DB record #3
+[BẰNG CHỨNG #4] ID #4 -> DB record #4
+[BẰNG CHỨNG #5] ID #5 -> DB record #5
+B_v8n crop 2 131.361 ms 5 records
+[BẰNG CHỨNG #1] ID #1 -> DB record #1
+[BẰNG CHỨNG #2] ID #2 -> DB record #2
+[BẰNG CHỨNG #3] ID #3 -> DB record #3
+[BẰNG CHỨNG #4] ID #4 -> DB record #4
+[BẰNG CHỨNG #5] ID #5 -> DB record #5
+B_12n full 3 135.153 ms 5 records
+[BẰNG CHỨNG #1] ID #1 -> DB record #1
+[BẰNG CHỨNG #2] ID #2 -> DB record #2
+[BẰNG CHỨNG #3] ID #4 -> DB record #3
+[BẰNG CHỨNG #4] ID #3 -> DB record #4
+[BẰNG CHỨNG #5] ID #5 -> DB record #5
+B_12n crop 3 87.025 ms 5 records
+[BẰNG CHỨNG #1] ID #1 -> DB record #1
+[BẰNG CHỨNG #2] ID #4 -> DB record #2
+[BẰNG CHỨNG #3] ID #2 -> DB record #3
+[BẰNG CHỨNG #4] ID #3 -> DB record #4
+[BẰNG CHỨNG #5] ID #5 -> DB record #5
+B_26n crop 3 109.129 ms 5 records
+[BẰNG CHỨNG #1] ID #1 -> DB record #1
+[BẰNG CHỨNG #2] ID #4 -> DB record #2
+[BẰNG CHỨNG #3] ID #3 -> DB record #3
+[BẰNG CHỨNG #4] ID #2 -> DB record #4
+[BẰNG CHỨNG #5] ID #5 -> DB record #5
+B_26n full 3 105.876 ms 5 records
+[BẰNG CHỨNG #1] ID #1 -> DB record #1
+[BẰNG CHỨNG #2] ID #3 -> DB record #2
+[BẰNG CHỨNG #3] ID #4 -> DB record #3
+[BẰNG CHỨNG #4] ID #2 -> DB record #4
+[DEDUP] Đã có hồ sơ hiệu lực cho ID #5 (videotesst2)
+B_v8n full 3 76.439 ms 4 records
+[BẰNG CHỨNG #1] ID #1 -> DB record #1
+[BẰNG CHỨNG #2] ID #3 -> DB record #2
+[BẰNG CHỨNG #3] ID #2 -> DB record #3
+[BẰNG CHỨNG #4] ID #4 -> DB record #4
+[BẰNG CHỨNG #5] ID #5 -> DB record #5
+B_v8n crop 3 137.451 ms 5 records
+[BẰNG CHỨNG #1] ID #1 -> DB record #1
+[BẰNG CHỨNG #2] ID #2 -> DB record #2
+[BẰNG CHỨNG #3] ID #3 -> DB record #3
+[BẰNG CHỨNG #4] ID #4 -> DB record #4
+B_11n crop 3 115.36 ms 4 records
+[BẰNG CHỨNG #1] ID #1 -> DB record #1
+[BẰNG CHỨNG #2] ID #2 -> DB record #2
+[BẰNG CHỨNG #3] ID #3 -> DB record #3
+[BẰNG CHỨNG #4] ID #4 -> DB record #4
+B_11n full 3 68.822 ms 4 records

@@ -1,0 +1,21 @@
+monitor 104 databases, 427 records verified
+spot 28 databases, 126 records verified
+Verified 1659 original JPEG hashes, 9 copies
+test_duplicate_or_unmatched (__main__.RuleTests.test_duplicate_or_unmatched) ... ok
+test_incomplete_refused (__main__.RuleTests.test_incomplete_refused) ... ok
+test_lost_positive_or_emission (__main__.RuleTests.test_lost_positive_or_emission) ... ok
+test_preexisting_error_cannot_hide_a_new_one (__main__.RuleTests.test_preexisting_error_cannot_hide_a_new_one) ... ok
+test_sensitivity_only_can_veto (__main__.RuleTests.test_sensitivity_only_can_veto) ... ok
+test_vehicle_false_alarm_and_recovery (__main__.RuleTests.test_vehicle_false_alarm_and_recovery) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.002s
+
+OK
+OK · SHA-256 sources, 104 baseline traces, 5120 PTS sequences/steps, 6 baseline tables including 419 alerts
+OK · 11 thresholds × 4 models × 2 rates · 3996 verdict rows · 4733 events · 129 changes · 56 sensitivity rows
+OK · HTML and nine evidence files
+monitor 104 databases, 427 records verified
+spot 28 databases, 126 records verified
+Verified 1659 original JPEG hashes, 9 copies
+OK · 110 filter combinations · 9 decoded images · 390/768/1350 px

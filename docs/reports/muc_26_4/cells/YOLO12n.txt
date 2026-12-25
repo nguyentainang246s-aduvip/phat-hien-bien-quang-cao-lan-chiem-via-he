@@ -1,0 +1,732 @@
+#@title 26.4 • YOLO12n • 960 px • chỉ chạy một mô hình
+MODE = "HUAN_LUYEN" #@param ["HUAN_LUYEN", "RESUME", "KIEM_TRA", "THU_LAI"]
+DRIVE_FOLDER = "DATN26" #@param {type:"string"}
+MODEL = "B_12n"
+# Tệp đầu vào trên Drive của tôi: DATN26/v14_final.zip
+# HUAN_LUYEN tự tiếp tục bản mới. RESUME cho lượt dở kể cả bản cũ.
+# THU_LAI chỉ dùng khi đã xác nhận lượt trước bị ngắt, sẽ huấn luyện từ đầu.
+print("DATN20224083", MODEL, MODE)
+
+import base64, json, os, sys, subprocess, tempfile, venv, hashlib
+from pathlib import Path
+from google.colab import drive
+drive.mount("/content/drive")
+if sys.version_info < (3,11):
+    raise RuntimeError("Cần Python 3.11 trở lên")
+if not DRIVE_FOLDER or Path(DRIVE_FOLDER).name != DRIVE_FOLDER or DRIVE_FOLDER in (".",".."):
+    raise ValueError("Tên thư mục Drive không hợp lệ")
+ROOT = Path("/content/drive/MyDrive") / DRIVE_FOLDER / "26_4"
+if not (ROOT.parent/"v14_final.zip").is_file():
+    raise FileNotFoundError(ROOT.parent/"v14_final.zip")
+WORK = Path(tempfile.mkdtemp(prefix="datn26_",dir="/content"))
+PY = Path("/content/datn26_env/bin/python")
+if not PY.exists() or subprocess.call([str(PY),"-m","pip","--version"]) != 0:
+    try:
+        venv.EnvBuilder(with_pip=True).create(PY.parents[1])
+    except (OSError,subprocess.CalledProcessError):
+        subprocess.run([sys.executable,"-m","pip","install","-q","virtualenv"],check=True)
+        subprocess.run([sys.executable,"-m","virtualenv",str(PY.parents[1])],check=True)
+PACKAGES = ['torch==2.14.0', 'torchvision==0.29.0', 'ultralytics==8.4.152', 'onnxruntime==1.30.0', 'onnx==1.24.0', 'pycocotools==2.0.11', 'PyYAML>=6']
+subprocess.run([str(PY),"-m","pip","install","-q",*PACKAGES],check=True)
+print("Đã cài môi trường", PY)
+
+(WORK/"protocol.yaml").write_bytes(base64.b64decode("dmVyc2lvbjogIjI2LjMiCnJldmlzaW9uOiAxCnN0YXRlOiBwcmVyZWdpc3RlcmVkCmRhdGFzZXQ6CiAgaWQ6IHYxNF9maW5hbAogIHNoYTI1NjogYjU3MmFlMzA2NTNiYTVkYzhmYzEyMTAzNDdmNzQ0NDhiMmQzMzE3ZDQ1ODM3MDIzYzRkZWJmYjQzM2ZmYzY5ZAogIG1hbmlmZXN0X3NoYTI1NjogNjkxZmI4MTJhZmFiZTFjZmU0NjVhNTk4YmJjMDljMTNlYzY5MDg1NjE2MDI4MTY2ZWJjZTE2NjA4ZjIzY2UxYQogIG5hbWVzOiBbYmllbi1xdWFuZy1jYW9dCiAgY291bnRzOiAjIGltYWdlcywgYm94ZXMsIG5lZ2F0aXZlcywgZXN0aW1hdGVkIHNvdXJjZXMsIHNob3J0IHNpZGUgPDE2IGF0IDY0MAogICAgdHJhaW46IFsxMDMwLCAzMjAwLCA5NCwgNTcyLCA2NzddCiAgICB2YWxpZDogWzEzNywgMzk1LCA5LCA3MywgODldCiAgICB0ZXN0OiBbMTUzLCA0MTUsIDEyLCA4NywgNzldCiAgZml0OiB0cmFpbgogIHNlbGVjdGlvbjogdmFsaWQKICBmaW5hbF9vbmNlOiB0ZXN0CnJ1bnRpbWU6CiAgdWx0cmFseXRpY3M6ICI4LjQuMTUyIgogIHRvcmNoOiAiMi4xNC4wIgogIHRvcmNodmlzaW9uOiAiMC4yOS4wIgogIG9ubnhydW50aW1lX3JlZmVyZW5jZTogIjEuMzAuMCIKICBkZXZpY2U6IGN1ZGE6MAogIGNoZWNrcG9pbnQ6IGJlc3RfdmFsaWRhdGlvbl9hcDUwXzk1X25hdGl2ZQogIGluaXRpYWxpemF0aW9uOiBjb2NvCiAgcmVzdW1lX2ZpbmFsOiBmYWxzZQogIGZhbGxiYWNrX2JhdGNoOiA0CiAgb25fb29tOiByZXN0YXJ0X2FsbF9pbl9zYW1lX2NvbXBhcmlzb25fYXRfYmF0Y2hfNAp0cmFpbjoKICBlcG9jaHM6IDEwMAogIHBhdGllbmNlOiAyNQogIHNlZWQ6IDQyCiAgZGV0ZXJtaW5pc3RpYzogdHJ1ZQogIGJhdGNoOiA4CiAgbmJzOiA4CiAgb3B0aW1pemVyOiBBZGFtVwogIGxyMDogMC4wMDIKICBscmY6IDAuMDEKICBtb21lbnR1bTogMC45MzcKICB3ZWlnaHRfZGVjYXk6IDAuMDAwNQogIHdhcm11cF9lcG9jaHM6IDMuMAogIHdhcm11cF9iaWFzX2xyOiAwLjAKICBjb3NfbHI6IGZhbHNlCiAgYW1wOiB0cnVlCiAgd29ya2VyczogMgogIGNhY2hlOiBmYWxzZQogIHJlY3Q6IGZhbHNlCiAgbXVsdGlfc2NhbGU6IDAuMAogIGF1Z21lbnRhdGlvbnM6IFtdCiAgZmxpcGxyOiAwLjUKICBmbGlwdWQ6IDAuMAogIHNoZWFyOiAwLjAKICBwZXJzcGVjdGl2ZTogMC4wCiAgbWl4dXA6IDAuMAogIGN1dG1peDogMC4wCiAgY29weV9wYXN0ZTogMC4wCiAgdmFsOiB0cnVlCiAgc2F2ZTogdHJ1ZQogIHBsb3RzOiB0cnVlCiAgZXhpc3Rfb2s6IGZhbHNlCmF1Z21lbnQ6CiAgY29udHJvbDoKICAgIGhzdl9oOiAwLjAKICAgIGhzdl9zOiAwLjAKICAgIGhzdl92OiAwLjAKICAgIGRlZ3JlZXM6IDAuMAogICAgdHJhbnNsYXRlOiAwLjAKICAgIHNjYWxlOiAwLjAKICAgIG1vc2FpYzogMC4wCiAgICBjbG9zZV9tb3NhaWM6IDAKICBlZGdlOgogICAgaHN2X2g6IDAuMDE1CiAgICBoc3ZfczogMC41CiAgICBoc3ZfdjogMC40CiAgICBkZWdyZWVzOiAzLjAKICAgIHRyYW5zbGF0ZTogMC4xCiAgICBzY2FsZTogMC4zCiAgICBtb3NhaWM6IDAuNQogICAgY2xvc2VfbW9zYWljOiAxNQojIG51bGwgPSBleHRlcm5hbCBOTVMsIGZhbHNlID0gWU9MTzI2IGVuZC10by1lbmQuIFNTRCBwZXJmb3JtcyBOTVMgaW50ZXJuYWxseS4KcnVuczoKICAtIHtpZDogQV9zc2RsaXRlLCBmYW1pbHk6IHRvcmNodmlzaW9uLCB3ZWlnaHRzOiBTU0RMaXRlMzIwX01vYmlsZU5ldF9WM19MYXJnZV9XZWlnaHRzLkNPQ09fVjEsIHNpemU6IDMyMCwgcmVjaXBlOiBjb250cm9sLCBldmFsOiBbMzIwXSwgbm1zOiBpbnRlcm5hbH0KICAtIHtpZDogQV8yNm4sIGZhbWlseTogdWx0cmFseXRpY3MsIHdlaWdodHM6IHlvbG8yNm4ucHQsIHNpemU6IDMyMCwgcmVjaXBlOiBjb250cm9sLCBldmFsOiBbMzIwXSwgbm1zOiBmYWxzZX0KICAtIHtpZDogQl92OG4sIGZhbWlseTogdWx0cmFseXRpY3MsIHdlaWdodHM6IHlvbG92OG4ucHQsIHNpemU6IDk2MCwgcmVjaXBlOiBlZGdlLCBldmFsOiBbNjQwLCA5NjBdLCBubXM6IG51bGx9CiAgLSB7aWQ6IEJfMTFuLCBmYW1pbHk6IHVsdHJhbHl0aWNzLCB3ZWlnaHRzOiB5b2xvMTFuLnB0LCBzaXplOiA5NjAsIHJlY2lwZTogZWRnZSwgZXZhbDogWzY0MCwgOTYwXSwgbm1zOiBudWxsfQogIC0ge2lkOiBCXzEybiwgZmFtaWx5OiB1bHRyYWx5dGljcywgd2VpZ2h0czogeW9sbzEybi5wdCwgc2l6ZTogOTYwLCByZWNpcGU6IGVkZ2UsIGV2YWw6IFs2NDAsIDk2MF0sIG5tczogbnVsbH0KICAtIHtpZDogQl8yNm4sIGZhbWlseTogdWx0cmFseXRpY3MsIHdlaWdodHM6IHlvbG8yNm4ucHQsIHNpemU6IDk2MCwgcmVjaXBlOiBlZGdlLCBldmFsOiBbNjQwLCA5NjBdLCBubXM6IGZhbHNlfQpzc2RsaXRlOgogIGJ1aWxkZXI6IHNzZGxpdGUzMjBfbW9iaWxlbmV0X3YzX2xhcmdlCiAgbnVtX2NsYXNzZXM6IDIKICBiYWNrZ3JvdW5kOiAwCiAgZm9yZWdyb3VuZDogMQogIHRyYWluYWJsZV9iYWNrYm9uZV9sYXllcnM6IDYKICB0cmFuc2ZlcjogY29jb19leGNlcHRfY2xhc3NpZmljYXRpb25faGVhZAogIGRyb3BfbGFzdDogZmFsc2UKICBiZXRhMjogMC45OTkKICB0b3BrX2NhbmRpZGF0ZXM6IDMwMAogIGlucHV0OiByZ2JfMF8xCm1ldHJpY3M6CiAgZXZhbHVhdG9yOiBweWNvY290b29scy5DT0NPZXZhbAogIGNhdGVnb3J5X2lkOiAxCiAgaW91X3R5cGU6IGJib3gKICBtYXhfZGV0czogWzEsIDEwLCAxMDBdCiAgYXBfbWluX3Njb3JlOiAwLjAwMQogIG5tc19pb3U6IDAuNQogIG1heF9wcmVkaWN0aW9uczogMzAwCiAgb3BlcmF0aW5nX3Njb3JlOiAwLjI1CiAgbWF0Y2hfaW91OiAwLjUKICBzbWFsbF9zaWRlX2x0X3B4OiAxNgogIHNtYWxsX3JlZmVyZW5jZV9zaXplOiA2NDAKICBsZXR0ZXJib3hfcGFkOiAxMTQKICBncm91cF9ib290c3RyYXBfcmVwZXRpdGlvbnM6IDIwMDAKZXhwb3J0OgogIGZvcm1hdDogb25ueAogIHByZWNpc2lvbjogZnAzMgogIGJhdGNoOiAxCiAgeW9sb19keW5hbWljOiB0cnVlCiAgc3NkX2R5bmFtaWM6IGZhbHNlCiAgbWF4X2Fic19kZWx0YV9hcDogMC4wMDUKICBtYXhfYWJzX2RlbHRhX3NtYWxsX3JlY2FsbDogMC4wMgp2aWRlbzoKICBncm91bmRfdHJ1dGg6IGNvbmZpZ3MvZ3JvdW5kX3RydXRoL3YxLjEvbGFiZWxzLmpzb24KICBzY29yaW5nOiBzcmMvZXZhbHVhdGlvbi9zY29yaW5nLnB5CiAgc3BsaXRfY291bnRzOiB7VklPTEFUSU9OOiA0MywgTk9STUFMOiAyfQogIGV4cGVjdGVkX3NvdXJjZXM6IDYKICBwcmltYXJ5X3JvaV9jcm9wOiBmYWxzZQogIHNlbnNpdGl2aXR5X3JvaV9jcm9wOiB0cnVlCiAgdHJ1Y2s6IGRhdGEvdmlkZW9zL2dlbWluaV9nZW5lcmF0ZWRfdmlkZW9fYmI3NWQyNWUubXA0CiAgdHJ1Y2tfcm9pOiBjb25maWdzL3JvaV9nZW1pbmlfZ2VuZXJhdGVkX3ZpZGVvX2JiNzVkMjVlLmpzb24KICBkZXZlbG9wbWVudF9zY2VuZXM6IGRvY3MvcmVwb3J0cy9tdWNfMTgvc2lnbnMuY3N2CmVkZ2U6CiAgYmVuY2htYXJrOiBkZXBsb3kvcGk0L2JlbmNobWFya19waTQucHkKICBib2FyZDogUmFzcGJlcnJ5IFBpIDQKICBwcm92aWRlcjogQ1BVRXhlY3V0aW9uUHJvdmlkZXIKICBzb3VyY2U6IGRhdGEvdmlkZW9zL3ZpZGVvdGVzc3QyLm1wNAogIHJvaTogY29uZmlncy9yb2lfdmlkZW90ZXNzdDIuanNvbgogIGZwczogMjQKICBza2lwOiAxMQogIGJhdGNoOiAxCiAgeW9sb19wcm9maWxlOiB7YmFzZTogNjQwLCBjb25maXJtOiA5NjAsIGFkYXB0aXZlOiB0cnVlfQogIHNzZF9wcm9maWxlOiB7YmFzZTogMzIwLCBhZGFwdGl2ZTogZmFsc2V9CiAgZHVyYXRpb25fczogMTgwMAogIHJlcGV0aXRpb25zOiAzCiAgcGFjZWRfdG9sZXJhbmNlOiAwLjAxCiAgbWF4X3NhdmVfZmFpbHVyZXM6IDAKICByZXF1aXJlX25vX3Rocm90dGxlOiB0cnVlCiAgbWF4X3Jzc19ncm93dGhfbWliOiAzMgogIHJzc193aW5kb3dfczogMzAwCiAgcnNzX3dhcm11cF9zOiAzMDAKICBtYXhfY29uZmlybWVkX3RydWNrX2ZwOiAwCnNlbGVjdGlvbjoKICBkZXBsb3lhYmxlX3J1bnM6IFtBX3NzZGxpdGUsIEJfdjhuLCBCXzExbiwgQl8xMm4sIEJfMjZuXQogIHJhbmtpbmc6IFt2aWRlb19mMV9kZXNjLCB2YWxpZF9zbWFsbF9yZWNhbGxfZGVzYywgdmFsaWRfYXBfZGVzYywgd29yc3RfcGlfcDk1X21zX2FzYywgcnVuX2lkX2FzY10KICBub19wYXNzaW5nX21vZGVsOiBub19kZXBsb3ltZW50X2NsYWltCiAgcmVxdWlyZV9hbGxfcnVuc19yZXBvcnRlZDogdHJ1ZQoNCg=="))
+(WORK/"inputs.json").write_text('{"protocol_sha256": "d074797a34328abacdff744556d35b04ed32166059460f6973d029f766c92490", "sources": {"109_png.rf.8101ee49637c4049365c658dfa78d89a.jpg": ["2042", 1376, 768], "11_jpeg.rf.09ffd334e03b1f97912c63e57785ff7c.jpg": ["2044", 688, 384], "122_png.rf.b36e0d984e1b25fdcc81d35a38d7f1f6.jpg": ["2046", 1038, 1018], "162_png.rf.431e70151b64abee48abaa8728ebb8e9.jpg": ["2047", 1376, 768], "17_png.rf.094fed51fc3970cfe56bab525d804fa4.jpg": ["2049", 1376, 768], "17_png.rf.33639ad12ec5f00fbae95901f784e9ca.jpg": ["105", 836, 470], "17_png.rf.bcfd83bc2ea6f2384938072f3855082d.jpg": ["2052", 1376, 768], "1_jpeg.rf.92277448099a25a32ece451803bf66dc.jpg": ["2055", 688, 384], "200_png.rf.24c3b11403ede1cf21c2224cab2dd337.jpg": ["2057", 1376, 768], "201_png.rf.2293cfbd68b5ab8be7a8e35d30ced517.jpg": ["2059", 1376, 768], "204_png.rf.05411c642e7ba1907fa99ae2494c0a81.jpg": ["2061", 1376, 768], "217_png.rf.d4ccbc5a17e3dbe172c4deaabd9ed3ef.jpg": ["2063", 1376, 768], "223_png.rf.0baab8175f0cc45c0b670cda6505055e.jpg": ["2065", 1376, 768], "251_1_png.rf.cc04dfbfc9d03f560f0ac5beb095fd17.jpg": ["2067", 1376, 768], "32_jpeg.rf.098b22c892025d63e36b26ce7e282318.jpg": ["2068", 688, 384], "36_png.rf.0b9b0ae9abb8a1065a51abb133cc2f95.jpg": ["2070", 1376, 768], "36_png.rf.3f2fedec6c2310750c6868f5d5799d87.jpg": ["2071", 1376, 768], "36_png.rf.4b5ae2754babab06249c374d4e2b281a.jpg": ["2072", 1376, 768], "36_png.rf.e56e0c3c7db0e07c8b31561ba21e5c6b.jpg": ["2075", 1376, 768], "49_jpeg.rf.63b5851f4bac90dda643fbca6e170794.jpg": ["2076", 688, 384], "54_png.rf.291995de80c248ffdf094f28d4518249.jpg": ["2078", 1376, 768], "54_png.rf.35748527ce2d2649f8a3b94ce4923e64.jpg": ["2079", 1376, 768], "54_png.rf.a914423a4c549d80067e9667de36f269.jpg": ["96", 1376, 768], "54_png.rf.c92f737bf057334734ed540c9b6535ea.jpg": ["2083", 1376, 768], "62_jpeg.rf.192faa0d0b18d409fb21da21687d7ee0.jpg": ["2085", 688, 384], "68_png.rf.3d47cab22d312461b6600f4b2291d142.jpg": ["2087", 1376, 768], "68_png.rf.5ad7bbba942d750d9a91fe24ccc51d40.jpg": ["2088", 1376, 768], "68_png.rf.5bacb7f1033ec189ac67996ede3cbe8f.jpg": ["544", 1376, 768], "81_png.rf.025f2bc99a145fa3f75b06902594e17d.jpg": ["2092", 1376, 768], "81_png.rf.0ea09fd15479b8b11a95e83ff8127679.jpg": ["2093", 1376, 768], "85_jpeg.rf.2200e552c3eecb2c28a5fcd1d6b2cdc9.jpg": ["2096", 688, 384], "85_png.rf.321cdbea80d4dac7dc0a5876d6d6d6ec.jpg": ["2097", 1376, 768], "86_jpeg.rf.9c50a0870988dc619a0ad2521ae9082c.jpg": ["2099", 688, 384], "99_jpeg.rf.63b133e8d5240c3601bb909c82dda740.jpg": ["2101", 688, 384], "ChatGPT-Image-15_06_05-24-thg-9-2026_3_png.rf.976f2d90d7b7f228c5a24892693459db.jpg": ["765", 832, 468], "ChatGPT-Image-16_54_42-24-thg-9-2026_3_png.rf.3ebb7998577591a37492a6318ca7dfa6.jpg": ["775", 832, 468], "ChatGPT-Image-16_56_39-24-thg-9-2026_2_png.rf.9eaac88b38834ae354936c0dfd262011.jpg": ["2110", 830, 467], "ChatGPT-Image-17_43_52-24-thg-9-2026_2_png.rf.a512b9f4c7421ad15aaefce1809ed388.jpg": ["791", 823, 463], "ChatGPT-Image-17_52_00-24-thg-9-2026_2_png.rf.5e94f97df42d93de85e0a6bbc1bc5bd5.jpg": ["806", 821, 462], "Duck-ai-image-2026-09-12-15-37_jpeg.rf.9403544333c04c0748655423fad41604.jpg": ["855", 1402, 1122], "Gemini_Generated_Image_1u6h851u6h851u6h_1_png.rf.4211a6875346721d6b8283ea64297ef3.jpg": ["2122", 1362, 766], "Gemini_Generated_Image_1u6h851u6h851u6h_2_png.rf.4e969356ced0dc8cdd102b6ba5f641df.jpg": ["2122", 1362, 766], "Gemini_Generated_Image_1u6h851u6h851u6h_3_png.rf.302a8b032a49f13c7a5883dc4f3f35b1.jpg": ["2122", 1360, 765], "Gemini_Generated_Image_1u6h851u6h851u6h_4_png.rf.52392ba30db610a2cf1c4009f1c748d8.jpg": ["2122", 1360, 765], "Gemini_Generated_Image_2ji0dg2ji0dg2ji0_1_png.rf.989c3b3e84af645218a9483bfe3b384b.jpg": ["2129", 1358, 764], "Gemini_Generated_Image_2ji0dg2ji0dg2ji0_3_png.rf.7ceab895cb5f937d9acfa6a0df3d7e82.jpg": ["2129", 1259, 708], "Gemini_Generated_Image_2ji0dg2ji0dg2ji0_4_png.rf.496a0dcf408fa3c0f6a43b0bcfbdb6cd.jpg": ["2129", 1259, 708], "Gemini_Generated_Image_4rsynp4rsynp4rsy1_png.rf.359849fe87e773f5d14b661757f9da19.jpg": ["1006", 447, 546], "Gemini_Generated_Image_4rsynp4rsynp4rsy_png.rf.0061031b8f230d254c12e09d5b40b8fc.jpg": ["1006", 448, 587], "Gemini_Generated_Image_51v8f651v8f651v8_1_png.rf.0ddfce200a716e18a9102e41553c0c4b.jpg": ["2140", 1362, 766], "Gemini_Generated_Image_51v8f651v8f651v8_2_png.rf.eab739fcd36cec69155e238831839158.jpg": ["2140", 1362, 766], "Gemini_Generated_Image_51v8f651v8f651v8_3_png.rf.59fe53afcc247a11660854b73b7b5cd1.jpg": ["2140", 1360, 765], "Gemini_Generated_Image_51v8f651v8f651v8_4_png.rf.3d3c0a4b9ed84fc20316d4f50d1e2d70.jpg": ["2140", 1360, 765], "Gemini_Generated_Image_6vljtx6vljtx6vlj_2_png.rf.4cc37d1e820d8082fa185cd7a993b152.jpg": ["2145", 1114, 627], "Gemini_Generated_Image_6y0ew46y0ew46y0e_1_png.rf.17e255694897381c2f6e62c42ec2cea1.jpg": ["92", 1054, 593], "Gemini_Generated_Image_6y0ew46y0ew46y0e_2_png.rf.1b915de0dd90911570a8d428bd4cda59.jpg": ["92", 1050, 591], "Gemini_Generated_Image_6y0ew46y0ew46y0e_3_png.rf.1f257bc19f6ca0513fa6e72c614d8404.jpg": ["92", 1054, 593], "Gemini_Generated_Image_70tgif70tgif70tg_1_png.rf.878c03ffbcc7c3ccc7dfc35f8b134f8b.jpg": ["2152", 1360, 765], "Gemini_Generated_Image_70tgif70tgif70tg_2_png.rf.028ae69025c9fe3edd03ffb7fdc2417c.jpg": ["2152", 1360, 765], "Gemini_Generated_Image_70tgif70tgif70tg_3_png.rf.1a38459a6768b382705a2a3403f7a2d3.jpg": ["2152", 1360, 765], "Gemini_Generated_Image_70tgif70tgif70tg_4_png.rf.4aa6b8c75b8a4ad087ca460fd7d2db59.jpg": ["2152", 1360, 765], "Gemini_Generated_Image_8e3pdc8e3pdc8e3p_1_png.rf.88e68d0cb653fda4398238d1fc304c5f.jpg": ["2160", 955, 537], "Gemini_Generated_Image_8e3pdc8e3pdc8e3p_4_png.rf.65bca9782740cb772f808eae5fcd1082.jpg": ["2160", 956, 538], "Gemini_Generated_Image_8l6ngi8l6ngi8l6n3_png.rf.246ced738cff93140af11eb2e4133ae1.jpg": ["1136", 904, 1086], "Gemini_Generated_Image_bqpsxxbqpsxxbqps_1_png.rf.85bd7f4982fb5dbe9296cad80702015b.jpg": ["2165", 1358, 764], "Gemini_Generated_Image_bqpsxxbqpsxxbqps_2_png.rf.1222b8ab4d9a1c03fa97c0d0f65f3661.jpg": ["2165", 1358, 764], "Gemini_Generated_Image_bqpsxxbqpsxxbqps_3_png.rf.039a3f9003724cad2819430844761cdc.jpg": ["2165", 1259, 708], "Gemini_Generated_Image_bqpsxxbqpsxxbqps_4_png.rf.078b3979fe325c046688b3cd3dc8d9d9.jpg": ["2165", 1259, 708], "Gemini_Generated_Image_c65ppuc65ppuc65p_1_png.rf.c954e5939c67640b608d858de75c6652.jpg": ["2172", 1360, 765], "Gemini_Generated_Image_c65ppuc65ppuc65p_2_png.rf.13906976e96ef57da7920a4d372fcaec.jpg": ["2172", 1360, 765], "Gemini_Generated_Image_c65ppuc65ppuc65p_3_png.rf.c0a6002d4b7e6603f5b2be2964c8dfbc.jpg": ["2172", 1362, 766], "Gemini_Generated_Image_c65ppuc65ppuc65p_4_png.rf.2c12ed4be8151ff80b25d30de98227f6.jpg": ["2172", 1362, 766], "Gemini_Generated_Image_e6uwzae6uwzae6uw-1-_1_png.rf.91ade112a99e5859efdda75d62a5f136.jpg": ["2179", 910, 512], "Gemini_Generated_Image_eh5f2heh5f2heh5f_1_png.rf.147e1b7a7931b4fce064f77bf4ecc6f2.jpg": ["0", 1362, 766], "Gemini_Generated_Image_eh5f2heh5f2heh5f_2_png.rf.903d2ec0cd41d2abedb6282d82b1e917.jpg": ["0", 1362, 766], "Gemini_Generated_Image_eh5f2heh5f2heh5f_3_png.rf.37a9bd9eddfb8fa61e27da5fa5c8d893.jpg": ["0", 1360, 765], "Gemini_Generated_Image_eh5f2heh5f2heh5f_4_png.rf.2ed71d98f911a5dc0611f7ebbc63c030.jpg": ["0", 1360, 765], "Gemini_Generated_Image_fdcm0ofdcm0ofdcm_1_png.rf.36960c988e7c558e903b032300905c2e.jpg": ["2188", 1362, 766], "Gemini_Generated_Image_fdcm0ofdcm0ofdcm_2_png.rf.6254b29b593cd33c75343ba4059dc79a.jpg": ["2188", 1362, 766], "Gemini_Generated_Image_fdcm0ofdcm0ofdcm_4_png.rf.4cf7a37ffb841abdb524b8d61037eccd.jpg": ["2188", 1360, 765], "Gemini_Generated_Image_gzzjqxgzzjqxgzzj1_png.rf.92c09a9b3409955769d1843e09ba77b3.jpg": ["1447", 884, 1212], "Gemini_Generated_Image_hbewhthbewhthbew_1_png.rf.30660d40a3d88320cfa28184e92debdb.jpg": ["2196", 1358, 764], "Gemini_Generated_Image_hbewhthbewhthbew_2_png.rf.157992c92d31e3e326617e979d021467.jpg": ["2196", 1358, 764], "Gemini_Generated_Image_hbewhthbewhthbew_3_png.rf.456fb6de8332662b75547af0b11f3c4a.jpg": ["2196", 1259, 708], "Gemini_Generated_Image_hbewhthbewhthbew_4_png.rf.2c90dcff711680c9c51057efdfb96f6c.jpg": ["2196", 1259, 708], "Gemini_Generated_Image_hdnsnbhdnsnbhdns_1_tren_trai_png.rf.3b286837398a5edd7d5e810497151604.jpg": ["2204", 1376, 768], "Gemini_Generated_Image_hdnsnbhdnsnbhdns_2_tren_phai_png.rf.001fb3cc1de22e3bc0ec1eed47a3e6c8.jpg": ["2204", 1376, 768], "Gemini_Generated_Image_hdnsnbhdnsnbhdns_3_duoi_trai_png.rf.21a5e6f9da745fe067cabfec5567f45d.jpg": ["2204", 1376, 768], "Gemini_Generated_Image_hdnsnbhdnsnbhdns_4_duoi_phai_png.rf.2f3b5a27fd223c89274080c588846ca5.jpg": ["2204", 1376, 768], "Gemini_Generated_Image_i69k6ci69k6ci69k_1_png.rf.0916479c6e2b248fa0539350501cf3b0.jpg": ["2211", 1362, 766], "Gemini_Generated_Image_i69k6ci69k6ci69k_2_png.rf.735cc0e005f33e23d9537d8ba6d5d41b.jpg": ["2211", 1362, 766], "Gemini_Generated_Image_i69k6ci69k6ci69k_3_png.rf.06ace5c561980ab201af7101efe5ac7b.jpg": ["2211", 1358, 764], "Gemini_Generated_Image_i69k6ci69k6ci69k_4_png.rf.c1272ddd8a868d26803d9622ef1b4f8c.jpg": ["2211", 1358, 764], "Gemini_Generated_Image_ja5p54ja5p54ja5p_1_png.rf.297b712572fcbdd379930deb3f83b1af.jpg": ["2220", 1364, 767], "Gemini_Generated_Image_ja5p54ja5p54ja5p_2_png.rf.17f3359d27319ac5896912285b43fb58.jpg": ["2220", 1364, 767], "Gemini_Generated_Image_ja5p54ja5p54ja5p_3_png.rf.38dab6bc60daded646c5d8122a09ce82.jpg": ["2220", 1364, 767], "Gemini_Generated_Image_ja5p54ja5p54ja5p_4_png.rf.7261ef0b910241ccf815599e7a28c0ce.jpg": ["2220", 1364, 767], "Gemini_Generated_Image_juneq4juneq4june_1_png.rf.5dd3e7adc5b61457e51599a24fbb4015.jpg": ["2228", 1360, 765], "Gemini_Generated_Image_juneq4juneq4june_2_png.rf.37dfa2e83ef622eb693a9e3e5630da41.jpg": ["2228", 1360, 765], "Gemini_Generated_Image_juneq4juneq4june_3_png.rf.04a16c272bd9de3aa389e3ce4675b250.jpg": ["2228", 1356, 763], "Gemini_Generated_Image_juneq4juneq4june_4_png.rf.61e8e8b0a6d95e2a1ea14452496b2fc4.jpg": ["2228", 1356, 763], "Gemini_Generated_Image_kcvalakcvalakcva2_png.rf.710874dfa3cff3642bc18ff6d7b1076d.jpg": ["1639", 1073, 976], "Gemini_Generated_Image_kdwdllkdwdllkdwd_1_png.rf.25f16b5a7d0ab75dea5ca98c93610034.jpg": ["1924", 1343, 755], "Gemini_Generated_Image_kdwdllkdwdllkdwd_2_png.rf.4d5e5b7fabb333edb6fd398e82ca0ccc.jpg": ["1924", 1332, 749], "Gemini_Generated_Image_kdwdllkdwdllkdwd_3_png.rf.1b1027ef9bf1964253cb7b092098edb6.jpg": ["1924", 1343, 755], "Gemini_Generated_Image_lfzt91lfzt91lfzt_1_png.rf.57add3774815caa0d9edc37f37023e94.jpg": ["2243", 1362, 766], "Gemini_Generated_Image_lfzt91lfzt91lfzt_2_png.rf.5078441f8b816a10507220eadab1a3fb.jpg": ["2243", 1362, 766], "Gemini_Generated_Image_lfzt91lfzt91lfzt_3_png.rf.4e8bc1cf7b2801fac7790a1b2697925c.jpg": ["2243", 1360, 765], "Gemini_Generated_Image_lfzt91lfzt91lfzt_4_png.rf.2eebfe3e1920baaaf8abea7ea1692316.jpg": ["2243", 1360, 765], "Gemini_Generated_Image_ph2bptph2bptph2b_1_png.rf.055411a89585d2108ae1dc348feb70f9.jpg": ["29", 1260, 709], "Gemini_Generated_Image_ph2bptph2bptph2b_2_png.rf.2ef7660dfd6e250a9d4ba7b886da3206.jpg": ["29", 1259, 708], "Gemini_Generated_Image_ph2bptph2bptph2b_3_png.rf.2de2f4002b949be52490fcc4f20728a9.jpg": ["29", 1260, 709], "Gemini_Generated_Image_ph2bptph2bptph2b_4_png.rf.6fc66a79d7a766d2c500597739d732fb.jpg": ["29", 1259, 708], "Gemini_Generated_Image_pxn6y5pxn6y5pxn61_png.rf.5fc74ed12f61d507b611ec29e0dddafc.jpg": ["1762", 1376, 768], "Gemini_Generated_Image_pxn6y5pxn6y5pxn6_png.rf.35758acd436ef6403c81ffc1a2b3eca0.jpg": ["1762", 1373, 761], "Gemini_Generated_Image_qz6ijpqz6ijpqz6i_1_png.rf.06e79ec05aab9502dd4365de5cfd5f16.jpg": ["2258", 1362, 766], "Gemini_Generated_Image_qz6ijpqz6ijpqz6i_2_png.rf.0476769e777ac022df19a5078319cfdc.jpg": ["2258", 1362, 766], "Gemini_Generated_Image_qz6ijpqz6ijpqz6i_3_png.rf.3f29ba1f065986c59984af1bc3ff645e.jpg": ["2258", 1362, 766], "Gemini_Generated_Image_qz6ijpqz6ijpqz6i_4_png.rf.90e77de60ce41f067bd6e622398febe0.jpg": ["2258", 1362, 766], "Gemini_Generated_Image_rcd7rjrcd7rjrcd7_1_png.rf.3b01d2226c04809b62050665cc063af1.jpg": ["2266", 1364, 767], "Gemini_Generated_Image_rcd7rjrcd7rjrcd7_2_png.rf.3604db2f679542fa34c55c5b2971c0bf.jpg": ["2266", 1364, 767], "Gemini_Generated_Image_rcd7rjrcd7rjrcd7_3_png.rf.a6e151ffd5207c1fdd7b4f818ab551b5.jpg": ["2266", 1364, 767], "Gemini_Generated_Image_rcd7rjrcd7rjrcd7_4_png.rf.8214e87aba31b30f18ad0b6a3978eacd.jpg": ["2266", 1364, 767], "Gemini_Generated_Image_s0o1azs0o1azs0o1_2_png.rf.03d5b8d346dafac6a2b146c40cd21c44.jpg": ["843", 1004, 565], "Gemini_Generated_Image_s0o1azs0o1azs0o1_3_png.rf.d805a55610b2e355656a9a69f8612c16.jpg": ["843", 1003, 564], "Gemini_Generated_Image_s0o1azs0o1azs0o1_4_png.rf.b02ef900077db8c488ce9828075b61b0.jpg": ["843", 1004, 565], "Gemini_Generated_Image_t0f2g9t0f2g9t0f2_png.rf.1a26144e483cf8551ff6e78bc1145042.jpg": ["409", 1363, 771], "Gemini_Generated_Image_vmkik9vmkik9vmki_1_png.rf.f116758e23c656d2cb52a6d165ae26e4.jpg": ["2279", 1364, 767], "Gemini_Generated_Image_vmkik9vmkik9vmki_2_png.rf.466a7915c73f1f738bca44e686c6ab9c.jpg": ["2279", 1364, 767], "Gemini_Generated_Image_vmkik9vmkik9vmki_3_png.rf.a7db447291d6a19a2089eb6d049972ce.jpg": ["2279", 1362, 766], "Gemini_Generated_Image_vmkik9vmkik9vmki_4_png.rf.1295469b5f64173053d80093e5d3f467.jpg": ["2279", 1362, 766], "Gemini_Generated_Image_wi7w1swi7w1swi7w_1_png.rf.cd2b3a87e84964425d787d8aefc1710f.jpg": ["2286", 1358, 764], "Gemini_Generated_Image_wi7w1swi7w1swi7w_2_png.rf.b1748038afc65cd0e0cfbd5766718189.jpg": ["2286", 1358, 764], "Gemini_Generated_Image_wi7w1swi7w1swi7w_3_png.rf.31030d1f19197936fc8a05c2a2201dd7.jpg": ["2286", 1358, 764], "Gemini_Generated_Image_wi7w1swi7w1swi7w_4_png.rf.316be2a1d3e593757023f566cbdd9592.jpg": ["2286", 1358, 764], "nvbc_png.rf.7dacf2c47628ef27de7a915215117bb0.jpg": ["1846", 1045, 1058], "vnn_png.rf.72f692bc41c55b03d3f5b4fd623cb950.jpg": ["2297", 931, 1072]}}',"utf8")
+print("SHA-256 giao thức",hashlib.sha256((WORK/"protocol.yaml").read_bytes()).hexdigest())
+
+(WORK/"scoring26.py").write_text(r'''"""Validation only. COCOeval and project-specific fixed operating point (26.3)."""
+import io
+import contextlib
+import json
+from collections import defaultdict
+
+import cv2
+import numpy as np
+import torch
+from torchvision.ops import nms
+from pycocotools.coco import COCO
+from pycocotools.cocoeval import COCOeval
+
+
+def require(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+
+def write(path, obj):
+    temp = path.with_suffix(path.suffix + ".part")
+    temp.write_text(json.dumps(obj, ensure_ascii=False, allow_nan=False, indent=2), "utf8")
+    temp.replace(path)
+
+
+def truth(data, sources, p):
+    images, anns = [], []
+    m = p["metrics"]
+    for i, (name, (group, w, h)) in enumerate(sorted(sources.items()), 1):
+        images.append(dict(id=i, file_name=name, width=w, height=h, source_id=group))
+        label = (data / "valid/images" / name).with_suffix(".txt")
+        for line in (data / "valid/labels" / label.name).read_text().splitlines():
+            c, x, y, bw, bh = map(float, line.split())
+            require(c == 0 and bw > 0 and bh > 0, name)
+            box = [(x-bw/2)*w, (y-bh/2)*h, bw*w, bh*h]
+            small = min(box[2:])*m["small_reference_size"]/max(w,h) < m["small_side_lt_px"]
+            anns.append(dict(id=len(anns)+1, image_id=i, category_id=1, bbox=box,
+                             area=box[2]*box[3], iscrowd=0, small=small))
+    counts = [len(images), len(anns), len(images)-len({a["image_id"] for a in anns}),
+              len({im["source_id"] for im in images}), sum(a["small"] for a in anns)]
+    require(counts == p["dataset"]["counts"]["valid"], f"valid counts {counts}")
+    return dict(images=images, annotations=anns, categories=[dict(id=1, name=p["dataset"]["names"][0])])
+
+
+def ap(gt, predictions, m):
+    with contextlib.redirect_stdout(io.StringIO()):
+        base = COCO()
+        base.dataset = gt
+        base.createIndex()
+        if predictions:
+            dt = base.loadRes([dict(d) for d in predictions])
+        else:
+            dt = COCO()
+            dt.dataset = dict(gt, annotations=[])
+            dt.createIndex()
+        ev = COCOeval(base, dt, "bbox")
+        ev.params.maxDets = m["max_dets"]
+        ev.evaluate()
+        ev.accumulate()
+        ev.summarize()
+        return float(ev.stats[0]), float(ev.stats[1])
+
+
+def iou(a, b):
+    def overlap(i):
+        return max(0, min(a[i]+a[i+2], b[i]+b[i+2])-max(a[i], b[i]))
+    area = overlap(0)*overlap(1)
+    return area/(a[2]*a[3]+b[2]*b[3]-area)
+
+
+def ratio(n, d):
+    return n/d if d else None
+
+
+def metrics(gt, predictions, m):
+    labels, detections = defaultdict(list), defaultdict(list)
+    for a in gt["annotations"]:
+        labels[a["image_id"]].append(a)
+    for d in predictions:
+        if d["score"] >= m["operating_score"]:
+            detections[d["image_id"]].append(d)
+    tp = fp = fn = small_tp = small = negatives = alarms = 0
+    for image in gt["images"]:
+        key = image["id"]
+        remaining = labels[key][:]
+        small += sum(a["small"] for a in remaining)
+        ds = sorted(detections[key], key=lambda d: -d["score"])[:m["max_predictions"]]
+        if not remaining:
+            negatives += 1
+            alarms += bool(ds)
+        for d in ds:
+            overlaps = [iou(d["bbox"], a["bbox"]) for a in remaining]
+            if overlaps and max(overlaps) >= m["match_iou"]:
+                small_tp += remaining.pop(overlaps.index(max(overlaps)))["small"]
+                tp += 1
+            else:
+                fp += 1
+        fn += len(remaining)
+    ap95, ap50 = ap(gt, predictions, m)
+    return dict(ap=ap95, ap50=ap50, tp=tp, fp=fp, fn=fn, precision=ratio(tp,tp+fp),
+                recall=ratio(tp,tp+fn), f1=ratio(2*tp,2*tp+fp+fn), small_tp=small_tp,
+                small_gt=small, small_recall=ratio(small_tp,small), negative_fp_images=alarms,
+                negative_images=negatives)
+
+
+def letterbox(image, size, pad):
+    h, w = image.shape[:2]
+    gain = size/max(h,w)
+    rw, rh = round(w*gain), round(h*gain)
+    left, top = (size-rw)//2, (size-rh)//2
+    canvas = np.full((size,size,3), pad, dtype=np.uint8)
+    canvas[top:top+rh,left:left+rw] = cv2.resize(image,(rw,rh), interpolation=cv2.INTER_LINEAR)
+    return np.ascontiguousarray(canvas[None,:,:,::-1].transpose(0,3,1,2), dtype=np.float32)/255, (gain,left,top)
+
+
+def decode(output, e2e, meta, im, m):
+    a = torch.as_tensor(output, device="cpu")
+    require(a.ndim == 3 and a.shape[0] == 1 and torch.isfinite(a).all().item(), "output invalid")
+    a = a[0]
+    if e2e:
+        require(a.shape[1] == 6 and (a[:,5] == 0).all(), "YOLO26 requires [1,N,6]")
+        rows = a[a[:,4] >= m["ap_min_score"], :5]
+    else:
+        require(a.shape[0] == 5, "Raw head requires [1,5,N]")
+        rows = a.T[a[4] >= m["ap_min_score"]].clone()
+        rows[:,:2] -= rows[:,2:4]/2
+        rows[:,2:4] += rows[:,:2]
+        rows = rows[nms(rows[:,:4], rows[:,4], m["nms_iou"])]
+    rows = rows[torch.argsort(rows[:,4], descending=True, stable=True)[:m["max_predictions"]]]
+    gain, left, top = meta
+    rows[:,[0,2]] = ((rows[:,[0,2]]-left)/gain).clamp(0,im["width"])
+    rows[:,[1,3]] = ((rows[:,[1,3]]-top)/gain).clamp(0,im["height"])
+    return [dict(image_id=im["id"], category_id=1, score=s, bbox=[x,y,r-x,b-y])
+            for x,y,r,b,s in rows.tolist() if r > x and b > y]
+
+
+def compare(pair, limits):
+    da = abs(pair["pt"]["ap"]-pair["onnx"]["ap"])
+    dr = abs(pair["pt"]["small_recall"]-pair["onnx"]["small_recall"])
+    return dict(delta_ap=da, delta_small_recall=dr,
+                passed=da <= limits["max_abs_delta_ap"] and dr <= limits["max_abs_delta_small_recall"])
+
+
+@torch.inference_mode()
+def evaluate(data, gt, out, run, p, model, session):
+    m = p["metrics"]
+    write(out/"valid_gt.json", gt)
+    results = {}
+    for size in run["eval"]:
+        predictions = {"pt": [], "onnx": []}
+        for im in gt["images"]:
+            image = cv2.imread(str(data/"valid/images"/im["file_name"]))
+            require(image is not None and image.shape[:2] == (im["height"],im["width"]), im["file_name"])
+            x, meta = letterbox(image, size, m["letterbox_pad"])
+            pt = model(torch.from_numpy(x))
+            outputs = {"pt": pt[0] if isinstance(pt, tuple) else pt,
+                       "onnx": session.run(None, {session.get_inputs()[0].name:x})[0]}
+            for name, raw in outputs.items():
+                predictions[name].extend(decode(raw, run["nms"] is False, meta, im, m))
+        pair = {}
+        for name, rows in predictions.items():
+            write(out/f"valid_{size}_{name}.json", rows)
+            pair[name] = metrics(gt, rows, m)
+        pair["conversion"] = compare(pair, p["export"])
+        results[str(size)] = pair
+        print(run["id"], size, pair)
+    return results
+
+
+def grouped_sample(gt, predictions, sampled):
+    """Keep each entire source, giving repeated images distinct COCO IDs."""
+    groups, labels = defaultdict(list), defaultdict(list)
+    for im in gt["images"]:
+        groups[im["source_id"]].append(im)
+    for a in gt["annotations"]:
+        labels[a["image_id"]].append(a)
+    ds = {key:defaultdict(list) for key in predictions}
+    for key, rows in predictions.items():
+        for d in rows:
+            ds[key][d["image_id"]].append(d)
+    images, anns, copies = [], [], {k:[] for k in predictions}
+    for group in sampled:
+        for im in groups[group]:
+            i = len(images)+1
+            images.append(dict(im,id=i))
+            for a in labels[im["id"]]:
+                anns.append(dict(a,image_id=i,id=len(anns)+1))
+            for key in ds:
+                copies[key].extend(dict(d,image_id=i) for d in ds[key][im["id"]])
+    return dict(gt, images=images, annotations=anns), copies
+
+
+def bootstrap(gt, predictions, p, group):
+    from itertools import combinations
+    m = p["metrics"]
+    groups = sorted({im["source_id"] for im in gt["images"]})
+    rng = np.random.default_rng(p["train"]["seed"])
+    n = m["group_bootstrap_repetitions"]
+    samples = group/"bootstrap_samples.json"
+    series = json.loads(samples.read_text("utf8")) if samples.exists() else []
+    for i in range(n):
+        draw = rng.choice(groups, size=len(groups), replace=True)
+        if i < len(series):
+            continue
+        subset, ds = grouped_sample(gt, predictions, draw)
+        row = {}
+        for key, detections in ds.items():
+            v = metrics(subset,detections,m)
+            row[key] = dict(ap=v["ap"] if v["ap"]>=0 else None, small_recall=v["small_recall"])
+        series.append(row)
+        if (i+1)%50 == 0 or i+1==n:
+            print("Bootstrap",i+1,"/",n)
+            write(samples,series)
+    result = []
+    for a,b in combinations(predictions,2):
+        for metric in ("ap","small_recall"):
+            diff = [row[a][metric]-row[b][metric] for row in series
+                    if row[a][metric] is not None and row[b][metric] is not None]
+            ci = np.percentile(diff,[2.5,97.5]).tolist() if diff else None
+            result.append(dict(left=a, right=b, delta="left - right", metric=metric,
+                               valid_samples=len(diff), ci95=ci))
+    write(group/"bootstrap_640_onnx.json",result)
+    print(result)
+
+''',"utf8")
+print("OK")
+
+(WORK/"runner26.py").write_text(r'''"""Group B only. Run each job in a fresh subprocess from the generated notebook."""
+import csv
+import hashlib
+import json
+import os
+import platform
+import shutil
+import subprocess
+import sys
+import time
+import traceback
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+from zipfile import ZipFile
+
+os.environ.pop("ULTRALYTICS_API_KEY", None)
+os.environ.update(YOLO_AUTOINSTALL="false", WANDB_MODE="disabled", MPLBACKEND="Agg")
+import cv2
+import numpy as np
+import onnx
+import onnxruntime as ort
+import torch
+import torchvision
+import ultralytics
+import yaml
+from ultralytics import YOLO, settings
+from ultralytics.cfg import get_cfg
+
+from scoring26 import require, write, evaluate, truth, decode
+HERE = Path(__file__).resolve().parent
+
+
+def read(path):
+    return json.loads(path.read_text("utf8"))
+
+
+def sha(path):
+    with path.open("rb") as f:
+        return hashlib.file_digest(f, "sha256").hexdigest()
+
+
+def load():
+    meta = read(HERE/"inputs.json")
+    file = HERE/"protocol.yaml"
+    require(sha(file) == meta["protocol_sha256"], "Sai giao thức 26.3")
+    p = yaml.safe_load(file.read_bytes())
+    versions = dict(torch=torch.__version__, torchvision=torchvision.__version__,
+                    ultralytics=ultralytics.__version__, onnxruntime_reference=ort.__version__)
+    for k,v in versions.items():
+        require(v.split("+")[0] == p["runtime"][k], f"{k} {v} khác phiên bản 26.3")
+    runs = {r["id"]:r for r in p["runs"] if r["id"].startswith("B_")}
+    require(list(runs) == ["B_v8n","B_11n","B_12n","B_26n"], "Sai nhóm B")
+    return meta,p,runs
+
+
+def prepare(archive, data, p):
+    d = p["dataset"]
+    require(sha(archive) == d["sha256"], "Sai SHA-256 của v14_final.zip")
+    data.mkdir(parents=True, exist_ok=False)
+    with ZipFile(archive) as z:
+        for split in ("train","valid"):
+            for kind in ("images","labels"):
+                folder = data/split/kind
+                folder.mkdir(parents=True)
+                prefix = f"{split}/{kind}/"
+                for path in z.namelist():
+                    if path.startswith(prefix) and not path.endswith("/"):
+                        name = path[len(prefix):]
+                        require(name not in (".","..") and "/" not in name and "\\" not in name, path)
+                        with (folder/name).open("xb") as target:
+                            target.write(z.read(path))
+            images = list((data/split/"images").iterdir())
+            labels = list((data/split/"labels").iterdir())
+            require(len(images) == len(labels) == d["counts"][split][0], split)
+            require({f.stem for f in images} == {f.stem for f in labels}, split)
+            lines = [f.read_text().splitlines() for f in labels]
+            require(sum(map(len,lines)) == d["counts"][split][1] and
+                    lines.count([]) == d["counts"][split][2], split)
+    config = dict(path=data.resolve().as_posix(), train="train/images", val="valid/images", names=d["names"])
+    (data/"fit.yaml").write_text(yaml.safe_dump(config), "utf8")
+
+
+def arguments(p,r,data,project,batch):
+    m = p["metrics"]
+    args = {**p["train"], **p["augment"][r["recipe"]]}
+    args.update(data=str(data/"fit.yaml"), project=str(project.resolve()), name=r["id"],
+                batch=batch, nbs=batch, device=p["runtime"]["device"], imgsz=r["size"],
+                conf=m["ap_min_score"], iou=m["nms_iou"], nms=r["nms"],
+                max_det=m["max_predictions"], resume=False)
+    get_cfg(overrides=args)
+    return args
+
+
+def session_for(file):
+    onnx.checker.check_model(str(file))
+    opts = ort.SessionOptions()
+    opts.intra_op_num_threads = min(4, os.cpu_count() or 1)
+    session = ort.InferenceSession(str(file), opts, providers=["CPUExecutionProvider"])
+    inp = session.get_inputs()[0]
+    require(inp.type == "tensor(float)" and all(isinstance(x,str) or x is None for x in inp.shape[2:]),
+            f"Expected dynamic FP32 {inp.shape}")
+    return session
+
+
+def export(best,r,p):
+    file = Path(YOLO(str(best)).export(format="onnx", imgsz=r["size"], batch=1,
+                dynamic=True, quantize=32, simplify=False, device="cpu", nms=r["nms"], opset=18))
+    session = session_for(file)
+    y = YOLO(str(best))
+    require(y.names == {0:p["dataset"]["names"][0]}, "Wrong class")
+    model = y.model.cpu().float().eval()
+    model.end2end = r["nms"] is False
+    if r["nms"] is False:
+        require(model.end2end, "YOLO26 missing end-to-end head")
+    model.fuse(verbose=False)
+    return file, model, session
+
+
+def probe(r,p,folder):
+    # Test the real exporter with random, single-class weights. No dataset or COCO download.
+    from ultralytics.nn.tasks import yaml_model_load
+    from ultralytics.utils import YAML
+    folder.mkdir(parents=True)
+    config = folder/r["weights"].replace(".pt",".yaml")
+    arch = yaml_model_load(config.name)
+    arch["nc"] = 1
+    YAML.save(config, arch)
+    y = YOLO(str(config))
+    y.model.names = {0:p["dataset"]["names"][0]}
+    best = folder/"probe.pt"
+    y.save(str(best))
+    _,model,sess = export(best,r,p)
+    with torch.inference_mode():
+        for size in r["eval"]:
+            x = np.zeros((1,3,size,size),np.float32)
+            ref = model(torch.from_numpy(x))[0].numpy()
+            out = sess.run(None, {sess.get_inputs()[0].name:x})[0]
+            require(ref.shape == out.shape and np.isfinite(ref).all(), "Shape mismatch")
+            decode(out,r["nms"] is False,(1,0,0),dict(id=1,width=size,height=size),p["metrics"])
+            print("PROBE",r["id"], size, out.shape, flush=True)
+
+
+def environment():
+    return dict(python=sys.version, system=platform.platform(), cuda=torch.version.cuda,
+                gpu=torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
+                packages=subprocess.check_output([sys.executable,"-m","pip","freeze"], text=True).splitlines())
+
+
+def guard(t):
+    # 8.4.152 retries on OOM inside the first epoch. Propagate instead.
+    require(hasattr(t, "_oom_retries"), "Ultralytics OOM API changed")
+    t._oom_retries = 3
+
+
+def fit(p,r,data,folder,batch):
+    require(torch.cuda.is_available(), "Cần GPU CUDA")
+    initial = Path.cwd()/r["weights"]
+    require(not initial.exists(), "Thư mục tải COCO phải trống")
+    model = YOLO(r["weights"])
+    require(initial.is_file() and len(model.names) == 80, "Missing COCO checkpoint")
+    args = arguments(p,r,data,folder,batch)
+    write(folder/"request.json", dict(args=args, weights=r["weights"], sha256=sha(initial)))
+    history = []
+    steps = [0]
+
+    def step(*args):
+        steps[0] += 1
+
+    def start(t):
+        require(t.batch_size == batch and t.args.nbs == batch and t.amp, "Sai batch, nbs hoặc AMP")
+        require(t.args.nms is r["nms"] and t.args.imgsz == r["size"], "Sai đầu phát hiện hoặc kích thước")
+        require(len(t.train_loader.dataset) == p["dataset"]["counts"]["train"][0] and
+                len(t.test_loader.dataset) == p["dataset"]["counts"]["valid"][0], "Loader bỏ ảnh")
+        t.optimizer.register_step_post_hook(step)
+
+    def saved(t):
+        require(t.batch_size == batch and t.ema and np.isfinite(t.fitness), "Invalid epoch")
+        history.append(dict(epoch=t.epoch+1, ap_native=float(t.fitness), steps=steps[0],
+                            ema_updates=t.ema.updates, elapsed_s=time.monotonic()-begin))
+        write(folder/"epochs.json",history)
+
+    model.add_callback("on_train_start", start)
+    model.add_callback("on_train_epoch_start", guard)
+    model.add_callback("on_model_save", saved)
+    begin = time.monotonic()
+    model.train(**args)
+    trained = folder/r["id"]
+    require(history and len(history) == model.trainer.epoch+1 and steps[0] > 0, "Thiếu nhật ký epoch")
+    best_row = max(history,key=lambda row:(row["ap_native"],row["epoch"]))
+    result = dict(best=best_row, epochs=len(history), steps=steps[0],
+                  elapsed_gpu_session_s=time.monotonic()-begin, peak_cuda_bytes=torch.cuda.max_memory_allocated(),
+                  best_sha256=sha(trained/"weights/best.pt"), last_sha256=sha(trained/"weights/last.pt"),
+                  results_sha256=sha(trained/"results.csv"))
+    write(folder/"trained.json",result)
+
+
+def measure(data,gt,r,p,folder):
+    training = read(folder/"trained.json")
+    src = folder/r["id"]/"weights/best.pt"
+    require(sha(src) == training["best_sha256"], "Sai best.pt")
+    out = folder/("eval_"+uuid.uuid4().hex[:10])
+    out.mkdir()
+    best = Path.cwd()/"best.pt"
+    shutil.copyfile(src,best)
+    file,model,sess = export(best,r,p)
+    dest = out/"best.onnx"
+    shutil.copyfile(file,dest)
+    require(sha(file) == sha(dest), "Sai file ONNX trên Drive")
+    results = evaluate(data,gt,out,r,p,model,sess)
+    summary = dict(split="valid", run=r["id"], best_sha256=sha(src),
+                   opsets={op.domain:op.version for op in onnx.load(str(file)).opset_import},
+                   provider=sess.get_providers(), valid=results, environment=environment(),
+                   hashes={f.name:sha(f) for f in out.iterdir() if f.is_file()})
+    write(out/"metrics.json",summary)
+    write(folder/"complete.json",dict(directory=out.name, sha256=sha(out/"metrics.json")))
+    if not all(row["conversion"]["passed"] for row in results.values()):
+        print("CẢNH BÁO • Sai lệch ONNX vượt ngưỡng, chưa được xét triển khai.")
+
+
+def code_id():
+    return {f:sha(HERE/f) for f in ("runner26.py","scoring26.py","inputs.json","protocol.yaml")}
+
+
+def batch_for(root):
+    require(not (root/"batch4"/"OOM.json").exists(),"Batch 4 đã hết VRAM. Dừng nhóm và báo cáo lỗi.")
+    return 4 if (root/"batch8"/"OOM.json").exists() else 8
+
+
+def report(group, runs, p, intervals=False):
+    from scoring26 import bootstrap
+    predictions, hashes = {}, {}
+    gt = None
+    rows = []
+    for key in runs:
+        folder = group/key
+        if not (folder/"complete.json").is_file():
+            print(key,"chưa có kết quả đầy đủ")
+            continue
+        require(read(folder/"run.json")["files"] == code_id(), "Khác phiên bản notebook")
+        link = read(folder/"complete.json")
+        out = folder/link["directory"]
+        require(sha(out/"metrics.json") == link["sha256"],"Sai metrics")
+        summary = read(out/"metrics.json")
+        require(summary["split"]=="valid" and summary["run"]==key,"Sai kết quả")
+        require(sha(folder/key/"weights/best.pt")==summary["best_sha256"],"Sai checkpoint")
+        for name,value in summary["hashes"].items():
+            require(sha(out/name)==value, name)
+        if intervals:
+            target = read(out/"valid_gt.json")
+            require(gt is None or gt == target, "GT khác giữa hai mô hình")
+            gt = target
+            hashes[key] = link["sha256"]
+            predictions[key] = read(out/"valid_640_onnx.json")
+        for size,pair in summary["valid"].items():
+            for backend in ("pt","onnx"):
+                rows.append(dict(run=key, size=size, backend=backend, **pair[backend], **pair["conversion"]))
+    if rows:
+        with (group/"valid.csv").open("w",newline="",encoding="utf-8-sig") as f:
+            writer = csv.DictWriter(f,fieldnames=list(rows[0]))
+            writer.writeheader()
+            writer.writerows(rows)
+        print(group/"valid.csv", len(rows),"/16 dòng. Chưa xếp hạng triển khai.")
+
+    if intervals:
+        require(len(predictions) == len(runs), "Cần đủ bốn kết quả valid")
+        stamp = group/"bootstrap_inputs.json"
+        if stamp.exists():
+            require(read(stamp)==hashes, "Nguồn bootstrap đã thay đổi")
+        else:
+            require(not (group/"bootstrap_samples.json").exists(), "Thiếu nguồn bootstrap")
+            write(stamp,hashes)
+        bootstrap(gt,predictions,p,group)
+
+
+def main(action, key, work, root):
+    settings.update({k:False for k in ("wandb","comet","mlflow","clearml","hub","neptune","raytune","dvc")
+                     if k in settings})
+    torch.set_num_threads(min(4,os.cpu_count() or 1))
+    meta,p,runs = load()
+    batch = batch_for(root)
+    group = root/f"batch{batch}"
+    data = work/"dataset"
+    if action == "prepare":
+        prepare(root.parent/"v14_final.zip",data,p)
+        truth(data,meta["sources"],p)
+        for r in runs.values():
+            arguments(p,r,data,work,batch)
+        print("Đã kiểm tra ZIP, 1030 train, 137 valid và 4 cấu hình. Batch",batch)
+        print("GPU", torch.cuda.get_device_name(0) if torch.cuda.is_available() else "Chưa có CUDA")
+        return
+    if action in ("report","bootstrap"):
+        return report(group,runs,p,action=="bootstrap")
+    r = runs[key]
+    if action == "probe":
+        return probe(r,p,Path.cwd()/"probe"/key)
+    require(action in ("train","eval","retry"), action)
+    folder = group/key
+    if (folder/"complete.json").is_file():
+        print("Đã hoàn tất", key)
+        return
+    if action == "retry":
+        require(torch.cuda.is_available(),"Bật GPU CUDA trước khi thử lại")
+        require(folder.exists() and not (folder/"trained.json").exists(), "Chỉ thử lại lượt bị ngắt trước khi fit xong")
+        folder.rename(group/(key+"_incomplete_"+uuid.uuid4().hex[:10]))
+        action = "train"
+    if action == "train":
+        require(torch.cuda.is_available(),"Bật GPU CUDA trước khi train")
+        for sibling in runs:
+            index = group/sibling/"run.json"
+            if index.exists():
+                require(read(index)["files"] == code_id(), "Khác phiên bản notebook trong nhóm")
+        folder.mkdir(parents=True,exist_ok=False)
+        write(folder/"run.json",dict(files=code_id(), batch=batch, run=key, environment=environment(),
+              started=datetime.now(timezone.utc).isoformat(), dataset=p["dataset"]["sha256"], split="valid"))
+        for name in code_id():
+            shutil.copyfile(HERE/name,folder/name)
+    else:
+        require(read(folder/"run.json")["files"] == code_id(), "Khác phiên bản notebook")
+    try:
+        if action == "train":
+            fit(p,r,data,folder,batch)
+        else:
+            measure(data,truth(data,meta["sources"],p),r,p,folder)
+    except BaseException as e:
+        record = dict(run=key, batch=batch, action=action, reason=traceback.format_exc())
+        write(folder/("failure_"+uuid.uuid4().hex[:10]+".json"),record)
+        if action == "train" and (isinstance(e,torch.cuda.OutOfMemoryError) or
+                any(s in str(e).lower() for s in ("out of memory","cublas_status_alloc_failed"))):
+            write(group/"OOM.json",record)
+            print("Hết bộ nhớ. Dừng cả nhóm. Không ghép các batch.")
+        raise
+
+
+if __name__ == "__main__":
+    main(sys.argv[1],sys.argv[2],Path(sys.argv[3]),Path(sys.argv[4]))
+
+''',"utf8")
+print("OK")
+
+(WORK/"resume26.py").write_text('"""Recovery for one group B run. Only load checkpoints from the user\'s own trusted Drive."""\nimport csv\nimport io\nimport math\nimport os\nimport shutil\nimport sys\nimport time\nimport traceback\nimport uuid\nfrom datetime import datetime, timezone\nfrom pathlib import Path\n\nimport runner26 as r\nfrom runner26 import read, write, require, sha, torch, YOLO\nfrom ultralytics.models.yolo.detect import DetectionTrainer\n\n\nclass ResumeTrainer(DetectionTrainer):\n    def check_resume(self, overrides):\n        super().check_resume(overrides)\n        require(self.resume, "Không thể khôi phục, đã chặn train mới.")\n        self.args.data = overrides["data"]\n        self.args.project = overrides["project"]\n        self.args.name = overrides["name"]\n        self.args.save_dir = str(Path(self.args.project)/self.args.name)\n\n\ndef replace(src, dst):\n    if src == dst:\n        return\n    tmp = dst.with_suffix(".part")\n    shutil.copyfile(src,tmp)\n    require(sha(src)==sha(tmp), "Sao lưu chưa trọn vẹn")\n    tmp.replace(dst)\n\n\ndef snapshot(folder, last, best, rows, stopped):\n    store = folder/"resume"\n    store.mkdir(exist_ok=True)\n    index = len(rows)%2\n    prefix = store/f"slot{index}"\n    # Commit the manifest last. The previous slot remains readable during a write.\n    cp = prefix.with_suffix(".pt")\n    backup = store/f"best{index}.pt"\n    replace(last, cp)\n    best_hash = sha(best)\n    if not backup.exists() or sha(backup)!=best_hash:\n        replace(best,backup)\n    manifest = dict(epoch=len(rows), last_sha=sha(cp), best_sha=best_hash,\n                    request_sha=sha(folder/"request.json"), run_sha=sha(folder/"run.json"),\n                    history=rows, stopped=bool(stopped),\n                    csv=(last.parent.parent/"results.csv").read_text("utf8"))\n    write(prefix.with_suffix(".json"),manifest)\n    print(f"ĐÃ LƯU EPOCH {len(rows)} • {folder.name} • {prefix.name}",flush=True)\n\n\ndef validate_history(rows, text, total):\n    require(0<len(rows)<=total, "Thiếu lịch sử epoch")\n    data=list(csv.reader(io.StringIO(text)))\n    require(len(data)==len(rows)+1 and data[0][0].strip()=="epoch","CSV không khớp")\n    for i,row in enumerate(rows,1):\n        require(int(data[i][0])==i==row["epoch"] and len(data[i])==len(data[0])\n                and math.isfinite(row["ap_native"]) and row["steps"]>0 and row["ema_updates"]>0,\n                "Lịch sử không liên tục")\n\n\ndef pick(folder,key,total):\n    store=folder/"resume"\n    options=[]\n    for i in (0,1):\n        idx=store/f"slot{i}.json"\n        if not idx.exists():\n            continue\n        try:\n            meta=read(idx)\n            cp=store/f"slot{i}.pt"\n            best=store/f"best{i}.pt"\n            require(meta["run_sha"]==sha(folder/"run.json") and\n                    meta["request_sha"]==sha(folder/"request.json"),"Sai nguồn")\n            require(meta["last_sha"]==sha(cp) and meta["best_sha"]==sha(best),"Sai SHA-256")\n            validate_history(meta["history"],meta["csv"],total)\n            require(meta["epoch"]==len(meta["history"]) and meta["epoch"]%2==i,"Sai epoch")\n            options.append((meta["epoch"],cp,best,meta))\n        except (OSError,ValueError,KeyError,TypeError,IndexError) as error:\n            print("Bỏ qua bản lưu lỗi",idx.name,error,flush=True)\n    if options:\n        return max(options,key=lambda o:o[0])\n    require(not store.exists(),"Không có bản lưu hợp lệ. Dừng để bảo vệ dữ liệu.")\n    # The pre-resume cells have a native last.pt and CSV, but no snapshot digests.\n    target=folder/key\n    rows=read(folder/"epochs.json")\n    text=(target/"results.csv").read_text("utf8")\n    validate_history(rows,text,total)\n    print("Phiên cũ • đối chiếu last.pt, best.pt và nhật ký. Chưa có hash gốc.",flush=True)\n    return len(rows), target/"weights/last.pt", target/"weights/best.pt", dict(\n        history=rows,csv=text,stopped=False)\n\n\ndef finish(folder,key,history):\n    target=folder/key\n    best=max(history,key=lambda a:(a["ap_native"],a["epoch"]))\n    write(folder/"trained.json",dict(best=best,epochs=len(history),steps=history[-1]["steps"],\n          elapsed_gpu_session_s=history[-1]["elapsed_s"],peak_cuda_bytes=max(\n              a.get("peak_cuda_bytes",0) for a in history),\n          best_sha256=sha(target/"weights/best.pt"),last_sha256=sha(target/"weights/last.pt"),\n          results_sha256=sha(target/"results.csv")))\n\n\ndef train(model, initial, p, spec, data, folder, batch, history=None):\n    args=r.arguments(p,spec,data,folder,batch)\n    resume=history is not None\n    if resume:\n        # Explicit path avoids a silent restart when the checkpoint has been stripped.\n        args["resume"]=str(initial)\n    else:\n        history=[]\n        write(folder/"request.json",dict(args=args,weights=spec["weights"],sha256=sha(initial)))\n    previous=len(history)\n    steps=[history[-1]["steps"] if history else 0]\n    elapsed=history[-1]["elapsed_s"] if history else 0.\n    started=time.monotonic()\n\n    def step(*unused):\n        steps[0]+=1\n\n    def start(t):\n        require(t.start_epoch==previous and t.batch_size==batch and t.args.nbs==batch\n                and bool(t.amp)==args["amp"] and t.args.imgsz==spec["size"]\n                and t.args.nms is spec["nms"] and t.epochs==args["epochs"],"Sai cấu hình thực")\n        require(t.save_dir.resolve()==(folder/spec["id"]).resolve(),"Sai thư mục huấn luyện")\n        require(len(t.train_loader.dataset)==p["dataset"]["counts"]["train"][0] and\n                len(t.test_loader.dataset)==p["dataset"]["counts"]["valid"][0],"Loader bỏ ảnh")\n        if resume:\n            require(t.optimizer.state and t.ema.updates==history[-1]["ema_updates"]\n                    and t.scheduler.last_epoch==previous-1,"Thiếu optimizer, EMA hoặc scheduler")\n            for row in history:\n                require(not t.stopper(row["epoch"],row["ap_native"]),"Đã dừng sớm")\n            print("RESUME",spec["id"],"• tiếp tục epoch",previous+1,"/",t.epochs,flush=True)\n        t.optimizer.register_step_post_hook(step)\n\n    def saved(t):\n        require(t.epoch==len(history) and t.ema and math.isfinite(t.fitness),"Sai thứ tự lưu")\n        history.append(dict(epoch=t.epoch+1,ap_native=float(t.fitness),steps=steps[0],\n                       ema_updates=t.ema.updates,elapsed_s=elapsed+time.monotonic()-started,\n                       peak_cuda_bytes=torch.cuda.max_memory_allocated()))\n        write(folder/"epochs.json",history)\n        snapshot(folder,t.last,t.best,history,t.stop)\n\n    model.add_callback("on_train_start",start)\n    model.add_callback("on_train_epoch_start",r.guard)\n    model.add_callback("on_model_save",saved)\n    model.train(trainer=ResumeTrainer if resume else DetectionTrainer,**args)\n    require(len(history)==model.trainer.epoch+1 and steps[0]>0,"Thiếu nhật ký epoch")\n    finish(folder,spec["id"],history)\n\n\ndef restore(p,spec,data,folder,batch):\n    key=spec["id"]\n    stamp=read(folder/"run.json")\n    require(stamp["files"]==r.code_id() and stamp["dataset"]==p["dataset"]["sha256"]\n            and stamp["batch"]==batch and stamp["run"]==key and stamp["split"]=="valid",\n            "Sai mô hình, batch, dataset hoặc phiên bản")\n    req=read(folder/"request.json")\n    args=r.arguments(p,spec,data,folder,batch)\n    require(req["weights"]==spec["weights"] and all(req["args"].get(k)==value\n            for k,value in args.items() if k not in ("project","data")),"Sai cấu hình cũ")\n    n,cp,best,meta=pick(folder,key,args["epochs"])\n    target=folder/key\n    rows=meta["history"]\n    model=YOLO(str(cp))\n    ck=model.ckpt\n    old=ck["train_args"]\n    require(ck.get("epoch")==n-1 and ck.get("optimizer") and ck["optimizer"].get("state")\n            and ck.get("ema") is not None and ck.get("updates")==rows[-1]["ema_updates"]\n            and (not args["amp"] or ck.get("scaler")), "Checkpoint thiếu epoch, optimizer, scaler hoặc EMA")\n    require(ck["version"]==r.ultralytics.__version__ and all(old.get(k)==args[k] for k in\n            ("batch","nbs","epochs","imgsz","name","optimizer","seed","nms","lr0","patience","amp"))\n            and model.names=={0:p["dataset"]["names"][0]},"Sai tham số checkpoint")\n    winner=max(rows,key=lambda a:(a["ap_native"],a["epoch"]))\n    best_ck=YOLO(str(best)).ckpt\n    require(best_ck["epoch"]==winner["epoch"]-1 and best_ck["train_args"]["name"]==key\n            and ck["best_fitness"]==best_ck["best_fitness"]==winner["ap_native"],"Sai best.pt")\n    del best_ck\n    stopped=meta["stopped"] or n==args["epochs"]\n    if cp.name=="last.pt":\n        from ultralytics.utils.torch_utils import EarlyStopping\n        stopper=EarlyStopping(patience=args["patience"])\n        for row in rows:\n            stopped=stopper(row["epoch"],row["ap_native"]) or stopped\n        snapshot(folder,cp,best,rows,stopped)\n    replace(cp,target/"weights/last.pt")\n    replace(best,target/"weights/best.pt")\n    (target/"results.csv").write_bytes(meta["csv"].encode())\n    write(folder/"epochs.json",rows)\n    ledger=folder/"resume_log.json"\n    events=read(ledger) if ledger.exists() else []\n    events.append(dict(time=r.datetime.now(r.timezone.utc).isoformat(),source=cp.name,\n                  checkpoint_sha256=sha(cp),last_epoch=n,next_epoch=None if stopped else n+1,\n                  gpu=torch.cuda.get_device_name(0) if torch.cuda.is_available() else None))\n    write(ledger,events)\n    if stopped:\n        print("Đã đủ epoch hoặc dừng sớm. Chuyển sang đánh giá.")\n        finish(folder,key,rows)\n    else:\n        train(model,cp,p,spec,data,folder,batch,rows)\n\n\ndef fresh(p,spec,data,folder,batch):\n    require(torch.cuda.is_available(),"Cần GPU CUDA")\n    initial=Path.cwd()/spec["weights"]\n    require(not initial.exists(),"Thư mục COCO không trống")\n    model=YOLO(spec["weights"])\n    require(initial.is_file() and len(model.names)==80,"Thiếu trọng số COCO")\n    shutil.copyfile(__file__,folder/"resume26.py")\n    train(model,initial,p,spec,data,folder,batch)\n\n\ndef main(action,key,work,root):\n    if action!="resume":\n        # Reuse 26.4\'s original run metadata, OOM handling and evaluator in this subprocess.\n        r.fit=fresh\n        return r.main(action,key,work,root)\n    r.settings.update({k:False for k in ("wandb","comet","mlflow","clearml","hub","neptune","raytune","dvc")\n                       if k in r.settings})\n    _,p,runs=r.load()\n    batch=r.batch_for(root)\n    group=root/f"batch{batch}"\n    folder=group/key\n    require(torch.cuda.is_available() and folder.is_dir() and not (folder/"trained.json").exists()\n            and not (folder/"complete.json").exists(),"Không có lượt dở hoặc thiếu CUDA")\n    try:\n        restore(p,runs[key],work/"dataset",folder,batch)\n    except BaseException as e:\n        record=dict(run=key,batch=batch,action="resume",reason=traceback.format_exc())\n        write(folder/("failure_"+uuid.uuid4().hex[:10]+".json"),record)\n        if isinstance(e,torch.cuda.OutOfMemoryError) or any(s in str(e).lower() for s in\n                ("out of memory","cublas_status_alloc_failed")):\n            write(group/"OOM.json",record)\n        raise\n\n\nif __name__=="__main__":\n    main(sys.argv[1],sys.argv[2],Path(sys.argv[3]),Path(sys.argv[4]))\n\n',"utf8")
+
+def job(action,key="ALL"):
+    cwd = tempfile.mkdtemp(dir=WORK)
+    env = dict(os.environ,YOLO_CONFIG_DIR=str(WORK/"settings"),PYTHONUTF8="1")
+    env.pop("PYTHONPATH",None)
+    cmd = [str(PY),"-u",str(WORK/"resume26.py"),action,key,str(WORK),str(ROOT)]
+    with subprocess.Popen(cmd,env=env,cwd=cwd,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,
+                          text=True,encoding='utf8',errors='replace',bufsize=1) as child:
+        try:
+            for line in child.stdout:
+                print(line,end='',flush=True)
+            if child.wait():
+                raise RuntimeError(f"{action} {key} gặp lỗi. Xem thông báo phía trên.")
+        except BaseException:
+            if child.poll() is None:
+                child.terminate()
+            raise
+
+KEYS = ["B_v8n","B_11n","B_12n","B_26n"]
+job("prepare")
+
+# ----- Điều phối riêng một mô hình -----
+import csv
+
+
+def digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def check(ok, message):
+    if not ok:
+        raise RuntimeError(message)
+
+
+def read_json(path):
+    return json.loads(path.read_text(encoding="utf8"))
+
+
+def summary(folder, key, batch):
+    # Never publish a partial group spreadsheet from an individual worker.
+    stamp = read_json(folder/"run.json")
+    check(stamp["run"] == key and stamp["batch"] == batch and stamp["split"]=="valid",
+          "Sai mã mô hình, batch hoặc tập dữ liệu")
+    files = ("inputs.json","runner26.py","scoring26.py","protocol.yaml")
+    check(stamp["files"] == {name:digest(WORK/name) for name in files}, "Phiên bản khác 26.4")
+    link = read_json(folder/"complete.json")
+    out = folder/link["directory"]
+    check(out.parent == folder and out.name.startswith("eval_"), "Sai thư mục đánh giá")
+    check(digest(out/"metrics.json")==link["sha256"], "Sai mã băm metrics.json")
+    results = read_json(out/"metrics.json")
+    check(results["run"] == key and results["split"]=="valid"
+          and set(results["valid"])=={"640","960"}, "Thiếu kết quả valid")
+    trained = read_json(folder/"trained.json")
+    check(digest(folder/key/"weights/best.pt")==trained["best_sha256"]==results["best_sha256"],
+          "Sai mã băm best.pt")
+    check("best.onnx" in results["hashes"], "Thiếu mã băm ONNX")
+    for name, expected in results["hashes"].items():
+        check(Path(name).name==name and digest(out/name)==expected, "Sai mã băm " + name)
+    rows = []
+    for size in ("640","960"):
+        pair = results["valid"][size]
+        for backend in ("pt","onnx"):
+            rows.append(dict(run=key, size=size, backend=backend, **pair[backend], **pair["conversion"]))
+    path = folder/("valid_"+key+".csv")
+    tmp = path.with_suffix(".part")
+    with tmp.open("w",newline="",encoding="utf-8-sig") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    tmp.replace(path)
+    print("HOÀN TẤT", key, "• batch", batch, "• 4 dòng valid")
+    print("Kết quả:",path)
+    print("Mô hình:",out/"best.onnx")
+    if not all(x["passed"] for x in rows):
+        print("CẢNH BÁO • Sai lệch sau chuyển đổi vượt ngưỡng 26.3.")
+    from IPython.display import display
+    import pandas as pd
+    display(pd.DataFrame(rows))
+
+
+def run_one(key, mode):
+    check(key == MODEL and key in KEYS, "Chỉ chạy một mô hình")
+    check(mode in ("HUAN_LUYEN","RESUME","KIEM_TRA","THU_LAI"), "Sai MODE")
+    batch = 4 if (ROOT/"batch8/OOM.json").exists() else 8
+    folder = ROOT/f"batch{batch}"/key
+    def ensure_batch():
+        check(not (ROOT/"batch4/OOM.json").exists(), "Batch 4 đã hết VRAM, dừng nhóm.")
+        check(batch==4 or not (ROOT/"batch8/OOM.json").exists(),
+              "Nhóm batch 8 đã hết VRAM. Không gộp hai batch. Cần chạy cả nhóm ở batch 4.")
+    def call(action):
+        ensure_batch()
+        job(action,key)
+        ensure_batch()
+    ensure_batch()
+    print("Mô hình",key,"• batch",batch,"•",mode)
+    if mode=="KIEM_TRA":
+        call("probe")
+        print("ĐẠT kiểm tra CPU",key,"• Chưa train. Cần CUDA để huấn luyện.")
+        return
+    if not (folder/"complete.json").exists():
+        if not (folder/"trained.json").exists():
+            existed=folder.exists()
+            if mode in ("THU_LAI","RESUME") and not existed:
+                raise RuntimeError("Không có lượt dở trong nhóm batch hiện tại.")
+            resume=mode=="RESUME" or (mode=="HUAN_LUYEN" and (folder/"resume").exists())
+            if existed and not resume and mode!="THU_LAI":
+                raise RuntimeError("Phiên cũ hoặc thiếu bản lưu. Khi phiên cũ đã dừng, chọn RESUME để kiểm tra last.pt.")
+            print("Kiểm tra GPU",key,flush=True)
+            gpu=subprocess.run([str(PY),"-c","import torch,sys;sys.exit(0 if torch.cuda.is_available() else 1)"])
+            if getattr(gpu,"returncode",0):
+                raise RuntimeError("Chưa có GPU CUDA. Chọn Runtime → Change runtime type → GPU.")
+            if resume:
+                print("Kiểm tra checkpoint, không khởi tạo lại",key,flush=True)
+                call("resume")
+            else:
+                call("probe")
+                call("retry" if mode=="THU_LAI" else "train")
+        else:
+            print("Đã train xong. Tiếp tục xuất ONNX và chấm valid.")
+        call("eval")
+    else:
+        print("Giữ nguyên mô hình đã xong và kiểm tra lại tệp.")
+    ensure_batch()
+    summary(folder,key,batch)
+
+
+run_one(MODEL, MODE)

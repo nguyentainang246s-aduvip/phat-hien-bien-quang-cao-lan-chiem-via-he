@@ -1,0 +1,4 @@
+﻿version,train_groups,small_groups_at960,same_bytes,shared_groups,related_valid,test_manifest_shared,test_manifest_links,test_manifest_exact
+v13_clean,655,179,0,30,83,38,55,0
+v13_7,631,155,0,29,75,38,55,0
+v14_final,572,145,0,0,0,0,0,0

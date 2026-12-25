@@ -1,0 +1,6 @@
+PASS 52 runs, 215 SQLite records, 645 JPEG checksums
+roi640 2 Hz 40 TP 0 FP 3 FN 2 TN
+roi640 8 Hz 39 TP 0 FP 4 FN 2 TN
+base 2 Hz 38 TP 0 FP 5 FN 2 TN
+base 8 Hz 38 TP 0 FP 5 FN 2 TN
+PASS dashboard MJPEG, 480 frames, 0 writes

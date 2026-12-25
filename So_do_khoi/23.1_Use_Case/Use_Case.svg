@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16cm" height="17.98788cm" viewBox="0 0 660 742" role="img" aria-labelledby="ttl desc">
+<title id="ttl">Sơ đồ ca sử dụng của hệ thống phát hiện biển quảng cáo lấn chiếm vỉa hè</title>
+<desc id="desc">Người dùng có thể xem và tra cứu. Đội trưởng có quyền thẩm định của cán bộ và được mở lại hồ sơ. Quản trị viên quản lý tài khoản, video và vùng ROI. Đội trưởng và quản trị viên cùng có quyền xem nhật ký và chạy đánh giá video.</desc>
+<rect width="660" height="742" fill="white"/>
+<g fill="white" stroke="black" stroke-linejoin="round" stroke-width="1.55">
+<rect x="107" y="131" width="446" height="601"/>
+<text x="330" y="721.4" font-family="Arial" font-size="16" font-weight="700" text-anchor="middle" stroke="none" fill="#000000">Hệ thống giám sát biển quảng cáo trên vỉa hè</text>
+<polyline fill="none" points="53,325 53,60 306,60"/>
+<polygon fill="#fff" points="306,60 291.0,52.0 291.0,68.0"/>
+<polyline fill="none" points="607,325 607,60 354,60"/>
+<polygon fill="#fff" points="354,60 369.0,68.0 369.0,52.0"/>
+<polyline fill="none" points="53,564 53,447"/>
+<polygon fill="#fff" points="53,447 45.0,462.0 61.0,462.0"/>
+<polyline fill="none" points="310,104 224.6,161.8"/>
+<polyline fill="none" points="330,104 330.0,155.5"/>
+<polyline fill="none" points="350,104 435.4,161.8"/>
+<polyline fill="none" points="75,357 154.2,295.6"/>
+<polyline fill="none" points="75,357 137.0,357.0"/>
+<polyline fill="none" points="75,357 154.2,418.4"/>
+<polyline fill="none" points="585,357 505.8,295.6"/>
+<polyline fill="none" points="585,357 523.0,357.0"/>
+<polyline fill="none" points="585,357 505.8,418.4"/>
+<polyline fill="none" points="75,596 241.2,538.3"/>
+<polyline fill="none" points="75,596 219.0,596.0"/>
+<polyline fill="none" points="75,596 241.2,653.7"/>
+<polyline fill="none" points="592,429 592,596 441.0,596.0"/>
+<polyline fill="none" points="622,429 622,672 441.0,672.0"/>
+<ellipse id="login" cx="185" cy="187" rx="66.0" ry="31.5"/>
+<text x="185" y="192.4" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle" stroke="none" fill="#000000">Đăng nhập</text>
+<ellipse id="play" cx="330" cy="187" rx="66.0" ry="31.5"/>
+<text x="330" y="182.9" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle" stroke="none" fill="#000000">Xem video</text>
+<text x="330" y="201.9" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle" stroke="none" fill="#000000">với AI</text>
+<ellipse id="lookup" cx="475" cy="187" rx="66.0" ry="31.5"/>
+<text x="475" y="182.9" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle" stroke="none" fill="#000000">Tra cứu</text>
+<text x="475" y="201.9" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle" stroke="none" fill="#000000">hồ sơ</text>
+<ellipse id="confirm" cx="223" cy="277" rx="86.0" ry="31.0"/>
+<text x="223" y="282.4" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle" stroke="none" fill="#000000">Xác nhận hồ sơ</text>
+<ellipse id="reject" cx="223" cy="357" rx="86.0" ry="31.0"/>
+<text x="223" y="362.4" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle" stroke="none" fill="#000000">Bác bỏ hồ sơ</text>
+<ellipse id="resolve" cx="223" cy="437" rx="86.0" ry="31.0"/>
+<text x="223" y="432.9" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle" stroke="none" fill="#000000">Đánh dấu</text>
+<text x="223" y="451.9" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle" stroke="none" fill="#000000">đã xử lý</text>
+<ellipse id="users" cx="437" cy="277" rx="86.0" ry="31.0"/>
+<text x="437" y="272.9" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle" stroke="none" fill="#000000">Quản lý</text>
+<text x="437" y="291.9" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle" stroke="none" fill="#000000">tài khoản</text>
+<ellipse id="upload" cx="437" cy="357" rx="86.0" ry="31.0"/>
+<text x="437" y="362.4" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle" stroke="none" fill="#000000">Tải video lên</text>
+<ellipse id="roi" cx="437" cy="437" rx="86.0" ry="31.0"/>
+<text x="437" y="442.4" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle" stroke="none" fill="#000000">Lưu vùng ROI</text>
+<ellipse id="reopen" cx="330" cy="520" rx="111.0" ry="30.5"/>
+<text x="330" y="525.4" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle" stroke="none" fill="#000000">Mở lại hồ sơ</text>
+<ellipse id="audit" cx="330" cy="596" rx="111.0" ry="30.5"/>
+<text x="330" y="601.4" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle" stroke="none" fill="#000000">Xem nhật ký</text>
+<ellipse id="evaluate" cx="330" cy="672" rx="111.0" ry="30.5"/>
+<text x="330" y="677.4" font-family="Arial" font-size="16" font-weight="400" text-anchor="middle" stroke="none" fill="#000000">Chạy đánh giá video</text>
+<g id="user" transform="translate(330,33)" stroke-width="1.8"><circle cy="9" r="9"/><path d="M0 18V44 M-18 27H18 M-18 66L0 44L18 66" fill="none"/></g>
+<text x="330" y="21.4" font-family="Arial" font-size="16" font-weight="700" text-anchor="middle" stroke="none" fill="#000000">Người dùng</text>
+<g id="officer" transform="translate(53,330)" stroke-width="1.8"><circle cy="9" r="9"/><path d="M0 18V44 M-18 27H18 M-18 66L0 44L18 66" fill="none"/></g>
+<text x="53" y="417.4" font-family="Arial" font-size="16" font-weight="700" text-anchor="middle" stroke="none" fill="#000000">Cán bộ</text>
+<text x="53" y="436.4" font-family="Arial" font-size="16" font-weight="700" text-anchor="middle" stroke="none" fill="#000000">thẩm định</text>
+<g id="admin" transform="translate(607,330)" stroke-width="1.8"><circle cy="9" r="9"/><path d="M0 18V44 M-18 27H18 M-18 66L0 44L18 66" fill="none"/></g>
+<text x="607" y="417.4" font-family="Arial" font-size="16" font-weight="700" text-anchor="middle" stroke="none" fill="#000000">Quản trị viên</text>
+<g id="lead" transform="translate(53,569)" stroke-width="1.8"><circle cy="9" r="9"/><path d="M0 18V44 M-18 27H18 M-18 66L0 44L18 66" fill="none"/></g>
+<text x="53" y="656.4" font-family="Arial" font-size="16" font-weight="700" text-anchor="middle" stroke="none" fill="#000000">Đội trưởng</text>
+</g>
+</svg>

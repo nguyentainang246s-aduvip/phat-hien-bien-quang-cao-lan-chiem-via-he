@@ -1,0 +1,92 @@
+{
+  "data": {
+    "B_v8n": {
+      "zip": "B_v8n-20261222T162141Z-1-001.zip",
+      "zip_sha256": "f7d4e8b66f9cbb4ebda8d1ab134fb79fb3520b1d20daad268062910814c29b7d",
+      "onnx_sha256": "c74e64f6dbd93cb7b4bdc4292048d59e1a6e7cbff244070abdbb711056952387",
+      "prediction_sha256": "882ce17888f4f6f62fbcc00cec62051f61fe76b143c7117517ca6814cf72787f",
+      "gt_sha256": "f4c684dae95344716f292a4c2fa531958a7e36ac078dc126dc7fedccfad37391"
+    },
+    "B_11n": {
+      "zip": "B_11n-20261222T161523Z-1-001.zip",
+      "zip_sha256": "76e4fef05771862e425fbeaab72af2c3d04035885ada121c6e3baf6fa53e23e6",
+      "onnx_sha256": "c72ad7dafb423665e5081134f1ce4c0e44cb1e7140112926ac1ea7ececd40f56",
+      "prediction_sha256": "a09d0bf9774e63fadba6009992da9ac8dd72504b919a50d8debda98a9b550ac6",
+      "gt_sha256": "f4c684dae95344716f292a4c2fa531958a7e36ac078dc126dc7fedccfad37391"
+    },
+    "B_12n": {
+      "zip": "B_12n-20261222T162428Z-1-001.zip",
+      "zip_sha256": "83d77260229518b8403418cc337bbaa0e2546eca490a653f39d7a59ce06296ff",
+      "onnx_sha256": "144d3b6ae74ec55f07b5e337856ee9dd976c98dd5dc2b69a667a20d0d9ba2d1f",
+      "prediction_sha256": "a629c1ffa43fc91173e731973bfb21cc987eb90ead66d127f3375e8836e44ee7",
+      "gt_sha256": "f4c684dae95344716f292a4c2fa531958a7e36ac078dc126dc7fedccfad37391"
+    },
+    "B_26n": {
+      "zip": "B_26n-20261222T161523Z-1-001.zip",
+      "zip_sha256": "23658f803c5d69484781c614550e5ede646aedebf1ac2b1cecbc5a994b794ab0",
+      "onnx_sha256": "8d8a6e9fd3dc59848288f18e3a2e2b9ef9898eb55457f13011f593606a52fa7c",
+      "prediction_sha256": "1daef0962ae529184d4123b4c7e1444bc257f32635dc5a42bea561b667aa9cec",
+      "gt_sha256": "f4c684dae95344716f292a4c2fa531958a7e36ac078dc126dc7fedccfad37391"
+    }
+  },
+  "protocol_sha256": "d074797a34328abacdff744556d35b04ed32166059460f6973d029f766c92490",
+  "scorer_sha256_lf": "4fe5a2cf2fc4fa5e487f41dc5f10c25372ea76adb48af34a056d37dec8a4fe16",
+  "seed": 42,
+  "draws": 2000,
+  "groups": 73,
+  "baseline": {
+    "B_v8n": {
+      "ap": 0.5436668931373609,
+      "small_recall": 0.5168539325842697
+    },
+    "B_11n": {
+      "ap": 0.537191639548109,
+      "small_recall": 0.5393258426966292
+    },
+    "B_12n": {
+      "ap": 0.5171226546160453,
+      "small_recall": 0.48314606741573035
+    },
+    "B_26n": {
+      "ap": 0.5546784080516548,
+      "small_recall": 0.5168539325842697
+    }
+  },
+  "numpy": "2.5.3",
+  "pycocotools": "2.0.11",
+  "reference_draws_1_based": [
+    1,
+    2,
+    3,
+    50,
+    294,
+    501,
+    1000,
+    1205,
+    1500,
+    1721,
+    1999,
+    2000
+  ],
+  "max_reference_abs_error": 0.0,
+  "resampled_ranges": {
+    "distinct_sources": [
+      37,
+      54
+    ],
+    "images": [
+      103,
+      169
+    ],
+    "small_boxes": [
+      49,
+      151
+    ]
+  },
+  "sha256": {
+    "bootstrap_B.py": "03f326bf69d746f8be944128755c75fd539cc7204f222b1316708f35dc7fe6ab",
+    "bootstrap_samples.json": "1a0b5fd74d5c0406f3f8656a6fc4cc399f698ff9dbe90c2bfe2fb9f4069b9429",
+    "bootstrap_640_onnx.json": "446775efebad96000ccd91529d50b8b16619836bad0450bed0f22a614fbb9c41",
+    "ci95_B.csv": "1b8dd686ca5a971df7af877c354383a12362e4c47c897e9158324cd060e6c4b0"
+  }
+}

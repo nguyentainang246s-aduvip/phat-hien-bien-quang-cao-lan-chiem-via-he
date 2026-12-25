@@ -152,6 +152,10 @@ class TemporalVerifier:
     def _clear_candidate(record):
         record.pop("relocation_anchor", None)
         record.pop("candidate_anchor", None)
+        record.pop("roi_confirmed", None)
+        record.pop("roi_attempts", None)
+        record.pop("roi_last_attempt", None)
+        record.pop("roi_last_vote", None)
         record.pop("suppressed", None)
         record.pop("pending_alert", None)
         record.pop("retry_after", None)
@@ -243,6 +247,26 @@ class TemporalVerifier:
         rec.update(alerted=True, last_alert_time=location["time"], last_alert_box=location["box"])
         self.confirmed_locations.append(location)
 
+    def _roi_confirm(self, record, now, matches):
+        """Two independent observations, one second apart. State dies with the candidate."""
+        if not self.require_stationary or matches is None:
+            return False
+        if record.get("roi_confirmed"):
+            return True
+        if record["alerted"] or record.get("roi_attempts", 0) >= 3:
+            return False
+        if now - record.get("roi_last_attempt", -math.inf) + 1e-9 < 1.0:
+            return False
+        record["roi_last_attempt"] = now
+        record["roi_attempts"] = record.get("roi_attempts", 0) + 1
+        if record["track_id"] not in matches():
+            return False
+        if now - record.get("roi_last_vote", -math.inf) <= 2.5 + 1e-9:
+            record["roi_confirmed"] = True
+            return True
+        record["roi_last_vote"] = now
+        return False
+
     def process_frame(
         self,
         tracked_objects: list,
@@ -251,6 +275,7 @@ class TemporalVerifier:
         current_timestamp: float = None,
         precomputed_spatial: list = None,
         defer_alerts: bool = False,
+        roi_recheck=None,
     ) -> list:
         """
         Phân tích chuỗi thời gian cho danh sách đối tượng trong khung hình hiện tại.
@@ -261,6 +286,7 @@ class TemporalVerifier:
             polygons:            Danh sách đa giác vỉa hè (Multi-ROI)
             current_timestamp:   Mốc nhận ảnh hoặc thời gian video, mặc định dùng đồng hồ đơn điệu.
             precomputed_spatial: Kết quả spatial đã tính trước (tránh tính 2 lần trong benchmark)
+            roi_recheck: Hàm đối chiếu ảnh gốc, chỉ gọi khi mức tin cậy thấp.
             defer_alerts: Chờ finish_alert khi lưu. Đánh giá chỉ đếm cảnh báo nên chốt ngay.
         """
         if current_timestamp is None:
@@ -287,6 +313,13 @@ class TemporalVerifier:
             if exceeds_gap(current_timestamp, rec["last_seen_time"], self.max_observation_gap_seconds):
                 self.motion_filter.reset(tid)
         enriched_results: list = []
+        matched_ids = None
+
+        def matches():
+            nonlocal matched_ids
+            if matched_ids is None:
+                matched_ids = roi_recheck(tracked_objects, checker, polygons)
+            return matched_ids
 
         for idx, obj in enumerate(tracked_objects):
             track_id = obj.get("track_id", -1)
@@ -433,7 +466,8 @@ class TemporalVerifier:
                             # Vừa mới dừng lại, chưa đủ thời gian đứng yên tối thiểu
                             record["status"] = TrackState.SUSPECTED
                             suspect_reason = f"CHO TINH ({stationary_dur:.1f}s<{self.min_stationary_seconds:.1f}s)"
-                        elif avg_conf < self.min_avg_confidence:
+                        elif (avg_conf < self.min_avg_confidence
+                              and not self._roi_confirm(record, current_timestamp, matches if roi_recheck else None)):
                             record["status"] = TrackState.SUSPECTED
                             suspect_reason = f"CONF {int(avg_conf * 100)}%<{int(self.min_avg_confidence * 100)}%"
                         else:
@@ -482,6 +516,7 @@ class TemporalVerifier:
                 "conf": conf,
                 "spatial_res": spatial_res,
                 "temporal_status": record["status"],
+                "roi_confirmed": bool(record.get("roi_confirmed")) and record["status"] == TrackState.CONFIRMED,
                 "suspect_reason": suspect_reason,
                 "is_moving": is_moving,
                 "violation_frames": record["count"],

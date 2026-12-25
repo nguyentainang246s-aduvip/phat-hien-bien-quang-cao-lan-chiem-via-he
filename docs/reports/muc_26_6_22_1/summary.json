@@ -1,0 +1,29 @@
+{
+  "counts": {
+    "group": 32,
+    "review": 2,
+    "skip": 3
+  },
+  "cross_inner": 34,
+  "distinct_direct_A": 47,
+  "components": 16,
+  "groups_in_components": 39,
+  "affected_A": {
+    "train": 35,
+    "valid": 12,
+    "test": 24
+  },
+  "pair_split": {
+    "test/train": 20,
+    "train/valid": 10,
+    "test/valid": 2
+  },
+  "check_scope_A": 14,
+  "check_scope_boxes": 19,
+  "check_missing_A": 3,
+  "related_B": 10,
+  "negatives_seen": 98,
+  "positive_initial": 50,
+  "top_screen": 27,
+  "direction_cases": 749
+}

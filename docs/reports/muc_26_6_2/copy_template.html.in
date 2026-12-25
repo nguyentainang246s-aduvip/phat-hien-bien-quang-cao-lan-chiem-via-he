@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DATN20224083 · Hai ô đối chứng 320 px</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f8;color:#142e39;font:16px/1.55 system-ui,sans-serif}
+main{max-width:870px;padding:4vh 22px;margin:auto}header{color:#116654;font-weight:700;font-size:14px;letter-spacing:.08em}
+h1{font-size:clamp(24px,4vw,36px);line-height:1.22;margin:14px 0}
+p{margin:12px 0}code{color:#164b64;overflow-wrap:anywhere}
+section{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin:12px 0;padding:18px;border:1px solid #d6e1e6;border-radius:12px;background:white}
+h2{margin:0;font-size:20px}section div{flex:1;min-width:150px}small{color:#536978}
+button,a{font:600 15px system-ui;cursor:pointer}button{background:#096457;color:white;padding:12px 18px;border-radius:9px;border:0}button:hover{background:#054b40}
+a{color:#155578}textarea{width:100%;font-size:14px}aside{min-height:28px;color:#10614d;font-weight:600}
+</style>
+<main>
+<header>DATN20224083 &nbsp; / &nbsp; 26.6.2 &nbsp; · &nbsp; V14_FINAL</header>
+<h1>Hai mô hình đối chứng ở 320 × 320</h1>
+<p>Đặt <code>DATN26/v14_final.zip</code> trong Drive của tôi. Mở <a href="https://colab.research.google.com/" target="_blank" rel="noopener">Google Colab</a>, tạo sổ tay mới và chọn GPU. Sao chép một ô dưới đây, dán vào ô mã trống rồi nhấn <b>Shift + Enter</b>.</p>
+<p>Mặc định <b>HUAN_LUYEN</b> tự tiếp tục sau epoch đã lưu. <b>THU_LAI</b> học lại từ đầu. SSDLite cũ của 26.5 chưa có trạng thái để tiếp tục. Đổi thành <b>KIEM_TRA</b> để chỉ thử xuất ONNX trên CPU. Mỗi mô hình dùng một sổ tay riêng.</p>
+<div id="list"></div>
+<aside id="status" aria-live="polite"></aside>
+<textarea id="manual" hidden rows="6" aria-label="Mã để sao chép thủ công"></textarea>
+<p>Đợi dòng <b>HOÀN TẤT</b> và kiểm tra <code>complete.json</code> trên Drive. Khi dùng chung thư mục, chỉ chạy một phiên cho mỗi mã. Nếu có lỗi hết VRAM ở batch 8, dừng nhóm và đọc hướng dẫn trước khi chạy tiếp.</p>
+<p><a href="README.md">Hướng dẫn và cách tổng hợp</a></p>
+</main>
+<script>
+const cells=__CELLS__;
+const note=document.getElementById("status"), box=document.getElementById("manual");
+for(const [name,code] of Object.entries(cells)){
+  const row=document.createElement("section");
+  const title=document.createElement("div");
+  const h=document.createElement("h2");
+  const tag=document.createElement("small");
+  h.textContent=name;
+  tag.textContent=code.match(/^MODEL = "([^"]+)"/m)[1]+"  ·  Nhóm A · 320 px";
+  title.append(h,tag);
+  const link=document.createElement("a");
+  link.href=name+".ipynb";link.download=name+".ipynb";link.textContent="Tải .ipynb";
+  const btn=document.createElement("button");btn.textContent="Sao chép ô "+name;
+  btn.onclick=async()=>{
+    box.hidden=true;
+    try{
+      await navigator.clipboard.writeText(code);
+      note.textContent="Đã sao chép "+name+". Dán bằng Ctrl + V vào một ô mã Colab trống.";
+    }catch{
+      box.hidden=false;box.value=code;box.focus();box.select();
+      note.textContent="Đã chọn toàn bộ mã "+name+". Nhấn Ctrl + C để sao chép.";
+    }
+  };
+  row.append(title,link,btn);document.getElementById("list").append(row);
+}
+</script></html>

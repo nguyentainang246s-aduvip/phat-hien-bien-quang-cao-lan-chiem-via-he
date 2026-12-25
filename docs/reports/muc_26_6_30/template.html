@@ -1,0 +1,134 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đối chiếu 4 YOLO trên 13 video · DATN20224083</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f6f8;color:#193646;font:16px/1.5 "Segoe UI",sans-serif;margin:0}main,header>div{max-width:1130px;margin:auto;padding:20px}
+header{background:#102e40;color:white}header>div{padding:32px 20px}small,header p{color:#abcbd6}small{font-weight:650;letter-spacing:1.5px}
+h1,h2,h3,p{margin:6px 0 12px}h1{font-size:clamp(25px,4vw,36px);line-height:1.22}h2{font-size:22px}h3{font-size:17px}p{color:#475e69}button,select{font:inherit;background:white;color:#16384d;padding:7px 14px;border:1px solid #bccdd6;cursor:pointer;border-radius:7px}
+nav{position:sticky;top:0;z-index:3;background:#f3f6f8;padding:10px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}button[aria-pressed=true]{background:#135e5b;color:white;border-color:#135e5b}
+section{padding:22px;border:1px solid #dce4e8;background:white;border-radius:12px;margin:10px 0 20px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;white-space:nowrap;font-size:15px}
+td,th{padding:9px 10px;text-align:right;border-bottom:1px solid #e1eaed}th{background:#f1f5f7;font-size:14px;color:#445c69}td:first-child,th:first-child{text-align:left}
+.good{color:#00634d;background:#e1f4ef}.bad{color:#992f14;background:#feede6}.mark{color:#0c5755;font-weight:700}
+.note{border-left:4px solid #c77520;background:#fff8ed;margin:16px 0 0;padding:11px 15px;color:#654624}.muted{color:#627680;font-size:14px;margin-top:12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}svg{width:100%;display:block;border-radius:6px;background:#142d3c}
+input[type=range]{flex:1;accent-color:#006f67;min-width:140px}a{color:#086361}summary{cursor:pointer;font-weight:650;margin:13px 0}
+#matrix button{padding:4px 7px;font-size:14px}.strip{display:flex;gap:1px;height:20px;margin:9px 0}.strip span{flex:1;border-radius:2px}
+.live{background:#197267}.held{background:#dc9824}.absent{background:#ae4651}.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin:0 4px}
+@media(max-width:680px){main,section{padding:12px}td,th{padding:7px}body{font-size:15px}}
+</style>
+<header><div><small>DATN20224083　/　26.6.30　/　v15_1_final</small>
+<h1>Đối chiếu bốn mô hình YOLO trên 13 video</h1>
+<p>6 video đã duyệt nhãn · 7 video kiểm tra tình huống · 104 lượt chạy và 104 lượt kiểm tra ghi hồ sơ</p></div></header>
+<main>
+<nav><button id="rate2" aria-pressed="true">2 Hz · chính</button><button id="rate8" aria-pressed="false">8 Hz · đối chiếu</button><span id="rate"></span></nav>
+<section><h2>01　Kết quả trên 6 video có nhãn</h2>
+<p>43 biển cần cảnh báo và 2 biển đối chứng. F1 tính trên tổng số TP, FP và FN của 6 video. Mỗi biển chỉ ghép với tối đa một track đã xác nhận.</p>
+<div class="scroll" id="gt"></div><p id="old" class="muted"></p>
+<p class="note">YOLOv8n và YOLO11n cùng xác nhận đúng 38 biển. Trong hai mô hình này, YOLOv8n nhận được nhiều hơn một biển nhỏ trên tập ảnh valid ở 640 px. Đây là tiêu chí phụ của mục 26.6.27. Chưa chốt mô hình triển khai.</p>
+<details><summary>Xem kết quả từng video</summary><div class="scroll" id="byclip"></div><p class="muted">Mỗi ô ghi TP / FP / FN. Các cảnh báo thừa không ghép được nhãn cũng tính vào FP.</p></details></section>
+<section><h2>02　Những biển bị bỏ sót</h2><p>Chọn mã biển để xem vị trí trên khung 73 (giây thứ 3). Các con số bên dưới ảnh mô tả cả video.</p>
+<div class="scroll" id="matrix"></div><div class="row"><button id="fp">Xem cảnh báo thừa ở video 6</button><span id="detail"></span></div>
+<svg id="label" viewBox="0 0 1280 720" aria-label="Vị trí biển được chọn trên khung hình"></svg>
+<div class="scroll" id="stage"></div><p class="muted">Khung vàng là nhãn đã duyệt. Khung đỏ là cảnh báo không ghép được nhãn. Số lần khớp theo vị trí dùng để tra nguyên nhân, không thay thế phép ghép một-một.</p></section>
+<section><h2>03　Bảy video kiểm tra tình huống</h2>
+<p>Đếm riêng 16 biển cần cảnh báo. Các mốc còn lại gồm 7 biển ngoài vùng, 1 biển di chuyển và 5 trường hợp cần xem xét. Không cộng nhóm này vào F1.</p>
+<div id="reg" class="scroll"></div>
+<p class="muted">01.7 là biển đỏ phía xa, cạnh ngắn quy đổi còn 9,5 px ở 640. 07.3 là biển Cơm tấm. Cột ngoài mục tiêu đếm các cảnh báo không phải lần trúng đầu tiên của một trong 16 biển.</p>
+<details><summary>Đối chiếu từng tình huống</summary><div id="byreg" class="scroll"></div></details></section>
+<section><h2>04　Xe tải đi qua biển Sửa xe</h2>
+<p>Video S03 · gemini_generated_video_bb75d25e.mp4 · Theo dõi biển 03.1 theo vị trí để so sánh ID trước và sau khi xe đi qua.</p>
+<div class="scroll" id="trucks"></div>
+<div class="row"><label for="model">Mô hình</label><select id="model"></select><label><input id="raw" type="checkbox" checked> Hộp YOLO màu vàng</label><label><input id="tracks" type="checkbox" checked> Track màu xanh, giữ tạm màu cam</label></div>
+<svg id="frame" viewBox="0 0 1280 720" aria-label="Khung hình và kết quả nhận diện trước và sau che khuất"></svg>
+<div class="row"><button id="prev" aria-label="Mốc trước">←</button><input type="range" min="0" max="12" value="5" id="pos" aria-label="Chọn một trong 13 mốc"><button id="next" aria-label="Mốc sau">→</button><strong id="time"></strong></div>
+<div class="strip" id="strip"></div><div class="legend"><i class="live"></i> Quan sát thật　<i class="held"></i> Giữ tạm　<i class="absent"></i> Mất dấu</div>
+<p id="moment"></p><p class="muted">Ảnh có 13 mốc chung cho hai nhịp. Dải trạng thái gồm tất cả bước suy luận của biển 03.1. Số hộp xe chỉ đếm trong cửa sổ tọa độ và thời gian đã định của S03. Hộp trên xe ở vị trí khác có thể lọt ngoài phép đếm.</p></section>
+<section><h2>05　Hồ sơ thực sự ghi vào SQLite</h2><div class="scroll" id="saved"></div>
+<p class="muted">Mỗi video dùng cơ sở dữ liệu riêng. Kiểm tra trạng thái chờ duyệt, tọa độ, mã SHA-256 và khả năng giải mã 3 ảnh của từng hồ sơ. Nhiều lượt chạy lại cùng cảnh không tạo thêm mẫu độc lập.</p>
+<p>Toàn bộ video là mô phỏng. Đo trên CPU Windows với đầu vào tự chuyển 640/960 px, tắt cắt ảnh ROI và giữ kiểm tra vùng vỉa hè. Chưa đo trên Pi 4. Mỗi nhịp là số lần lấy mẫu theo thời gian video.</p>
+<a href="summary.csv">Tổng hợp CSV</a> · <a href="per_clip.csv">104 lượt</a> · <a href="alerts.csv">Từng cảnh báo</a> · <a href="group_b/official.csv">Đối chiếu nhãn</a> · <a href="group_b/checksums.json">Mã băm</a></section>
+</main>
+<script>
+const D=/*DATA*/;
+const $=id=>document.getElementById(id), keys=Object.keys(D.names), names=Object.values(D.names);
+let hz=2, selected="V1_OBJ_6";
+const pct=x=>(100*x).toFixed(2).replace(".",",")+"%";
+const rows=arr=>arr.filter(r=>+r.hz===hz);
+function grid(id,cols,body){
+ $(id).innerHTML="<table><thead><tr>"+cols.map(s=>"<th>"+s+"</th>").join("")+"</tr></thead><tbody>"+
+ body.map(row=>"<tr>"+row.map(s=>"<td>"+s+"</td>").join("")+"</tr>").join("")+"</tbody></table>";
+}
+const pic=key=>'<image width="1280" height="720" href="data:image/jpeg;base64,'+D.pics[key]+'"/>';
+function box(b,color,txt,sw=2){
+ const [x,y,w,h]=[b[0],b[1],b[2]-b[0],b[3]-b[1]];
+ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" stroke="'+color+'" stroke-width="'+sw+'" fill="none"/>'+
+ (txt?'<text x="'+Math.min(x,1190)+'" y="'+Math.max(20,y-6)+'" fill="'+color+'" stroke="#0e1d29" stroke-width="4" paint-order="stroke" font-size="20" font-weight="700">'+txt+'</text>':"");
+}
+function showLabel(ref){
+ selected=ref;
+ const series=rows(D.items).filter(i=>i.ref===ref);
+ if(!series.length){
+  const e=rows(D.fps)[0];
+  $("label").innerHTML=pic(e.scene+"/"+e.frame)+box(JSON.parse(e.bbox),"#ff5948","ID "+e.track,4);
+  $("detail").textContent=D.names[e.model]+" · "+D.cases[e.scene]+" · FP theo quy ước ghép nhãn";
+  $("stage").textContent="Track "+e.track+" · "+e.bbox+" · "+e.time+" s · "+(e.saved?"đã lưu":"đã lọc");
+  return;
+ }
+ const r=series[0];
+ $("detail").textContent=D.cases[r.scene]+" · "+ref+" · "+r.name;
+ $("label").innerHTML=pic(r.scene+"/73")+box(D.refs[ref],"#ffda44",ref,4);
+ grid("stage",["Mô hình","Kết quả","Khớp hộp YOLO","Track quan sát thật","Thời gian tích lũy lớn nhất"],
+ series.map(s=>[D.names[s.model],s.verdict,s.raw+"/"+s.steps,s.live+"/"+s.steps,s.max_sec+" s"]));
+}
+function moment(){
+ const k=$("model").value, f=D.frames[+$("pos").value], t=D.traces[k+"/"+hz][f];
+ let art=pic("S03/"+f);
+ if($("raw").checked) for(const b of t.raw)art+=box(b,"#ffdc36","",3);
+ if($("tracks").checked) for(const a of t.tracks)if(a.id>0)art+=box(a.b,a.coast?"#ff9a35":"#5efae7","#"+a.id,2);
+ $("frame").innerHTML=art;
+ $("time").textContent="Khung "+f+" · "+Number(t.t).toFixed(2)+" s · "+t.size+" px";
+ const tl=rows(D.timeline).filter(r=>r.model===k), x=tl.find(r=>+r.frame===f);
+ $("strip").innerHTML=tl.map(r=>'<span class="'+r.status+'" title="'+r.time+' s · '+r.status+'" '+(+r.frame===f?'style="outline:2px solid #102e40"':"")+'></span>').join("");
+ $("moment").textContent="Biển 03.1 · "+({live:"Quan sát thật",held:"Giữ tạm",absent:"Mất dấu"})[x.status]+(x.track?" · ID "+x.track+" · "+x.state:"")+(x.alert==="True"?" · Phát cảnh báo":"");
+}
+function draw(h){
+ hz=h;
+ for(const a of [2,8])$("rate"+a).setAttribute("aria-pressed",a===h);
+ $("rate").textContent="Lấy 1 trên "+24/h+" khung nguồn";
+ const all=rows(D.summary), old=D.previous[h];
+ grid("gt",["Mô hình","TP","FP","FN","Precision","Recall","F1","Biển nhỏ","Valid nhỏ 640"],
+ all.map(r=>[D.names[r.model],r.tp,r.fp,r.fn,pct(r.precision),pct(r.recall),"<b class='mark'>"+pct(r.f1)+"</b>",r.small_tp+"/9",D.valid[r.model]+"/127"]));
+ $("old").textContent="Mốc cũ · models/best.onnx · "+old.tp+" TP, "+old.fp+" FP, "+old.fn+" FN · F1 "+pct(+old.f1)+" · "+old.small_tp+"/9 biển nhỏ · "+D.oldreg[h].hits+"/16 ở nhóm tình huống. Số liệu từ lượt thử trước.";
+ const clips=rows(D.clips);
+ for(const role of ["gt","regression"]){
+ const scenes=clips.filter(c=>c.role===role && c.model===keys[0]);
+ grid(role==="gt"?"byclip":"byreg",["Video",...names],scenes.map(row=>[role==="gt"?D.cases[row.scene]:row.scene,...keys.map(k=>{
+  const r=clips.find(i=>i.scene===row.scene && i.model===k);
+  return role==="gt"?[r.tp,r.fp,r.fn].join(" / "):(r.targets?(r.targets-(r.missed?r.missed.split(" ").length:0))+"/"+r.targets:r.emitted+" cảnh báo");
+ })]));
+ }
+ const items=rows(D.items);
+ const refs=[...new Set(items.filter(r=>r.verdict==="FN").map(r=>r.ref))].sort((a,b)=>a.localeCompare(b,"vi",{numeric:true}));
+ grid("matrix",["Mã nhãn","Mô tả",...names],refs.map(ref=>{
+ const group=items.filter(i=>i.ref===ref);
+ return ['<button data-ref="'+ref+'">'+ref+'</button>',group[0].name,...keys.map(k=>group.find(i=>i.model===k).verdict==="FN"?'<span class="bad"> Bỏ sót </span>':'<span class="good"> Đúng </span>')];
+ }));
+ for(const b of $("matrix").querySelectorAll("button"))b.onclick=()=>showLabel(b.dataset.ref);
+ showLabel(selected);
+ grid("reg",["Mô hình","Đúng","Biển nhỏ","Ngoài mục tiêu","Bỏ sót"],rows(D.reg).map(r=>[D.names[r.model],r.hits+"/16",r.small_hits+"/3",r.alerts-r.hits,JSON.parse(r.missed).join(", ")]));
+ grid("trucks",["Mô hình","Hộp xe theo vùng","Báo xe","ID trước → sau","Giữ tạm (bước)","Mất dấu (bước)","Báo biển lúc"],
+ rows(D.truck).map(r=>[D.names[r.model],r.raw_truck_boxes,r.truck_alerts,r.id_pre+" → "+r.id_back,r.held,r.absent,JSON.parse(r.alert_s).join(", ")+" s"]));
+ grid("saved",["Mô hình","Phát","Lưu nhóm GT","Đúng đã lưu (GT)","Lưu tình huống","Lọc trùng","Ảnh kiểm tra"],
+ all.map(r=>[D.names[r.model],r.emitted,r.gt_saved,r.gt_saved_hits,r.reg_saved,r.dedup,r.jpeg]));
+ moment();
+}
+$("model").innerHTML=keys.map(k=>'<option value="'+k+'">'+D.names[k]+'</option>').join("");
+$("model").value="B_26n";
+$("pos").oninput=moment;
+for(const id of ["raw","tracks","model"])$(id).onchange=moment;
+for(const h of [2,8])$("rate"+h).onclick=()=>draw(h);
+$("fp").onclick=()=>showLabel(null);
+$("prev").onclick=()=>{$("pos").stepDown();moment()};
+$("next").onclick=()=>{$("pos").stepUp();moment()};
+draw(2);
+</script></html>

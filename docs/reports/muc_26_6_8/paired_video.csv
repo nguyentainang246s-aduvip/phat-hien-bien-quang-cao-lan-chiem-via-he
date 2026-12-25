@@ -1,0 +1,7 @@
+﻿left,right,both,only_left,only_right,neither
+B_v8n,B_11n,34,V3_OBJ_16 V6_OBJ_5,V4_OBJ_5,6
+B_v8n,B_12n,35,V3_OBJ_16,V2_OBJ_9,6
+B_v8n,B_26n,34,V3_OBJ_16 V6_OBJ_5,V2_OBJ_9,6
+B_11n,B_12n,34,V4_OBJ_5,V2_OBJ_9 V6_OBJ_5,6
+B_11n,B_26n,34,V4_OBJ_5,V2_OBJ_9,7
+B_12n,B_26n,35,V6_OBJ_5,,7

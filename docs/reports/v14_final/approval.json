@@ -1,0 +1,49 @@
+{
+  "dataset": "v14_final",
+  "decision": "approved_as_displayed",
+  "pending": 0,
+  "priority_ids_approved": [
+    51,
+    142,
+    275,
+    276,
+    286,
+    289,
+    305,
+    633,
+    657,
+    662,
+    756,
+    1026,
+    1120,
+    1675,
+    1821,
+    1823,
+    2065,
+    2072,
+    2251,
+    2254
+  ],
+  "additional_model_proposals_applied": 0,
+  "review_data_sha256": "f532ae9f07c7201b6f28d7c5abb8a8470f5dab7cb2743affad35e688f8515f05",
+  "manifest_sha256": "691fb812afabe1cfe465a598bbc09c13ec69085616028166ebce16608f23ce1a",
+  "zip_sha256": "b572ae30653ba5dc8fc1210347f74448b2d3317d45837023c4debfb433ffc69d",
+  "splits": {
+    "train": {
+      "images": 1030,
+      "boxes": 3200,
+      "negative": 94
+    },
+    "valid": {
+      "images": 137,
+      "boxes": 395,
+      "negative": 9
+    },
+    "test": {
+      "images": 153,
+      "boxes": 415,
+      "negative": 12
+    }
+  },
+  "frozen_at_utc": "2026-12-21T19:02:15.208731+00:00"
+}

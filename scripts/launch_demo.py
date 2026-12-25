@@ -63,7 +63,7 @@ def check_monitor_crop(roi, padding):
 
 def check_inputs(mode):
     from roi.source import resolve_roi
-    from utils.config_loader import load_settings
+    from utils.config_loader import load_settings, model_label
 
     require_file(Path("main.py"))
     cfg = load_settings()
@@ -71,6 +71,8 @@ def check_inputs(mode):
     require_file(model)
     if model.suffix.lower() != ".onnx":
         raise ValueError("Kiểm tra detector.onnx_path trong configs/settings.yaml.")
+    if model == Path("models/best.onnx"):
+        print("[AI]", model_label(cfg, model, require_match=True))
     if mode in ("dashboard", "roi"):
         for name in ("dashboard.css", "review.js"):
             require_file(Path("src/dashboard") / name)

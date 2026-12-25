@@ -1,0 +1,24 @@
+{
+  "dataset": "v15_1_final",
+  "baseline": "muc_26_6_30/group_b",
+  "min_avg_confidence": 0.4,
+  "variants": {
+    "base": {},
+    "match85": {
+      "match_thresh": 0.85
+    },
+    "match90": {
+      "match_thresh": 0.9
+    },
+    "high25": {
+      "track_high_thresh": 0.25
+    },
+    "high30": {
+      "track_high_thresh": 0.3
+    },
+    "iou": {
+      "fuse_score": false
+    }
+  },
+  "rule": "2 Hz primary. Require retention of baseline GT TP and correct events, no new FP or extra/repeat events, no S03 truck alert, same ID before and after with one sign alert at both rates per model. Compare GT TP gain first, then GT switches and real matched steps at 2 Hz. Do not recommend changing the default if gains are only intermediate or there is a regression in IDs. 8 Hz sensitivity, 7 engineering clips reported separately. No tuning of confidence or timestamps."
+}

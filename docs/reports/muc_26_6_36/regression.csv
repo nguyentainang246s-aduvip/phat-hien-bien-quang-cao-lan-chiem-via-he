@@ -1,0 +1,3 @@
+﻿mode,model,hz,clips,targets,alerts,hits,missed,duplicates,spatial_repeats,unmatched,small_n,small_hits,switches,live,steps,outside,moving,review
+audited,B_11n,2,7,16,15,15,"[""01.7""]",0,0,0,3,2,0,279,304,0,0,0
+audited,B_11n,8,7,16,15,15,"[""01.7""]",0,0,0,3,2,0,1114,1216,0,0,0

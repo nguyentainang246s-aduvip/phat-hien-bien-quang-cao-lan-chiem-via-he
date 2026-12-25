@@ -1,0 +1,62 @@
+#@title 26.6.14 · YOLO26n · v14_final · T4 · batch 8 · nbs 64
+MODE = "HUAN_LUYEN" #@param ["HUAN_LUYEN","KIEM_TRA","RESUME","THU_LAI"]
+DRIVE_FOLDER = "DATN26" #@param {type:"string"}
+MODEL = "C_26n"
+# Đầu vào MyDrive/DATN26/v14_final.zip. Chỉ chạy một phiên cho thư mục này.
+# HUAN_LUYEN tự tiếp tục. THU_LAI lưu thư mục dở sang tên mới và chạy lại từ đầu.
+print("DATN20224083", MODEL, MODE, flush=True)
+
+
+def output_root(base):
+    return base/DRIVE_FOLDER/"26_6_14"
+
+
+def next_action(folder, mode):
+    if mode not in ("HUAN_LUYEN","KIEM_TRA","RESUME","THU_LAI"):
+        raise RuntimeError("MODE không hợp lệ")
+    if mode=="KIEM_TRA":
+        return "probe"
+    if (folder/"complete.json").exists():
+        return "summary"
+    if (folder/"trained.json").exists():
+        return "eval"
+    if not folder.exists():
+        if mode!="HUAN_LUYEN":
+            raise RuntimeError("Chưa có phiên cũ. Hãy chọn HUAN_LUYEN.")
+        return "train"
+    if mode=="THU_LAI":
+        return "retry"
+    if (folder/"resume").exists() or mode=="RESUME":
+        return "resume"
+    raise RuntimeError("Chưa thấy bản lưu. Dừng phiên cũ trước khi chọn RESUME hoặc THU_LAI.")
+
+
+# END ROUTING
+# INSERT SETUP
+# BEGIN PACKAGE
+# INSERT FILES
+# END PACKAGE
+
+# INSERT JOB
+# INSERT SUMMARY
+
+folder=ROOT/"batch8"/MODEL
+action=next_action(folder,MODE)
+print("Thư mục kết quả",folder,flush=True)
+if action in ("train","resume","retry"):
+    gpu=subprocess.run([str(PY),"-c","import torch,sys; gpu=torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'CPU'; print(gpu); sys.exit(0 if 'T4' in gpu else 1)"],capture_output=True,text=True)
+    print("Thiết bị",gpu.stdout.strip(),flush=True)
+    check(gpu.returncode==0,"Cần T4. Chọn Runtime → Change runtime type → T4 GPU. "+gpu.stderr[-300:])
+job("prepare",MODEL)
+if action=="probe":
+    job("probe",MODEL)
+    print("Kiểm tra đạt, chưa huấn luyện.")
+else:
+    if action in ("train","retry"):
+        job("probe",MODEL)
+    if action in ("train","retry","resume"):
+        job(action,MODEL)
+    if action!="summary":
+        job("eval",MODEL)
+    summary(folder,MODEL,8)
+    print("Tải thư mục C_26n từ Drive để đối chiếu với Demo và B_26n.",flush=True)

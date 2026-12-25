@@ -110,6 +110,7 @@ dialog::backdrop { background:#030917ce }
 .roi-toast { max-width:92vw; white-space:normal; overflow-wrap:anywhere }
 .player-video-card { width:100%; text-align:left; flex-shrink:0 }
 .player-hud-top { pointer-events:none }
+.player-crop-control { flex-wrap:wrap }
 .player-crop-control, .player-crop-switch { display:flex; align-items:center; gap:10px }
 .player-crop-switch { cursor:pointer; font-size:.86rem; font-weight:600; white-space:nowrap; min-height:36px }
 .player-crop-switch input {

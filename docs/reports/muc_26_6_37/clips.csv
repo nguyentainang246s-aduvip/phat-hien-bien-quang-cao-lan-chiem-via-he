@@ -1,0 +1,53 @@
+﻿hz,view,scene,role,samples,crop_samples,bounds,px960,alerts
+2,full,video_test,gt,20,0,,1,4
+2,full,videotesst2,gt,20,0,,1,4
+2,full,video_test3,gt,20,0,,0,7
+2,full,videotest4,gt,20,0,,0,8
+2,full,videotest5,gt,20,0,,0,5
+2,full,videotest6,gt,20,0,,1,10
+2,full,S01,regression,20,0,,0,3
+2,full,S02,regression,20,0,,0,1
+2,full,S03,regression,20,0,,0,4
+2,full,S04,regression,20,0,,0,0
+2,full,S05,regression,20,0,,0,1
+2,full,S06,regression,20,0,,0,2
+2,full,S07,regression,16,0,,0,4
+2,crop,video_test,gt,20,20,"[0, 0, 1047, 720]",0,5
+2,crop,videotesst2,gt,20,20,"[191, 0, 1280, 720]",1,4
+2,crop,video_test3,gt,20,20,"[152, 0, 1237, 720]",1,6
+2,crop,videotest4,gt,20,20,"[0, 124, 1200, 720]",1,8
+2,crop,videotest5,gt,20,20,"[632, 80, 1165, 720]",0,6
+2,crop,videotest6,gt,20,20,"[0, 202, 1198, 720]",1,10
+2,crop,S01,regression,20,20,"[563, 3, 1280, 720]",0,4
+2,crop,S02,regression,20,20,"[0, 0, 773, 720]",0,1
+2,crop,S03,regression,20,20,"[628, 0, 1280, 720]",0,4
+2,crop,S04,regression,20,20,"[399, 0, 1280, 720]",0,0
+2,crop,S05,regression,20,20,"[630, 6, 1280, 720]",0,1
+2,crop,S06,regression,20,20,"[0, 0, 699, 720]",0,2
+2,crop,S07,regression,16,16,"[914, 0, 1920, 1080]",0,4
+8,full,video_test,gt,80,0,,4,4
+8,full,videotesst2,gt,80,0,,2,4
+8,full,video_test3,gt,80,0,,2,7
+8,full,videotest4,gt,80,0,,4,8
+8,full,videotest5,gt,80,0,,2,5
+8,full,videotest6,gt,80,0,,5,10
+8,full,S01,regression,80,0,,2,3
+8,full,S02,regression,80,0,,2,1
+8,full,S03,regression,80,0,,2,4
+8,full,S04,regression,80,0,,2,0
+8,full,S05,regression,80,0,,2,1
+8,full,S06,regression,80,0,,2,2
+8,full,S07,regression,64,0,,2,4
+8,crop,video_test,gt,80,80,"[0, 0, 1047, 720]",2,5
+8,crop,videotesst2,gt,80,80,"[191, 0, 1280, 720]",3,4
+8,crop,video_test3,gt,80,80,"[152, 0, 1237, 720]",2,6
+8,crop,videotest4,gt,80,80,"[0, 124, 1200, 720]",5,8
+8,crop,videotest5,gt,80,80,"[632, 80, 1165, 720]",4,6
+8,crop,videotest6,gt,80,80,"[0, 202, 1198, 720]",4,10
+8,crop,S01,regression,80,80,"[563, 3, 1280, 720]",2,4
+8,crop,S02,regression,80,80,"[0, 0, 773, 720]",2,1
+8,crop,S03,regression,80,80,"[628, 0, 1280, 720]",2,4
+8,crop,S04,regression,80,80,"[399, 0, 1280, 720]",2,0
+8,crop,S05,regression,80,80,"[630, 6, 1280, 720]",2,1
+8,crop,S06,regression,80,80,"[0, 0, 699, 720]",2,2
+8,crop,S07,regression,64,64,"[914, 0, 1920, 1080]",3,4

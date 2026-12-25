@@ -1,0 +1,109 @@
+{
+  "scope": "project_model_group_B_only",
+  "dataset": "v15_1_final",
+  "selected": "B_11n",
+  "ranked": [
+    "B_v8n",
+    "B_11n",
+    "B_12n",
+    "B_26n"
+  ],
+  "full_six_run_protocol_complete": false,
+  "missing": [
+    "A_26n",
+    "A_ssdlite"
+  ],
+  "pi4_verified": false,
+  "test_used_for_selection": false,
+  "default_files_replaced": false,
+  "train_px": 960,
+  "base_px": 640,
+  "confirm_px": 960,
+  "best_epoch": 75,
+  "zip": "B_11n-20261224T161055Z-1-001.zip",
+  "fit_sha256": "ce12c99c7c5c73386a2fa2f186c37010a40763873f5653f17f78090159e356f4",
+  "sha256": {
+    "best.pt": "ad2e59fa89055495ceaf021f127e725c52f2b49908e805aa26f9c5efd8557608",
+    "best.onnx": "3314083d49cd96a08f1a98ca0d76d707540422118a04d4bbb064ffe03582cfef"
+  },
+  "ranking_leader": "B_v8n",
+  "ranking_policy": [
+    "video_f1_desc",
+    "valid_small_recall_desc",
+    "valid_ap_desc"
+  ],
+  "selection_basis": "post_experiment_engineering_choice",
+  "rationale": "Equal video F1, lower laptop P95 and smaller ONNX, higher peak RSS.",
+  "pi4_selection": null,
+  "pi4_comparison_required": [
+    "B_11n",
+    "B_v8n"
+  ],
+  "summary": {
+    "model": "B_11n",
+    "label": "YOLO11n",
+    "tp": 38,
+    "fp": 0,
+    "fn": 5,
+    "gt_saved_hits": 38,
+    "reg_hits": 15,
+    "truck_alerts": 0,
+    "video_f1": 0.9382716049382716,
+    "video_f1_8hz": 0.9382716049382716,
+    "reg_hits_8hz": 15,
+    "small_tp": 77,
+    "small_recall": 0.6062992125984252,
+    "ap": 0.5529450383039874,
+    "onnx_sha256": "3314083d49cd96a08f1a98ca0d76d707540422118a04d4bbb064ffe03582cfef"
+  },
+  "sensitivity": [
+    {
+      "omit": "video_test",
+      "B_v8n": 0.9444444444444444,
+      "B_11n": 0.9444444444444444,
+      "B_12n": 0.9295774647887324,
+      "B_26n": 0.9014084507042254,
+      "leader": "B_v8n"
+    },
+    {
+      "omit": "video_test3",
+      "B_v8n": 0.9393939393939394,
+      "B_11n": 0.9393939393939394,
+      "B_12n": 0.9393939393939394,
+      "B_26n": 0.8923076923076924,
+      "leader": "B_v8n"
+    },
+    {
+      "omit": "videotesst2",
+      "B_v8n": 0.9444444444444444,
+      "B_11n": 0.9444444444444444,
+      "B_12n": 0.9295774647887324,
+      "B_26n": 0.8857142857142857,
+      "leader": "B_v8n"
+    },
+    {
+      "omit": "videotest4",
+      "B_v8n": 0.9375,
+      "B_11n": 0.9375,
+      "B_12n": 0.9206349206349206,
+      "B_26n": 0.8888888888888888,
+      "leader": "B_v8n"
+    },
+    {
+      "omit": "videotest5",
+      "B_v8n": 0.9295774647887324,
+      "B_11n": 0.9295774647887324,
+      "B_12n": 0.9142857142857143,
+      "B_26n": 0.9014084507042254,
+      "leader": "B_v8n"
+    },
+    {
+      "omit": "videotest6",
+      "B_v8n": 0.9333333333333333,
+      "B_11n": 0.9333333333333333,
+      "B_12n": 0.9152542372881356,
+      "B_26n": 0.9333333333333333,
+      "leader": "B_v8n"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>26.6.31 · Tốc độ và độ chính xác của năm bản YOLO</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f4f6;color:#122f45;font:16px/1.55 'Segoe UI',Arial,sans-serif}
+main,header>div{max-width:1160px;padding:22px;margin:auto}
+header{background:#102b3e;color:white;border-bottom:4px solid #21a89b}
+header>div{padding:32px 22px}
+.eyebrow{color:#8dd9cf;letter-spacing:1.3px;font-size:13px;font-weight:700}
+h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(27px,4vw,38px);line-height:1.18;margin-top:12px;letter-spacing:-.7px}
+h2{font-size:22px}h3{font-size:18px;margin-top:24px}p{color:#435d6b}
+header p{color:#c9dfe7;margin:0}
+section,article{padding:25px;border:1px solid #d6e1e5;background:#fff;border-radius:14px;margin:0 0 22px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:11px 10px;font-size:15px;border-bottom:1px solid #dce4e8}
+th{font-size:14px;color:#486271;background:#edf3f6;font-weight:600}
+th:first-child,td:first-child{text-align:left}
+tbody tr:last-child{background:#fcf6e9}tbody tr:hover{background:#e7f8f5}
+small{display:inline-block;font-size:12px;font-weight:600;margin-left:3px;color:#8a5315}
+a,strong,b{color:#00665e}a{text-underline-offset:3px}a:hover{color:#103648}
+.track{background:#e1eaed;width:clamp(94px,13vw,180px);height:13px;border-radius:3px;margin-left:auto}
+.track div{background:#087e78;height:100%;border-radius:3px}
+tr:last-child .track div{background:#bb7d2e}
+label{display:inline-block;border:1px solid #9db2be;border-radius:7px;padding:8px 19px;font-weight:600;background:white;margin:0 6px 12px 0;cursor:pointer}
+input[type=radio]{position:absolute;opacity:0;width:1px;height:1px}
+input:checked+label{background:#12485b;border-color:#12485b;color:white}
+input:focus-visible+label{outline:3px solid #d38a25;outline-offset:1px}
+#r640:checked~#size960,#r960:checked~#size640{display:none}
+.muted{font-size:14px;margin-top:12px}
+summary{cursor:pointer;font-weight:650;margin:12px 0;color:#005e58}
+.links{display:flex;gap:9px 22px;flex-wrap:wrap}
+@media(max-width:670px){section,article,main{padding:12px}td,th{padding:9px 7px}header>div{padding:22px 14px}body{font-size:15px}}
+@media print{@page{size:A4 landscape;margin:10mm}main,header>div{padding:0}header,body{background:white;color:black}header p,.eyebrow{color:black}label,input{display:none}article{display:block!important;break-before:page}td,th{font-size:12px;padding:6px}.scroll{overflow:visible}a{color:black}.track{print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><div>
+<div class="eyebrow">DATN20224083　 /　 26.6.31　 /　 CPU</div>
+<h1>Năm bản YOLO ở 640 và 960 px</h1>
+<p>{{host}}</p>
+</div></header>
+<main>
+<section>
+<h2>Tốc độ phát hiện và kết quả video</h2>
+<p>Hai cột FPS đo trên cùng 198 ảnh valid. Ba cột cuối lấy từ mục 26.6.30, nơi hệ thống tự chuyển giữa hai kích thước và lấy mẫu 2 lần mỗi giây.</p>
+{{joined}}
+<p class="muted"><b>Hai bản YOLO26n.</b> Ở 960 px, bản cũ đạt 10,16 FPS và P95 115,13 ms. Bản mới đạt 10,09 FPS và P95 127,64 ms. Khoảng FPS qua ba vòng chồng lấn, nên chênh lệch 0,07 FPS chưa đủ để kết luận bản nào nhanh hơn. Đổi lại, RSS đỉnh mẫu ở 960 px của bản cũ cao hơn 77,5 MiB (503,1 so với 425,6 MiB).</p>
+<p class="muted">TB 960/640 là tỷ số độ trễ trung bình. F1 tính trên 6 video có 45 nhãn đã duyệt. Cột tình huống đếm 16 biển cần cảnh báo ở 7 video còn lại. Dòng nền vàng là mô hình cũ đã được đo lại trên CPU, lưu riêng theo chế độ TRIAL.</p>
+</section>
+<input type="radio" name="size" id="r640" checked><label for="r640">640 px</label>
+<input type="radio" name="size" id="r960"><label for="r960">960 px</label>
+{{panel640}}
+{{panel960}}
+<section>
+<h2>Đọc kết quả đúng phạm vi</h2>
+<p>Mỗi cấu hình dùng một tiến trình riêng, 4 luồng ONNX Runtime, FP32, batch 1. Sau 20 lượt khởi động là 3 vòng × 198 ảnh. Tổng cộng 5.940 phép đo trên CPU máy tính.</p>
+<p>FPS detector bao gồm chuẩn bị ảnh, suy luận và hậu xử lý. Các bước đọc ảnh, bám vết, xác minh, lưu chứng cứ và hiển thị web nằm ngoài khoảng đo này. Tải nền và chế độ nguồn có thể ảnh hưởng đến kết quả.</p>
+<p>Cả 13 video đều do AI tạo. Chưa có số đo trên Raspberry Pi 4. Các kết quả dùng để đối chiếu trong giai đoạn phát triển.</p>
+<div class="links"><a href="comparison.csv">Mười cấu hình</a><a href="rounds.csv">Ba mươi vòng</a><a href="video.csv">Nguồn video và SHA-256</a><a href="../muc_26_6_30/index.html">Xem từng biển</a><a href="verification.txt">Kiểm tra dữ liệu</a></div>
+</section>
+</main></body></html>

@@ -1,0 +1,58 @@
+#@title __MODEL__ · v15_1_final · chỉ chạy ô này
+MODEL = "__MODEL__"
+FOLDER = "DATN26"
+import json, os, subprocess, sys, tempfile, venv
+from pathlib import Path
+from google.colab import drive
+
+def run_colab():
+    drive.mount("/content/drive")
+    root = Path("/content/drive/MyDrive")/FOLDER
+    archive = root/"v15_1_final_fit.zip"
+    out = root/"26_6_23"/MODEL
+    if not archive.is_file():
+        raise FileNotFoundError(f"Đặt nguyên tệp ZIP tại {archive}")
+    if sys.version_info < (3,11):
+        raise RuntimeError("Cần Python 3.11 trở lên")
+    py = Path("/content/datn_26623_env/bin/python")
+    log = Path("/content")/f"datn_{MODEL}.log"
+    # Colab's inline backend belongs to the notebook, not the isolated trainer.
+    env = dict(os.environ, MPLBACKEND="Agg", YOLO_AUTOINSTALL="false", YOLO_VERBOSE="false", WANDB_MODE="disabled",
+               PYTHONUNBUFFERED="1", OMP_NUM_THREADS="2", MKL_NUM_THREADS="2")
+    for k in ("ULTRALYTICS_API_KEY","PYTHONPATH","PYTHONHOME"):
+        env.pop(k, None)
+    with tempfile.TemporaryDirectory(prefix="datn23_",dir="/content") as wd:
+        work = Path(wd)
+        env["YOLO_CONFIG_DIR"] = str(work/"settings")
+        for filename, source in SOURCES.items():
+            (work/filename).write_text(source, encoding="utf8")
+        packages = json.loads(SOURCES["protocol.json"])["packages"]
+        def quiet(*args):
+            with log.open("ab") as stream:
+                subprocess.run([str(a) for a in args], cwd=work, env=env, check=True,
+                               stdout=stream, stderr=subprocess.STDOUT)
+        log.write_text("")
+        try:
+            if not py.exists() or subprocess.call([str(py),"-m","pip","--version"],env=env,
+                    stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL):
+                try:
+                    venv.EnvBuilder(with_pip=True).create(py.parents[1])
+                except (OSError,subprocess.CalledProcessError):
+                    quiet(sys.executable,"-m","pip","install","-q","virtualenv")
+                    quiet(sys.executable,"-m","virtualenv",py.parents[1])
+            quiet(py,"-m","pip","install","--disable-pip-version-check","-q",*packages)
+            quiet(py,"-B",work/"train23.py",MODEL,archive,out)
+        except subprocess.CalledProcessError:
+            with log.open("rb") as f:
+                f.seek(max(0, log.stat().st_size-3500))
+                reason = f.read().decode("utf8",errors="replace").strip()
+            raise RuntimeError(f"{MODEL} đã dừng. Xem {log}\n{reason}") from None
+    summary = json.loads((out/"complete.json").read_text("utf8"))
+    print(f"{MODEL} · Đã hoàn tất {summary['epochs']} epoch · tốt nhất ở epoch {summary['best_epoch']}")
+    print(out/"results.csv", out/"metrics.json", sep="\n")
+    if not summary["conversion_passed"]:
+        print("Cảnh báo sai lệch PT và ONNX vượt ngưỡng. Xem metrics.json.")
+
+# Mã nguồn độc lập của ô. Chỉ cần sao chép nguyên ô và chạy.
+__FILES__
+run_colab()

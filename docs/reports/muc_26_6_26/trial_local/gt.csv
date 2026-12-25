@@ -1,0 +1,3 @@
+﻿mode,model,hz,clips,targets,alerts,hits,missed,duplicates,spatial_repeats,unmatched,small_n,small_hits,switches,live,steps,tp,fp,fn,tn,precision,recall,f1,small_tp,normal_alerts,event_fp,event_fn,event_precision,event_recall,event_f1
+trial,B_26n,8,6,43,41,40,"[""V1_OBJ_6"", ""V3_OBJ_16"", ""V3_OBJ_17""]",0,0,1,9,8,0,3279,3440,40,1,3,2,0.975609756097561,0.9302325581395349,0.9523809523809523,8,0,1,3,0.975609756097561,0.9302325581395349,0.9523809523809523
+trial,B_26n,2,6,43,41,40,"[""V1_OBJ_6"", ""V3_OBJ_16"", ""V3_OBJ_17""]",0,0,1,9,8,0,814,860,40,1,3,2,0.975609756097561,0.9302325581395349,0.9523809523809523,8,0,1,3,0.975609756097561,0.9302325581395349,0.9523809523809523

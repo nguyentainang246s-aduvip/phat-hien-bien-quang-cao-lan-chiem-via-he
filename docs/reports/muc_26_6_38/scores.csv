@@ -1,0 +1,727 @@
+﻿hz,mode,video_id,object_id,gt_label,eval_result,system_status,matched_track_id,avg_conf,spatial_iou,scoring_note
+2,base,video_test,V1_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.873,0.951,Ghép được track đã xác nhận.
+2,base,video_test,V1_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.847,0.874,Ghép được track đã xác nhận.
+2,base,video_test,V1_OBJ_3,VIOLATION,TP,CONFIRMED,5,0.763,0.77,Ghép được track đã xác nhận.
+2,base,video_test,V1_OBJ_4,VIOLATION,TP,CONFIRMED,3,0.824,0.701,Ghép được track đã xác nhận.
+2,base,video_test,V1_OBJ_5,NORMAL,TN,NORMAL,4,0.749,0.688,Có track nhưng không có cảnh báo.
+2,base,video_test,V1_OBJ_6,VIOLATION,FN,SUSPECTED,7,0.366,0.709,Track chưa xác nhận.
+2,base,videotesst2,V2_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.894,0.896,Ghép được track đã xác nhận.
+2,base,videotesst2,V2_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.841,0.647,Ghép được track đã xác nhận.
+2,base,videotesst2,V2_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.583,0.707,Ghép được track đã xác nhận.
+2,base,videotesst2,V2_OBJ_7,VIOLATION,TP,CONFIRMED,3,0.643,0.907,Ghép được track đã xác nhận.
+2,base,videotesst2,V2_OBJ_9,VIOLATION,FN,SUSPECTED,6,0.227,0.71,Track chưa xác nhận.
+2,base,video_test3,V3_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.904,0.961,Ghép được track đã xác nhận.
+2,base,video_test3,V3_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.877,0.851,Ghép được track đã xác nhận.
+2,base,video_test3,V3_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.831,0.947,Ghép được track đã xác nhận.
+2,base,video_test3,V3_OBJ_4,VIOLATION,TP,CONFIRMED,5,0.785,0.712,Ghép được track đã xác nhận.
+2,base,video_test3,V3_OBJ_11,VIOLATION,TP,CONFIRMED,4,0.761,0.872,Ghép được track đã xác nhận.
+2,base,video_test3,V3_OBJ_14,NORMAL,TN,UNKNOWN,,0.0,0.0,Không có cảnh báo ghép được. Không chứng minh đã nhận diện biển hợp lệ.
+2,base,video_test3,V3_OBJ_15,VIOLATION,TP,CONFIRMED,6,0.568,0.862,Ghép được track đã xác nhận.
+2,base,video_test3,V3_OBJ_16,VIOLATION,TP,CONFIRMED,8,0.554,0.602,Ghép được track đã xác nhận.
+2,base,video_test3,V3_OBJ_17,VIOLATION,FN,UNKNOWN,,0.0,0.0,Không ghép được track cho nhãn vi phạm.
+2,base,videotest4,V4_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.821,0.936,Ghép được track đã xác nhận.
+2,base,videotest4,V4_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.836,0.815,Ghép được track đã xác nhận.
+2,base,videotest4,V4_OBJ_3,VIOLATION,TP,CONFIRMED,7,0.731,0.644,Ghép được track đã xác nhận.
+2,base,videotest4,V4_OBJ_4,VIOLATION,FN,SUSPECTED,9,0.214,0.543,Track chưa xác nhận.
+2,base,videotest4,V4_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.652,0.702,Ghép được track đã xác nhận.
+2,base,videotest4,V4_OBJ_6,VIOLATION,TP,CONFIRMED,1,0.893,0.895,Ghép được track đã xác nhận.
+2,base,videotest4,V4_OBJ_7,VIOLATION,TP,CONFIRMED,6,0.765,0.826,Ghép được track đã xác nhận.
+2,base,videotest4,V4_OBJ_8,VIOLATION,TP,CONFIRMED,4,0.832,0.599,Ghép được track đã xác nhận.
+2,base,videotest4,V4_OBJ_9,VIOLATION,TP,CONFIRMED,3,0.857,0.725,Ghép được track đã xác nhận.
+2,base,videotest5,V5_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.887,0.734,Ghép được track đã xác nhận.
+2,base,videotest5,V5_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.737,0.696,Ghép được track đã xác nhận.
+2,base,videotest5,V5_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.785,0.764,Ghép được track đã xác nhận.
+2,base,videotest5,V5_OBJ_4,VIOLATION,TP,CONFIRMED,4,0.745,0.796,Ghép được track đã xác nhận.
+2,base,videotest5,V5_OBJ_5,VIOLATION,TP,CONFIRMED,2,0.77,0.719,Ghép được track đã xác nhận.
+2,base,videotest6,V6_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.744,0.831,Ghép được track đã xác nhận.
+2,base,videotest6,V6_OBJ_2,VIOLATION,TP,CONFIRMED,3,0.795,0.698,Ghép được track đã xác nhận.
+2,base,videotest6,V6_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.77,0.595,Ghép được track đã xác nhận.
+2,base,videotest6,V6_OBJ_4,VIOLATION,TP,CONFIRMED,14,0.68,0.62,Ghép được track đã xác nhận.
+2,base,videotest6,V6_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.625,0.602,Ghép được track đã xác nhận.
+2,base,videotest6,V6_OBJ_7,VIOLATION,TP,CONFIRMED,1,0.841,0.699,Ghép được track đã xác nhận.
+2,base,videotest6,V6_OBJ_8,VIOLATION,TP,CONFIRMED,5,0.778,0.678,Ghép được track đã xác nhận.
+2,base,videotest6,V6_OBJ_9,VIOLATION,TP,CONFIRMED,7,0.718,0.814,Ghép được track đã xác nhận.
+2,base,videotest6,V6_OBJ_11,VIOLATION,TP,CONFIRMED,9,0.55,0.845,Ghép được track đã xác nhận.
+2,base,videotest6,V6_OBJ_12,VIOLATION,TP,CONFIRMED,6,0.663,0.614,Ghép được track đã xác nhận.
+2,base,videotest6,V6_OBJ_14,VIOLATION,FN,SUSPECTED,11,0.183,0.555,Track chưa xác nhận.
+2,conf0.375,video_test,V1_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.873,0.951,Ghép được track đã xác nhận.
+2,conf0.375,video_test,V1_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.847,0.874,Ghép được track đã xác nhận.
+2,conf0.375,video_test,V1_OBJ_3,VIOLATION,TP,CONFIRMED,5,0.763,0.77,Ghép được track đã xác nhận.
+2,conf0.375,video_test,V1_OBJ_4,VIOLATION,TP,CONFIRMED,3,0.824,0.701,Ghép được track đã xác nhận.
+2,conf0.375,video_test,V1_OBJ_5,NORMAL,TN,NORMAL,4,0.749,0.688,Có track nhưng không có cảnh báo.
+2,conf0.375,video_test,V1_OBJ_6,VIOLATION,TP,CONFIRMED,7,0.366,0.709,Ghép được track đã xác nhận.
+2,conf0.375,videotesst2,V2_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.894,0.896,Ghép được track đã xác nhận.
+2,conf0.375,videotesst2,V2_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.841,0.647,Ghép được track đã xác nhận.
+2,conf0.375,videotesst2,V2_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.583,0.707,Ghép được track đã xác nhận.
+2,conf0.375,videotesst2,V2_OBJ_7,VIOLATION,TP,CONFIRMED,3,0.643,0.907,Ghép được track đã xác nhận.
+2,conf0.375,videotesst2,V2_OBJ_9,VIOLATION,FN,SUSPECTED,6,0.227,0.71,Track chưa xác nhận.
+2,conf0.375,video_test3,V3_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.904,0.961,Ghép được track đã xác nhận.
+2,conf0.375,video_test3,V3_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.877,0.851,Ghép được track đã xác nhận.
+2,conf0.375,video_test3,V3_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.831,0.947,Ghép được track đã xác nhận.
+2,conf0.375,video_test3,V3_OBJ_4,VIOLATION,TP,CONFIRMED,5,0.785,0.712,Ghép được track đã xác nhận.
+2,conf0.375,video_test3,V3_OBJ_11,VIOLATION,TP,CONFIRMED,4,0.761,0.872,Ghép được track đã xác nhận.
+2,conf0.375,video_test3,V3_OBJ_14,NORMAL,TN,UNKNOWN,,0.0,0.0,Không có cảnh báo ghép được. Không chứng minh đã nhận diện biển hợp lệ.
+2,conf0.375,video_test3,V3_OBJ_15,VIOLATION,TP,CONFIRMED,6,0.568,0.862,Ghép được track đã xác nhận.
+2,conf0.375,video_test3,V3_OBJ_16,VIOLATION,TP,CONFIRMED,8,0.554,0.602,Ghép được track đã xác nhận.
+2,conf0.375,video_test3,V3_OBJ_17,VIOLATION,FN,UNKNOWN,,0.0,0.0,Không ghép được track cho nhãn vi phạm.
+2,conf0.375,videotest4,V4_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.821,0.936,Ghép được track đã xác nhận.
+2,conf0.375,videotest4,V4_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.836,0.815,Ghép được track đã xác nhận.
+2,conf0.375,videotest4,V4_OBJ_3,VIOLATION,TP,CONFIRMED,7,0.731,0.644,Ghép được track đã xác nhận.
+2,conf0.375,videotest4,V4_OBJ_4,VIOLATION,FN,SUSPECTED,9,0.214,0.543,Track chưa xác nhận.
+2,conf0.375,videotest4,V4_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.652,0.702,Ghép được track đã xác nhận.
+2,conf0.375,videotest4,V4_OBJ_6,VIOLATION,TP,CONFIRMED,1,0.893,0.895,Ghép được track đã xác nhận.
+2,conf0.375,videotest4,V4_OBJ_7,VIOLATION,TP,CONFIRMED,6,0.765,0.826,Ghép được track đã xác nhận.
+2,conf0.375,videotest4,V4_OBJ_8,VIOLATION,TP,CONFIRMED,4,0.832,0.599,Ghép được track đã xác nhận.
+2,conf0.375,videotest4,V4_OBJ_9,VIOLATION,TP,CONFIRMED,3,0.857,0.725,Ghép được track đã xác nhận.
+2,conf0.375,videotest5,V5_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.887,0.734,Ghép được track đã xác nhận.
+2,conf0.375,videotest5,V5_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.737,0.696,Ghép được track đã xác nhận.
+2,conf0.375,videotest5,V5_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.785,0.764,Ghép được track đã xác nhận.
+2,conf0.375,videotest5,V5_OBJ_4,VIOLATION,TP,CONFIRMED,4,0.745,0.796,Ghép được track đã xác nhận.
+2,conf0.375,videotest5,V5_OBJ_5,VIOLATION,TP,CONFIRMED,2,0.77,0.719,Ghép được track đã xác nhận.
+2,conf0.375,videotest6,V6_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.744,0.831,Ghép được track đã xác nhận.
+2,conf0.375,videotest6,V6_OBJ_2,VIOLATION,TP,CONFIRMED,3,0.795,0.698,Ghép được track đã xác nhận.
+2,conf0.375,videotest6,V6_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.77,0.595,Ghép được track đã xác nhận.
+2,conf0.375,videotest6,V6_OBJ_4,VIOLATION,TP,CONFIRMED,14,0.68,0.62,Ghép được track đã xác nhận.
+2,conf0.375,videotest6,V6_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.625,0.602,Ghép được track đã xác nhận.
+2,conf0.375,videotest6,V6_OBJ_7,VIOLATION,TP,CONFIRMED,1,0.841,0.699,Ghép được track đã xác nhận.
+2,conf0.375,videotest6,V6_OBJ_8,VIOLATION,TP,CONFIRMED,5,0.778,0.678,Ghép được track đã xác nhận.
+2,conf0.375,videotest6,V6_OBJ_9,VIOLATION,TP,CONFIRMED,7,0.718,0.814,Ghép được track đã xác nhận.
+2,conf0.375,videotest6,V6_OBJ_11,VIOLATION,TP,CONFIRMED,9,0.55,0.845,Ghép được track đã xác nhận.
+2,conf0.375,videotest6,V6_OBJ_12,VIOLATION,TP,CONFIRMED,6,0.663,0.614,Ghép được track đã xác nhận.
+2,conf0.375,videotest6,V6_OBJ_14,VIOLATION,FN,SUSPECTED,11,0.183,0.555,Track chưa xác nhận.
+2,conf0.35,video_test,V1_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.873,0.951,Ghép được track đã xác nhận.
+2,conf0.35,video_test,V1_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.847,0.874,Ghép được track đã xác nhận.
+2,conf0.35,video_test,V1_OBJ_3,VIOLATION,TP,CONFIRMED,5,0.763,0.77,Ghép được track đã xác nhận.
+2,conf0.35,video_test,V1_OBJ_4,VIOLATION,TP,CONFIRMED,3,0.824,0.701,Ghép được track đã xác nhận.
+2,conf0.35,video_test,V1_OBJ_5,NORMAL,TN,NORMAL,4,0.749,0.688,Có track nhưng không có cảnh báo.
+2,conf0.35,video_test,V1_OBJ_6,VIOLATION,TP,CONFIRMED,7,0.366,0.709,Ghép được track đã xác nhận.
+2,conf0.35,videotesst2,V2_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.894,0.896,Ghép được track đã xác nhận.
+2,conf0.35,videotesst2,V2_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.841,0.647,Ghép được track đã xác nhận.
+2,conf0.35,videotesst2,V2_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.583,0.707,Ghép được track đã xác nhận.
+2,conf0.35,videotesst2,V2_OBJ_7,VIOLATION,TP,CONFIRMED,3,0.643,0.907,Ghép được track đã xác nhận.
+2,conf0.35,videotesst2,V2_OBJ_9,VIOLATION,FN,SUSPECTED,6,0.227,0.71,Track chưa xác nhận.
+2,conf0.35,video_test3,V3_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.904,0.961,Ghép được track đã xác nhận.
+2,conf0.35,video_test3,V3_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.877,0.851,Ghép được track đã xác nhận.
+2,conf0.35,video_test3,V3_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.831,0.947,Ghép được track đã xác nhận.
+2,conf0.35,video_test3,V3_OBJ_4,VIOLATION,TP,CONFIRMED,5,0.785,0.712,Ghép được track đã xác nhận.
+2,conf0.35,video_test3,V3_OBJ_11,VIOLATION,TP,CONFIRMED,4,0.761,0.872,Ghép được track đã xác nhận.
+2,conf0.35,video_test3,V3_OBJ_14,NORMAL,TN,UNKNOWN,,0.0,0.0,Không có cảnh báo ghép được. Không chứng minh đã nhận diện biển hợp lệ.
+2,conf0.35,video_test3,V3_OBJ_15,VIOLATION,TP,CONFIRMED,6,0.568,0.862,Ghép được track đã xác nhận.
+2,conf0.35,video_test3,V3_OBJ_16,VIOLATION,TP,CONFIRMED,8,0.554,0.602,Ghép được track đã xác nhận.
+2,conf0.35,video_test3,V3_OBJ_17,VIOLATION,FN,UNKNOWN,,0.0,0.0,Không ghép được track cho nhãn vi phạm.
+2,conf0.35,videotest4,V4_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.821,0.936,Ghép được track đã xác nhận.
+2,conf0.35,videotest4,V4_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.836,0.815,Ghép được track đã xác nhận.
+2,conf0.35,videotest4,V4_OBJ_3,VIOLATION,TP,CONFIRMED,7,0.731,0.644,Ghép được track đã xác nhận.
+2,conf0.35,videotest4,V4_OBJ_4,VIOLATION,FN,SUSPECTED,9,0.214,0.543,Track chưa xác nhận.
+2,conf0.35,videotest4,V4_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.652,0.702,Ghép được track đã xác nhận.
+2,conf0.35,videotest4,V4_OBJ_6,VIOLATION,TP,CONFIRMED,1,0.893,0.895,Ghép được track đã xác nhận.
+2,conf0.35,videotest4,V4_OBJ_7,VIOLATION,TP,CONFIRMED,6,0.765,0.826,Ghép được track đã xác nhận.
+2,conf0.35,videotest4,V4_OBJ_8,VIOLATION,TP,CONFIRMED,4,0.832,0.599,Ghép được track đã xác nhận.
+2,conf0.35,videotest4,V4_OBJ_9,VIOLATION,TP,CONFIRMED,3,0.857,0.725,Ghép được track đã xác nhận.
+2,conf0.35,videotest5,V5_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.887,0.734,Ghép được track đã xác nhận.
+2,conf0.35,videotest5,V5_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.737,0.696,Ghép được track đã xác nhận.
+2,conf0.35,videotest5,V5_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.785,0.764,Ghép được track đã xác nhận.
+2,conf0.35,videotest5,V5_OBJ_4,VIOLATION,TP,CONFIRMED,4,0.745,0.796,Ghép được track đã xác nhận.
+2,conf0.35,videotest5,V5_OBJ_5,VIOLATION,TP,CONFIRMED,2,0.77,0.719,Ghép được track đã xác nhận.
+2,conf0.35,videotest6,V6_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.744,0.831,Ghép được track đã xác nhận.
+2,conf0.35,videotest6,V6_OBJ_2,VIOLATION,TP,CONFIRMED,3,0.795,0.698,Ghép được track đã xác nhận.
+2,conf0.35,videotest6,V6_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.77,0.595,Ghép được track đã xác nhận.
+2,conf0.35,videotest6,V6_OBJ_4,VIOLATION,TP,CONFIRMED,14,0.68,0.62,Ghép được track đã xác nhận.
+2,conf0.35,videotest6,V6_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.625,0.602,Ghép được track đã xác nhận.
+2,conf0.35,videotest6,V6_OBJ_7,VIOLATION,TP,CONFIRMED,1,0.841,0.699,Ghép được track đã xác nhận.
+2,conf0.35,videotest6,V6_OBJ_8,VIOLATION,TP,CONFIRMED,5,0.778,0.678,Ghép được track đã xác nhận.
+2,conf0.35,videotest6,V6_OBJ_9,VIOLATION,TP,CONFIRMED,7,0.718,0.814,Ghép được track đã xác nhận.
+2,conf0.35,videotest6,V6_OBJ_11,VIOLATION,TP,CONFIRMED,9,0.55,0.845,Ghép được track đã xác nhận.
+2,conf0.35,videotest6,V6_OBJ_12,VIOLATION,TP,CONFIRMED,6,0.663,0.614,Ghép được track đã xác nhận.
+2,conf0.35,videotest6,V6_OBJ_14,VIOLATION,FN,SUSPECTED,11,0.183,0.555,Track chưa xác nhận.
+2,conf0.3,video_test,V1_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.873,0.951,Ghép được track đã xác nhận.
+2,conf0.3,video_test,V1_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.847,0.874,Ghép được track đã xác nhận.
+2,conf0.3,video_test,V1_OBJ_3,VIOLATION,TP,CONFIRMED,5,0.763,0.77,Ghép được track đã xác nhận.
+2,conf0.3,video_test,V1_OBJ_4,VIOLATION,TP,CONFIRMED,3,0.824,0.701,Ghép được track đã xác nhận.
+2,conf0.3,video_test,V1_OBJ_5,NORMAL,TN,NORMAL,4,0.749,0.688,Có track nhưng không có cảnh báo.
+2,conf0.3,video_test,V1_OBJ_6,VIOLATION,TP,CONFIRMED,7,0.366,0.709,Ghép được track đã xác nhận.
+2,conf0.3,videotesst2,V2_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.894,0.896,Ghép được track đã xác nhận.
+2,conf0.3,videotesst2,V2_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.841,0.647,Ghép được track đã xác nhận.
+2,conf0.3,videotesst2,V2_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.583,0.707,Ghép được track đã xác nhận.
+2,conf0.3,videotesst2,V2_OBJ_7,VIOLATION,TP,CONFIRMED,3,0.643,0.907,Ghép được track đã xác nhận.
+2,conf0.3,videotesst2,V2_OBJ_9,VIOLATION,FN,SUSPECTED,6,0.227,0.71,Track chưa xác nhận.
+2,conf0.3,video_test3,V3_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.904,0.961,Ghép được track đã xác nhận.
+2,conf0.3,video_test3,V3_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.877,0.851,Ghép được track đã xác nhận.
+2,conf0.3,video_test3,V3_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.831,0.947,Ghép được track đã xác nhận.
+2,conf0.3,video_test3,V3_OBJ_4,VIOLATION,TP,CONFIRMED,5,0.785,0.712,Ghép được track đã xác nhận.
+2,conf0.3,video_test3,V3_OBJ_11,VIOLATION,TP,CONFIRMED,4,0.761,0.872,Ghép được track đã xác nhận.
+2,conf0.3,video_test3,V3_OBJ_14,NORMAL,TN,UNKNOWN,,0.0,0.0,Không có cảnh báo ghép được. Không chứng minh đã nhận diện biển hợp lệ.
+2,conf0.3,video_test3,V3_OBJ_15,VIOLATION,TP,CONFIRMED,6,0.568,0.862,Ghép được track đã xác nhận.
+2,conf0.3,video_test3,V3_OBJ_16,VIOLATION,TP,CONFIRMED,8,0.554,0.602,Ghép được track đã xác nhận.
+2,conf0.3,video_test3,V3_OBJ_17,VIOLATION,FN,UNKNOWN,,0.0,0.0,Không ghép được track cho nhãn vi phạm.
+2,conf0.3,videotest4,V4_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.821,0.936,Ghép được track đã xác nhận.
+2,conf0.3,videotest4,V4_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.836,0.815,Ghép được track đã xác nhận.
+2,conf0.3,videotest4,V4_OBJ_3,VIOLATION,TP,CONFIRMED,7,0.731,0.644,Ghép được track đã xác nhận.
+2,conf0.3,videotest4,V4_OBJ_4,VIOLATION,FN,SUSPECTED,9,0.214,0.543,Track chưa xác nhận.
+2,conf0.3,videotest4,V4_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.652,0.702,Ghép được track đã xác nhận.
+2,conf0.3,videotest4,V4_OBJ_6,VIOLATION,TP,CONFIRMED,1,0.893,0.895,Ghép được track đã xác nhận.
+2,conf0.3,videotest4,V4_OBJ_7,VIOLATION,TP,CONFIRMED,6,0.765,0.826,Ghép được track đã xác nhận.
+2,conf0.3,videotest4,V4_OBJ_8,VIOLATION,TP,CONFIRMED,4,0.832,0.599,Ghép được track đã xác nhận.
+2,conf0.3,videotest4,V4_OBJ_9,VIOLATION,TP,CONFIRMED,3,0.857,0.725,Ghép được track đã xác nhận.
+2,conf0.3,videotest5,V5_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.887,0.734,Ghép được track đã xác nhận.
+2,conf0.3,videotest5,V5_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.737,0.696,Ghép được track đã xác nhận.
+2,conf0.3,videotest5,V5_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.785,0.764,Ghép được track đã xác nhận.
+2,conf0.3,videotest5,V5_OBJ_4,VIOLATION,TP,CONFIRMED,4,0.745,0.796,Ghép được track đã xác nhận.
+2,conf0.3,videotest5,V5_OBJ_5,VIOLATION,TP,CONFIRMED,2,0.77,0.719,Ghép được track đã xác nhận.
+2,conf0.3,videotest6,V6_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.744,0.831,Ghép được track đã xác nhận.
+2,conf0.3,videotest6,V6_OBJ_2,VIOLATION,TP,CONFIRMED,3,0.795,0.698,Ghép được track đã xác nhận.
+2,conf0.3,videotest6,V6_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.77,0.595,Ghép được track đã xác nhận.
+2,conf0.3,videotest6,V6_OBJ_4,VIOLATION,TP,CONFIRMED,14,0.68,0.62,Ghép được track đã xác nhận.
+2,conf0.3,videotest6,V6_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.625,0.602,Ghép được track đã xác nhận.
+2,conf0.3,videotest6,V6_OBJ_7,VIOLATION,TP,CONFIRMED,1,0.841,0.699,Ghép được track đã xác nhận.
+2,conf0.3,videotest6,V6_OBJ_8,VIOLATION,TP,CONFIRMED,5,0.778,0.678,Ghép được track đã xác nhận.
+2,conf0.3,videotest6,V6_OBJ_9,VIOLATION,TP,CONFIRMED,7,0.718,0.814,Ghép được track đã xác nhận.
+2,conf0.3,videotest6,V6_OBJ_11,VIOLATION,TP,CONFIRMED,9,0.55,0.845,Ghép được track đã xác nhận.
+2,conf0.3,videotest6,V6_OBJ_12,VIOLATION,TP,CONFIRMED,6,0.663,0.614,Ghép được track đã xác nhận.
+2,conf0.3,videotest6,V6_OBJ_14,VIOLATION,FN,SUSPECTED,11,0.183,0.555,Track chưa xác nhận.
+2,conf0.3,videotest6,UNMATCHED_videotest6_T10,BACKGROUND,FP,CONFIRMED,10,0.319,0.0,FP theo quy ước. Cần kiểm tra độ đầy đủ của nhãn.
+2,conf0.25,video_test,V1_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.873,0.951,Ghép được track đã xác nhận.
+2,conf0.25,video_test,V1_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.847,0.874,Ghép được track đã xác nhận.
+2,conf0.25,video_test,V1_OBJ_3,VIOLATION,TP,CONFIRMED,5,0.763,0.77,Ghép được track đã xác nhận.
+2,conf0.25,video_test,V1_OBJ_4,VIOLATION,TP,CONFIRMED,3,0.824,0.701,Ghép được track đã xác nhận.
+2,conf0.25,video_test,V1_OBJ_5,NORMAL,TN,NORMAL,4,0.749,0.688,Có track nhưng không có cảnh báo.
+2,conf0.25,video_test,V1_OBJ_6,VIOLATION,TP,CONFIRMED,7,0.366,0.709,Ghép được track đã xác nhận.
+2,conf0.25,videotesst2,V2_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.894,0.896,Ghép được track đã xác nhận.
+2,conf0.25,videotesst2,V2_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.841,0.647,Ghép được track đã xác nhận.
+2,conf0.25,videotesst2,V2_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.583,0.707,Ghép được track đã xác nhận.
+2,conf0.25,videotesst2,V2_OBJ_7,VIOLATION,TP,CONFIRMED,3,0.643,0.907,Ghép được track đã xác nhận.
+2,conf0.25,videotesst2,V2_OBJ_9,VIOLATION,FN,SUSPECTED,6,0.227,0.71,Track chưa xác nhận.
+2,conf0.25,video_test3,V3_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.904,0.961,Ghép được track đã xác nhận.
+2,conf0.25,video_test3,V3_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.877,0.851,Ghép được track đã xác nhận.
+2,conf0.25,video_test3,V3_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.831,0.947,Ghép được track đã xác nhận.
+2,conf0.25,video_test3,V3_OBJ_4,VIOLATION,TP,CONFIRMED,5,0.785,0.712,Ghép được track đã xác nhận.
+2,conf0.25,video_test3,V3_OBJ_11,VIOLATION,TP,CONFIRMED,4,0.761,0.872,Ghép được track đã xác nhận.
+2,conf0.25,video_test3,V3_OBJ_14,NORMAL,TN,UNKNOWN,,0.0,0.0,Không có cảnh báo ghép được. Không chứng minh đã nhận diện biển hợp lệ.
+2,conf0.25,video_test3,V3_OBJ_15,VIOLATION,TP,CONFIRMED,6,0.568,0.862,Ghép được track đã xác nhận.
+2,conf0.25,video_test3,V3_OBJ_16,VIOLATION,TP,CONFIRMED,8,0.554,0.602,Ghép được track đã xác nhận.
+2,conf0.25,video_test3,V3_OBJ_17,VIOLATION,FN,UNKNOWN,,0.0,0.0,Không ghép được track cho nhãn vi phạm.
+2,conf0.25,videotest4,V4_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.821,0.936,Ghép được track đã xác nhận.
+2,conf0.25,videotest4,V4_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.836,0.815,Ghép được track đã xác nhận.
+2,conf0.25,videotest4,V4_OBJ_3,VIOLATION,TP,CONFIRMED,7,0.731,0.644,Ghép được track đã xác nhận.
+2,conf0.25,videotest4,V4_OBJ_4,VIOLATION,FN,SUSPECTED,9,0.214,0.543,Track chưa xác nhận.
+2,conf0.25,videotest4,V4_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.652,0.702,Ghép được track đã xác nhận.
+2,conf0.25,videotest4,V4_OBJ_6,VIOLATION,TP,CONFIRMED,1,0.893,0.895,Ghép được track đã xác nhận.
+2,conf0.25,videotest4,V4_OBJ_7,VIOLATION,TP,CONFIRMED,6,0.765,0.826,Ghép được track đã xác nhận.
+2,conf0.25,videotest4,V4_OBJ_8,VIOLATION,TP,CONFIRMED,4,0.832,0.599,Ghép được track đã xác nhận.
+2,conf0.25,videotest4,V4_OBJ_9,VIOLATION,TP,CONFIRMED,3,0.857,0.725,Ghép được track đã xác nhận.
+2,conf0.25,videotest5,V5_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.887,0.734,Ghép được track đã xác nhận.
+2,conf0.25,videotest5,V5_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.737,0.696,Ghép được track đã xác nhận.
+2,conf0.25,videotest5,V5_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.785,0.764,Ghép được track đã xác nhận.
+2,conf0.25,videotest5,V5_OBJ_4,VIOLATION,TP,CONFIRMED,4,0.745,0.796,Ghép được track đã xác nhận.
+2,conf0.25,videotest5,V5_OBJ_5,VIOLATION,TP,CONFIRMED,2,0.77,0.719,Ghép được track đã xác nhận.
+2,conf0.25,videotest6,V6_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.744,0.831,Ghép được track đã xác nhận.
+2,conf0.25,videotest6,V6_OBJ_2,VIOLATION,TP,CONFIRMED,3,0.795,0.698,Ghép được track đã xác nhận.
+2,conf0.25,videotest6,V6_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.77,0.595,Ghép được track đã xác nhận.
+2,conf0.25,videotest6,V6_OBJ_4,VIOLATION,TP,CONFIRMED,14,0.68,0.62,Ghép được track đã xác nhận.
+2,conf0.25,videotest6,V6_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.625,0.602,Ghép được track đã xác nhận.
+2,conf0.25,videotest6,V6_OBJ_7,VIOLATION,TP,CONFIRMED,1,0.841,0.699,Ghép được track đã xác nhận.
+2,conf0.25,videotest6,V6_OBJ_8,VIOLATION,TP,CONFIRMED,5,0.778,0.678,Ghép được track đã xác nhận.
+2,conf0.25,videotest6,V6_OBJ_9,VIOLATION,TP,CONFIRMED,7,0.718,0.814,Ghép được track đã xác nhận.
+2,conf0.25,videotest6,V6_OBJ_11,VIOLATION,TP,CONFIRMED,9,0.55,0.845,Ghép được track đã xác nhận.
+2,conf0.25,videotest6,V6_OBJ_12,VIOLATION,TP,CONFIRMED,6,0.663,0.614,Ghép được track đã xác nhận.
+2,conf0.25,videotest6,V6_OBJ_14,VIOLATION,FN,SUSPECTED,11,0.183,0.555,Track chưa xác nhận.
+2,conf0.25,videotest6,UNMATCHED_videotest6_T10,BACKGROUND,FP,CONFIRMED,10,0.319,0.0,FP theo quy ước. Cần kiểm tra độ đầy đủ của nhãn.
+2,conf0.2,video_test,V1_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.873,0.951,Ghép được track đã xác nhận.
+2,conf0.2,video_test,V1_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.847,0.874,Ghép được track đã xác nhận.
+2,conf0.2,video_test,V1_OBJ_3,VIOLATION,TP,CONFIRMED,5,0.763,0.77,Ghép được track đã xác nhận.
+2,conf0.2,video_test,V1_OBJ_4,VIOLATION,TP,CONFIRMED,3,0.824,0.701,Ghép được track đã xác nhận.
+2,conf0.2,video_test,V1_OBJ_5,NORMAL,TN,NORMAL,4,0.749,0.688,Có track nhưng không có cảnh báo.
+2,conf0.2,video_test,V1_OBJ_6,VIOLATION,TP,CONFIRMED,7,0.366,0.709,Ghép được track đã xác nhận.
+2,conf0.2,videotesst2,V2_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.894,0.896,Ghép được track đã xác nhận.
+2,conf0.2,videotesst2,V2_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.841,0.647,Ghép được track đã xác nhận.
+2,conf0.2,videotesst2,V2_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.583,0.707,Ghép được track đã xác nhận.
+2,conf0.2,videotesst2,V2_OBJ_7,VIOLATION,TP,CONFIRMED,3,0.643,0.907,Ghép được track đã xác nhận.
+2,conf0.2,videotesst2,V2_OBJ_9,VIOLATION,TP,CONFIRMED,6,0.227,0.71,Ghép được track đã xác nhận.
+2,conf0.2,video_test3,V3_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.904,0.961,Ghép được track đã xác nhận.
+2,conf0.2,video_test3,V3_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.877,0.851,Ghép được track đã xác nhận.
+2,conf0.2,video_test3,V3_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.831,0.947,Ghép được track đã xác nhận.
+2,conf0.2,video_test3,V3_OBJ_4,VIOLATION,TP,CONFIRMED,5,0.785,0.712,Ghép được track đã xác nhận.
+2,conf0.2,video_test3,V3_OBJ_11,VIOLATION,TP,CONFIRMED,4,0.761,0.872,Ghép được track đã xác nhận.
+2,conf0.2,video_test3,V3_OBJ_14,NORMAL,TN,UNKNOWN,,0.0,0.0,Không có cảnh báo ghép được. Không chứng minh đã nhận diện biển hợp lệ.
+2,conf0.2,video_test3,V3_OBJ_15,VIOLATION,TP,CONFIRMED,6,0.568,0.862,Ghép được track đã xác nhận.
+2,conf0.2,video_test3,V3_OBJ_16,VIOLATION,TP,CONFIRMED,8,0.554,0.602,Ghép được track đã xác nhận.
+2,conf0.2,video_test3,V3_OBJ_17,VIOLATION,FN,UNKNOWN,,0.0,0.0,Không ghép được track cho nhãn vi phạm.
+2,conf0.2,videotest4,V4_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.821,0.936,Ghép được track đã xác nhận.
+2,conf0.2,videotest4,V4_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.836,0.815,Ghép được track đã xác nhận.
+2,conf0.2,videotest4,V4_OBJ_3,VIOLATION,TP,CONFIRMED,7,0.731,0.644,Ghép được track đã xác nhận.
+2,conf0.2,videotest4,V4_OBJ_4,VIOLATION,TP,CONFIRMED,9,0.214,0.543,Ghép được track đã xác nhận.
+2,conf0.2,videotest4,V4_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.652,0.702,Ghép được track đã xác nhận.
+2,conf0.2,videotest4,V4_OBJ_6,VIOLATION,TP,CONFIRMED,1,0.893,0.895,Ghép được track đã xác nhận.
+2,conf0.2,videotest4,V4_OBJ_7,VIOLATION,TP,CONFIRMED,6,0.765,0.826,Ghép được track đã xác nhận.
+2,conf0.2,videotest4,V4_OBJ_8,VIOLATION,TP,CONFIRMED,4,0.832,0.599,Ghép được track đã xác nhận.
+2,conf0.2,videotest4,V4_OBJ_9,VIOLATION,TP,CONFIRMED,3,0.857,0.725,Ghép được track đã xác nhận.
+2,conf0.2,videotest5,V5_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.887,0.734,Ghép được track đã xác nhận.
+2,conf0.2,videotest5,V5_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.737,0.696,Ghép được track đã xác nhận.
+2,conf0.2,videotest5,V5_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.785,0.764,Ghép được track đã xác nhận.
+2,conf0.2,videotest5,V5_OBJ_4,VIOLATION,TP,CONFIRMED,4,0.745,0.796,Ghép được track đã xác nhận.
+2,conf0.2,videotest5,V5_OBJ_5,VIOLATION,TP,CONFIRMED,2,0.77,0.719,Ghép được track đã xác nhận.
+2,conf0.2,videotest6,V6_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.744,0.831,Ghép được track đã xác nhận.
+2,conf0.2,videotest6,V6_OBJ_2,VIOLATION,TP,CONFIRMED,3,0.795,0.698,Ghép được track đã xác nhận.
+2,conf0.2,videotest6,V6_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.77,0.595,Ghép được track đã xác nhận.
+2,conf0.2,videotest6,V6_OBJ_4,VIOLATION,TP,CONFIRMED,14,0.68,0.62,Ghép được track đã xác nhận.
+2,conf0.2,videotest6,V6_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.625,0.602,Ghép được track đã xác nhận.
+2,conf0.2,videotest6,V6_OBJ_7,VIOLATION,TP,CONFIRMED,1,0.841,0.699,Ghép được track đã xác nhận.
+2,conf0.2,videotest6,V6_OBJ_8,VIOLATION,TP,CONFIRMED,5,0.778,0.678,Ghép được track đã xác nhận.
+2,conf0.2,videotest6,V6_OBJ_9,VIOLATION,TP,CONFIRMED,7,0.718,0.814,Ghép được track đã xác nhận.
+2,conf0.2,videotest6,V6_OBJ_11,VIOLATION,TP,CONFIRMED,9,0.55,0.845,Ghép được track đã xác nhận.
+2,conf0.2,videotest6,V6_OBJ_12,VIOLATION,TP,CONFIRMED,6,0.663,0.614,Ghép được track đã xác nhận.
+2,conf0.2,videotest6,V6_OBJ_14,VIOLATION,FN,SUSPECTED,11,0.183,0.555,Track chưa xác nhận.
+2,conf0.2,videotest6,UNMATCHED_videotest6_T10,BACKGROUND,FP,CONFIRMED,10,0.319,0.0,FP theo quy ước. Cần kiểm tra độ đầy đủ của nhãn.
+2,verify960,video_test,V1_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.873,0.951,Ghép được track đã xác nhận.
+2,verify960,video_test,V1_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.847,0.874,Ghép được track đã xác nhận.
+2,verify960,video_test,V1_OBJ_3,VIOLATION,TP,CONFIRMED,5,0.763,0.77,Ghép được track đã xác nhận.
+2,verify960,video_test,V1_OBJ_4,VIOLATION,TP,CONFIRMED,3,0.824,0.701,Ghép được track đã xác nhận.
+2,verify960,video_test,V1_OBJ_5,NORMAL,TN,NORMAL,4,0.749,0.688,Có track nhưng không có cảnh báo.
+2,verify960,video_test,V1_OBJ_6,VIOLATION,TP,CONFIRMED,7,0.366,0.709,Ghép được track đã xác nhận.
+2,verify960,videotesst2,V2_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.894,0.896,Ghép được track đã xác nhận.
+2,verify960,videotesst2,V2_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.841,0.647,Ghép được track đã xác nhận.
+2,verify960,videotesst2,V2_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.583,0.707,Ghép được track đã xác nhận.
+2,verify960,videotesst2,V2_OBJ_7,VIOLATION,TP,CONFIRMED,3,0.643,0.907,Ghép được track đã xác nhận.
+2,verify960,videotesst2,V2_OBJ_9,VIOLATION,FN,SUSPECTED,6,0.227,0.71,Track chưa xác nhận.
+2,verify960,video_test3,V3_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.904,0.961,Ghép được track đã xác nhận.
+2,verify960,video_test3,V3_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.877,0.851,Ghép được track đã xác nhận.
+2,verify960,video_test3,V3_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.831,0.947,Ghép được track đã xác nhận.
+2,verify960,video_test3,V3_OBJ_4,VIOLATION,TP,CONFIRMED,5,0.785,0.712,Ghép được track đã xác nhận.
+2,verify960,video_test3,V3_OBJ_11,VIOLATION,TP,CONFIRMED,4,0.761,0.872,Ghép được track đã xác nhận.
+2,verify960,video_test3,V3_OBJ_14,NORMAL,TN,UNKNOWN,,0.0,0.0,Không có cảnh báo ghép được. Không chứng minh đã nhận diện biển hợp lệ.
+2,verify960,video_test3,V3_OBJ_15,VIOLATION,TP,CONFIRMED,6,0.568,0.862,Ghép được track đã xác nhận.
+2,verify960,video_test3,V3_OBJ_16,VIOLATION,TP,CONFIRMED,8,0.554,0.602,Ghép được track đã xác nhận.
+2,verify960,video_test3,V3_OBJ_17,VIOLATION,FN,UNKNOWN,,0.0,0.0,Không ghép được track cho nhãn vi phạm.
+2,verify960,videotest4,V4_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.821,0.936,Ghép được track đã xác nhận.
+2,verify960,videotest4,V4_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.836,0.815,Ghép được track đã xác nhận.
+2,verify960,videotest4,V4_OBJ_3,VIOLATION,TP,CONFIRMED,7,0.731,0.644,Ghép được track đã xác nhận.
+2,verify960,videotest4,V4_OBJ_4,VIOLATION,TP,CONFIRMED,9,0.214,0.543,Ghép được track đã xác nhận.
+2,verify960,videotest4,V4_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.652,0.702,Ghép được track đã xác nhận.
+2,verify960,videotest4,V4_OBJ_6,VIOLATION,TP,CONFIRMED,1,0.893,0.895,Ghép được track đã xác nhận.
+2,verify960,videotest4,V4_OBJ_7,VIOLATION,TP,CONFIRMED,6,0.765,0.826,Ghép được track đã xác nhận.
+2,verify960,videotest4,V4_OBJ_8,VIOLATION,TP,CONFIRMED,4,0.832,0.599,Ghép được track đã xác nhận.
+2,verify960,videotest4,V4_OBJ_9,VIOLATION,TP,CONFIRMED,3,0.857,0.725,Ghép được track đã xác nhận.
+2,verify960,videotest5,V5_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.887,0.734,Ghép được track đã xác nhận.
+2,verify960,videotest5,V5_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.737,0.696,Ghép được track đã xác nhận.
+2,verify960,videotest5,V5_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.785,0.764,Ghép được track đã xác nhận.
+2,verify960,videotest5,V5_OBJ_4,VIOLATION,TP,CONFIRMED,4,0.745,0.796,Ghép được track đã xác nhận.
+2,verify960,videotest5,V5_OBJ_5,VIOLATION,TP,CONFIRMED,2,0.77,0.719,Ghép được track đã xác nhận.
+2,verify960,videotest6,V6_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.744,0.831,Ghép được track đã xác nhận.
+2,verify960,videotest6,V6_OBJ_2,VIOLATION,TP,CONFIRMED,3,0.795,0.698,Ghép được track đã xác nhận.
+2,verify960,videotest6,V6_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.77,0.595,Ghép được track đã xác nhận.
+2,verify960,videotest6,V6_OBJ_4,VIOLATION,TP,CONFIRMED,14,0.68,0.62,Ghép được track đã xác nhận.
+2,verify960,videotest6,V6_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.625,0.602,Ghép được track đã xác nhận.
+2,verify960,videotest6,V6_OBJ_7,VIOLATION,TP,CONFIRMED,1,0.841,0.699,Ghép được track đã xác nhận.
+2,verify960,videotest6,V6_OBJ_8,VIOLATION,TP,CONFIRMED,5,0.778,0.678,Ghép được track đã xác nhận.
+2,verify960,videotest6,V6_OBJ_9,VIOLATION,TP,CONFIRMED,7,0.718,0.814,Ghép được track đã xác nhận.
+2,verify960,videotest6,V6_OBJ_11,VIOLATION,TP,CONFIRMED,9,0.55,0.845,Ghép được track đã xác nhận.
+2,verify960,videotest6,V6_OBJ_12,VIOLATION,TP,CONFIRMED,6,0.663,0.614,Ghép được track đã xác nhận.
+2,verify960,videotest6,V6_OBJ_14,VIOLATION,FN,SUSPECTED,11,0.183,0.555,Track chưa xác nhận.
+2,roi640,video_test,V1_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.873,0.951,Ghép được track đã xác nhận.
+2,roi640,video_test,V1_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.847,0.874,Ghép được track đã xác nhận.
+2,roi640,video_test,V1_OBJ_3,VIOLATION,TP,CONFIRMED,5,0.763,0.77,Ghép được track đã xác nhận.
+2,roi640,video_test,V1_OBJ_4,VIOLATION,TP,CONFIRMED,3,0.824,0.701,Ghép được track đã xác nhận.
+2,roi640,video_test,V1_OBJ_5,NORMAL,TN,NORMAL,4,0.749,0.688,Có track nhưng không có cảnh báo.
+2,roi640,video_test,V1_OBJ_6,VIOLATION,TP,CONFIRMED,7,0.366,0.709,Ghép được track đã xác nhận.
+2,roi640,videotesst2,V2_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.894,0.896,Ghép được track đã xác nhận.
+2,roi640,videotesst2,V2_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.841,0.647,Ghép được track đã xác nhận.
+2,roi640,videotesst2,V2_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.583,0.707,Ghép được track đã xác nhận.
+2,roi640,videotesst2,V2_OBJ_7,VIOLATION,TP,CONFIRMED,3,0.643,0.907,Ghép được track đã xác nhận.
+2,roi640,videotesst2,V2_OBJ_9,VIOLATION,FN,SUSPECTED,6,0.227,0.71,Track chưa xác nhận.
+2,roi640,video_test3,V3_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.904,0.961,Ghép được track đã xác nhận.
+2,roi640,video_test3,V3_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.877,0.851,Ghép được track đã xác nhận.
+2,roi640,video_test3,V3_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.831,0.947,Ghép được track đã xác nhận.
+2,roi640,video_test3,V3_OBJ_4,VIOLATION,TP,CONFIRMED,5,0.785,0.712,Ghép được track đã xác nhận.
+2,roi640,video_test3,V3_OBJ_11,VIOLATION,TP,CONFIRMED,4,0.761,0.872,Ghép được track đã xác nhận.
+2,roi640,video_test3,V3_OBJ_14,NORMAL,TN,UNKNOWN,,0.0,0.0,Không có cảnh báo ghép được. Không chứng minh đã nhận diện biển hợp lệ.
+2,roi640,video_test3,V3_OBJ_15,VIOLATION,TP,CONFIRMED,6,0.568,0.862,Ghép được track đã xác nhận.
+2,roi640,video_test3,V3_OBJ_16,VIOLATION,TP,CONFIRMED,8,0.554,0.602,Ghép được track đã xác nhận.
+2,roi640,video_test3,V3_OBJ_17,VIOLATION,FN,UNKNOWN,,0.0,0.0,Không ghép được track cho nhãn vi phạm.
+2,roi640,videotest4,V4_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.821,0.936,Ghép được track đã xác nhận.
+2,roi640,videotest4,V4_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.836,0.815,Ghép được track đã xác nhận.
+2,roi640,videotest4,V4_OBJ_3,VIOLATION,TP,CONFIRMED,7,0.731,0.644,Ghép được track đã xác nhận.
+2,roi640,videotest4,V4_OBJ_4,VIOLATION,TP,CONFIRMED,9,0.214,0.543,Ghép được track đã xác nhận.
+2,roi640,videotest4,V4_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.652,0.702,Ghép được track đã xác nhận.
+2,roi640,videotest4,V4_OBJ_6,VIOLATION,TP,CONFIRMED,1,0.893,0.895,Ghép được track đã xác nhận.
+2,roi640,videotest4,V4_OBJ_7,VIOLATION,TP,CONFIRMED,6,0.765,0.826,Ghép được track đã xác nhận.
+2,roi640,videotest4,V4_OBJ_8,VIOLATION,TP,CONFIRMED,4,0.832,0.599,Ghép được track đã xác nhận.
+2,roi640,videotest4,V4_OBJ_9,VIOLATION,TP,CONFIRMED,3,0.857,0.725,Ghép được track đã xác nhận.
+2,roi640,videotest5,V5_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.887,0.734,Ghép được track đã xác nhận.
+2,roi640,videotest5,V5_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.737,0.696,Ghép được track đã xác nhận.
+2,roi640,videotest5,V5_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.785,0.764,Ghép được track đã xác nhận.
+2,roi640,videotest5,V5_OBJ_4,VIOLATION,TP,CONFIRMED,4,0.745,0.796,Ghép được track đã xác nhận.
+2,roi640,videotest5,V5_OBJ_5,VIOLATION,TP,CONFIRMED,2,0.77,0.719,Ghép được track đã xác nhận.
+2,roi640,videotest6,V6_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.744,0.831,Ghép được track đã xác nhận.
+2,roi640,videotest6,V6_OBJ_2,VIOLATION,TP,CONFIRMED,3,0.795,0.698,Ghép được track đã xác nhận.
+2,roi640,videotest6,V6_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.77,0.595,Ghép được track đã xác nhận.
+2,roi640,videotest6,V6_OBJ_4,VIOLATION,TP,CONFIRMED,14,0.68,0.62,Ghép được track đã xác nhận.
+2,roi640,videotest6,V6_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.625,0.602,Ghép được track đã xác nhận.
+2,roi640,videotest6,V6_OBJ_7,VIOLATION,TP,CONFIRMED,1,0.841,0.699,Ghép được track đã xác nhận.
+2,roi640,videotest6,V6_OBJ_8,VIOLATION,TP,CONFIRMED,5,0.778,0.678,Ghép được track đã xác nhận.
+2,roi640,videotest6,V6_OBJ_9,VIOLATION,TP,CONFIRMED,7,0.718,0.814,Ghép được track đã xác nhận.
+2,roi640,videotest6,V6_OBJ_11,VIOLATION,TP,CONFIRMED,9,0.55,0.845,Ghép được track đã xác nhận.
+2,roi640,videotest6,V6_OBJ_12,VIOLATION,TP,CONFIRMED,6,0.663,0.614,Ghép được track đã xác nhận.
+2,roi640,videotest6,V6_OBJ_14,VIOLATION,FN,SUSPECTED,11,0.183,0.555,Track chưa xác nhận.
+8,base,video_test,V1_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.874,0.95,Ghép được track đã xác nhận.
+8,base,video_test,V1_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.846,0.862,Ghép được track đã xác nhận.
+8,base,video_test,V1_OBJ_3,VIOLATION,TP,CONFIRMED,5,0.765,0.773,Ghép được track đã xác nhận.
+8,base,video_test,V1_OBJ_4,VIOLATION,TP,CONFIRMED,3,0.821,0.704,Ghép được track đã xác nhận.
+8,base,video_test,V1_OBJ_5,NORMAL,TN,NORMAL,4,0.749,0.688,Có track nhưng không có cảnh báo.
+8,base,video_test,V1_OBJ_6,VIOLATION,FN,SUSPECTED,10,0.365,0.709,Track chưa xác nhận.
+8,base,videotesst2,V2_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.894,0.896,Ghép được track đã xác nhận.
+8,base,videotesst2,V2_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.839,0.635,Ghép được track đã xác nhận.
+8,base,videotesst2,V2_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.576,0.707,Ghép được track đã xác nhận.
+8,base,videotesst2,V2_OBJ_7,VIOLATION,TP,CONFIRMED,3,0.637,0.91,Ghép được track đã xác nhận.
+8,base,videotesst2,V2_OBJ_9,VIOLATION,FN,SUSPECTED,11,0.401,0.71,Track chưa xác nhận.
+8,base,video_test3,V3_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.904,0.954,Ghép được track đã xác nhận.
+8,base,video_test3,V3_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.877,0.85,Ghép được track đã xác nhận.
+8,base,video_test3,V3_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.833,0.953,Ghép được track đã xác nhận.
+8,base,video_test3,V3_OBJ_4,VIOLATION,TP,CONFIRMED,5,0.786,0.733,Ghép được track đã xác nhận.
+8,base,video_test3,V3_OBJ_11,VIOLATION,TP,CONFIRMED,4,0.764,0.88,Ghép được track đã xác nhận.
+8,base,video_test3,V3_OBJ_14,NORMAL,TN,UNKNOWN,,0.0,0.0,Không có cảnh báo ghép được. Không chứng minh đã nhận diện biển hợp lệ.
+8,base,video_test3,V3_OBJ_15,VIOLATION,TP,CONFIRMED,6,0.571,0.764,Ghép được track đã xác nhận.
+8,base,video_test3,V3_OBJ_16,VIOLATION,TP,CONFIRMED,8,0.496,0.687,Ghép được track đã xác nhận.
+8,base,video_test3,V3_OBJ_17,VIOLATION,FN,UNKNOWN,,0.0,0.0,Không ghép được track cho nhãn vi phạm.
+8,base,videotest4,V4_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.828,0.941,Ghép được track đã xác nhận.
+8,base,videotest4,V4_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.835,0.815,Ghép được track đã xác nhận.
+8,base,videotest4,V4_OBJ_3,VIOLATION,TP,CONFIRMED,7,0.736,0.67,Ghép được track đã xác nhận.
+8,base,videotest4,V4_OBJ_4,VIOLATION,FN,SUSPECTED,9,0.254,0.579,Track chưa xác nhận.
+8,base,videotest4,V4_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.655,0.724,Ghép được track đã xác nhận.
+8,base,videotest4,V4_OBJ_6,VIOLATION,TP,CONFIRMED,1,0.891,0.904,Ghép được track đã xác nhận.
+8,base,videotest4,V4_OBJ_7,VIOLATION,TP,CONFIRMED,6,0.77,0.826,Ghép được track đã xác nhận.
+8,base,videotest4,V4_OBJ_8,VIOLATION,TP,CONFIRMED,4,0.832,0.603,Ghép được track đã xác nhận.
+8,base,videotest4,V4_OBJ_9,VIOLATION,TP,CONFIRMED,3,0.856,0.735,Ghép được track đã xác nhận.
+8,base,videotest5,V5_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.887,0.734,Ghép được track đã xác nhận.
+8,base,videotest5,V5_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.741,0.704,Ghép được track đã xác nhận.
+8,base,videotest5,V5_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.79,0.771,Ghép được track đã xác nhận.
+8,base,videotest5,V5_OBJ_4,VIOLATION,TP,CONFIRMED,4,0.747,0.797,Ghép được track đã xác nhận.
+8,base,videotest5,V5_OBJ_5,VIOLATION,TP,CONFIRMED,2,0.771,0.719,Ghép được track đã xác nhận.
+8,base,videotest6,V6_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.743,0.831,Ghép được track đã xác nhận.
+8,base,videotest6,V6_OBJ_2,VIOLATION,TP,CONFIRMED,3,0.795,0.713,Ghép được track đã xác nhận.
+8,base,videotest6,V6_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.769,0.595,Ghép được track đã xác nhận.
+8,base,videotest6,V6_OBJ_4,VIOLATION,TP,CONFIRMED,17,0.664,0.608,Ghép được track đã xác nhận.
+8,base,videotest6,V6_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.625,0.602,Ghép được track đã xác nhận.
+8,base,videotest6,V6_OBJ_7,VIOLATION,TP,CONFIRMED,1,0.842,0.694,Ghép được track đã xác nhận.
+8,base,videotest6,V6_OBJ_8,VIOLATION,TP,CONFIRMED,5,0.778,0.678,Ghép được track đã xác nhận.
+8,base,videotest6,V6_OBJ_9,VIOLATION,TP,CONFIRMED,7,0.721,0.814,Ghép được track đã xác nhận.
+8,base,videotest6,V6_OBJ_11,VIOLATION,TP,CONFIRMED,9,0.543,0.819,Ghép được track đã xác nhận.
+8,base,videotest6,V6_OBJ_12,VIOLATION,TP,CONFIRMED,6,0.656,0.622,Ghép được track đã xác nhận.
+8,base,videotest6,V6_OBJ_14,VIOLATION,FN,SUSPECTED,11,0.203,0.596,Track chưa xác nhận.
+8,conf0.375,video_test,V1_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.874,0.95,Ghép được track đã xác nhận.
+8,conf0.375,video_test,V1_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.846,0.862,Ghép được track đã xác nhận.
+8,conf0.375,video_test,V1_OBJ_3,VIOLATION,TP,CONFIRMED,5,0.765,0.773,Ghép được track đã xác nhận.
+8,conf0.375,video_test,V1_OBJ_4,VIOLATION,TP,CONFIRMED,3,0.821,0.704,Ghép được track đã xác nhận.
+8,conf0.375,video_test,V1_OBJ_5,NORMAL,TN,NORMAL,4,0.749,0.688,Có track nhưng không có cảnh báo.
+8,conf0.375,video_test,V1_OBJ_6,VIOLATION,TP,CONFIRMED,10,0.365,0.709,Ghép được track đã xác nhận.
+8,conf0.375,videotesst2,V2_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.894,0.896,Ghép được track đã xác nhận.
+8,conf0.375,videotesst2,V2_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.839,0.635,Ghép được track đã xác nhận.
+8,conf0.375,videotesst2,V2_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.576,0.707,Ghép được track đã xác nhận.
+8,conf0.375,videotesst2,V2_OBJ_7,VIOLATION,TP,CONFIRMED,3,0.637,0.91,Ghép được track đã xác nhận.
+8,conf0.375,videotesst2,V2_OBJ_9,VIOLATION,FN,SUSPECTED,11,0.401,0.71,Track chưa xác nhận.
+8,conf0.375,video_test3,V3_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.904,0.954,Ghép được track đã xác nhận.
+8,conf0.375,video_test3,V3_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.877,0.85,Ghép được track đã xác nhận.
+8,conf0.375,video_test3,V3_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.833,0.953,Ghép được track đã xác nhận.
+8,conf0.375,video_test3,V3_OBJ_4,VIOLATION,TP,CONFIRMED,5,0.786,0.733,Ghép được track đã xác nhận.
+8,conf0.375,video_test3,V3_OBJ_11,VIOLATION,TP,CONFIRMED,4,0.764,0.88,Ghép được track đã xác nhận.
+8,conf0.375,video_test3,V3_OBJ_14,NORMAL,TN,UNKNOWN,,0.0,0.0,Không có cảnh báo ghép được. Không chứng minh đã nhận diện biển hợp lệ.
+8,conf0.375,video_test3,V3_OBJ_15,VIOLATION,TP,CONFIRMED,6,0.571,0.764,Ghép được track đã xác nhận.
+8,conf0.375,video_test3,V3_OBJ_16,VIOLATION,TP,CONFIRMED,8,0.496,0.687,Ghép được track đã xác nhận.
+8,conf0.375,video_test3,V3_OBJ_17,VIOLATION,FN,UNKNOWN,,0.0,0.0,Không ghép được track cho nhãn vi phạm.
+8,conf0.375,videotest4,V4_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.828,0.941,Ghép được track đã xác nhận.
+8,conf0.375,videotest4,V4_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.835,0.815,Ghép được track đã xác nhận.
+8,conf0.375,videotest4,V4_OBJ_3,VIOLATION,TP,CONFIRMED,7,0.736,0.67,Ghép được track đã xác nhận.
+8,conf0.375,videotest4,V4_OBJ_4,VIOLATION,FN,SUSPECTED,9,0.254,0.579,Track chưa xác nhận.
+8,conf0.375,videotest4,V4_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.655,0.724,Ghép được track đã xác nhận.
+8,conf0.375,videotest4,V4_OBJ_6,VIOLATION,TP,CONFIRMED,1,0.891,0.904,Ghép được track đã xác nhận.
+8,conf0.375,videotest4,V4_OBJ_7,VIOLATION,TP,CONFIRMED,6,0.77,0.826,Ghép được track đã xác nhận.
+8,conf0.375,videotest4,V4_OBJ_8,VIOLATION,TP,CONFIRMED,4,0.832,0.603,Ghép được track đã xác nhận.
+8,conf0.375,videotest4,V4_OBJ_9,VIOLATION,TP,CONFIRMED,3,0.856,0.735,Ghép được track đã xác nhận.
+8,conf0.375,videotest5,V5_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.887,0.734,Ghép được track đã xác nhận.
+8,conf0.375,videotest5,V5_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.741,0.704,Ghép được track đã xác nhận.
+8,conf0.375,videotest5,V5_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.79,0.771,Ghép được track đã xác nhận.
+8,conf0.375,videotest5,V5_OBJ_4,VIOLATION,TP,CONFIRMED,4,0.747,0.797,Ghép được track đã xác nhận.
+8,conf0.375,videotest5,V5_OBJ_5,VIOLATION,TP,CONFIRMED,2,0.771,0.719,Ghép được track đã xác nhận.
+8,conf0.375,videotest6,V6_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.743,0.831,Ghép được track đã xác nhận.
+8,conf0.375,videotest6,V6_OBJ_2,VIOLATION,TP,CONFIRMED,3,0.795,0.713,Ghép được track đã xác nhận.
+8,conf0.375,videotest6,V6_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.769,0.595,Ghép được track đã xác nhận.
+8,conf0.375,videotest6,V6_OBJ_4,VIOLATION,TP,CONFIRMED,17,0.664,0.608,Ghép được track đã xác nhận.
+8,conf0.375,videotest6,V6_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.625,0.602,Ghép được track đã xác nhận.
+8,conf0.375,videotest6,V6_OBJ_7,VIOLATION,TP,CONFIRMED,1,0.842,0.694,Ghép được track đã xác nhận.
+8,conf0.375,videotest6,V6_OBJ_8,VIOLATION,TP,CONFIRMED,5,0.778,0.678,Ghép được track đã xác nhận.
+8,conf0.375,videotest6,V6_OBJ_9,VIOLATION,TP,CONFIRMED,7,0.721,0.814,Ghép được track đã xác nhận.
+8,conf0.375,videotest6,V6_OBJ_11,VIOLATION,TP,CONFIRMED,9,0.543,0.819,Ghép được track đã xác nhận.
+8,conf0.375,videotest6,V6_OBJ_12,VIOLATION,TP,CONFIRMED,6,0.656,0.622,Ghép được track đã xác nhận.
+8,conf0.375,videotest6,V6_OBJ_14,VIOLATION,FN,SUSPECTED,11,0.203,0.596,Track chưa xác nhận.
+8,conf0.35,video_test,V1_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.874,0.95,Ghép được track đã xác nhận.
+8,conf0.35,video_test,V1_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.846,0.862,Ghép được track đã xác nhận.
+8,conf0.35,video_test,V1_OBJ_3,VIOLATION,TP,CONFIRMED,5,0.765,0.773,Ghép được track đã xác nhận.
+8,conf0.35,video_test,V1_OBJ_4,VIOLATION,TP,CONFIRMED,3,0.821,0.704,Ghép được track đã xác nhận.
+8,conf0.35,video_test,V1_OBJ_5,NORMAL,TN,NORMAL,4,0.749,0.688,Có track nhưng không có cảnh báo.
+8,conf0.35,video_test,V1_OBJ_6,VIOLATION,TP,CONFIRMED,10,0.365,0.709,Ghép được track đã xác nhận.
+8,conf0.35,videotesst2,V2_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.894,0.896,Ghép được track đã xác nhận.
+8,conf0.35,videotesst2,V2_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.839,0.635,Ghép được track đã xác nhận.
+8,conf0.35,videotesst2,V2_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.576,0.707,Ghép được track đã xác nhận.
+8,conf0.35,videotesst2,V2_OBJ_7,VIOLATION,TP,CONFIRMED,3,0.637,0.91,Ghép được track đã xác nhận.
+8,conf0.35,videotesst2,V2_OBJ_9,VIOLATION,FN,SUSPECTED,11,0.401,0.71,Track chưa xác nhận.
+8,conf0.35,video_test3,V3_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.904,0.954,Ghép được track đã xác nhận.
+8,conf0.35,video_test3,V3_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.877,0.85,Ghép được track đã xác nhận.
+8,conf0.35,video_test3,V3_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.833,0.953,Ghép được track đã xác nhận.
+8,conf0.35,video_test3,V3_OBJ_4,VIOLATION,TP,CONFIRMED,5,0.786,0.733,Ghép được track đã xác nhận.
+8,conf0.35,video_test3,V3_OBJ_11,VIOLATION,TP,CONFIRMED,4,0.764,0.88,Ghép được track đã xác nhận.
+8,conf0.35,video_test3,V3_OBJ_14,NORMAL,TN,UNKNOWN,,0.0,0.0,Không có cảnh báo ghép được. Không chứng minh đã nhận diện biển hợp lệ.
+8,conf0.35,video_test3,V3_OBJ_15,VIOLATION,TP,CONFIRMED,6,0.571,0.764,Ghép được track đã xác nhận.
+8,conf0.35,video_test3,V3_OBJ_16,VIOLATION,TP,CONFIRMED,8,0.496,0.687,Ghép được track đã xác nhận.
+8,conf0.35,video_test3,V3_OBJ_17,VIOLATION,FN,UNKNOWN,,0.0,0.0,Không ghép được track cho nhãn vi phạm.
+8,conf0.35,videotest4,V4_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.828,0.941,Ghép được track đã xác nhận.
+8,conf0.35,videotest4,V4_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.835,0.815,Ghép được track đã xác nhận.
+8,conf0.35,videotest4,V4_OBJ_3,VIOLATION,TP,CONFIRMED,7,0.736,0.67,Ghép được track đã xác nhận.
+8,conf0.35,videotest4,V4_OBJ_4,VIOLATION,FN,SUSPECTED,9,0.254,0.579,Track chưa xác nhận.
+8,conf0.35,videotest4,V4_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.655,0.724,Ghép được track đã xác nhận.
+8,conf0.35,videotest4,V4_OBJ_6,VIOLATION,TP,CONFIRMED,1,0.891,0.904,Ghép được track đã xác nhận.
+8,conf0.35,videotest4,V4_OBJ_7,VIOLATION,TP,CONFIRMED,6,0.77,0.826,Ghép được track đã xác nhận.
+8,conf0.35,videotest4,V4_OBJ_8,VIOLATION,TP,CONFIRMED,4,0.832,0.603,Ghép được track đã xác nhận.
+8,conf0.35,videotest4,V4_OBJ_9,VIOLATION,TP,CONFIRMED,3,0.856,0.735,Ghép được track đã xác nhận.
+8,conf0.35,videotest5,V5_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.887,0.734,Ghép được track đã xác nhận.
+8,conf0.35,videotest5,V5_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.741,0.704,Ghép được track đã xác nhận.
+8,conf0.35,videotest5,V5_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.79,0.771,Ghép được track đã xác nhận.
+8,conf0.35,videotest5,V5_OBJ_4,VIOLATION,TP,CONFIRMED,4,0.747,0.797,Ghép được track đã xác nhận.
+8,conf0.35,videotest5,V5_OBJ_5,VIOLATION,TP,CONFIRMED,2,0.771,0.719,Ghép được track đã xác nhận.
+8,conf0.35,videotest6,V6_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.743,0.831,Ghép được track đã xác nhận.
+8,conf0.35,videotest6,V6_OBJ_2,VIOLATION,TP,CONFIRMED,3,0.795,0.713,Ghép được track đã xác nhận.
+8,conf0.35,videotest6,V6_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.769,0.595,Ghép được track đã xác nhận.
+8,conf0.35,videotest6,V6_OBJ_4,VIOLATION,TP,CONFIRMED,17,0.664,0.608,Ghép được track đã xác nhận.
+8,conf0.35,videotest6,V6_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.625,0.602,Ghép được track đã xác nhận.
+8,conf0.35,videotest6,V6_OBJ_7,VIOLATION,TP,CONFIRMED,1,0.842,0.694,Ghép được track đã xác nhận.
+8,conf0.35,videotest6,V6_OBJ_8,VIOLATION,TP,CONFIRMED,5,0.778,0.678,Ghép được track đã xác nhận.
+8,conf0.35,videotest6,V6_OBJ_9,VIOLATION,TP,CONFIRMED,7,0.721,0.814,Ghép được track đã xác nhận.
+8,conf0.35,videotest6,V6_OBJ_11,VIOLATION,TP,CONFIRMED,9,0.543,0.819,Ghép được track đã xác nhận.
+8,conf0.35,videotest6,V6_OBJ_12,VIOLATION,TP,CONFIRMED,6,0.656,0.622,Ghép được track đã xác nhận.
+8,conf0.35,videotest6,V6_OBJ_14,VIOLATION,FN,SUSPECTED,11,0.203,0.596,Track chưa xác nhận.
+8,conf0.3,video_test,V1_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.874,0.95,Ghép được track đã xác nhận.
+8,conf0.3,video_test,V1_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.846,0.862,Ghép được track đã xác nhận.
+8,conf0.3,video_test,V1_OBJ_3,VIOLATION,TP,CONFIRMED,5,0.765,0.773,Ghép được track đã xác nhận.
+8,conf0.3,video_test,V1_OBJ_4,VIOLATION,TP,CONFIRMED,3,0.821,0.704,Ghép được track đã xác nhận.
+8,conf0.3,video_test,V1_OBJ_5,NORMAL,TN,NORMAL,4,0.749,0.688,Có track nhưng không có cảnh báo.
+8,conf0.3,video_test,V1_OBJ_6,VIOLATION,TP,CONFIRMED,10,0.365,0.709,Ghép được track đã xác nhận.
+8,conf0.3,videotesst2,V2_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.894,0.896,Ghép được track đã xác nhận.
+8,conf0.3,videotesst2,V2_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.839,0.635,Ghép được track đã xác nhận.
+8,conf0.3,videotesst2,V2_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.576,0.707,Ghép được track đã xác nhận.
+8,conf0.3,videotesst2,V2_OBJ_7,VIOLATION,TP,CONFIRMED,3,0.637,0.91,Ghép được track đã xác nhận.
+8,conf0.3,videotesst2,V2_OBJ_9,VIOLATION,FN,SUSPECTED,11,0.401,0.71,Track chưa xác nhận.
+8,conf0.3,video_test3,V3_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.904,0.954,Ghép được track đã xác nhận.
+8,conf0.3,video_test3,V3_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.877,0.85,Ghép được track đã xác nhận.
+8,conf0.3,video_test3,V3_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.833,0.953,Ghép được track đã xác nhận.
+8,conf0.3,video_test3,V3_OBJ_4,VIOLATION,TP,CONFIRMED,5,0.786,0.733,Ghép được track đã xác nhận.
+8,conf0.3,video_test3,V3_OBJ_11,VIOLATION,TP,CONFIRMED,4,0.764,0.88,Ghép được track đã xác nhận.
+8,conf0.3,video_test3,V3_OBJ_14,NORMAL,TN,UNKNOWN,,0.0,0.0,Không có cảnh báo ghép được. Không chứng minh đã nhận diện biển hợp lệ.
+8,conf0.3,video_test3,V3_OBJ_15,VIOLATION,TP,CONFIRMED,6,0.571,0.764,Ghép được track đã xác nhận.
+8,conf0.3,video_test3,V3_OBJ_16,VIOLATION,TP,CONFIRMED,8,0.496,0.687,Ghép được track đã xác nhận.
+8,conf0.3,video_test3,V3_OBJ_17,VIOLATION,FN,UNKNOWN,,0.0,0.0,Không ghép được track cho nhãn vi phạm.
+8,conf0.3,videotest4,V4_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.828,0.941,Ghép được track đã xác nhận.
+8,conf0.3,videotest4,V4_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.835,0.815,Ghép được track đã xác nhận.
+8,conf0.3,videotest4,V4_OBJ_3,VIOLATION,TP,CONFIRMED,7,0.736,0.67,Ghép được track đã xác nhận.
+8,conf0.3,videotest4,V4_OBJ_4,VIOLATION,FN,SUSPECTED,9,0.254,0.579,Track chưa xác nhận.
+8,conf0.3,videotest4,V4_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.655,0.724,Ghép được track đã xác nhận.
+8,conf0.3,videotest4,V4_OBJ_6,VIOLATION,TP,CONFIRMED,1,0.891,0.904,Ghép được track đã xác nhận.
+8,conf0.3,videotest4,V4_OBJ_7,VIOLATION,TP,CONFIRMED,6,0.77,0.826,Ghép được track đã xác nhận.
+8,conf0.3,videotest4,V4_OBJ_8,VIOLATION,TP,CONFIRMED,4,0.832,0.603,Ghép được track đã xác nhận.
+8,conf0.3,videotest4,V4_OBJ_9,VIOLATION,TP,CONFIRMED,3,0.856,0.735,Ghép được track đã xác nhận.
+8,conf0.3,videotest5,V5_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.887,0.734,Ghép được track đã xác nhận.
+8,conf0.3,videotest5,V5_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.741,0.704,Ghép được track đã xác nhận.
+8,conf0.3,videotest5,V5_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.79,0.771,Ghép được track đã xác nhận.
+8,conf0.3,videotest5,V5_OBJ_4,VIOLATION,TP,CONFIRMED,4,0.747,0.797,Ghép được track đã xác nhận.
+8,conf0.3,videotest5,V5_OBJ_5,VIOLATION,TP,CONFIRMED,2,0.771,0.719,Ghép được track đã xác nhận.
+8,conf0.3,videotest6,V6_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.743,0.831,Ghép được track đã xác nhận.
+8,conf0.3,videotest6,V6_OBJ_2,VIOLATION,TP,CONFIRMED,3,0.795,0.713,Ghép được track đã xác nhận.
+8,conf0.3,videotest6,V6_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.769,0.595,Ghép được track đã xác nhận.
+8,conf0.3,videotest6,V6_OBJ_4,VIOLATION,TP,CONFIRMED,17,0.664,0.608,Ghép được track đã xác nhận.
+8,conf0.3,videotest6,V6_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.625,0.602,Ghép được track đã xác nhận.
+8,conf0.3,videotest6,V6_OBJ_7,VIOLATION,TP,CONFIRMED,1,0.842,0.694,Ghép được track đã xác nhận.
+8,conf0.3,videotest6,V6_OBJ_8,VIOLATION,TP,CONFIRMED,5,0.778,0.678,Ghép được track đã xác nhận.
+8,conf0.3,videotest6,V6_OBJ_9,VIOLATION,TP,CONFIRMED,7,0.721,0.814,Ghép được track đã xác nhận.
+8,conf0.3,videotest6,V6_OBJ_11,VIOLATION,TP,CONFIRMED,9,0.543,0.819,Ghép được track đã xác nhận.
+8,conf0.3,videotest6,V6_OBJ_12,VIOLATION,TP,CONFIRMED,6,0.656,0.622,Ghép được track đã xác nhận.
+8,conf0.3,videotest6,V6_OBJ_14,VIOLATION,FN,SUSPECTED,11,0.203,0.596,Track chưa xác nhận.
+8,conf0.3,videotest6,UNMATCHED_videotest6_T10,BACKGROUND,FP,CONFIRMED,10,0.319,0.0,FP theo quy ước. Cần kiểm tra độ đầy đủ của nhãn.
+8,conf0.25,video_test,V1_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.874,0.95,Ghép được track đã xác nhận.
+8,conf0.25,video_test,V1_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.846,0.862,Ghép được track đã xác nhận.
+8,conf0.25,video_test,V1_OBJ_3,VIOLATION,TP,CONFIRMED,5,0.765,0.773,Ghép được track đã xác nhận.
+8,conf0.25,video_test,V1_OBJ_4,VIOLATION,TP,CONFIRMED,3,0.821,0.704,Ghép được track đã xác nhận.
+8,conf0.25,video_test,V1_OBJ_5,NORMAL,TN,NORMAL,4,0.749,0.688,Có track nhưng không có cảnh báo.
+8,conf0.25,video_test,V1_OBJ_6,VIOLATION,TP,CONFIRMED,10,0.365,0.709,Ghép được track đã xác nhận.
+8,conf0.25,videotesst2,V2_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.894,0.896,Ghép được track đã xác nhận.
+8,conf0.25,videotesst2,V2_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.839,0.635,Ghép được track đã xác nhận.
+8,conf0.25,videotesst2,V2_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.576,0.707,Ghép được track đã xác nhận.
+8,conf0.25,videotesst2,V2_OBJ_7,VIOLATION,TP,CONFIRMED,3,0.637,0.91,Ghép được track đã xác nhận.
+8,conf0.25,videotesst2,V2_OBJ_9,VIOLATION,FN,SUSPECTED,11,0.401,0.71,Track chưa xác nhận.
+8,conf0.25,video_test3,V3_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.904,0.954,Ghép được track đã xác nhận.
+8,conf0.25,video_test3,V3_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.877,0.85,Ghép được track đã xác nhận.
+8,conf0.25,video_test3,V3_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.833,0.953,Ghép được track đã xác nhận.
+8,conf0.25,video_test3,V3_OBJ_4,VIOLATION,TP,CONFIRMED,5,0.786,0.733,Ghép được track đã xác nhận.
+8,conf0.25,video_test3,V3_OBJ_11,VIOLATION,TP,CONFIRMED,4,0.764,0.88,Ghép được track đã xác nhận.
+8,conf0.25,video_test3,V3_OBJ_14,NORMAL,TN,UNKNOWN,,0.0,0.0,Không có cảnh báo ghép được. Không chứng minh đã nhận diện biển hợp lệ.
+8,conf0.25,video_test3,V3_OBJ_15,VIOLATION,TP,CONFIRMED,6,0.571,0.764,Ghép được track đã xác nhận.
+8,conf0.25,video_test3,V3_OBJ_16,VIOLATION,TP,CONFIRMED,8,0.496,0.687,Ghép được track đã xác nhận.
+8,conf0.25,video_test3,V3_OBJ_17,VIOLATION,FN,UNKNOWN,,0.0,0.0,Không ghép được track cho nhãn vi phạm.
+8,conf0.25,videotest4,V4_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.828,0.941,Ghép được track đã xác nhận.
+8,conf0.25,videotest4,V4_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.835,0.815,Ghép được track đã xác nhận.
+8,conf0.25,videotest4,V4_OBJ_3,VIOLATION,TP,CONFIRMED,7,0.736,0.67,Ghép được track đã xác nhận.
+8,conf0.25,videotest4,V4_OBJ_4,VIOLATION,FN,SUSPECTED,9,0.254,0.579,Track chưa xác nhận.
+8,conf0.25,videotest4,V4_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.655,0.724,Ghép được track đã xác nhận.
+8,conf0.25,videotest4,V4_OBJ_6,VIOLATION,TP,CONFIRMED,1,0.891,0.904,Ghép được track đã xác nhận.
+8,conf0.25,videotest4,V4_OBJ_7,VIOLATION,TP,CONFIRMED,6,0.77,0.826,Ghép được track đã xác nhận.
+8,conf0.25,videotest4,V4_OBJ_8,VIOLATION,TP,CONFIRMED,4,0.832,0.603,Ghép được track đã xác nhận.
+8,conf0.25,videotest4,V4_OBJ_9,VIOLATION,TP,CONFIRMED,3,0.856,0.735,Ghép được track đã xác nhận.
+8,conf0.25,videotest5,V5_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.887,0.734,Ghép được track đã xác nhận.
+8,conf0.25,videotest5,V5_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.741,0.704,Ghép được track đã xác nhận.
+8,conf0.25,videotest5,V5_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.79,0.771,Ghép được track đã xác nhận.
+8,conf0.25,videotest5,V5_OBJ_4,VIOLATION,TP,CONFIRMED,4,0.747,0.797,Ghép được track đã xác nhận.
+8,conf0.25,videotest5,V5_OBJ_5,VIOLATION,TP,CONFIRMED,2,0.771,0.719,Ghép được track đã xác nhận.
+8,conf0.25,videotest6,V6_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.743,0.831,Ghép được track đã xác nhận.
+8,conf0.25,videotest6,V6_OBJ_2,VIOLATION,TP,CONFIRMED,3,0.795,0.713,Ghép được track đã xác nhận.
+8,conf0.25,videotest6,V6_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.769,0.595,Ghép được track đã xác nhận.
+8,conf0.25,videotest6,V6_OBJ_4,VIOLATION,TP,CONFIRMED,17,0.664,0.608,Ghép được track đã xác nhận.
+8,conf0.25,videotest6,V6_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.625,0.602,Ghép được track đã xác nhận.
+8,conf0.25,videotest6,V6_OBJ_7,VIOLATION,TP,CONFIRMED,1,0.842,0.694,Ghép được track đã xác nhận.
+8,conf0.25,videotest6,V6_OBJ_8,VIOLATION,TP,CONFIRMED,5,0.778,0.678,Ghép được track đã xác nhận.
+8,conf0.25,videotest6,V6_OBJ_9,VIOLATION,TP,CONFIRMED,7,0.721,0.814,Ghép được track đã xác nhận.
+8,conf0.25,videotest6,V6_OBJ_11,VIOLATION,TP,CONFIRMED,9,0.543,0.819,Ghép được track đã xác nhận.
+8,conf0.25,videotest6,V6_OBJ_12,VIOLATION,TP,CONFIRMED,6,0.656,0.622,Ghép được track đã xác nhận.
+8,conf0.25,videotest6,V6_OBJ_14,VIOLATION,FN,SUSPECTED,11,0.203,0.596,Track chưa xác nhận.
+8,conf0.25,videotest6,UNMATCHED_videotest6_T10,BACKGROUND,FP,CONFIRMED,10,0.319,0.0,FP theo quy ước. Cần kiểm tra độ đầy đủ của nhãn.
+8,conf0.2,video_test,V1_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.874,0.95,Ghép được track đã xác nhận.
+8,conf0.2,video_test,V1_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.846,0.862,Ghép được track đã xác nhận.
+8,conf0.2,video_test,V1_OBJ_3,VIOLATION,TP,CONFIRMED,5,0.765,0.773,Ghép được track đã xác nhận.
+8,conf0.2,video_test,V1_OBJ_4,VIOLATION,TP,CONFIRMED,3,0.821,0.704,Ghép được track đã xác nhận.
+8,conf0.2,video_test,V1_OBJ_5,NORMAL,TN,NORMAL,4,0.749,0.688,Có track nhưng không có cảnh báo.
+8,conf0.2,video_test,V1_OBJ_6,VIOLATION,TP,CONFIRMED,10,0.365,0.709,Ghép được track đã xác nhận.
+8,conf0.2,videotesst2,V2_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.894,0.896,Ghép được track đã xác nhận.
+8,conf0.2,videotesst2,V2_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.839,0.635,Ghép được track đã xác nhận.
+8,conf0.2,videotesst2,V2_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.576,0.707,Ghép được track đã xác nhận.
+8,conf0.2,videotesst2,V2_OBJ_7,VIOLATION,TP,CONFIRMED,3,0.637,0.91,Ghép được track đã xác nhận.
+8,conf0.2,videotesst2,V2_OBJ_9,VIOLATION,FN,SUSPECTED,11,0.401,0.71,Track chưa xác nhận.
+8,conf0.2,video_test3,V3_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.904,0.954,Ghép được track đã xác nhận.
+8,conf0.2,video_test3,V3_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.877,0.85,Ghép được track đã xác nhận.
+8,conf0.2,video_test3,V3_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.833,0.953,Ghép được track đã xác nhận.
+8,conf0.2,video_test3,V3_OBJ_4,VIOLATION,TP,CONFIRMED,5,0.786,0.733,Ghép được track đã xác nhận.
+8,conf0.2,video_test3,V3_OBJ_11,VIOLATION,TP,CONFIRMED,4,0.764,0.88,Ghép được track đã xác nhận.
+8,conf0.2,video_test3,V3_OBJ_14,NORMAL,TN,UNKNOWN,,0.0,0.0,Không có cảnh báo ghép được. Không chứng minh đã nhận diện biển hợp lệ.
+8,conf0.2,video_test3,V3_OBJ_15,VIOLATION,TP,CONFIRMED,6,0.571,0.764,Ghép được track đã xác nhận.
+8,conf0.2,video_test3,V3_OBJ_16,VIOLATION,TP,CONFIRMED,8,0.496,0.687,Ghép được track đã xác nhận.
+8,conf0.2,video_test3,V3_OBJ_17,VIOLATION,FN,UNKNOWN,,0.0,0.0,Không ghép được track cho nhãn vi phạm.
+8,conf0.2,videotest4,V4_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.828,0.941,Ghép được track đã xác nhận.
+8,conf0.2,videotest4,V4_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.835,0.815,Ghép được track đã xác nhận.
+8,conf0.2,videotest4,V4_OBJ_3,VIOLATION,TP,CONFIRMED,7,0.736,0.67,Ghép được track đã xác nhận.
+8,conf0.2,videotest4,V4_OBJ_4,VIOLATION,TP,CONFIRMED,9,0.254,0.579,Ghép được track đã xác nhận.
+8,conf0.2,videotest4,V4_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.655,0.724,Ghép được track đã xác nhận.
+8,conf0.2,videotest4,V4_OBJ_6,VIOLATION,TP,CONFIRMED,1,0.891,0.904,Ghép được track đã xác nhận.
+8,conf0.2,videotest4,V4_OBJ_7,VIOLATION,TP,CONFIRMED,6,0.77,0.826,Ghép được track đã xác nhận.
+8,conf0.2,videotest4,V4_OBJ_8,VIOLATION,TP,CONFIRMED,4,0.832,0.603,Ghép được track đã xác nhận.
+8,conf0.2,videotest4,V4_OBJ_9,VIOLATION,TP,CONFIRMED,3,0.856,0.735,Ghép được track đã xác nhận.
+8,conf0.2,videotest5,V5_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.887,0.734,Ghép được track đã xác nhận.
+8,conf0.2,videotest5,V5_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.741,0.704,Ghép được track đã xác nhận.
+8,conf0.2,videotest5,V5_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.79,0.771,Ghép được track đã xác nhận.
+8,conf0.2,videotest5,V5_OBJ_4,VIOLATION,TP,CONFIRMED,4,0.747,0.797,Ghép được track đã xác nhận.
+8,conf0.2,videotest5,V5_OBJ_5,VIOLATION,TP,CONFIRMED,2,0.771,0.719,Ghép được track đã xác nhận.
+8,conf0.2,videotest6,V6_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.743,0.831,Ghép được track đã xác nhận.
+8,conf0.2,videotest6,V6_OBJ_2,VIOLATION,TP,CONFIRMED,3,0.795,0.713,Ghép được track đã xác nhận.
+8,conf0.2,videotest6,V6_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.769,0.595,Ghép được track đã xác nhận.
+8,conf0.2,videotest6,V6_OBJ_4,VIOLATION,TP,CONFIRMED,17,0.664,0.608,Ghép được track đã xác nhận.
+8,conf0.2,videotest6,V6_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.625,0.602,Ghép được track đã xác nhận.
+8,conf0.2,videotest6,V6_OBJ_7,VIOLATION,TP,CONFIRMED,1,0.842,0.694,Ghép được track đã xác nhận.
+8,conf0.2,videotest6,V6_OBJ_8,VIOLATION,TP,CONFIRMED,5,0.778,0.678,Ghép được track đã xác nhận.
+8,conf0.2,videotest6,V6_OBJ_9,VIOLATION,TP,CONFIRMED,7,0.721,0.814,Ghép được track đã xác nhận.
+8,conf0.2,videotest6,V6_OBJ_11,VIOLATION,TP,CONFIRMED,9,0.543,0.819,Ghép được track đã xác nhận.
+8,conf0.2,videotest6,V6_OBJ_12,VIOLATION,TP,CONFIRMED,6,0.656,0.622,Ghép được track đã xác nhận.
+8,conf0.2,videotest6,V6_OBJ_14,VIOLATION,TP,CONFIRMED,11,0.203,0.596,Ghép được track đã xác nhận.
+8,conf0.2,videotest6,UNMATCHED_videotest6_T10,BACKGROUND,FP,CONFIRMED,10,0.319,0.0,FP theo quy ước. Cần kiểm tra độ đầy đủ của nhãn.
+8,verify960,video_test,V1_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.874,0.95,Ghép được track đã xác nhận.
+8,verify960,video_test,V1_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.846,0.862,Ghép được track đã xác nhận.
+8,verify960,video_test,V1_OBJ_3,VIOLATION,TP,CONFIRMED,5,0.765,0.773,Ghép được track đã xác nhận.
+8,verify960,video_test,V1_OBJ_4,VIOLATION,TP,CONFIRMED,3,0.821,0.704,Ghép được track đã xác nhận.
+8,verify960,video_test,V1_OBJ_5,NORMAL,TN,NORMAL,4,0.749,0.688,Có track nhưng không có cảnh báo.
+8,verify960,video_test,V1_OBJ_6,VIOLATION,TP,CONFIRMED,10,0.365,0.709,Ghép được track đã xác nhận.
+8,verify960,videotesst2,V2_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.894,0.896,Ghép được track đã xác nhận.
+8,verify960,videotesst2,V2_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.839,0.635,Ghép được track đã xác nhận.
+8,verify960,videotesst2,V2_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.576,0.707,Ghép được track đã xác nhận.
+8,verify960,videotesst2,V2_OBJ_7,VIOLATION,TP,CONFIRMED,3,0.637,0.91,Ghép được track đã xác nhận.
+8,verify960,videotesst2,V2_OBJ_9,VIOLATION,FN,SUSPECTED,11,0.401,0.71,Track chưa xác nhận.
+8,verify960,video_test3,V3_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.904,0.954,Ghép được track đã xác nhận.
+8,verify960,video_test3,V3_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.877,0.85,Ghép được track đã xác nhận.
+8,verify960,video_test3,V3_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.833,0.953,Ghép được track đã xác nhận.
+8,verify960,video_test3,V3_OBJ_4,VIOLATION,TP,CONFIRMED,5,0.786,0.733,Ghép được track đã xác nhận.
+8,verify960,video_test3,V3_OBJ_11,VIOLATION,TP,CONFIRMED,4,0.764,0.88,Ghép được track đã xác nhận.
+8,verify960,video_test3,V3_OBJ_14,NORMAL,TN,UNKNOWN,,0.0,0.0,Không có cảnh báo ghép được. Không chứng minh đã nhận diện biển hợp lệ.
+8,verify960,video_test3,V3_OBJ_15,VIOLATION,TP,CONFIRMED,6,0.571,0.764,Ghép được track đã xác nhận.
+8,verify960,video_test3,V3_OBJ_16,VIOLATION,TP,CONFIRMED,8,0.496,0.687,Ghép được track đã xác nhận.
+8,verify960,video_test3,V3_OBJ_17,VIOLATION,FN,UNKNOWN,,0.0,0.0,Không ghép được track cho nhãn vi phạm.
+8,verify960,videotest4,V4_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.828,0.941,Ghép được track đã xác nhận.
+8,verify960,videotest4,V4_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.835,0.815,Ghép được track đã xác nhận.
+8,verify960,videotest4,V4_OBJ_3,VIOLATION,TP,CONFIRMED,7,0.736,0.67,Ghép được track đã xác nhận.
+8,verify960,videotest4,V4_OBJ_4,VIOLATION,FN,SUSPECTED,9,0.254,0.579,Track chưa xác nhận.
+8,verify960,videotest4,V4_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.655,0.724,Ghép được track đã xác nhận.
+8,verify960,videotest4,V4_OBJ_6,VIOLATION,TP,CONFIRMED,1,0.891,0.904,Ghép được track đã xác nhận.
+8,verify960,videotest4,V4_OBJ_7,VIOLATION,TP,CONFIRMED,6,0.77,0.826,Ghép được track đã xác nhận.
+8,verify960,videotest4,V4_OBJ_8,VIOLATION,TP,CONFIRMED,4,0.832,0.603,Ghép được track đã xác nhận.
+8,verify960,videotest4,V4_OBJ_9,VIOLATION,TP,CONFIRMED,3,0.856,0.735,Ghép được track đã xác nhận.
+8,verify960,videotest5,V5_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.887,0.734,Ghép được track đã xác nhận.
+8,verify960,videotest5,V5_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.741,0.704,Ghép được track đã xác nhận.
+8,verify960,videotest5,V5_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.79,0.771,Ghép được track đã xác nhận.
+8,verify960,videotest5,V5_OBJ_4,VIOLATION,TP,CONFIRMED,4,0.747,0.797,Ghép được track đã xác nhận.
+8,verify960,videotest5,V5_OBJ_5,VIOLATION,TP,CONFIRMED,2,0.771,0.719,Ghép được track đã xác nhận.
+8,verify960,videotest6,V6_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.743,0.831,Ghép được track đã xác nhận.
+8,verify960,videotest6,V6_OBJ_2,VIOLATION,TP,CONFIRMED,3,0.795,0.713,Ghép được track đã xác nhận.
+8,verify960,videotest6,V6_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.769,0.595,Ghép được track đã xác nhận.
+8,verify960,videotest6,V6_OBJ_4,VIOLATION,TP,CONFIRMED,17,0.664,0.608,Ghép được track đã xác nhận.
+8,verify960,videotest6,V6_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.625,0.602,Ghép được track đã xác nhận.
+8,verify960,videotest6,V6_OBJ_7,VIOLATION,TP,CONFIRMED,1,0.842,0.694,Ghép được track đã xác nhận.
+8,verify960,videotest6,V6_OBJ_8,VIOLATION,TP,CONFIRMED,5,0.778,0.678,Ghép được track đã xác nhận.
+8,verify960,videotest6,V6_OBJ_9,VIOLATION,TP,CONFIRMED,7,0.721,0.814,Ghép được track đã xác nhận.
+8,verify960,videotest6,V6_OBJ_11,VIOLATION,TP,CONFIRMED,9,0.543,0.819,Ghép được track đã xác nhận.
+8,verify960,videotest6,V6_OBJ_12,VIOLATION,TP,CONFIRMED,6,0.656,0.622,Ghép được track đã xác nhận.
+8,verify960,videotest6,V6_OBJ_14,VIOLATION,FN,SUSPECTED,11,0.203,0.596,Track chưa xác nhận.
+8,roi640,video_test,V1_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.874,0.95,Ghép được track đã xác nhận.
+8,roi640,video_test,V1_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.846,0.862,Ghép được track đã xác nhận.
+8,roi640,video_test,V1_OBJ_3,VIOLATION,TP,CONFIRMED,5,0.765,0.773,Ghép được track đã xác nhận.
+8,roi640,video_test,V1_OBJ_4,VIOLATION,TP,CONFIRMED,3,0.821,0.704,Ghép được track đã xác nhận.
+8,roi640,video_test,V1_OBJ_5,NORMAL,TN,NORMAL,4,0.749,0.688,Có track nhưng không có cảnh báo.
+8,roi640,video_test,V1_OBJ_6,VIOLATION,TP,CONFIRMED,10,0.365,0.709,Ghép được track đã xác nhận.
+8,roi640,videotesst2,V2_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.894,0.896,Ghép được track đã xác nhận.
+8,roi640,videotesst2,V2_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.839,0.635,Ghép được track đã xác nhận.
+8,roi640,videotesst2,V2_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.576,0.707,Ghép được track đã xác nhận.
+8,roi640,videotesst2,V2_OBJ_7,VIOLATION,TP,CONFIRMED,3,0.637,0.91,Ghép được track đã xác nhận.
+8,roi640,videotesst2,V2_OBJ_9,VIOLATION,FN,SUSPECTED,11,0.401,0.71,Track chưa xác nhận.
+8,roi640,video_test3,V3_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.904,0.954,Ghép được track đã xác nhận.
+8,roi640,video_test3,V3_OBJ_2,VIOLATION,TP,CONFIRMED,2,0.877,0.85,Ghép được track đã xác nhận.
+8,roi640,video_test3,V3_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.833,0.953,Ghép được track đã xác nhận.
+8,roi640,video_test3,V3_OBJ_4,VIOLATION,TP,CONFIRMED,5,0.786,0.733,Ghép được track đã xác nhận.
+8,roi640,video_test3,V3_OBJ_11,VIOLATION,TP,CONFIRMED,4,0.764,0.88,Ghép được track đã xác nhận.
+8,roi640,video_test3,V3_OBJ_14,NORMAL,TN,UNKNOWN,,0.0,0.0,Không có cảnh báo ghép được. Không chứng minh đã nhận diện biển hợp lệ.
+8,roi640,video_test3,V3_OBJ_15,VIOLATION,TP,CONFIRMED,6,0.571,0.764,Ghép được track đã xác nhận.
+8,roi640,video_test3,V3_OBJ_16,VIOLATION,TP,CONFIRMED,8,0.496,0.687,Ghép được track đã xác nhận.
+8,roi640,video_test3,V3_OBJ_17,VIOLATION,FN,UNKNOWN,,0.0,0.0,Không ghép được track cho nhãn vi phạm.
+8,roi640,videotest4,V4_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.828,0.941,Ghép được track đã xác nhận.
+8,roi640,videotest4,V4_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.835,0.815,Ghép được track đã xác nhận.
+8,roi640,videotest4,V4_OBJ_3,VIOLATION,TP,CONFIRMED,7,0.736,0.67,Ghép được track đã xác nhận.
+8,roi640,videotest4,V4_OBJ_4,VIOLATION,FN,SUSPECTED,9,0.254,0.579,Track chưa xác nhận.
+8,roi640,videotest4,V4_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.655,0.724,Ghép được track đã xác nhận.
+8,roi640,videotest4,V4_OBJ_6,VIOLATION,TP,CONFIRMED,1,0.891,0.904,Ghép được track đã xác nhận.
+8,roi640,videotest4,V4_OBJ_7,VIOLATION,TP,CONFIRMED,6,0.77,0.826,Ghép được track đã xác nhận.
+8,roi640,videotest4,V4_OBJ_8,VIOLATION,TP,CONFIRMED,4,0.832,0.603,Ghép được track đã xác nhận.
+8,roi640,videotest4,V4_OBJ_9,VIOLATION,TP,CONFIRMED,3,0.856,0.735,Ghép được track đã xác nhận.
+8,roi640,videotest5,V5_OBJ_1,VIOLATION,TP,CONFIRMED,1,0.887,0.734,Ghép được track đã xác nhận.
+8,roi640,videotest5,V5_OBJ_2,VIOLATION,TP,CONFIRMED,5,0.741,0.704,Ghép được track đã xác nhận.
+8,roi640,videotest5,V5_OBJ_3,VIOLATION,TP,CONFIRMED,3,0.79,0.771,Ghép được track đã xác nhận.
+8,roi640,videotest5,V5_OBJ_4,VIOLATION,TP,CONFIRMED,4,0.747,0.797,Ghép được track đã xác nhận.
+8,roi640,videotest5,V5_OBJ_5,VIOLATION,TP,CONFIRMED,2,0.771,0.719,Ghép được track đã xác nhận.
+8,roi640,videotest6,V6_OBJ_1,VIOLATION,TP,CONFIRMED,2,0.743,0.831,Ghép được track đã xác nhận.
+8,roi640,videotest6,V6_OBJ_2,VIOLATION,TP,CONFIRMED,3,0.795,0.713,Ghép được track đã xác nhận.
+8,roi640,videotest6,V6_OBJ_3,VIOLATION,TP,CONFIRMED,4,0.769,0.595,Ghép được track đã xác nhận.
+8,roi640,videotest6,V6_OBJ_4,VIOLATION,TP,CONFIRMED,17,0.664,0.608,Ghép được track đã xác nhận.
+8,roi640,videotest6,V6_OBJ_5,VIOLATION,TP,CONFIRMED,8,0.625,0.602,Ghép được track đã xác nhận.
+8,roi640,videotest6,V6_OBJ_7,VIOLATION,TP,CONFIRMED,1,0.842,0.694,Ghép được track đã xác nhận.
+8,roi640,videotest6,V6_OBJ_8,VIOLATION,TP,CONFIRMED,5,0.778,0.678,Ghép được track đã xác nhận.
+8,roi640,videotest6,V6_OBJ_9,VIOLATION,TP,CONFIRMED,7,0.721,0.814,Ghép được track đã xác nhận.
+8,roi640,videotest6,V6_OBJ_11,VIOLATION,TP,CONFIRMED,9,0.543,0.819,Ghép được track đã xác nhận.
+8,roi640,videotest6,V6_OBJ_12,VIOLATION,TP,CONFIRMED,6,0.656,0.622,Ghép được track đã xác nhận.
+8,roi640,videotest6,V6_OBJ_14,VIOLATION,FN,SUSPECTED,11,0.203,0.596,Track chưa xác nhận.

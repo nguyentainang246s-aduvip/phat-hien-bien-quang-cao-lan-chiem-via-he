@@ -31,7 +31,7 @@ from roi.roi_manager import ROIManager
 from tracking.verifier import TrackState
 from utils.config_loader import (
     build_checker_from_settings, build_evidence_from_settings, build_tracker_from_settings,
-    build_verifier_from_settings, load_settings, model_runtime, pipeline_metadata,
+    build_verifier_from_settings, load_settings, model_runtime, pipeline_metadata, recheck_options,
 )
 
 
@@ -91,7 +91,8 @@ def benchmark_profile(video_path, roi_path, model_path, cfg, name, imgsz, frame_
             raise ValueError(f"ROI không hợp lệ: {roi_path}")
         target = fps / (frame_skip + 1)
         tracker = build_tracker_from_settings(cfg, model_path=model_path, imgsz=imgsz,
-                                              roi_polygons=roi.polygons, effective_fps=target)
+                                              roi_polygons=roi.polygons, effective_fps=target,
+                                              allow_roi_crop=roi.has_resolution)
         checker = build_checker_from_settings(cfg)
         verifier = build_verifier_from_settings(cfg, source_fps=target)
         tmp = Path(scope.enter_context(tempfile.TemporaryDirectory(prefix="datn_pi4_")))
@@ -131,7 +132,8 @@ def benchmark_profile(video_path, roi_path, model_path, cfg, name, imgsz, frame_
                 overlay = frame.copy()
                 roi.draw_overlay(overlay, alpha=0.25)
                 items = verifier.process_frame(tracked, checker, roi.polygons,
-                                               current_timestamp=frames / fps, defer_alerts=True)
+                                               current_timestamp=frames / fps, defer_alerts=True,
+                                               **recheck_options(tracker, frame))
                 for item in items:
                     if item["temporal_status"] == TrackState.CONFIRMED and item["is_new_alert"]:
                         delivered = recorder.record(item, frame, overlay)

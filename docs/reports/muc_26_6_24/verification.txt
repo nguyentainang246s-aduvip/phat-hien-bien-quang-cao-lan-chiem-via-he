@@ -1,0 +1,20 @@
+CPU · Synthetic runs (26.6.23 Store + valid labels), not measured model scores
+test_all_six_two_accounts_dir_and_zip (__main__.Check.test_all_six_two_accounts_dir_and_zip) ... ok
+test_bad_checkpoint_or_missing_file (__main__.Check.test_bad_checkpoint_or_missing_file) ... ok
+test_before_first_epoch_partial_resume_and_export (__main__.Check.test_before_first_epoch_partial_resume_and_export) ... ok
+test_colab (__main__.Check.test_colab) ... ok
+test_duplicate_and_broken_zip (__main__.Check.test_duplicate_and_broken_zip) ... ok
+test_export_mismatch_excluded (__main__.Check.test_export_mismatch_excluded) ... ok
+test_history_changes (__main__.Check.test_history_changes) ... ok
+test_legacy_zip (__main__.Check.test_legacy_zip) ... ok
+test_scores_recomputed_despite_changed_manifest (__main__.Check.test_scores_recomputed_despite_changed_manifest) ... ok
+test_step_bounds_match_trainer (__main__.Check.test_step_bounds_match_trainer) ... ok
+test_stop_and_curves (__main__.Check.test_stop_and_curves) ... ok
+test_wrong_protocol_or_effective_config (__main__.Check.test_wrong_protocol_or_effective_config) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 8.062s
+
+OK
+
+CLI negative control · legacy B_12n ZIP rejected, zero score rows.

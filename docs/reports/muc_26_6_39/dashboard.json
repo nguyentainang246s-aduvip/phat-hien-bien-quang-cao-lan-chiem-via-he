@@ -1,0 +1,18 @@
+[
+  {
+    "video": "video test.mp4",
+    "jpeg": 240,
+    "enabled": true,
+    "calls": 2,
+    "alerts": 5,
+    "saved": 0
+  },
+  {
+    "video": "video test.mp4",
+    "jpeg": 240,
+    "enabled": false,
+    "calls": 0,
+    "alerts": 4,
+    "saved": 0
+  }
+]

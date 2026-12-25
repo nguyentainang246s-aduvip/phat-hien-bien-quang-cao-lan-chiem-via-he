@@ -27,16 +27,12 @@ def validate_yolo_dataset(dataset_dir_str: str = None) -> bool:
     5. Phát hiện rò rỉ dữ liệu (Data Leakage) giữa Train - Valid - Test.
     """
     if dataset_dir_str is None:
-        # Ưu tiên kiểm tra tập v13_clean nếu có, ngược lại kiểm tra v13
-        if os.path.exists("data/datasets/v13_clean"):
-            dataset_dir_str = "data/datasets/v13_clean"
-        else:
-            dataset_dir_str = "data/datasets/v13"
+        dataset_dir_str = "data/datasets/v15_1_final"
 
     dataset_dir = Path(dataset_dir_str)
     
     print("=" * 70)
-    print("KIỂM TRA CHUYÊN SÂU TẬP DỮ LIỆU YOLO (TASK 14 AUDIT)")
+    print("KIỂM TRA CHUYÊN SÂU TẬP DỮ LIỆU YOLO")
     print("=" * 70)
     print(f"[*] Thư mục khảo sát: {dataset_dir.resolve()}")
     
@@ -178,8 +174,8 @@ def validate_yolo_dataset(dataset_dir_str: str = None) -> bool:
         
     print("=" * 70)
     if not has_critical_error and total_imgs > 0 and stats.get("train", {}).get("images", 0) > 0:
-        print(">> KẾT LUẬN: TẬP DỮ LIỆU ĐẠT CHUẨN KHOA HỌC 100%!")
-        print(">> SẴN SÀNG HUẤN LUYỆN YOLOV8 TRÊN GOOGLE COLAB HOẶC MÁY CHỦ.")
+        print(">> Không phát hiện lỗi trong các kiểm tra cấu trúc đã chạy.")
+        print(">> Kiểm tra tên tệp chưa loại trừ ảnh gần trùng hoặc sai nhãn nghiệp vụ.")
         print("=" * 70)
         return True
     else:

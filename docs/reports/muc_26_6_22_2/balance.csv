@@ -1,0 +1,4 @@
+ratio,split,groups,images,negatives,single,crowded,boxes,tiny640,small640,large640,dark,bright,paired,flipped,b_boxes,b_negative,b_small,small960,scene_count,all_images
+70/15/15,train,480,924,81,200,203,2786,77,591,1286,101,2,524,250,1617,43,337,212,480,1448
+70/15/15,valid,108,198,17,43,44,598,16,127,276,22,1,112,53,346,9,72,46,108,310
+70/15/15,test,105,198,17,43,43,597,17,127,276,21,1,113,54,347,9,72,45,105,311

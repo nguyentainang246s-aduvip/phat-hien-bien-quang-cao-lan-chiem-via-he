@@ -1,0 +1,84 @@
+{
+  "changed_label_files": 36,
+  "checked_scene_links": 53,
+  "phase": {
+    "odd": {
+      "images": 924,
+      "boxes": 2786,
+      "negatives": 81
+    },
+    "even": {
+      "images": 924,
+      "boxes": 2786,
+      "negatives": 81
+    }
+  },
+  "subsets": {
+    "train": {
+      "images": 1448,
+      "flipped": 250,
+      "negatives": 124,
+      "boxes": 4403,
+      "variants": 524,
+      "small640": 928
+    },
+    "valid": {
+      "images": 198,
+      "flipped": 0,
+      "negatives": 17,
+      "boxes": 598,
+      "variants": 0,
+      "small640": 127
+    },
+    "test": {
+      "images": 198,
+      "flipped": 0,
+      "negatives": 17,
+      "boxes": 597,
+      "variants": 0,
+      "small640": 127
+    },
+    "reserve/valid": {
+      "images": 112,
+      "flipped": 53,
+      "negatives": 9,
+      "boxes": 346,
+      "variants": 112,
+      "small640": 72
+    },
+    "reserve/test": {
+      "images": 113,
+      "flipped": 54,
+      "negatives": 9,
+      "boxes": 347,
+      "variants": 113,
+      "small640": 72
+    }
+  },
+  "source_groups": {
+    "train": 480,
+    "valid": 108,
+    "test": 105
+  },
+  "duplicate_sha256": 0,
+  "overlapping_sources": 0,
+  "checked_zips": 3,
+  "checked_images": 2069,
+  "migration": {
+    "train": {
+      "test": 144,
+      "train": 661,
+      "valid": 119
+    },
+    "valid": {
+      "valid": 21,
+      "train": 141,
+      "test": 36
+    },
+    "test": {
+      "train": 122,
+      "test": 18,
+      "valid": 58
+    }
+  }
+}

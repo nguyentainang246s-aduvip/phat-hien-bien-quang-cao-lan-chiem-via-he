@@ -1,0 +1,5 @@
+﻿size,small,total,both,demo_only,B_only,neither
+640,True,89,41,15,5,28
+640,False,306,248,16,16,26
+960,True,89,61,15,3,10
+960,False,306,253,10,17,26

@@ -1,0 +1,154 @@
+version: "26.3"
+revision: 1
+state: preregistered
+dataset:
+  id: v14_final
+  sha256: b572ae30653ba5dc8fc1210347f74448b2d3317d45837023c4debfb433ffc69d
+  manifest_sha256: 691fb812afabe1cfe465a598bbc09c13ec69085616028166ebce16608f23ce1a
+  names: [bien-quang-cao]
+  counts: # images, boxes, negatives, estimated sources, short side <16 at 640
+    train: [1030, 3200, 94, 572, 677]
+    valid: [137, 395, 9, 73, 89]
+    test: [153, 415, 12, 87, 79]
+  fit: train
+  selection: valid
+  final_once: test
+runtime:
+  ultralytics: "8.4.152"
+  torch: "2.14.0"
+  torchvision: "0.29.0"
+  onnxruntime_reference: "1.30.0"
+  device: cuda:0
+  checkpoint: best_validation_ap50_95_native
+  initialization: coco
+  resume_final: false
+  fallback_batch: 4
+  on_oom: restart_all_in_same_comparison_at_batch_4
+train:
+  epochs: 100
+  patience: 25
+  seed: 42
+  deterministic: true
+  batch: 8
+  nbs: 8
+  optimizer: AdamW
+  lr0: 0.002
+  lrf: 0.01
+  momentum: 0.937
+  weight_decay: 0.0005
+  warmup_epochs: 3.0
+  warmup_bias_lr: 0.0
+  cos_lr: false
+  amp: true
+  workers: 2
+  cache: false
+  rect: false
+  multi_scale: 0.0
+  augmentations: []
+  fliplr: 0.5
+  flipud: 0.0
+  shear: 0.0
+  perspective: 0.0
+  mixup: 0.0
+  cutmix: 0.0
+  copy_paste: 0.0
+  val: true
+  save: true
+  plots: true
+  exist_ok: false
+augment:
+  control:
+    hsv_h: 0.0
+    hsv_s: 0.0
+    hsv_v: 0.0
+    degrees: 0.0
+    translate: 0.0
+    scale: 0.0
+    mosaic: 0.0
+    close_mosaic: 0
+  edge:
+    hsv_h: 0.015
+    hsv_s: 0.5
+    hsv_v: 0.4
+    degrees: 3.0
+    translate: 0.1
+    scale: 0.3
+    mosaic: 0.5
+    close_mosaic: 15
+# null = external NMS, false = YOLO26 end-to-end. SSD performs NMS internally.
+runs:
+  - {id: A_ssdlite, family: torchvision, weights: SSDLite320_MobileNet_V3_Large_Weights.COCO_V1, size: 320, recipe: control, eval: [320], nms: internal}
+  - {id: A_26n, family: ultralytics, weights: yolo26n.pt, size: 320, recipe: control, eval: [320], nms: false}
+  - {id: B_v8n, family: ultralytics, weights: yolov8n.pt, size: 960, recipe: edge, eval: [640, 960], nms: null}
+  - {id: B_11n, family: ultralytics, weights: yolo11n.pt, size: 960, recipe: edge, eval: [640, 960], nms: null}
+  - {id: B_12n, family: ultralytics, weights: yolo12n.pt, size: 960, recipe: edge, eval: [640, 960], nms: null}
+  - {id: B_26n, family: ultralytics, weights: yolo26n.pt, size: 960, recipe: edge, eval: [640, 960], nms: false}
+ssdlite:
+  builder: ssdlite320_mobilenet_v3_large
+  num_classes: 2
+  background: 0
+  foreground: 1
+  trainable_backbone_layers: 6
+  transfer: coco_except_classification_head
+  drop_last: false
+  beta2: 0.999
+  topk_candidates: 300
+  input: rgb_0_1
+metrics:
+  evaluator: pycocotools.COCOeval
+  category_id: 1
+  iou_type: bbox
+  max_dets: [1, 10, 100]
+  ap_min_score: 0.001
+  nms_iou: 0.5
+  max_predictions: 300
+  operating_score: 0.25
+  match_iou: 0.5
+  small_side_lt_px: 16
+  small_reference_size: 640
+  letterbox_pad: 114
+  group_bootstrap_repetitions: 2000
+export:
+  format: onnx
+  precision: fp32
+  batch: 1
+  yolo_dynamic: true
+  ssd_dynamic: false
+  max_abs_delta_ap: 0.005
+  max_abs_delta_small_recall: 0.02
+video:
+  ground_truth: configs/ground_truth/v1.1/labels.json
+  scoring: src/evaluation/scoring.py
+  split_counts: {VIOLATION: 43, NORMAL: 2}
+  expected_sources: 6
+  primary_roi_crop: false
+  sensitivity_roi_crop: true
+  truck: data/videos/gemini_generated_video_bb75d25e.mp4
+  truck_roi: configs/roi_gemini_generated_video_bb75d25e.json
+  development_scenes: docs/reports/muc_18/signs.csv
+edge:
+  benchmark: deploy/pi4/benchmark_pi4.py
+  board: Raspberry Pi 4
+  provider: CPUExecutionProvider
+  source: data/videos/videotesst2.mp4
+  roi: configs/roi_videotesst2.json
+  fps: 24
+  skip: 11
+  batch: 1
+  yolo_profile: {base: 640, confirm: 960, adaptive: true}
+  ssd_profile: {base: 320, adaptive: false}
+  duration_s: 1800
+  repetitions: 3
+  paced_tolerance: 0.01
+  max_save_failures: 0
+  require_no_throttle: true
+  max_rss_growth_mib: 32
+  rss_window_s: 300
+  rss_warmup_s: 300
+  max_confirmed_truck_fp: 0
+selection:
+  deployable_runs: [A_ssdlite, B_v8n, B_11n, B_12n, B_26n]
+  ranking: [video_f1_desc, valid_small_recall_desc, valid_ap_desc, worst_pi_p95_ms_asc, run_id_asc]
+  no_passing_model: no_deployment_claim
+  require_all_runs_reported: true
+

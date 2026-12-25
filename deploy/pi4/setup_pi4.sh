@@ -10,7 +10,7 @@ if [[ $(uname -s) != Linux || ! $(uname -m) =~ ^(aarch64|arm64)$ ]] ||
     exit 1
 fi
 
-for file in configs/settings.yaml configs/bytetrack_custom.yaml configs/roi_videotesst2.json \
+for file in configs/settings.yaml configs/bytetrack_custom.yaml configs/roi_videotesst2.json models/best.onnx \
             data/videos/videotesst2.mp4 src/dashboard/dashboard.css src/dashboard/review.js; do
     [[ -s $file ]] || { echo "Thiếu tệp $file" >&2; exit 1; }
 done

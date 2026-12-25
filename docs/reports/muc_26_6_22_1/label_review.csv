@@ -1,0 +1,18 @@
+file,subset,group,lines,action,related_B,note
+A01569.jpg,valid,1569,,check_missing,B01569.jpg,Biển vàng Hớt tóc nam bên phải có khung ở A01571 dòng 2. Kiểm tra chân đế và mức khuất trước khi bổ sung.
+A01573.jpg,valid,1569,,check_missing,,Biển vàng Hớt tóc nam bên phải có khung ở A01571 dòng 2. Kiểm tra chân đế và mức khuất trước khi bổ sung.
+A01574.jpg,valid,1569,,check_missing,B01574.jpg,Biển vàng Hớt tóc nam bên phải có khung ở A01571 dòng 2. Kiểm tra chân đế và mức khuất trước khi bổ sung.
+A01073.jpg,train,1071,5,check_scope,,Biển đỏ Quang Nhung treo phía trên biển thực phẩm. Đối chiếu A00981 và A01074.
+A01076.jpg,train,1071,4,check_scope,,Biển đỏ Quang Nhung treo phía trên biển thực phẩm. Đối chiếu A00981 và A01074.
+A01182.jpg,train,1182,6 7,check_scope,B01182.jpg,Biển treo gần tán cây ở mép trên. Tách khỏi biển có chân ở dưới.
+A01184.jpg,train,1182,4,check_scope,B01184.jpg,Biển treo gần tán cây ở mép trên. Tách khỏi biển có chân ở dưới.
+A01186.jpg,train,1182,1,check_scope,,Biển treo gần tán cây ở mép trên. Tách khỏi biển có chân ở dưới.
+A01933.jpg,train,1933,1 3,check_scope,B01933.jpg,Biển 68A và Sửa quạt điện ở trên cao gần cây hoặc kệ.
+A01935.jpg,train,1933,2 3,check_scope,,Biển 68A và Sửa quạt điện ở trên cao gần cây hoặc kệ.
+A01989.jpg,train,1989,4 7,check_scope,B01989.jpg,Bảng ngang Ngọc Hà và biển sáng phía xa. Kiểm tra điểm tựa.
+A01991.jpg,train,1989,4 5,check_scope,B01991.jpg,Bảng ngang Ngọc Hà và biển sáng phía xa. Kiểm tra điểm tựa.
+A00746.jpg,train,743,3,check_scope,B00746.jpg,Biển phát sáng gắn cao sát mái.
+A01996.jpg,train,1993,3,check_scope,B01996.jpg,Biển xanh nhô ra từ tường bên trái.
+A01838.jpg,train,1838,4,check_scope,B01838.jpg,Biển Mẫn phía trên mái hiên. Giữ biển đứng dưới đất.
+A02457.jpg,valid,2457,4,check_scope,,Biển Máy tính 0% phía trên biển khác. Xác định treo riêng hay dùng chung chân biển.
+A02459.jpg,valid,2457,4,check_scope,,Biển Máy tính 0% phía trên biển khác. Xác định treo riêng hay dùng chung chân biển.

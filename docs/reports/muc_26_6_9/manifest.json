@@ -1,0 +1,230 @@
+{
+  "pycocotools": "2.0.11",
+  "split": "valid",
+  "dataset": "b572ae30653ba5dc8fc1210347f74448b2d3317d45837023c4debfb433ffc69d",
+  "protocol": "d074797a34328abacdff744556d35b04ed32166059460f6973d029f766c92490",
+  "source_files": {
+    "A": {
+      "control.py": "2eb59adbb8b894a6d1b3595bbb8be9b874cc9e1a805e4f4bdf3871e22be2d400",
+      "inputs.json": "a926dc9fd1ee6bfd92e0ba1dcb102718045d408d004ab6931197382ac4427719",
+      "pairdata.py": "03488a3a91643ac3c9b664a129d76d094c3a24ae37cacc0e357bf2216323d18f",
+      "protocol.yaml": "d074797a34328abacdff744556d35b04ed32166059460f6973d029f766c92490",
+      "scoring26.py": "a836fa1a6405c128842dc8c78a539d5f27040ba724c727fe263d830a6150bf33"
+    },
+    "B": {
+      "inputs.json": "a926dc9fd1ee6bfd92e0ba1dcb102718045d408d004ab6931197382ac4427719",
+      "protocol.yaml": "d074797a34328abacdff744556d35b04ed32166059460f6973d029f766c92490",
+      "runner26.py": "5a3ee50f0003e2c202f42d1cb104c16918243ba48414f68ff29a39e49bfbec98",
+      "scoring26.py": "4fe5a2cf2fc4fa5e487f41dc5f10c25372ea76adb48af34a056d37dec8a4fe16"
+    }
+  },
+  "states": [
+    {
+      "run": "A_ssdlite",
+      "batch": 8,
+      "epoch": 32,
+      "slot": 32,
+      "resumes": 0,
+      "gpu": "Tesla T4",
+      "path": "26_5/batch8/A_ssdlite",
+      "steps": 4124,
+      "initial_sha256": "a79551df90c79834bcd3bb3845ef9d966b5449a3a9b2833ae8404778ca5d65d2",
+      "best_epoch": 7,
+      "metrics_sha256": "8ebe5653171fc0c029eeabc673f339367eb0ca25828a57d3624e166b5419dac5",
+      "directory": "eval_aa6196cba0",
+      "best_sha256": "c316312e867a76da0a78897e34640b225f6a111c84fbe31f6ae7b102346f0277",
+      "onnx_sha256": "4c2486407e6025142e7efc3f38967402599bb8b1126c50f34e0f2f467ced7548",
+      "run_sha256": "9078fdd7507fb95e42259e575e91d801ae76cdcf091e1b44178844f7daa7ec69",
+      "trained_sha256": "c0af0f44a20bbc3509c15135d7cd47c452397ad40c8687ee290185fe7f775fd2",
+      "request_sha256": "d3db05d5fca54a859c2cf7111f0ba4eb03ad2b8ed33b20b7063225af7678fe0b",
+      "prediction_hashes": {
+        "best.onnx": "4c2486407e6025142e7efc3f38967402599bb8b1126c50f34e0f2f467ced7548",
+        "valid_gt.json": "f4c684dae95344716f292a4c2fa531958a7e36ac078dc126dc7fedccfad37391",
+        "valid_320_pt.json": "2bf7169393d49b331fde14353c917909e5935a44530d2a5372e60d41312d0cda",
+        "valid_320_onnx.json": "44c7a5456d653edae0a123e90519298a679705267a584383ad44b33f9b93c0d1"
+      },
+      "status": "VERIFIED",
+      "detail": "Đã đối chiếu valid"
+    },
+    {
+      "run": "A_26n",
+      "batch": 8,
+      "epoch": 70,
+      "slot": 70,
+      "resumes": 0,
+      "gpu": "Tesla T4",
+      "path": "26_5/batch8/A_26n",
+      "steps": 9022,
+      "initial_sha256": "9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef",
+      "best_epoch": 45,
+      "metrics_sha256": "c7d8d59c8ceaf551db367b34acf5a77616ce7a8bc813713ca2aca99211808305",
+      "directory": "eval_2743e6cf55",
+      "best_sha256": "983f5972530d9574296e8351a85d858709dab1da9ea7a36f408ebb13ba738199",
+      "onnx_sha256": "430d5218b8fc6c38a6f4e533e9f5ebd682595442d7d01c5501035e2f6b8c1914",
+      "run_sha256": "988029f86c3234e301136eb8dfe23954dc01b00d9fbed30e42422bc5b0a8e0d4",
+      "trained_sha256": "72080fe40f8c38dcec0f74af09e34d14c99535e3af6db0637922a91f3bfd36df",
+      "request_sha256": "e3f63f8d603f5494581a50464b093cefee0be77be9172010ca54042c04591672",
+      "prediction_hashes": {
+        "best.onnx": "430d5218b8fc6c38a6f4e533e9f5ebd682595442d7d01c5501035e2f6b8c1914",
+        "valid_gt.json": "f4c684dae95344716f292a4c2fa531958a7e36ac078dc126dc7fedccfad37391",
+        "valid_320_pt.json": "1d3732a9d40ebbae7afd3fd0ae1485988894f27388b6999340fedc32416befb4",
+        "valid_320_onnx.json": "a33e3540336eb5d63aaa5cb47728dbd5bafa8ea7e04bd914d9ecd1429bc2f164"
+      },
+      "status": "VERIFIED",
+      "detail": "Đã đối chiếu valid"
+    },
+    {
+      "run": "B_v8n",
+      "batch": 8,
+      "epoch": 85,
+      "slot": null,
+      "resumes": 0,
+      "gpu": "Tesla T4",
+      "path": "26_4/batch8/B_v8n",
+      "steps": 10958,
+      "initial_sha256": "f59b3d833e2ff32e194b5bb8e08d211dc7c5bdf144b90d2c8412c47ccfc83b36",
+      "best_epoch": 60,
+      "metrics_sha256": "d6d41068731e9314afd79e203ce7c585e82c0af1d9af241cc23771d20f93b04b",
+      "directory": "eval_517fef8736",
+      "best_sha256": "b1ba9d7949ddd14f3835a7749747965f4ae5b26bd60c1aa0c7d85ac4bb22ecdb",
+      "onnx_sha256": "c74e64f6dbd93cb7b4bdc4292048d59e1a6e7cbff244070abdbb711056952387",
+      "run_sha256": "b705ff539fc35a538ba91e785d6a401d91ef47d21d7fffb32ca1529e407aa3ca",
+      "trained_sha256": "94b13ac6b0b55409658327b80cacae83b4d4c3e094c0b1c2ee67335fffc340a6",
+      "request_sha256": "6ba9ee6fb3ecb6e98d1090b9b7721b64da27938c7b835a7313622ea1e8c035c6",
+      "prediction_hashes": {
+        "best.onnx": "c74e64f6dbd93cb7b4bdc4292048d59e1a6e7cbff244070abdbb711056952387",
+        "valid_gt.json": "f4c684dae95344716f292a4c2fa531958a7e36ac078dc126dc7fedccfad37391",
+        "valid_640_pt.json": "5f45c5f1563f0cd57a7dd9275cfead31373d1d39a3cb59c476ca866e25c08fb9",
+        "valid_640_onnx.json": "882ce17888f4f6f62fbcc00cec62051f61fe76b143c7117517ca6814cf72787f",
+        "valid_960_pt.json": "5941cbeec6ca138163c42a53ed11662f7969235c0c555449d2b8e2289591fe11",
+        "valid_960_onnx.json": "18cb43a34f89d87c2f769cbfef9e9f9d21920a3b47678f38c040ae944a4bc650"
+      },
+      "status": "VERIFIED",
+      "detail": "Đã đối chiếu valid"
+    },
+    {
+      "run": "B_11n",
+      "batch": 8,
+      "epoch": 94,
+      "slot": null,
+      "resumes": 0,
+      "gpu": "Tesla T4",
+      "path": "26_4/batch8/B_11n",
+      "steps": 12117,
+      "initial_sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+      "best_epoch": 69,
+      "metrics_sha256": "89e364fea874de417ed7c9266b2ac745e0dcd880544160cba9f398825e947da1",
+      "directory": "eval_673f1d0425",
+      "best_sha256": "56348d5549a300aa75c1567c5cd51fd25485b1ce0ab3e31dde63d48ab7fb22ff",
+      "onnx_sha256": "c72ad7dafb423665e5081134f1ce4c0e44cb1e7140112926ac1ea7ececd40f56",
+      "run_sha256": "a51def3276cbdb935d7c826c80fa19c19b78c013524c533ec8571c4ad8aefcc1",
+      "trained_sha256": "0416ef8788f740b40941856b049e9737482975695ff8b5b31c75408d6bf53b05",
+      "request_sha256": "4d12ac0ae9d79750ba0d748faa3f34772e8dec7cd5b4e218a4f2f95ca85d642f",
+      "prediction_hashes": {
+        "best.onnx": "c72ad7dafb423665e5081134f1ce4c0e44cb1e7140112926ac1ea7ececd40f56",
+        "valid_gt.json": "f4c684dae95344716f292a4c2fa531958a7e36ac078dc126dc7fedccfad37391",
+        "valid_640_pt.json": "2fa0fbeb3b1ea8b28fbbb428cbf66c854d734abc58129c7541a6f9565de232c2",
+        "valid_640_onnx.json": "a09d0bf9774e63fadba6009992da9ac8dd72504b919a50d8debda98a9b550ac6",
+        "valid_960_pt.json": "cc761e2c16376d485cc0245100a204c7983c4f09a3946af558853a93de4650b4",
+        "valid_960_onnx.json": "5e1ee8dea65e2664f17fe61d69f99381e558b00953d26cf613d22ca7874183cb"
+      },
+      "status": "VERIFIED",
+      "detail": "Đã đối chiếu valid"
+    },
+    {
+      "run": "B_12n",
+      "batch": 8,
+      "epoch": 98,
+      "slot": 98,
+      "resumes": 0,
+      "gpu": "Tesla T4",
+      "path": "26_4/batch8/B_12n",
+      "steps": 12633,
+      "initial_sha256": "419ff3dca37d69bacc93a50fa0c186a1c6f9fe62fae0f108b0872829689e9ca6",
+      "best_epoch": 73,
+      "metrics_sha256": "5cfafba392cbc1e1330d20199e43c6b3962586004032a77a7828f593f3db1fdc",
+      "directory": "eval_26eaeee34f",
+      "best_sha256": "6201c76ae27460119fcea19237edfdd667ba2280eeab77b5f4bddb13c3e78e65",
+      "onnx_sha256": "144d3b6ae74ec55f07b5e337856ee9dd976c98dd5dc2b69a667a20d0d9ba2d1f",
+      "run_sha256": "646bc39906341fbb7dc83ddd01b0e6b600b41f2630ad2ad6da79af0a179ec33b",
+      "trained_sha256": "a01382b919f0c1d4dd62372c28fa3808977111582400005a5058455a4fc65bbb",
+      "request_sha256": "685a7d509b5efcdb3dd4277059e5a80d77018db3e8e443cf6dbb5d2930c47930",
+      "prediction_hashes": {
+        "best.onnx": "144d3b6ae74ec55f07b5e337856ee9dd976c98dd5dc2b69a667a20d0d9ba2d1f",
+        "valid_gt.json": "f4c684dae95344716f292a4c2fa531958a7e36ac078dc126dc7fedccfad37391",
+        "valid_640_pt.json": "1f19a1ccf92efedfb42df24b2c477fe49318d76d10e53e7fe412add857cb714d",
+        "valid_640_onnx.json": "a629c1ffa43fc91173e731973bfb21cc987eb90ead66d127f3375e8836e44ee7",
+        "valid_960_pt.json": "8e58363c86ca2c838952c9210b0327f1f19fb38300d493e465b69a83b4144d61",
+        "valid_960_onnx.json": "b97e7fe064619275600f91e74ba2bbd45c60f786b52fca48cbc73f2f7145f2a8"
+      },
+      "status": "VERIFIED",
+      "detail": "Đã đối chiếu valid"
+    },
+    {
+      "run": "B_26n",
+      "batch": 8,
+      "epoch": 92,
+      "slot": 92,
+      "resumes": 0,
+      "gpu": "Tesla T4",
+      "path": "26_4/batch8/B_26n",
+      "steps": 11858,
+      "initial_sha256": "9b09cc8bf347f0fc8a5f7657480587f25db09b34bf33b0652110fb03a8ad4fef",
+      "best_epoch": 67,
+      "metrics_sha256": "75b8356b2c9610720e7a723531459fbf4274a4f960e2479f202cdd5f11763feb",
+      "directory": "eval_e315f48aed",
+      "best_sha256": "8b4955fc2d40b0fd24c1dc371338b567d03cdf5c99584f247c3d9edd0278bd73",
+      "onnx_sha256": "8d8a6e9fd3dc59848288f18e3a2e2b9ef9898eb55457f13011f593606a52fa7c",
+      "run_sha256": "c3c03195d80c0445d34ae11bd5263c2ee5f83484782fa56fa4d9da735c45226d",
+      "trained_sha256": "e7c62d36652e206d0b3ba5fb435494a3faa61e9d58a0d6bdc5dad04dbfadce5b",
+      "request_sha256": "3013678bc104d9d62d1ecfb8ca42d8a08d18e2d54d2a87c7559e72611d4b2829",
+      "prediction_hashes": {
+        "best.onnx": "8d8a6e9fd3dc59848288f18e3a2e2b9ef9898eb55457f13011f593606a52fa7c",
+        "valid_gt.json": "f4c684dae95344716f292a4c2fa531958a7e36ac078dc126dc7fedccfad37391",
+        "valid_640_pt.json": "47487dd14642cc76bd079cd2c69fa8874867a14e0138b936af71933b417eaddf",
+        "valid_640_onnx.json": "1daef0962ae529184d4123b4c7e1444bc257f32635dc5a42bea561b667aa9cec",
+        "valid_960_pt.json": "ae941ee723cc5f11353585459a72060610636c18d8c3955dd9794a092776d0fa",
+        "valid_960_onnx.json": "b3ddc1dfb70c6b15e3a4f773c6e010e844b7abb0073df4846751ad817562878c"
+      },
+      "status": "VERIFIED",
+      "detail": "Đã đối chiếu valid"
+    }
+  ],
+  "csv": {
+    "runs.csv": "2a5748b365912d31f2b132617656709a356588b78545d1cfc23f64ac78f14856",
+    "valid_A.csv": "9afe86bf0c3ef24ca5f845425e503372b786856307bdd8520868b952b49407ce",
+    "valid_B.csv": "0ab0f157d4fda0cfc343104447b9a48a1427b62e5c0f0d15456a801e92c4d5ed"
+  },
+  "archives": {
+    "A_ssdlite": {
+      "file": "26_5-20261222T172940Z-1-001.zip",
+      "sha256": "b72dbca9594874098c3e310306791c59ea9b6a9d84dded3dbdddf2bbe9cca516",
+      "entries": 27
+    },
+    "A_26n": {
+      "file": "26_5-20261222T172928Z-1-001.zip",
+      "sha256": "7f872f4e116289e88270e2c3e509a09e7796ca0a161e0af6c51d1b0216a674f0",
+      "entries": 44
+    },
+    "B_v8n": {
+      "file": "B_v8n-20261222T162141Z-1-001.zip",
+      "sha256": "f7d4e8b66f9cbb4ebda8d1ab134fb79fb3520b1d20daad268062910814c29b7d",
+      "entries": 38
+    },
+    "B_11n": {
+      "file": "B_11n-20261222T161523Z-1-001.zip",
+      "sha256": "76e4fef05771862e425fbeaab72af2c3d04035885ada121c6e3baf6fa53e23e6",
+      "entries": 41
+    },
+    "B_12n": {
+      "file": "B_12n-20261222T162428Z-1-001.zip",
+      "sha256": "83d77260229518b8403418cc337bbaa0e2546eca490a653f39d7a59ce06296ff",
+      "entries": 48
+    },
+    "B_26n": {
+      "file": "B_26n-20261222T161523Z-1-001.zip",
+      "sha256": "23658f803c5d69484781c614550e5ede646aedebf1ac2b1cecbc5a994b794ab0",
+      "entries": 48
+    }
+  }
+}

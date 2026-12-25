@@ -1,0 +1,29 @@
+{
+  "gt": "9bb224172db34b61f78fd65384020b221ea7075273c02a348a312f3edfd406b9",
+  "metrics": {
+    "ap_min_score": 0.001,
+    "letterbox_pad": 114,
+    "match_iou": 0.5,
+    "max_dets": [
+      1,
+      10,
+      100
+    ],
+    "max_predictions": 300,
+    "nms_iou": 0.5,
+    "operating_score": 0.25,
+    "small_reference_size": 640,
+    "small_side_lt_px": 16
+  },
+  "scorer": "afecc3d848013e04b4eee987a5f509b61e550a4354846d8a5723591c0f4cf867",
+  "pycocotools": "2.0.11",
+  "numpy": "2.5.3",
+  "inputs": "ebe3252cb26394688a65468129b3135c70778a1ca64e5293f2a0b1a76dbe2042",
+  "files": {
+    "scores.csv": "3b5f556d1b69925ecbde516c186c3606fcaae1f8bebea62d643d56f886b9fac7",
+    "per_image.csv": "2a7cc25180ba9ad8f0f9cc2443ed860677cc7f94fc7f5c77610b05ebe6ded34c",
+    "bootstrap.csv": "23de99f051c35b70bedf858403c492377ef65fdfe0e093e431d045a0f76c9167",
+    "lineage.csv": "68a1743d1f6ee1200fef181164f22e29119bb79e5ef64ed25af2445c623c23d1",
+    "screen.json": "9620f16e7c1dfaf6110e7108b1a72ca70cb0c9cc63fc28788bfdaa30a6c45e10"
+  }
+}

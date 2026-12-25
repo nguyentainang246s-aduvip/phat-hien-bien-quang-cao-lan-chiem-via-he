@@ -1,0 +1,60 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>26.6.33 · Vì sao hệ thống bỏ sót biển?</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f5;color:#142f42;font:16px/1.55 'Segoe UI',Arial,sans-serif}
+main,header div{max-width:1180px;margin:auto;padding:20px}header{background:#102e40;color:white;border-bottom:4px solid #30a899}
+header div{padding:30px 20px}small{color:#97d6d3;letter-spacing:1px;font-weight:bold}h1,h2,p{margin:5px 0 12px}h1{font-size:clamp(25px,4vw,36px)}h2{font-size:21px}
+section{background:white;border:1px solid #d1dfe7;border-radius:12px;margin:12px 0 20px;padding:21px}p{color:#485e70}
+button,select{font:inherit;cursor:pointer;color:#164956;background:white;border:1px solid #a5bbc5;border-radius:6px;padding:6px 12px}
+button:hover,button.chosen{background:#086b6a;color:white}nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.scroll{overflow:auto}table{width:100%;white-space:nowrap;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:9px;text-align:right;border-bottom:1px solid #e1eaee}th{color:#3b5968;background:#eff5f6}td:first-child,th:first-child{text-align:left}tr:hover{background:#f2faf9}#summary tr:last-child{background:#e3f4f1;font-weight:bold}
+#detail{max-height:480px}#detail th{position:sticky;top:0}.pivot{background:#fff0ca}b,a{color:#00635e}.note{background:#fff5e4;color:#71501a;padding:12px;border-left:4px solid #d98a25}
+@media(max-width:660px){main,section{padding:11px}td,th{padding:7px}}@media print{.scroll,#detail{max-height:none;overflow:visible}td,th{font-size:10px;padding:4px}}
+</style>
+<header><div><small>DATN20224083　 /　 26.6.33　 /　 v15_1_final</small><h1>Vì sao hệ thống bỏ sót biển?</h1>4 mô hình · 49 lượt phát lại · 2.416 bước suy luận khớp bản gốc</div></header>
+<main><nav><label>Nhóm <select id="role"><option value="gt">6 video có nhãn</option><option value="regression">7 video tình huống</option></select></label>
+<label>Nhịp <select id="hz"><option value="2">2 Hz · chính</option><option value="8">8 Hz · đối chiếu</option></select></label></nav>
+<section><h2>Điều kiện chặn xác nhận</h2><p id="intro"></p><div id="summary" class="scroll"></div>
+<p class="note">Mỗi lượt chỉ xếp vào một nhóm theo bước xa nhất từng đạt. Cùng một biển có thể bị nhiều mô hình bỏ sót. “Thiếu track” nghĩa là có hộp YOLO khớp vị trí nhưng chưa có đầu ra ByteTrack khớp.</p></section>
+<section><h2>Chọn một lượt để xem từng khung</h2><label>Mô hình <select id="model"></select></label><p>Số lần khớp YOLO, ByteTrack và track thật tính theo bước suy luận. Cột TB cao nhất chỉ xét các lần bộ xác minh từ chối vì độ tin cậy.</p>
+<div class="scroll" id="cases"></div></section>
+<section id="inspect"><h2 id="name"></h2><p id="explain"></p><div class="scroll" id="detail"></div>
+<p>Hàng vàng là một mốc minh họa. Hộp giữ tạm không cộng thời gian. Cột “Thật/cửa sổ” đếm mẫu hợp lệ trong cửa sổ gần nhất. TB dùng các mẫu của chuỗi hiện tại. Thời gian hiển thị đã làm tròn.</p></section>
+<section><h2>Nguồn kiểm chứng</h2><p>Đối chiếu vị trí bằng IoU từ 0,30 để truy vết. Giữ nguyên kết quả ghép nhãn chính thức. Không chỉnh tham số. Các video đều do AI tạo.</p>
+<a href="misses.csv">55 lượt bỏ sót</a> · <a href="steps.csv">2.716 dòng theo biển</a> · <a href="summary.csv">Tổng hợp</a> · <a href="../muc_26_6_30/index.html">Hình ảnh mốc</a> · <a href="verification.txt">Kiểm tra</a></section></main>
+<script>
+const D=/*DATA*/;
+const $=id=>document.getElementById(id),names={B_v8n:"YOLOv8n",B_11n:"YOLO11n",B_12n:"YOLO12n",B_26n:"YOLO26n",all:"Tổng"};
+const stages={confidence:"TB dưới 0,40",duration:"Tích lũy thời gian",byte:"Chưa có track khớp",motion:"Di chuyển",tracker:"Lọc track",density:"Thiếu quan sát",held:"Giữ tạm",detector:"Thiếu hộp khớp",boundary:"Thiếu quan sát (5/7)",stationary:"Chờ đứng yên",roi:"Ngoài ROI"};
+function grid(id,heads,body,pivot=-1){
+ $(id).innerHTML="<table><thead><tr>"+heads.map(h=>"<th>"+h+"</th>").join("")+"</tr></thead><tbody>"+body.map((r,i)=>"<tr"+(i===pivot?' class="pivot"':'')+">"+r.map(x=>"<td>"+(x===""?"—":x)+"</td>").join("")+"</tr>").join("")+"</tbody></table>";
+}
+const fmt=n=>n===""?"":Number(n).toFixed(4).replace(".",",");
+let current=[];
+function inspect(i){
+ const r=current[i];
+ const steps=D.steps.filter(t=>t.model===r.model&&t.hz===r.hz&&t.ref===r.ref&&t.scene===r.scene);
+ $("name").textContent=names[r.model]+" · "+r.ref+" · "+r.name;
+ $("explain").textContent=r.scene+" · "+r.description+" · "+r.live+"/"+r.steps+" quan sát thật · "+r.coast+" bước giữ tạm · "+r.moving+" bước di chuyển.";
+ grid("detail",["Khung","px","Điểm YOLO","ByteTrack","ID thật","Tích lũy (s)","Thật/cửa sổ","TB","Trạng thái"],steps.map(t=>[t.frame,t.size,fmt(t.raw_max),t.byte,t.track,t.sec,t.window?t.valid+"/"+t.window:"",fmt(t.avg),stages[t.stage]]),steps.findIndex(t=>t.frame===r.frame));
+ $("detail").scrollTop=0;
+ const mark=$("detail").querySelector(".pivot");
+ if(mark)$("detail").scrollTop=mark.getBoundingClientRect().top-$("detail").getBoundingClientRect().top-135;
+ for(const b of $("cases").querySelectorAll("button"))b.classList.toggle("chosen",+b.dataset.i===i);
+}
+function draw(){
+ const match=r=>r.role===$("role").value&&r.hz===$("hz").value;
+ const s=D.summary.filter(match);
+ $("intro").textContent=s.at(-1).missed+" lượt bỏ sót trên bốn mô hình. "+($("role").value==="gt"?"Mỗi mô hình được chấm trên 43 biển cần cảnh báo.":"Đếm riêng 16 mốc trong vùng, không cộng vào F1.");
+ grid("summary",["Mô hình","Thiếu hộp","Thiếu track","Thiếu thời gian","Di chuyển","TB dưới 0,40","Tổng"],s.map(r=>[names[r.model],r.detector,r.byte,r.duration,r.motion,r.confidence,r.missed]));
+ current=D.misses.filter(r=>match(r)&&r.model===$("model").value);
+ grid("cases",["Biển","Mô tả","YOLO","ByteTrack","Track thật","Tối đa (s)","TB cao nhất","Lý do"],current.map((r,i)=>['<button data-i="'+i+'">'+r.ref+'</button>',r.name,r.raw,r.byte,r.live,r.max_sec,fmt(r.best_blocked_avg),r.description]));
+ for(const b of $("cases").querySelectorAll("button"))b.onclick=()=>{inspect(+b.dataset.i);$("inspect").scrollIntoView({block:"nearest"})};
+ inspect(0);
+}
+$("model").innerHTML=Object.keys(names).filter(k=>k!=="all").map(k=>'<option value="'+k+'">'+names[k]+'</option>').join("");
+$("model").value="B_26n";
+for(const el of ["model","hz","role"])$(el).onchange=draw;
+draw();
+</script></html>

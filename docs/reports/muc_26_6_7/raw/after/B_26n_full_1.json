@@ -1,0 +1,2163 @@
+{
+ "stage": "after",
+ "run": "B_26n",
+ "mode": "full",
+ "trial": 1,
+ "files": {
+  "src/tracking/tracker.py": "7bdfd2c71a76b8d02a8eab78b38246176f97b8489c63d973b11703f20c7b5be0",
+  "docs/reports/muc_26_6_7/measure.py": "9d09de0d73fd34c3d7c31879c1296d7420d9ef4df79f393fa1df9db77375da40",
+  "docs/reports/muc_26_6_6/raw/inputs.json": "ce0a525793bb6ebdec603a198483ecbefe7f2e3de0b019355fc52c5eaebef72e",
+  "src/evidence/recorder.py": "e1b1f98b4aedaf2d9c745128be54e8f381d3d81c776014c0cb31cee95be1f36c",
+  "src/database/db.py": "5fa3329877e58043fc6eafe6efc7fd8d672e4091a1e42dde5548420a642b596b",
+  "src/evidence/saver.py": "ac447fbf844d12ab403fe48fa72b8c5a5cee6bcb97f2ebb936646c4105dc3ee6"
+ },
+ "model_sha": "8d8a6e9fd3dc59848288f18e3a2e2b9ef9898eb55457f13011f593606a52fa7c",
+ "started": "2026-12-23T00:19:38.908680+07:00",
+ "pid": 18720,
+ "providers": [
+  "CPUExecutionProvider"
+ ],
+ "ort": "1.30.0",
+ "ended": "2026-12-23T00:19:41.375680+07:00",
+ "sessions": [
+  {
+   "phase": "track",
+   "stack": [
+    "measure.py:127 <module>",
+    "measure.py:99 one",
+    "benchmark_pi4.py:127 benchmark_profile",
+    "measure.py:80 observe",
+    "tracker.py:362 track",
+    "tracker.py:319 _track_view",
+    "model.py:602 track",
+    "model.py:541 predict",
+    "torch_utils.py:97 disable",
+    "predictor.py:429 setup_model",
+    "torch_utils.py:97 disable",
+    "autobackend.py:245 __init__",
+    "onnx.py:55 __init__",
+    "base.py:105 __init__",
+    "onnx.py:94 load_model"
+   ],
+   "init_ms": 265.3609,
+   "rss_before": 283.70703125,
+   "rss_after": 311.45703125,
+   "calls": 20,
+   "threads": 4,
+   "providers": [
+    "CPUExecutionProvider"
+   ]
+  }
+ ],
+ "times": {
+  "rss_before": 250.17578125,
+  "build_ms": 1.2685,
+  "rss_built": 250.234375,
+  "first_track_ms": 382.7866,
+  "startup_ms": 384.05510000000004
+ },
+ "trace": [
+  {
+   "ms": 382.7866,
+   "rss": 330.1015625,
+   "size": 640,
+   "objects": [
+    [
+     1,
+     [
+      753,
+      253,
+      891,
+      540
+     ],
+     0.8998,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     2,
+     [
+      598,
+      211,
+      698,
+      382
+     ],
+     0.6628,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     3,
+     [
+      544,
+      287,
+      586,
+      348
+     ],
+     0.6521,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     4,
+     [
+      571,
+      293,
+      655,
+      420
+     ],
+     0.6037,
+     0,
+     "bien-quang-cao",
+     false
+    ]
+   ],
+   "verified": [
+    [
+     1,
+     "SUSPECTED",
+     0.0,
+     false
+    ],
+    [
+     2,
+     "SUSPECTED",
+     0.0,
+     false
+    ],
+    [
+     3,
+     "SUSPECTED",
+     0.0,
+     false
+    ],
+    [
+     4,
+     "SUSPECTED",
+     0.0,
+     false
+    ]
+   ]
+  },
+  {
+   "ms": 38.5685,
+   "rss": 357.87890625,
+   "size": 640,
+   "objects": [
+    [
+     1,
+     [
+      753,
+      253,
+      891,
+      540
+     ],
+     0.8931,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     3,
+     [
+      544,
+      287,
+      586,
+      348
+     ],
+     0.6588,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     2,
+     [
+      598,
+      211,
+      698,
+      382
+     ],
+     0.6574,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     4,
+     [
+      571,
+      293,
+      655,
+      420
+     ],
+     0.5984,
+     0,
+     "bien-quang-cao",
+     false
+    ]
+   ],
+   "verified": [
+    [
+     1,
+     "SUSPECTED",
+     0.5,
+     false
+    ],
+    [
+     3,
+     "SUSPECTED",
+     0.5,
+     false
+    ],
+    [
+     2,
+     "SUSPECTED",
+     0.5,
+     false
+    ],
+    [
+     4,
+     "SUSPECTED",
+     0.5,
+     false
+    ]
+   ]
+  },
+  {
+   "ms": 38.4369,
+   "rss": 354.43359375,
+   "size": 640,
+   "objects": [
+    [
+     1,
+     [
+      753,
+      253,
+      891,
+      538
+     ],
+     0.896,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     3,
+     [
+      544,
+      288,
+      586,
+      348
+     ],
+     0.6698,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     2,
+     [
+      598,
+      211,
+      698,
+      382
+     ],
+     0.6143,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     4,
+     [
+      571,
+      292,
+      656,
+      420
+     ],
+     0.5577,
+     0,
+     "bien-quang-cao",
+     false
+    ]
+   ],
+   "verified": [
+    [
+     1,
+     "SUSPECTED",
+     1.0,
+     false
+    ],
+    [
+     3,
+     "SUSPECTED",
+     1.0,
+     false
+    ],
+    [
+     2,
+     "SUSPECTED",
+     1.0,
+     false
+    ],
+    [
+     4,
+     "SUSPECTED",
+     1.0,
+     false
+    ]
+   ]
+  },
+  {
+   "ms": 33.8014,
+   "rss": 358.765625,
+   "size": 640,
+   "objects": [
+    [
+     1,
+     [
+      753,
+      253,
+      891,
+      538
+     ],
+     0.9005,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     4,
+     [
+      571,
+      291,
+      655,
+      419
+     ],
+     0.6593,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     3,
+     [
+      545,
+      288,
+      586,
+      348
+     ],
+     0.5524,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     2,
+     [
+      598,
+      210,
+      698,
+      384
+     ],
+     0.4382,
+     0,
+     "bien-quang-cao",
+     false
+    ]
+   ],
+   "verified": [
+    [
+     1,
+     "SUSPECTED",
+     1.5,
+     false
+    ],
+    [
+     4,
+     "SUSPECTED",
+     1.5,
+     false
+    ],
+    [
+     3,
+     "SUSPECTED",
+     1.5,
+     false
+    ],
+    [
+     2,
+     "SUSPECTED",
+     1.5,
+     false
+    ]
+   ]
+  },
+  {
+   "ms": 33.3716,
+   "rss": 354.53125,
+   "size": 640,
+   "objects": [
+    [
+     1,
+     [
+      753,
+      253,
+      891,
+      539
+     ],
+     0.903,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     4,
+     [
+      570,
+      291,
+      655,
+      419
+     ],
+     0.7146,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     5,
+     [
+      343,
+      60,
+      381,
+      122
+     ],
+     0.5298,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     2,
+     [
+      597,
+      210,
+      699,
+      385
+     ],
+     0.4962,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     3,
+     [
+      545,
+      288,
+      585,
+      347
+     ],
+     0.4785,
+     0,
+     "bien-quang-cao",
+     false
+    ]
+   ],
+   "verified": [
+    [
+     1,
+     "SUSPECTED",
+     2.0,
+     false
+    ],
+    [
+     4,
+     "SUSPECTED",
+     2.0,
+     false
+    ],
+    [
+     5,
+     "SUSPECTED",
+     0.0,
+     false
+    ],
+    [
+     2,
+     "SUSPECTED",
+     2.0,
+     false
+    ],
+    [
+     3,
+     "SUSPECTED",
+     2.0,
+     false
+    ]
+   ]
+  },
+  {
+   "ms": 38.3761,
+   "rss": 354.5546875,
+   "size": 640,
+   "objects": [
+    [
+     1,
+     [
+      753,
+      253,
+      891,
+      538
+     ],
+     0.9019,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     4,
+     [
+      570,
+      292,
+      654,
+      419
+     ],
+     0.6805,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     3,
+     [
+      545,
+      288,
+      585,
+      347
+     ],
+     0.5437,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     5,
+     [
+      343,
+      60,
+      381,
+      122
+     ],
+     0.3313,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     2,
+     [
+      596,
+      210,
+      699,
+      386
+     ],
+     0.3261,
+     0,
+     "bien-quang-cao",
+     false
+    ]
+   ],
+   "verified": [
+    [
+     1,
+     "SUSPECTED",
+     2.5,
+     false
+    ],
+    [
+     4,
+     "SUSPECTED",
+     2.5,
+     false
+    ],
+    [
+     3,
+     "SUSPECTED",
+     2.5,
+     false
+    ],
+    [
+     5,
+     "SUSPECTED",
+     0.5,
+     false
+    ],
+    [
+     2,
+     "SUSPECTED",
+     2.5,
+     false
+    ]
+   ]
+  },
+  {
+   "ms": 33.6676,
+   "rss": 354.5625,
+   "size": 640,
+   "objects": [
+    [
+     1,
+     [
+      753,
+      252,
+      891,
+      538
+     ],
+     0.8969,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     4,
+     [
+      570,
+      293,
+      654,
+      419
+     ],
+     0.6718,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     3,
+     [
+      545,
+      289,
+      585,
+      346
+     ],
+     0.6418,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     5,
+     [
+      344,
+      60,
+      381,
+      121
+     ],
+     0.6259,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     2,
+     [
+      596,
+      209,
+      698,
+      386
+     ],
+     0.3063,
+     0,
+     "bien-quang-cao",
+     false
+    ]
+   ],
+   "verified": [
+    [
+     1,
+     "CONFIRMED",
+     3.0,
+     true
+    ],
+    [
+     4,
+     "CONFIRMED",
+     3.0,
+     true
+    ],
+    [
+     3,
+     "CONFIRMED",
+     3.0,
+     true
+    ],
+    [
+     5,
+     "SUSPECTED",
+     1.0,
+     false
+    ],
+    [
+     2,
+     "CONFIRMED",
+     3.0,
+     true
+    ]
+   ]
+  },
+  {
+   "ms": 30.2206,
+   "rss": 355.12109375,
+   "size": 640,
+   "objects": [
+    [
+     1,
+     [
+      753,
+      252,
+      890,
+      536
+     ],
+     0.8934,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     4,
+     [
+      571,
+      293,
+      654,
+      419
+     ],
+     0.7117,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     5,
+     [
+      344,
+      61,
+      381,
+      120
+     ],
+     0.7043,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     3,
+     [
+      545,
+      289,
+      584,
+      346
+     ],
+     0.599,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     2,
+     [
+      595,
+      209,
+      698,
+      387
+     ],
+     0.3326,
+     0,
+     "bien-quang-cao",
+     false
+    ]
+   ],
+   "verified": [
+    [
+     1,
+     "CONFIRMED",
+     3.5,
+     false
+    ],
+    [
+     4,
+     "CONFIRMED",
+     3.5,
+     false
+    ],
+    [
+     5,
+     "SUSPECTED",
+     1.5,
+     false
+    ],
+    [
+     3,
+     "CONFIRMED",
+     3.5,
+     false
+    ],
+    [
+     2,
+     "CONFIRMED",
+     3.5,
+     false
+    ]
+   ]
+  },
+  {
+   "ms": 32.6088,
+   "rss": 359.44140625,
+   "size": 640,
+   "objects": [
+    [
+     1,
+     [
+      753,
+      252,
+      890,
+      535
+     ],
+     0.8972,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     4,
+     [
+      571,
+      293,
+      653,
+      419
+     ],
+     0.7178,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     3,
+     [
+      545,
+      289,
+      584,
+      346
+     ],
+     0.6025,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     5,
+     [
+      344,
+      61,
+      381,
+      120
+     ],
+     0.5964,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     2,
+     [
+      596,
+      209,
+      698,
+      387
+     ],
+     0.4952,
+     0,
+     "bien-quang-cao",
+     false
+    ]
+   ],
+   "verified": [
+    [
+     1,
+     "CONFIRMED",
+     4.0,
+     false
+    ],
+    [
+     4,
+     "CONFIRMED",
+     4.0,
+     false
+    ],
+    [
+     3,
+     "CONFIRMED",
+     4.0,
+     false
+    ],
+    [
+     5,
+     "SUSPECTED",
+     2.0,
+     false
+    ],
+    [
+     2,
+     "CONFIRMED",
+     4.0,
+     false
+    ]
+   ]
+  },
+  {
+   "ms": 35.2719,
+   "rss": 359.63671875,
+   "size": 640,
+   "objects": [
+    [
+     1,
+     [
+      754,
+      252,
+      890,
+      533
+     ],
+     0.9103,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     4,
+     [
+      570,
+      293,
+      653,
+      418
+     ],
+     0.715,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     3,
+     [
+      546,
+      290,
+      585,
+      345
+     ],
+     0.5801,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     2,
+     [
+      596,
+      209,
+      698,
+      386
+     ],
+     0.5257,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     5,
+     [
+      344,
+      61,
+      380,
+      120
+     ],
+     0.3553,
+     0,
+     "bien-quang-cao",
+     false
+    ]
+   ],
+   "verified": [
+    [
+     1,
+     "CONFIRMED",
+     4.5,
+     false
+    ],
+    [
+     4,
+     "CONFIRMED",
+     4.5,
+     false
+    ],
+    [
+     3,
+     "CONFIRMED",
+     4.5,
+     false
+    ],
+    [
+     2,
+     "CONFIRMED",
+     4.5,
+     false
+    ],
+    [
+     5,
+     "SUSPECTED",
+     2.5,
+     false
+    ]
+   ]
+  },
+  {
+   "ms": 35.7922,
+   "rss": 355.26953125,
+   "size": 640,
+   "objects": [
+    [
+     1,
+     [
+      756,
+      252,
+      888,
+      523
+     ],
+     0.907,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     4,
+     [
+      571,
+      293,
+      653,
+      418
+     ],
+     0.6687,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     3,
+     [
+      546,
+      290,
+      584,
+      344
+     ],
+     0.599,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     2,
+     [
+      597,
+      209,
+      698,
+      385
+     ],
+     0.5486,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     5,
+     [
+      344,
+      61,
+      380,
+      119
+     ],
+     0.2917,
+     0,
+     "bien-quang-cao",
+     false
+    ]
+   ],
+   "verified": [
+    [
+     1,
+     "CONFIRMED",
+     5.0,
+     false
+    ],
+    [
+     4,
+     "CONFIRMED",
+     5.0,
+     false
+    ],
+    [
+     3,
+     "CONFIRMED",
+     5.0,
+     false
+    ],
+    [
+     2,
+     "CONFIRMED",
+     5.0,
+     false
+    ],
+    [
+     5,
+     "CONFIRMED",
+     3.0,
+     true
+    ]
+   ]
+  },
+  {
+   "ms": 33.2168,
+   "rss": 355.85546875,
+   "size": 640,
+   "objects": [
+    [
+     1,
+     [
+      758,
+      253,
+      887,
+      515
+     ],
+     0.8946,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     4,
+     [
+      570,
+      293,
+      654,
+      418
+     ],
+     0.6933,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     2,
+     [
+      597,
+      209,
+      698,
+      385
+     ],
+     0.5769,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     3,
+     [
+      546,
+      290,
+      585,
+      344
+     ],
+     0.4613,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     5,
+     [
+      343,
+      61,
+      381,
+      120
+     ],
+     0.41,
+     0,
+     "bien-quang-cao",
+     false
+    ]
+   ],
+   "verified": [
+    [
+     1,
+     "CONFIRMED",
+     5.5,
+     false
+    ],
+    [
+     4,
+     "CONFIRMED",
+     5.5,
+     false
+    ],
+    [
+     2,
+     "CONFIRMED",
+     5.5,
+     false
+    ],
+    [
+     3,
+     "CONFIRMED",
+     5.5,
+     false
+    ],
+    [
+     5,
+     "CONFIRMED",
+     3.5,
+     false
+    ]
+   ]
+  },
+  {
+   "ms": 33.8938,
+   "rss": 356.375,
+   "size": 640,
+   "objects": [
+    [
+     1,
+     [
+      759,
+      253,
+      886,
+      511
+     ],
+     0.9007,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     5,
+     [
+      343,
+      61,
+      381,
+      120
+     ],
+     0.5474,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     3,
+     [
+      545,
+      289,
+      585,
+      344
+     ],
+     0.5343,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     2,
+     [
+      598,
+      210,
+      698,
+      383
+     ],
+     0.4723,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     4,
+     [
+      570,
+      292,
+      654,
+      418
+     ],
+     0.3668,
+     0,
+     "bien-quang-cao",
+     false
+    ]
+   ],
+   "verified": [
+    [
+     1,
+     "CONFIRMED",
+     6.0,
+     false
+    ],
+    [
+     5,
+     "CONFIRMED",
+     4.0,
+     false
+    ],
+    [
+     3,
+     "CONFIRMED",
+     6.0,
+     false
+    ],
+    [
+     2,
+     "CONFIRMED",
+     6.0,
+     false
+    ],
+    [
+     4,
+     "CONFIRMED",
+     6.0,
+     false
+    ]
+   ]
+  },
+  {
+   "ms": 33.1065,
+   "rss": 356.5625,
+   "size": 640,
+   "objects": [
+    [
+     1,
+     [
+      759,
+      254,
+      886,
+      509
+     ],
+     0.8953,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     5,
+     [
+      343,
+      61,
+      381,
+      120
+     ],
+     0.6749,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     3,
+     [
+      546,
+      289,
+      586,
+      344
+     ],
+     0.5928,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     2,
+     [
+      598,
+      210,
+      697,
+      383
+     ],
+     0.4259,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     4,
+     [
+      571,
+      293,
+      654,
+      418
+     ],
+     0.0845,
+     0,
+     "bien-quang-cao",
+     false
+    ]
+   ],
+   "verified": [
+    [
+     1,
+     "CONFIRMED",
+     6.5,
+     false
+    ],
+    [
+     5,
+     "CONFIRMED",
+     4.5,
+     false
+    ],
+    [
+     3,
+     "CONFIRMED",
+     6.5,
+     false
+    ],
+    [
+     2,
+     "CONFIRMED",
+     6.5,
+     false
+    ],
+    [
+     4,
+     "CONFIRMED",
+     6.5,
+     false
+    ]
+   ]
+  },
+  {
+   "ms": 37.7773,
+   "rss": 356.5703125,
+   "size": 640,
+   "objects": [
+    [
+     1,
+     [
+      758,
+      254,
+      887,
+      512
+     ],
+     0.8846,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     3,
+     [
+      546,
+      290,
+      586,
+      344
+     ],
+     0.5896,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     5,
+     [
+      343,
+      61,
+      381,
+      121
+     ],
+     0.5512,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     2,
+     [
+      598,
+      210,
+      697,
+      382
+     ],
+     0.3315,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     4,
+     [
+      571,
+      293,
+      654,
+      417
+     ],
+     0.1905,
+     0,
+     "bien-quang-cao",
+     false
+    ]
+   ],
+   "verified": [
+    [
+     1,
+     "CONFIRMED",
+     7.0,
+     false
+    ],
+    [
+     3,
+     "CONFIRMED",
+     7.0,
+     false
+    ],
+    [
+     5,
+     "CONFIRMED",
+     5.0,
+     false
+    ],
+    [
+     2,
+     "CONFIRMED",
+     7.0,
+     false
+    ],
+    [
+     4,
+     "CONFIRMED",
+     7.0,
+     false
+    ]
+   ]
+  },
+  {
+   "ms": 71.1753,
+   "rss": 361.05078125,
+   "size": 960,
+   "objects": [
+    [
+     4,
+     [
+      572,
+      294,
+      654,
+      417
+     ],
+     0.9346,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     3,
+     [
+      545,
+      288,
+      586,
+      345
+     ],
+     0.9237,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     2,
+     [
+      600,
+      210,
+      698,
+      380
+     ],
+     0.8352,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     5,
+     [
+      345,
+      61,
+      381,
+      117
+     ],
+     0.6075,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     1,
+     [
+      755,
+      253,
+      890,
+      521
+     ],
+     0.3314,
+     0,
+     "bien-quang-cao",
+     false
+    ]
+   ],
+   "verified": [
+    [
+     4,
+     "CONFIRMED",
+     7.5,
+     false
+    ],
+    [
+     3,
+     "CONFIRMED",
+     7.5,
+     false
+    ],
+    [
+     2,
+     "CONFIRMED",
+     7.5,
+     false
+    ],
+    [
+     5,
+     "CONFIRMED",
+     5.5,
+     false
+    ],
+    [
+     1,
+     "CONFIRMED",
+     7.5,
+     false
+    ]
+   ]
+  },
+  {
+   "ms": 35.0753,
+   "rss": 361.50390625,
+   "size": 640,
+   "objects": [
+    [
+     1,
+     [
+      755,
+      253,
+      890,
+      523
+     ],
+     0.8868,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     3,
+     [
+      545,
+      288,
+      586,
+      345
+     ],
+     0.5919,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     2,
+     [
+      600,
+      210,
+      698,
+      381
+     ],
+     0.4113,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     4,
+     [
+      572,
+      295,
+      654,
+      415
+     ],
+     0.3111,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     5,
+     [
+      345,
+      61,
+      381,
+      117
+     ],
+     0.5711,
+     0,
+     "bien-quang-cao",
+     true
+    ]
+   ],
+   "verified": [
+    [
+     1,
+     "CONFIRMED",
+     8.0,
+     false
+    ],
+    [
+     3,
+     "CONFIRMED",
+     8.0,
+     false
+    ],
+    [
+     2,
+     "CONFIRMED",
+     8.0,
+     false
+    ],
+    [
+     4,
+     "CONFIRMED",
+     8.0,
+     false
+    ],
+    [
+     5,
+     "CONFIRMED",
+     5.5,
+     false
+    ]
+   ]
+  },
+  {
+   "ms": 36.4493,
+   "rss": 366.0703125,
+   "size": 640,
+   "objects": [
+    [
+     1,
+     [
+      754,
+      252,
+      891,
+      525
+     ],
+     0.8861,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     3,
+     [
+      545,
+      289,
+      585,
+      345
+     ],
+     0.6307,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     2,
+     [
+      600,
+      210,
+      698,
+      381
+     ],
+     0.5126,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     4,
+     [
+      572,
+      294,
+      654,
+      417
+     ],
+     0.3174,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     5,
+     [
+      345,
+      61,
+      381,
+      117
+     ],
+     0.5368,
+     0,
+     "bien-quang-cao",
+     true
+    ]
+   ],
+   "verified": [
+    [
+     1,
+     "CONFIRMED",
+     8.5,
+     false
+    ],
+    [
+     3,
+     "CONFIRMED",
+     8.5,
+     false
+    ],
+    [
+     2,
+     "CONFIRMED",
+     8.5,
+     false
+    ],
+    [
+     4,
+     "CONFIRMED",
+     8.5,
+     false
+    ],
+    [
+     5,
+     "CONFIRMED",
+     5.5,
+     false
+    ]
+   ]
+  },
+  {
+   "ms": 36.2035,
+   "rss": 362.2421875,
+   "size": 640,
+   "objects": [
+    [
+     1,
+     [
+      753,
+      252,
+      891,
+      529
+     ],
+     0.8912,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     2,
+     [
+      599,
+      211,
+      698,
+      382
+     ],
+     0.5334,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     3,
+     [
+      545,
+      290,
+      586,
+      346
+     ],
+     0.5332,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     4,
+     [
+      571,
+      293,
+      654,
+      416
+     ],
+     0.1843,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     5,
+     [
+      345,
+      61,
+      381,
+      117
+     ],
+     0.5046,
+     0,
+     "bien-quang-cao",
+     true
+    ]
+   ],
+   "verified": [
+    [
+     1,
+     "CONFIRMED",
+     9.0,
+     false
+    ],
+    [
+     2,
+     "CONFIRMED",
+     9.0,
+     false
+    ],
+    [
+     3,
+     "CONFIRMED",
+     9.0,
+     false
+    ],
+    [
+     4,
+     "CONFIRMED",
+     9.0,
+     false
+    ],
+    [
+     5,
+     "CONFIRMED",
+     5.5,
+     false
+    ]
+   ]
+  },
+  {
+   "ms": 32.7845,
+   "rss": 362.578125,
+   "size": 640,
+   "objects": [
+    [
+     1,
+     [
+      752,
+      252,
+      892,
+      532
+     ],
+     0.898,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     3,
+     [
+      545,
+      290,
+      586,
+      346
+     ],
+     0.6521,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     4,
+     [
+      574,
+      294,
+      656,
+      416
+     ],
+     0.6165,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     2,
+     [
+      599,
+      210,
+      698,
+      383
+     ],
+     0.4448,
+     0,
+     "bien-quang-cao",
+     false
+    ],
+    [
+     5,
+     [
+      345,
+      61,
+      381,
+      117
+     ],
+     0.4743,
+     0,
+     "bien-quang-cao",
+     true
+    ]
+   ],
+   "verified": [
+    [
+     1,
+     "CONFIRMED",
+     9.5,
+     false
+    ],
+    [
+     3,
+     "CONFIRMED",
+     9.5,
+     false
+    ],
+    [
+     4,
+     "CONFIRMED",
+     9.5,
+     false
+    ],
+    [
+     2,
+     "CONFIRMED",
+     9.5,
+     false
+    ],
+    [
+     5,
+     "NORMAL",
+     0.0,
+     false
+    ]
+   ]
+  }
+ ],
+ "report": {
+  "profile_name": "local",
+  "configuration": {
+   "model": "artifacts/runs/check_B_20261222_162428/inbox/26_4/batch8/B_26n/eval_e315f48aed/best.onnx",
+   "runtime": "ONNX Runtime 1.30.0",
+   "device": "cpu",
+   "tracker_config": "configs/bytetrack_custom.yaml",
+   "imgsz": 640,
+   "frame_skip": 11,
+   "conf_threshold": 0.25,
+   "activation_conf": 0.22,
+   "retention_conf": 0.08,
+   "overlap_threshold": 0.3,
+   "ground_contact_rule": true,
+   "base_margin": 15.0,
+   "activation_inside_roi": 0.22,
+   "activation_outside_roi": 0.45,
+   "confirm_frames": 20,
+   "confirm_seconds": 3.0,
+   "max_observation_gap_seconds": 1.5,
+   "min_observation_ratio": 0.75,
+   "cooldown_seconds": 60.0,
+   "min_avg_confidence": 0.4,
+   "require_stationary": true,
+   "max_displacement_pixels": 40.0,
+   "stationary_window_seconds": 1.0,
+   "spatial_adaptive_enabled": true,
+   "hysteresis_coasting_enabled": true,
+   "confirm_imgsz": 960,
+   "enable_multiscale_confirm": true,
+   "roi_crop_enabled": false,
+   "roi_crop_padding_ratio": 0.08
+  },
+  "providers": [
+   "CPUExecutionProvider"
+  ],
+  "imgsz": 640,
+  "sizes_used": {
+   "640": 19,
+   "960": 1
+  },
+  "frame_skip": 11,
+  "mode": "throughput",
+  "duration_requested_sec": null,
+  "source_frames": 240,
+  "rewinds": 0,
+  "frames_processed": 240,
+  "inference_count": 20,
+  "inferred_frames_measured": 19,
+  "elapsed_sec": 2.0552,
+  "source_fps": 24.0,
+  "target_infer_hz": 2.0,
+  "actual_infer_hz": 9.7315,
+  "effective_throughput_fps": 116.7775,
+  "budget_ms_per_infer": 500.0,
+  "first_infer_ms": 414.325,
+  "infer_latency_mean_ms": 54.431,
+  "infer_latency_p50_ms": 40.642,
+  "infer_latency_p95_ms": 101.402,
+  "meets_file_rate": true,
+  "cpu_percent_mean": 92.5,
+  "cpu_percent_peak": 92.5,
+  "rss_start_mib": 251.16,
+  "rss_peak_mib": 365.22,
+  "rss_end_mib": 365.22,
+  "soc_temp_start_c": null,
+  "soc_temp_peak_c": null,
+  "soc_temp_end_c": null,
+  "throttled_before": null,
+  "throttled_after": null,
+  "throttled_nonzero": null,
+  "samples": [
+   {
+    "time_s": 0,
+    "frames": 0,
+    "inferences": 0,
+    "cpu_percent": null,
+    "rss_mib": 251.16,
+    "soc_temp_c": null,
+    "throttled": null
+   },
+   {
+    "time_s": 2.055,
+    "frames": 240,
+    "inferences": 20,
+    "cpu_percent": 92.5,
+    "rss_mib": 365.22,
+    "soc_temp_c": null,
+    "throttled": null
+   }
+  ],
+  "journal_mode": "wal",
+  "verified_records": 5,
+  "decoded_images": 15,
+  "confirmed_alerts_saved": 5,
+  "duplicate_alerts": 0,
+  "save_failures": 0
+ }
+}

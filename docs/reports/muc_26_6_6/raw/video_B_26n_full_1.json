@@ -1,0 +1,382 @@
+{
+ "run": "B_26n",
+ "mode": "full",
+ "rep": 1,
+ "pid": 6192,
+ "started": "2026-12-23T00:09:02.275383+07:00",
+ "ended": "2026-12-23T00:09:04.905210+07:00",
+ "sha": "8d8a6e9fd3dc59848288f18e3a2e2b9ef9898eb55457f13011f593606a52fa7c",
+ "inputs_sha": "ce0a525793bb6ebdec603a198483ecbefe7f2e3de0b019355fc52c5eaebef72e",
+ "script_sha": "0d15850fa54f953ab037b4955134ae73a803c37f11ab20800bdb033b0387ff54",
+ "report": {
+  "profile_name": "Local CPU full",
+  "configuration": {
+   "model": "artifacts/runs/check_B_20261222_162428/inbox/26_4/batch8/B_26n/eval_e315f48aed/best.onnx",
+   "runtime": "ONNX Runtime 1.30.0",
+   "device": "cpu",
+   "tracker_config": "configs/bytetrack_custom.yaml",
+   "imgsz": 640,
+   "frame_skip": 11,
+   "conf_threshold": 0.25,
+   "activation_conf": 0.22,
+   "retention_conf": 0.08,
+   "overlap_threshold": 0.3,
+   "ground_contact_rule": true,
+   "base_margin": 15.0,
+   "activation_inside_roi": 0.22,
+   "activation_outside_roi": 0.45,
+   "confirm_frames": 20,
+   "confirm_seconds": 3.0,
+   "max_observation_gap_seconds": 1.5,
+   "min_observation_ratio": 0.75,
+   "cooldown_seconds": 60.0,
+   "min_avg_confidence": 0.4,
+   "require_stationary": true,
+   "max_displacement_pixels": 40.0,
+   "stationary_window_seconds": 1.0,
+   "spatial_adaptive_enabled": true,
+   "hysteresis_coasting_enabled": true,
+   "confirm_imgsz": 960,
+   "enable_multiscale_confirm": true,
+   "roi_crop_enabled": false,
+   "roi_crop_padding_ratio": 0.08
+  },
+  "providers": [
+   "CPUExecutionProvider"
+  ],
+  "imgsz": 640,
+  "sizes_used": {
+   "640": 19,
+   "960": 1
+  },
+  "frame_skip": 11,
+  "mode": "throughput",
+  "duration_requested_sec": null,
+  "source_frames": 240,
+  "rewinds": 0,
+  "frames_processed": 240,
+  "inference_count": 20,
+  "inferred_frames_measured": 19,
+  "elapsed_sec": 1.9784,
+  "source_fps": 24.0,
+  "target_infer_hz": 2.0,
+  "actual_infer_hz": 10.1092,
+  "effective_throughput_fps": 121.3103,
+  "budget_ms_per_infer": 500.0,
+  "first_infer_ms": 314.115,
+  "infer_latency_mean_ms": 55.337,
+  "infer_latency_p50_ms": 39.072,
+  "infer_latency_p95_ms": 109.541,
+  "meets_file_rate": true,
+  "cpu_percent_mean": 92.8,
+  "cpu_percent_peak": 92.8,
+  "rss_start_mib": 260.8,
+  "rss_peak_mib": 366.63,
+  "rss_end_mib": 366.63,
+  "soc_temp_start_c": null,
+  "soc_temp_peak_c": null,
+  "soc_temp_end_c": null,
+  "throttled_before": null,
+  "throttled_after": null,
+  "throttled_nonzero": null,
+  "samples": [
+   {
+    "time_s": 0,
+    "frames": 0,
+    "inferences": 0,
+    "cpu_percent": null,
+    "rss_mib": 260.8,
+    "soc_temp_c": null,
+    "throttled": null
+   },
+   {
+    "time_s": 1.978,
+    "frames": 240,
+    "inferences": 20,
+    "cpu_percent": 92.8,
+    "rss_mib": 366.63,
+    "soc_temp_c": null,
+    "throttled": null
+   }
+  ],
+  "journal_mode": "wal",
+  "verified_records": 5,
+  "decoded_images": 15,
+  "confirmed_alerts_saved": 5,
+  "duplicate_alerts": 0,
+  "save_failures": 0
+ },
+ "shapes": [
+  [
+   1,
+   3,
+   384,
+   640
+  ],
+  [
+   1,
+   3,
+   384,
+   640
+  ],
+  [
+   1,
+   3,
+   384,
+   640
+  ],
+  [
+   1,
+   3,
+   384,
+   640
+  ],
+  [
+   1,
+   3,
+   384,
+   640
+  ],
+  [
+   1,
+   3,
+   384,
+   640
+  ],
+  [
+   1,
+   3,
+   384,
+   640
+  ],
+  [
+   1,
+   3,
+   384,
+   640
+  ],
+  [
+   1,
+   3,
+   384,
+   640
+  ],
+  [
+   1,
+   3,
+   384,
+   640
+  ],
+  [
+   1,
+   3,
+   384,
+   640
+  ],
+  [
+   1,
+   3,
+   384,
+   640
+  ],
+  [
+   1,
+   3,
+   384,
+   640
+  ],
+  [
+   1,
+   3,
+   384,
+   640
+  ],
+  [
+   1,
+   3,
+   384,
+   640
+  ],
+  [
+   1,
+   3,
+   544,
+   960
+  ],
+  [
+   1,
+   3,
+   384,
+   640
+  ],
+  [
+   1,
+   3,
+   384,
+   640
+  ],
+  [
+   1,
+   3,
+   384,
+   640
+  ],
+  [
+   1,
+   3,
+   384,
+   640
+  ]
+ ],
+ "latency_ms": [
+  314.1151000163518,
+  38.095800002338365,
+  41.13420000066981,
+  38.36299999966286,
+  39.85390000161715,
+  37.917899986496195,
+  247.26730000111274,
+  36.65960000944324,
+  36.90140001708642,
+  35.77000001678243,
+  94.23819999210536,
+  39.0715999819804,
+  37.00109999044798,
+  37.31010001502,
+  38.584900001296774,
+  78.8726000173483,
+  41.53089999454096,
+  44.407200010027736,
+  45.32259999541566,
+  43.097599991597235
+ ],
+ "process_cpu_ns": 10218750000,
+ "rss_frame_call_bytes": [
+  [
+   0,
+   0,
+   273465344
+  ],
+  [
+   1,
+   1,
+   358633472
+  ],
+  [
+   13,
+   2,
+   376807424
+  ],
+  [
+   25,
+   3,
+   378253312
+  ],
+  [
+   37,
+   4,
+   378322944
+  ],
+  [
+   49,
+   5,
+   373358592
+  ],
+  [
+   61,
+   6,
+   373379072
+  ],
+  [
+   73,
+   7,
+   373854208
+  ],
+  [
+   85,
+   8,
+   373952512
+  ],
+  [
+   97,
+   9,
+   373964800
+  ],
+  [
+   109,
+   10,
+   378499072
+  ],
+  [
+   121,
+   11,
+   374046720
+  ],
+  [
+   133,
+   12,
+   374669312
+  ],
+  [
+   145,
+   13,
+   375214080
+  ],
+  [
+   157,
+   14,
+   375402496
+  ],
+  [
+   169,
+   15,
+   375406592
+  ],
+  [
+   181,
+   16,
+   380076032
+  ],
+  [
+   193,
+   17,
+   380551168
+  ],
+  [
+   205,
+   18,
+   385388544
+  ],
+  [
+   217,
+   19,
+   381325312
+  ],
+  [
+   229,
+   20,
+   381673472
+  ],
+  [
+   240,
+   20,
+   384442368
+  ]
+ ],
+ "sessions": [
+  {
+   "path": "artifacts/runs/check_B_20261222_162428/inbox/26_4/batch8/B_26n/eval_e315f48aed/best.onnx",
+   "providers": [
+    "CPUExecutionProvider"
+   ],
+   "threads": 4
+  },
+  {
+   "path": "artifacts/runs/check_B_20261222_162428/inbox/26_4/batch8/B_26n/eval_e315f48aed/best.onnx",
+   "providers": [
+    "CPUExecutionProvider"
+   ],
+   "threads": 4
+  }
+ ]
+}

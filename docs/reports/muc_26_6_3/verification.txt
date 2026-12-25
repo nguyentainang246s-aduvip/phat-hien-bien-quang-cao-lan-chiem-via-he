@@ -1,0 +1,26 @@
+26.6.3 | Offline CPU validation only
+Synthetic predictions on the locked v14_final validation labels. Model files are inert fixtures.
+No Colab runtime, mounted Drive, device measurements, training or test inference.
+Project suite
+795 passed, 4 subtests passed in 176.63s (0:02:56)
+Standalone review
+test_embedded_cell_matches_cli (__main__.SixRuns.test_embedded_cell_matches_cli) ... ok
+test_empty_drive_shows_six_missing_without_writing (__main__.SixRuns.test_empty_drive_shows_six_missing_without_writing) ... ok
+test_full_recheck_and_split_reports (__main__.SixRuns.test_full_recheck_and_split_reports) ... ok
+test_mixed_or_tampered_inputs_fail_closed (__main__.SixRuns.test_mixed_or_tampered_inputs_fail_closed) ... ok
+test_onnx_regression_reported_even_if_metrics_are_authentic (__main__.SixRuns.test_onnx_regression_reported_even_if_metrics_are_authentic) ... ok
+test_partial_and_missing_are_not_scored (__main__.SixRuns.test_partial_and_missing_are_not_scored) ... ok
+test_partial_csv_when_drive_has_not_synced_epochs (__main__.SixRuns.test_partial_csv_when_drive_has_not_synced_epochs) ... ok
+test_wrong_batch_is_not_used_even_if_other_group_finished (__main__.SixRuns.test_wrong_batch_is_not_used_even_if_other_group_finished) ... ok
+test_wrong_gt_even_with_new_hash_is_blocked (__main__.SixRuns.test_wrong_gt_even_with_new_hash_is_blocked) ... ok
+Ran 9 tests in 13.448s
+OK
+SHA-256
+9143687db389ff78d287692436977ad794c94995a8d0cbaed4b02cd45a2d0e04  build.py
+faceb283eb416b3ea077203943c6ad2f8fee1b29b98815f4c088b8c07a78fb96  colab.in
+fb1b819864268dbfc952c414ac4d67a450f88f1d93f2f8c70ffb1739c2c1e158  DATN_26_6_3.ipynb
+7e89bb6ec214001804cad5323f7599e4a0ff3125c313ac1d371109b9636a059d  DATN_26_6_3.txt
+017985815a089288455bb54b72aa35c274cf1f3ff59412ed1080e3adf5514da1  README.md
+18082382a4d6c6d32385e60e3969bb730fade1f69ec5dcbb82f57c36313196b0  reference.py
+a097d0e7319edef0ec367b6b24bfb803ba8ae3cbcc90439a031d6a1b879b1c82  review.py
+45055e518554cb5cdbe0920150b6a81e9fcfea25097aba935d900a33d52f6a73  test_review.py

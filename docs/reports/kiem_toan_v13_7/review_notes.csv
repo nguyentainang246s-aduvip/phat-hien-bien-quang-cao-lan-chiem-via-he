@@ -1,0 +1,41 @@
+﻿id,split,filename,decision,explanation,max_confidence
+13,train,103_png.rf.5f6ad8e5d55cea586018917cce6eb37e.jpg,keep,"Gợi ý nằm cao, trên cột, mặt tiền hoặc sát mái. Không đủ căn cứ là biển đứng trên hè.",0.6861
+41,train,114_png.rf.4183215fdeb546002a2564411971fa81.jpg,keep,"Gợi ý nằm cao, trên cột, mặt tiền hoặc sát mái. Không đủ căn cứ là biển đứng trên hè.",0.7197
+51,train,119_png.rf.39a860a2f4158a0aefe1f865b660df74.jpg,scope,"Vùng xa, chói hoặc bị che. Kiểm tra đây có phải một biển đứng riêng hay không.",0.5486
+68,train,126_png.rf.54f07af796a49e81603f1f325689d86a.jpg,keep,"Gợi ý nằm cao, trên cột, mặt tiền hoặc sát mái. Không đủ căn cứ là biển đứng trên hè.",0.6527
+73,train,129_png.rf.340dc647c3fbc5e68a4390681e13abee.jpg,keep,"Gợi ý nằm cao, trên cột, mặt tiền hoặc sát mái. Không đủ căn cứ là biển đứng trên hè.",0.7207
+142,train,155_png.rf.28060d76170a8b2d079b53a3e3a415b7.jpg,scope,"Vùng xa, chói hoặc bị che. Kiểm tra đây có phải một biển đứng riêng hay không.",0.5938
+240,train,21_png.rf.f9f3e7ed672f4bfc4f6a1f6cf66735cc.jpg,keep,"Gợi ý nằm cao, trên cột, mặt tiền hoặc sát mái. Không đủ căn cứ là biển đứng trên hè.",0.6049
+275,train,255_png.rf.09b1f342fa459aaf5f81f33fba894c89.jpg,scope,"Vùng xa, chói hoặc bị che. Kiểm tra đây có phải một biển đứng riêng hay không.",0.5177
+276,train,25_jpeg.rf.55d63aa546a83361c04d7101cd7f2319.jpg,scope,"Vùng xa, chói hoặc bị che. Kiểm tra đây có phải một biển đứng riêng hay không.",0.5582
+286,train,26_jpeg.rf.7da5173c087ddad5d69436fa24acda09.jpg,scope,"Vùng xa, chói hoặc bị che. Kiểm tra đây có phải một biển đứng riêng hay không.",0.7906
+289,train,26_png.rf.348d1a8134bee8e19f27db6a747464f7.jpg,scope,"Vùng xa, chói hoặc bị che. Kiểm tra đây có phải một biển đứng riêng hay không.",0.595
+305,train,28_png.rf.1cb35ab8b6970c8ec4589d7eea9373b5.jpg,scope,"Vùng xa, chói hoặc bị che. Kiểm tra đây có phải một biển đứng riêng hay không.",0.5971
+324,train,2_png.rf.59729c2dbd10756ccede4032f3a3d6a3.jpg,keep,"Gợi ý nằm cao, trên cột, mặt tiền hoặc sát mái. Không đủ căn cứ là biển đứng trên hè.",0.6381
+333,train,30_png.rf.020b034feb24a16279f729d6afd50b5e.jpg,keep,"Vật nền hoặc khung trống. Giữ làm ví dụ phân biệt, không thêm biển.",0.5504
+402,train,39_png.rf.9134596ca22a5b14fc946c6fb41a4663.jpg,keep,"Gợi ý nằm cao, trên cột, mặt tiền hoặc sát mái. Không đủ căn cứ là biển đứng trên hè.",0.5392
+441,train,46_png.rf.79f38a92c52063044a35b7c29d673a1d.jpg,keep,"Gợi ý nằm cao, trên cột, mặt tiền hoặc sát mái. Không đủ căn cứ là biển đứng trên hè.",0.6132
+445,train,47_png.rf.bd5fc7a2813a7a42dcc3252746687ff4.jpg,keep,"Gợi ý nằm cao, trên cột, mặt tiền hoặc sát mái. Không đủ căn cứ là biển đứng trên hè.",0.8506
+495,train,55_png.rf.1b6e9c657ffe74439e9f5e65d1b6e292.jpg,keep,"Gợi ý nằm cao, trên cột, mặt tiền hoặc sát mái. Không đủ căn cứ là biển đứng trên hè.",0.5088
+533,train,63_png.rf.83fc6a739aac14bb921985fd75590799.jpg,keep,"Vật nền hoặc khung trống. Giữ làm ví dụ phân biệt, không thêm biển.",0.5775
+633,train,84_png.rf.6f4b74160018c9749f944f95aa4e81cd.jpg,scope,Biển bị cắt tại mép ảnh. Không xác định rõ điểm tựa.,0.6297
+657,train,96_png.rf.39c2040c670550ad34b6f8490ba4bf0c.jpg,scope,"Vùng xa, chói hoặc bị che. Kiểm tra đây có phải một biển đứng riêng hay không.",0.7552
+662,train,98_png.rf.ab11863b9802b8d14efcbb2b84ca7138.jpg,scope,"Vùng xa, chói hoặc bị che. Kiểm tra đây có phải một biển đứng riêng hay không.",0.6259
+756,train,cctv_street_angle_2_jpg.rf.212ecd95285ef3914a788e856fb3cb48.jpg,scope,"Vùng xa, chói hoặc bị che. Kiểm tra đây có phải một biển đứng riêng hay không.",0.5571
+1026,train,Gemini_Generated_Image_5hsg6w5hsg6w5hsg_2_png.rf.7c6614df4eeca0c64a44c726577d960e.jpg,scope,"Vùng xa, chói hoặc bị che. Kiểm tra đây có phải một biển đứng riêng hay không.",0.5226
+1120,train,Gemini_Generated_Image_7sbdl97sbdl97sbd_2_png.rf.14c55ec1069ffd3d4ffe0a86e466cc19.jpg,scope,Ô sáng chồng lên nóc xe. Chưa xác định nằm sau xe hay gắn trên xe.,0.7887
+1647,train,Gemini_Generated_Image_kjji85kjji85kjji_2_png.rf.9743aea302f9ed13b212230cfedadd31.jpg,keep,"Gợi ý nằm cao, trên cột, mặt tiền hoặc sát mái. Không đủ căn cứ là biển đứng trên hè.",0.5185
+1675,train,Gemini_Generated_Image_lchz6wlchz6wlchz_3_png.rf.1688f3e1cbfa3b5a65de05287997a3a4.jpg,scope,Biển bị cắt tại mép ảnh. Không xác định rõ điểm tựa.,0.5504
+1821,train,Gemini_Generated_Image_s6vse5s6vse5s6vs_2_png.rf.bae83d886e9f2c91a5810359dfaadcc4.jpg,scope,"Bảng chữ sát cửa và cột, bị khuất bởi bảng khác. Kiểm tra điểm tựa trước khi tính là biển rời.",0.899
+1823,train,Gemini_Generated_Image_s6vse5s6vse5s6vs_3_png.rf.85eeb9d6346041518e403177ea8080a2.jpg,scope,"Bảng chữ sát cửa và cột, bị khuất bởi bảng khác. Kiểm tra điểm tựa trước khi tính là biển rời.",0.7859
+1842,train,Gemini_Generated_Image_soz0h6soz0h6soz0_4_png.rf.e0c4107ed822984b0c3e5956e933b03a.jpg,keep,"Gợi ý nằm cao, trên cột, mặt tiền hoặc sát mái. Không đủ căn cứ là biển đứng trên hè.",0.5015
+1901,train,Gemini_Generated_Image_ursahzursahzursa_4_png.rf.04fa559be008ef75036d389c8d5586d7.jpg,keep,"Vật nền hoặc khung trống. Giữ làm ví dụ phân biệt, không thêm biển.",0.5861
+2047,valid,162_png.rf.431e70151b64abee48abaa8728ebb8e9.jpg,keep,"Gợi ý nằm cao, trên cột, mặt tiền hoặc sát mái. Không đủ căn cứ là biển đứng trên hè.",0.6623
+2065,valid,223_png.rf.0baab8175f0cc45c0b670cda6505055e.jpg,scope,"Vùng xa, chói hoặc bị che. Kiểm tra đây có phải một biển đứng riêng hay không.",0.7889
+2067,valid,251_1_png.rf.cc04dfbfc9d03f560f0ac5beb095fd17.jpg,keep,"Vật nền hoặc khung trống. Giữ làm ví dụ phân biệt, không thêm biển.",0.7423
+2072,valid,36_png.rf.4b5ae2754babab06249c374d4e2b281a.jpg,scope,"Vùng xa, chói hoặc bị che. Kiểm tra đây có phải một biển đứng riêng hay không.",0.7763
+2075,valid,36_png.rf.e56e0c3c7db0e07c8b31561ba21e5c6b.jpg,keep,"Gợi ý nằm cao, trên cột, mặt tiền hoặc sát mái. Không đủ căn cứ là biển đứng trên hè.",0.7689
+2096,valid,85_jpeg.rf.2200e552c3eecb2c28a5fcd1d6b2cdc9.jpg,keep,"Vật nền hoặc khung trống. Giữ làm ví dụ phân biệt, không thêm biển.",0.8055
+2143,valid,Gemini_Generated_Image_51v8f651v8f651v8_3_png.rf.59fe53afcc247a11660854b73b7b5cd1.jpg,keep,"Gợi ý nằm cao, trên cột, mặt tiền hoặc sát mái. Không đủ căn cứ là biển đứng trên hè.",0.6227
+2251,valid,Gemini_Generated_Image_ph2bptph2bptph2b_2_png.rf.2ef7660dfd6e250a9d4ba7b886da3206.jpg,scope,Phần chữ sát quầy trái cây. Cần thống nhất có tính tấm ốp liền quầy hay chỉ biển rời.,0.6022
+2254,valid,Gemini_Generated_Image_ph2bptph2bptph2b_4_png.rf.6fc66a79d7a766d2c500597739d732fb.jpg,scope,Phần chữ sát quầy trái cây. Cần thống nhất có tính tấm ốp liền quầy hay chỉ biển rời.,0.568

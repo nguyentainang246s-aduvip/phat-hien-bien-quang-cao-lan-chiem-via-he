@@ -1,0 +1,171 @@
+{
+  "sha256_onnx": "8c3b397d354b47a26cbb63239180bfaec616013ac0dd1e4ac58daf5f9f7ec958",
+  "sha256_pt": "76f8787dd4c76690b45a8fa66d88b1d213d0ef03e437cfab3ddf6ee926487a12",
+  "ort": "1.30.0",
+  "image": "data\\datasets\\v13_clean\\train\\images\\0c65dbaf-1aa8-4133-8505-ecdd152532e0_2_jpg.rf.f86610727917091c19d41ce14610ad5d.jpg",
+  "modules": [
+    "Conv",
+    "C3k2",
+    "SPPF",
+    "C2PSA",
+    "Concat",
+    "Upsample",
+    "Detect"
+  ],
+  "metadata": {
+    "description": "Ultralytics YOLO26n model trained on /content/experiments/model_comparison/data_resolved.yaml",
+    "author": "Ultralytics",
+    "date": "2026-11-29T11:53:46.047508+07:00",
+    "version": "8.4.152",
+    "license": "AGPL-3.0 License (https://ultralytics.com/license)",
+    "docs": "https://docs.ultralytics.com",
+    "stride": "32",
+    "task": "detect",
+    "head": "Detect",
+    "batch": "1",
+    "imgsz": "[640, 640]",
+    "names": "{0: 'bien-quang-cao'}",
+    "args": "{'data': None, 'batch': 1, 'fraction': 1.0, 'quantize': None, 'nms': False, 'dynamic': True, 'simplify': True, 'opset': None}",
+    "channels": "3",
+    "end2end": "True"
+  },
+  "concat": {
+    "12": [
+      "/model.11/Resize_output_0",
+      "/model.6/cv2/act/Mul_output_0"
+    ],
+    "15": [
+      "/model.14/Resize_output_0",
+      "/model.4/cv2/act/Mul_output_0"
+    ],
+    "18": [
+      "/model.17/act/Mul_output_0",
+      "/model.13/cv2/act/Mul_output_0"
+    ],
+    "21": [
+      "/model.20/act/Mul_output_0",
+      "/model.10/cv2/act/Mul_output_0"
+    ]
+  },
+  "test_scope": "CPU, one training image, intermediate shapes only",
+  "operators": {
+    "TopK": 2,
+    "NonMaxSuppression": 0
+  },
+  "feature_names": {
+    "4": "/model.4/cv2/act/Mul_output_0",
+    "6": "/model.6/cv2/act/Mul_output_0",
+    "10": "/model.10/cv2/act/Mul_output_0",
+    "13": "/model.13/cv2/act/Mul_output_0",
+    "16": "/model.16/cv2/act/Mul_output_0",
+    "19": "/model.19/cv2/act/Mul_output_0",
+    "22": "/model.22/cv2/act/Mul_output_0"
+  },
+  "detect_inputs": [
+    16,
+    19,
+    22
+  ],
+  "640": {
+    "output": [
+      1,
+      300,
+      6
+    ],
+    "NCHW": {
+      "4": [
+        1,
+        128,
+        80,
+        80
+      ],
+      "6": [
+        1,
+        128,
+        40,
+        40
+      ],
+      "10": [
+        1,
+        256,
+        20,
+        20
+      ],
+      "13": [
+        1,
+        128,
+        40,
+        40
+      ],
+      "16": [
+        1,
+        64,
+        80,
+        80
+      ],
+      "19": [
+        1,
+        128,
+        40,
+        40
+      ],
+      "22": [
+        1,
+        256,
+        20,
+        20
+      ]
+    }
+  },
+  "960": {
+    "output": [
+      1,
+      300,
+      6
+    ],
+    "NCHW": {
+      "4": [
+        1,
+        128,
+        120,
+        120
+      ],
+      "6": [
+        1,
+        128,
+        60,
+        60
+      ],
+      "10": [
+        1,
+        256,
+        30,
+        30
+      ],
+      "13": [
+        1,
+        128,
+        60,
+        60
+      ],
+      "16": [
+        1,
+        64,
+        120,
+        120
+      ],
+      "19": [
+        1,
+        128,
+        60,
+        60
+      ],
+      "22": [
+        1,
+        256,
+        30,
+        30
+      ]
+    }
+  }
+}

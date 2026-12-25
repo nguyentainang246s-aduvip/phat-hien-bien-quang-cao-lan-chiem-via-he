@@ -1,0 +1,119 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đối chứng mô hình · DATN20224083</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f6;color:#183545;font:15px/1.45 "Segoe UI",Arial,sans-serif}main,header>div{max-width:1660px;margin:auto;padding:18px 3vw}header{background:#112f3c;color:#fff}small{font:bold 12px monospace;color:#8cede0;letter-spacing:1.5px}h1{font-size:25px;margin:4px 0}h2{font-size:17px;margin:8px 0;overflow-wrap:anywhere}.row,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.spread{justify-content:space-between}button,select{background:white;color:inherit;border:1px solid #bdcdd3;border-radius:8px;cursor:pointer;padding:8px 13px;font:inherit;max-width:100%}nav button{border-radius:24px}button.active,button:hover{background:#00695c;color:white;border-color:#00695c}button:disabled{opacity:.5}section{background:white;border:1px solid #d9e2e6;border-radius:12px;margin:12px 0;padding:8px 14px;overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:7px 10px;border-bottom:1px solid #edf1f3}th{font-weight:600;color:#567}td:first-child,th:first-child{text-align:left;font-weight:600}tr:last-child td{border-bottom:0}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(370px,100%),1fr));gap:12px}article{background:#123442;color:#fff;border-radius:10px;overflow:hidden}article div{padding:9px 12px}canvas{width:100%;display:block;cursor:zoom-in}article:fullscreen{overflow:auto}article:fullscreen canvas{max-height:90vh;object-fit:contain;cursor:zoom-out}#note,#status{font-size:14px}#status{color:#a3e8d6}input[type=range]{flex:1;min-width:150px;accent-color:#00695c}label{cursor:pointer}#legend{margin:12px 0}#legend b{display:inline-block;border-left:5px solid;padding-left:6px;margin-right:18px;font-weight:500}a{color:#00695c}summary{cursor:pointer}#curve{width:100%;max-width:840px;cursor:default}footer{padding:10px 0;color:#526b7b}[hidden]{display:none!important}
+</style>
+<header><div class="row spread"><div><small>DATN20224083 &nbsp; / &nbsp; 26.6.17</small><h1>Đối chứng mô hình trên CPU</h1></div><strong id="status"></strong></div></header>
+<main>
+<details id="train" hidden><summary>Nhật ký huấn luyện D_26n</summary><p id="history"></p><canvas id="curve" width="840" height="150"></canvas></details>
+<div class="row spread"><nav><button id="imgs">Ảnh valid</button><button id="vids">6 video đã duyệt</button><button id="car">Cảnh xe · S03</button></nav>
+<div id="options" class="row"><select id="group"><option value="all">137 ảnh valid</option><option value="strict">101 ảnh lọc nguồn</option></select><select id="size"><option>640</option><option>960</option></select></div></div>
+<section id="stats"></section>
+<div class="row spread"><div class="row"><select id="clip" hidden></select><select id="filter"><option value="all">Mọi ảnh</option><option value="small">Có biển nhỏ</option><option value="diff">Khác kết quả ghép</option><option value="fn">Có bỏ sót</option><option value="fp">Có báo thừa</option></select>
+<label><input id="truth" type="checkbox" checked> Nhãn</label><label id="tracking" hidden><input id="raw" type="checkbox"> Hộp trước bám vết</label></div>
+<div class="row"><button id="back">← Trước</button><strong id="pos"></strong><button id="next">Tiếp →</button></div></div>
+<h2 id="title"></h2><div class="row"><input id="range" type="range" min="0" step="1" aria-label="Vị trí"></div>
+<div id="legend"></div><div id="cards"></div><p id="note"></p>
+<section id="details" hidden></section>
+<footer>Nhấp ảnh để phóng to, Esc để thoát. Dùng ← và → để chuyển mẫu. <a href="images.csv">Bảng ảnh</a> · <a href="video.csv">Bảng video</a> · <a href="objects.csv">Từng biển</a> · <a href="inputs.json">Nguồn đo</a></footer>
+</main><script src="data.js"></script><script>
+"use strict";
+const $=id=>document.getElementById(id),{keys,images,clips,result,training}=bench;
+const names={demo:"Demo",B_26n:"B_26n",D_26n:"D_26n"},pct=n=>(100*n).toFixed(2)+"%",blue="#5ebeff",ok="#23edb0",bad="#ff655b",gold="#ffdc58";
+let mode="imgs",list=[],i=0,token=0;
+$("status").textContent=training?"Đã đối chiếu D_26n · "+training.epochs+" epoch":"Hai mô hình mốc · Chưa có D_26n";
+if(training){
+ $("train").hidden=false;
+ $("history").textContent="Đỉnh mAP50–95 nội bộ "+pct(training.best_ap)+" tại epoch "+training.best+" · "+training.steps+" cập nhật · "+training.resumes.length+" lần khôi phục. "+(training.warnings.join(" ")||"Chưa thấy dấu hiệu theo quy tắc sàng lọc.");
+ const c=$("curve").getContext("2d");c.strokeStyle="#00695c";c.lineWidth=3;c.beginPath();
+ training.points.forEach((r,j)=>c.lineTo(5+830*j/Math.max(1,training.points.length-1),145-140*r.ap));c.stroke();
+}
+for(const [v,c] of Object.entries(clips))if(v!=="S03")$("clip").add(new Option(c.name,v));
+function table(id,cols,rows){
+ const t=document.createElement("table");$(id).replaceChildren(t);
+ [cols,...rows].forEach((r,j)=>{const tr=t.insertRow();r.forEach(x=>{const e=document.createElement(j?"td":"th");e.textContent=x;tr.append(e)})})
+}
+function which(){return mode==="car"?"S03":$("clip").value}
+const boxes=(p,k)=>p.pred[k+$("size").value];
+function subset(p){
+ if($("group").value==="strict"&&!p.strict)return false;
+ const results=keys.map(k=>boxes(p,k).map(b=>b[5]).sort((a,b)=>a-b));
+ switch($("filter").value){
+ case "small":return p.small;
+ case "diff":return new Set(results.map(r=>r.join(","))).size>1;
+ case "fn":return results.some(r=>r.filter(x=>x>=0).length<p.gt.length);
+ case "fp":return results.some(r=>r.includes(-1));
+ default:return true;
+ }
+}
+function switchMode(next){
+ mode=next;i=0;const pic=mode==="imgs";
+ for(const id of ["imgs","vids","car"])$(id).classList.toggle("active",mode===id);
+ $("options").hidden=$("filter").hidden=!pic;$("tracking").hidden=pic;$("clip").hidden=mode!=="vids";$("details").hidden=mode!=="vids";
+ if(pic){
+  list=images.filter(subset);
+  const rows=result.images.filter(r=>r.size===+$("size").value&&r.group===($("group").value==="strict"?"strict101":"valid137"));
+  table("stats",["Mô hình","mAP50–95","mAP50","Precision","Recall","F1","Recall nhỏ","TP / FP / FN","P50 / P95 (ms)"],rows.map(r=>[names[r.model],...[r.ap,r.ap50,r.precision,r.recall,r.f1,r.small_recall].map(pct),[r.tp,r.fp,r.fn].join(" / "),r.p50_ms?r.p50_ms.toFixed(1)+" / "+r.p95_ms.toFixed(1):"—"]));
+ }else{
+  list=clips[which()].traces[keys[0]];
+  if(mode==="vids"){
+   table("stats",["Mô hình","TP / FP / FN · 6 video","Precision","Recall","F1","Biển nhỏ TP / GT","TP / FP / FN · clip này"],result.video.map(r=>{const s=result.clips.find(x=>x.video===which()&&x.model===r.model);return [names[r.model],[r.tp,r.fp,r.fn].join(" / "),...[r.precision,r.recall,r.f1].map(pct),r.small_tp+" / "+r.small_n,[s.tp,s.fp,s.fn].join(" / ")]}));
+   const items=result.objects.filter(x=>x.video===which());
+   table("details",["Mốc GT hoặc track dư","Mô tả",...keys.map(k=>names[k])],[...new Set(items.map(x=>x.ref))].map(ref=>[ref,items.find(x=>x.ref===ref).description,...keys.map(k=>{const t=items.find(x=>x.ref===ref&&x.model===k);return t?t.result+(t.confirmed_s==null?"":" · "+t.confirmed_s.toFixed(2)+" s"):"—"})]));
+  }else $("stats").textContent="Cảnh hồi quy riêng · Quan sát hộp trên xe và thời điểm mất dấu. Không cộng vào điểm 6 video.";
+ }
+ $("legend").replaceChildren();
+ for(const [col,label] of (pic?[[blue,"Nhãn"],[ok,"Khớp"],[gold,"Bỏ sót"],[bad,"Dự đoán dư"]]:[[blue,"Nhãn gần đúng"],[gold,"ROI"],[ok,"Xác nhận"],[bad,"Đang theo dõi"],["#bd93ff","Dự đoán hoặc giữ vết"]])){
+  const b=document.createElement("b");b.style.borderColor=col;b.textContent=label;$("legend").append(b);
+ }
+ $("note").textContent=pic?"Bảng tính trên tập đã chọn. Bộ lọc chỉ đổi ảnh xem. Ghép ở điểm ≥ 0,25 và IoU ≥ 0,50. Biển nhỏ dùng cạnh ngắn dưới 16 px quy về 640. Độ trễ tính trên 137 ảnh sau làm nóng.":"Cùng khung hình lấy mẫu 8 Hz. ID độc lập từng mô hình. Hộp phát hiện tức thời chưa đồng nghĩa với cảnh báo. Điểm video tính theo toàn bộ diễn biến của biển.";
+ show(0);
+}
+function show(j){
+ const seq=++token;i=Math.max(0,Math.min(list.length-1,j));$("range").max=Math.max(0,list.length-1);$("range").value=i;
+ $("pos").textContent=(list.length?i+1:0)+" / "+list.length;$("back").disabled=i===0;$("next").disabled=i>=list.length-1;
+ $("cards").replaceChildren();
+ if(!list.length){$("title").textContent="Không có mẫu phù hợp";return}
+ const p=list[i],pic=mode==="imgs",c=pic?null:clips[which()];
+ $("title").textContent=pic?p.name:c.name+" · Khung "+p.f+" · "+p.t.toFixed(3)+" s";
+ const img=new Image();
+ img.onerror=()=>{if(seq===token)$("title").textContent="Không đọc được ảnh cục bộ. Kiểm tra đường dẫn dự án."};
+ img.onload=()=>{if(seq!==token)return;
+ for(const k of keys){
+ const card=document.createElement("article"),title=document.createElement("div"),cv=document.createElement("canvas");
+ $("cards").append(card);card.append(title,cv);
+ cv.width=img.naturalWidth;cv.height=img.naturalHeight;
+ cv.onclick=()=>document.fullscreenElement?document.exitFullscreen():card.requestFullscreen();
+ const g=cv.getContext("2d");g.drawImage(img,0,0);
+ const line=Math.max(2,cv.width/530),fs=Math.max(13,cv.width/65);
+ function rect(b,col,text="",dash=false){
+  const [x,y,w,h]=b;g.lineWidth=line;g.strokeStyle=col;g.setLineDash(dash?[7,4]:[]);g.strokeRect(x,y,w,h);
+  if(text){g.font="bold "+fs+"px Arial";g.fillStyle="#10212f";const yy=Math.max(fs+3,y);g.fillRect(x,yy-fs-3,g.measureText(text).width+6,fs+4);g.fillStyle=col;g.fillText(text,x+3,yy-2)}
+ }
+ const xy=b=>[b[0],b[1],b[2]-b[0],b[3]-b[1]];
+ if(pic){
+  const ds=boxes(p,k),hits=new Set(ds.map(b=>b[5]).filter(n=>n>=0));
+  title.textContent=names[k]+" · "+hits.size+" khớp · "+(p.gt.length-hits.size)+" sót · "+(ds.length-hits.size)+" dư";
+  if($("truth").checked)p.gt.forEach((b,n)=>rect(b,hits.has(n)?blue:gold,"",true));
+  for(const b of ds)rect(b,b[5]<0?bad:ok,b[4].toFixed(2));
+ }else{
+  const t=c.traces[k][i];
+  title.textContent=names[k]+" · "+t.size+" px · "+t.raw.length+" hộp · "+t.tracks.filter(x=>x.alert).length+" cảnh báo mới";
+  if($("truth").checked){
+   for(const poly of c.roi){g.strokeStyle=gold;g.lineWidth=line;g.beginPath();for(const [x,y] of poly)g.lineTo(x,y);g.closePath();g.stroke()}
+   for(const z of c.gt)rect(xy(z.approx_box_xyxy),blue,"",true)
+  }
+  if($("raw").checked){for(const b of t.raw)rect(xy(b),"#bd93ff",b[4].toFixed(2))}
+  else for(const z of t.tracks)rect(xy(z.b),z.coast?"#bd93ff":z.state==="CONFIRMED"?ok:bad,"#"+z.id+" "+z.c.toFixed(2)+(z.alert?" !":""),z.coast);
+ }
+ }
+ };
+ img.src=pic?bench.path+encodeURIComponent(p.name):"frames/"+which()+"/"+p.f+".jpg";
+}
+for(const id of ["imgs","vids","car"])$(id).onclick=()=>switchMode(id);
+for(const id of ["clip","group","size","filter"])$(id).onchange=()=>switchMode(mode);
+for(const id of ["truth","raw"])$(id).onchange=()=>show(i);
+$("range").oninput=()=>show(+$("range").value);$("back").onclick=()=>show(i-1);$("next").onclick=()=>show(i+1);
+document.addEventListener("keydown",e=>{if(["SELECT","INPUT"].includes(e.target.tagName))return;if(e.key==="ArrowLeft")show(i-1);if(e.key==="ArrowRight")show(i+1)});
+switchMode("imgs");
+</script></html>

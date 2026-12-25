@@ -1,0 +1,16 @@
+OK · 624 video replays, 30720 steps, 56 scale changes, 48 model-rate-setting rows
+base 2 Hz · TP FP FN live switches 149 1 23 3150 10
+base 8 Hz · TP FP FN live switches 149 1 23 12654 18
+match85 2 Hz · TP FP FN live switches 148 2 24 3190 7
+match85 8 Hz · TP FP FN live switches 149 1 23 12772 18
+match90 2 Hz · TP FP FN live switches 149 1 23 3200 1
+match90 8 Hz · TP FP FN live switches 149 1 23 12809 14
+high25 2 Hz · TP FP FN live switches 149 1 23 3132 9
+high25 8 Hz · TP FP FN live switches 149 1 23 12656 18
+high30 2 Hz · TP FP FN live switches 149 1 23 3105 9
+high30 8 Hz · TP FP FN live switches 149 1 23 12572 18
+iou 2 Hz · TP FP FN live switches 149 1 23 3207 1
+iou 8 Hz · TP FP FN live switches 149 1 23 12868 20
+OK · 360 diagnostic rows, official assignments, engineering hits, S03, HTML
+OK · 26 isolated monitors, 700 steps, 147 saved alerts, 441 verified JPEGs
+OK · 36 UI combinations, 390/768/1350 px

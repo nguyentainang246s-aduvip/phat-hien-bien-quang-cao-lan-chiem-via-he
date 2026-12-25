@@ -1,0 +1,15 @@
+{
+  "scope": "26.6.34.1",
+  "dataset": "v15_1_final",
+  "parameter": "temporal.min_avg_confidence",
+  "percent": [40, 39, 38, 37, 36, 35, 34, 33, 32, 31, 30],
+  "baseline_percent": 40,
+  "primary_hz": 2,
+  "sensitivity_hz": 8,
+  "models": ["B_v8n", "B_11n", "B_12n", "B_26n"],
+  "source": "muc_26_6_30/group_b",
+  "checksums_sha256": "ec1337233d177c920da8188a8c2ec8b5c706322128053016b0a979793676c459",
+  "gate": "Relative to 40%, each model at both rates must retain all correct GT positives, GT hits and inside regression hits. Reject any new GT false positive track, extra event, spatial repeat or duplicate, any S03 truck alert, or loss of same-ID recovery and single alert for 03.1. Compare unmatched, review, outside and moving alerts by scene and track.",
+  "objective": "Among common eligible thresholds, maximize additional GT true positives summed over four models at 2 Hz. Prefer the highest threshold on ties. Report separate per-model F1 and the 8 Hz sensitivity. Count model-label decisions, never independent samples.",
+  "purpose": "Development sweep only. No model selection or deployment. Preserve the locked 26.6.27 rules for later comparisons."
+}

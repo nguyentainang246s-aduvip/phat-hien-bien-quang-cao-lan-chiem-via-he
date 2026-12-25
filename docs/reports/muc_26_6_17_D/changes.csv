@@ -1,0 +1,14 @@
+﻿video,ref,description,label,small,demo,demo_s,B_26n,B_26n_s,D_26n,D_26n_s
+videotesst2,V2_OBJ_9,Biển đỏ cạnh ô tô trắng,VIOLATION,False,TP,3.0,TP,4.5,FN,
+video_test3,V3_OBJ_16,Biển xanh nhỏ phía xa,VIOLATION,True,FN,,FN,,TP,3.0
+video_test3,V3_OBJ_17,Biển cam sau Nghỉ trọ,VIOLATION,False,FN,,FN,,TP,3.0
+videotest4,V4_OBJ_4,Biển trắng sau bảng bún,VIOLATION,True,TP,3.0,FN,,TP,3.0
+videotest4,V4_OBJ_5,Biển sáng ở cuối phố,VIOLATION,True,TP,3.0,FN,,TP,3.0
+videotest5,V5_OBJ_1,Cháo gà · nền vàng,VIOLATION,False,TP,3.5,TP,3.0,TP,3.0
+videotest5,V5_OBJ_3,Biển chữ đỏ lớn,VIOLATION,False,TP,3.5,TP,3.0,TP,3.0
+videotest6,V6_OBJ_2,Bảng giá trước cột điện,VIOLATION,False,TP,3.0,TP,3.0,TP,3.25
+videotest6,V6_OBJ_3,Biển sáng cạnh xe máy,VIOLATION,False,TP,3.0,TP,3.0,TP,3.25
+videotest6,V6_OBJ_4,Biển vàng cạnh cột,VIOLATION,False,TP,3.0,TP,3.0,TP,7.125
+videotest6,V6_OBJ_5,Biển vàng xa bên phải,VIOLATION,True,TP,3.0,FN,,TP,3.0
+videotest6,V6_OBJ_11,Biển trắng trước cửa hàng,VIOLATION,False,TP,3.0,FN,,FN,
+videotest6,V6_OBJ_14,Biển xanh xa bên trái,VIOLATION,True,TP,3.0,FN,,TP,3.0

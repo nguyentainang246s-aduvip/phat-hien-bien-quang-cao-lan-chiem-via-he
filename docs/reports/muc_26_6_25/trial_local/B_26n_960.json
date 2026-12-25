@@ -1,0 +1,138 @@
+{
+  "model": "B_26n",
+  "size": 960,
+  "started": "2026-12-24T21:56:49.618804+07:00",
+  "host": {
+    "device": "OTHER_CPU",
+    "board": "",
+    "cpu": "Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz",
+    "python": "3.12.16",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "logical": 8,
+    "physical": 4,
+    "ram_mib": 16221.02734375,
+    "cv2": "5.0.0",
+    "packages": {
+      "psutil": "7.2.2",
+      "onnxruntime": "1.30.0",
+      "numpy": "2.5.3",
+      "torch": "2.14.0",
+      "torchvision": "0.29.0"
+    }
+  },
+  "pid": 8504,
+  "model_sha256": "8c3b397d354b47a26cbb63239180bfaec616013ac0dd1e4ac58daf5f9f7ec958",
+  "model_mib": 9.634743690490723,
+  "rss_before_mib": 297.06640625,
+  "config": {
+    "threads": 4,
+    "require_pi4": false,
+    "seconds": 0,
+    "images": 198,
+    "warmup": 20,
+    "rounds": 3
+  },
+  "manifest_sha256": "2a1785cd4ddbb2183593f6a33f5c0c248a07791fc4fb27f3eb0a1a3c8c3f4589",
+  "session_ms": 190.5225,
+  "providers": [
+    "CPUExecutionProvider"
+  ],
+  "input": [
+    "batch",
+    3,
+    "height",
+    "width"
+  ],
+  "output": [
+    "batch",
+    300,
+    6
+  ],
+  "cold_ms": 143.5427,
+  "rss_warm_mib": 486.9296875,
+  "rounds": [
+    {
+      "trial": 1,
+      "n": 198,
+      "cpu_ns": 94671875000,
+      "wall_ns": 24153862800,
+      "system_pct": 77.3,
+      "rss_median_mib": 498.599609375,
+      "mean_ms": 114.91115252525252,
+      "fps": 8.702375513814841,
+      "p50_ms": 112.9217,
+      "p95_ms": 132.52663499999997,
+      "p99_ms": 169.43272700000003
+    },
+    {
+      "trial": 2,
+      "n": 198,
+      "cpu_ns": 92015625000,
+      "wall_ns": 23933076500,
+      "system_pct": 75.4,
+      "rss_median_mib": 497.75,
+      "mean_ms": 114.06572626262626,
+      "fps": 8.766875316232927,
+      "p50_ms": 110.2529,
+      "p95_ms": 140.39099999999996,
+      "p99_ms": 180.33855400000007
+    },
+    {
+      "trial": 3,
+      "n": 198,
+      "cpu_ns": 91843750000,
+      "wall_ns": 23607773600,
+      "system_pct": 73.0,
+      "rss_median_mib": 498.73046875,
+      "mean_ms": 112.30847171717171,
+      "fps": 8.904047795417576,
+      "p50_ms": 110.0247,
+      "p95_ms": 129.33351,
+      "p99_ms": 186.296285
+    }
+  ],
+  "sensors": [],
+  "summary": {
+    "n": 594,
+    "stages": {
+      "pre": {
+        "mean_ms": 12.300271212121213,
+        "fps": 81.29902038375847,
+        "p50_ms": 12.0834,
+        "p95_ms": 16.009975,
+        "p99_ms": 19.513853
+      },
+      "ort": {
+        "mean_ms": 100.87615791245791,
+        "fps": 9.913145194009246,
+        "p50_ms": 98.43835,
+        "p95_ms": 116.20472500000001,
+        "p99_ms": 169.57134800000006
+      },
+      "post": {
+        "mean_ms": 0.5853543771043771,
+        "fps": 1708.3668271975448,
+        "p50_ms": 0.56385,
+        "p95_ms": 0.741555,
+        "p99_ms": 1.0726800000000003
+      },
+      "total": {
+        "mean_ms": 113.76178350168351,
+        "fps": 8.7902981934632,
+        "p50_ms": 110.68945,
+        "p95_ms": 132.68284500000004,
+        "p99_ms": 184.64405000000008
+      }
+    },
+    "wall_s": 71.6947129,
+    "wall_fps": 8.28512976721886,
+    "process_cpu_pct": 388.49622061880103,
+    "system_cpu_pct": 75.24983108398779,
+    "rss_peak_mib": 500.80859375,
+    "rss_end_mib": 497.34765625,
+    "rss_round_change_mib": 0.130859375,
+    "p50_round_change_pct": -2.565494497514653
+  },
+  "samples_sha256": "f268c6f3e363820c931eeea7d20043b62e6a934ae187db4c050b7ff3b3040362"
+}

@@ -1,0 +1,52 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>26.6.32 · Kiểm tra trùng dữ liệu và đánh giá YOLO</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 "Segoe UI",Arial,sans-serif;color:#142e41;background:#f2f5f7}
+main,header>div{max-width:1160px;margin:auto;padding:22px}header{background:#112e42;color:white;border-bottom:4px solid #40b8ac}
+header>div{padding:30px 22px}header small{color:#92dacf;font-weight:700;letter-spacing:1px}
+h1,h2,p{margin:0 0 10px}h1{font-size:clamp(26px,4vw,37px);margin:10px 0;line-height:1.15}
+h2{font-size:21px}header p{color:#d3e3e9}p{color:#48606e}
+section{padding:22px;background:white;border-radius:12px;border:1px solid #d6dfe5;margin-bottom:18px}
+.bar,.group,.controls{display:flex;align-items:center;gap:5px}.bar{margin:16px 0 10px;gap:2px}
+.bar div{height:16px;border-radius:3px}.group{justify-content:space-between;flex-wrap:wrap}.group b{color:#8b4331}.group b:nth-child(2){color:#875512}.group b:nth-child(3){color:#02675e}
+.controls{gap:12px;flex-wrap:wrap;margin:0 0 20px}select{font:inherit;padding:7px 10px;color:#153d54;border-radius:6px;background:white;border:1px solid #9eb0bd}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}
+td,th{text-align:right;padding:10px 9px;border-bottom:1px solid #dee5e8}th{background:#edf3f6}td:first-child,th:first-child{text-align:left}
+article tr:last-child td{background:#fff2df}article td:nth-child(7),article td:nth-child(9){font-weight:700;color:#00635d}
+.notice{padding:10px 14px;border-left:4px solid #ce832a;background:#fff7ea;color:#774a1d}
+a{color:#006760}footer{padding:8px 0 20px}.muted{font-size:14px;margin-top:12px}summary{cursor:pointer;font-weight:650}details p{margin:10px 0}
+@media(max-width:650px){main,section{padding:12px}td,th{font-size:14px;padding:8px 6px}}
+@media print{main,section{padding:4px}article{break-inside:avoid}article[hidden]{display:block!important}.controls{display:none}.scroll{overflow:visible}td,th{font-size:10px;padding:4px}}
+</style></head>
+<body><header><div><small>DATN20224083　 /　 26.6.32　 /　 ONNX</small>
+<h1>Bao nhiêu ảnh valid trùng với train v13_clean?</h1>
+<p>So sánh train v13_clean với valid v15_1_final · 5 mô hình · 640 và 960 px</p></div></header>
+<main>
+<section><h2>149 trong 198 ảnh có cùng mã SHA-256 với ảnh train cũ</h2>
+<div class="bar" aria-hidden="true"><div style="flex:149;background:#a95743"></div><div style="flex:20;background:#daa243"></div><div style="flex:29;background:#148073"></div></div>
+<div class="group"><b>149 trùng byte · 75,25%</b><b>20 liên hệ nguồn · 10,10%</b><b>29 chưa thấy liên hệ · 14,65%</b></div>
+<p class="muted">Đối chiếu với ZIP v13_clean trong dự án. Hồ sơ Colab cũ thiếu mã băm gói tại thời điểm huấn luyện. Những ảnh cùng nguồn cần được xem là có rủi ro, dù không trùng byte.</p></section>
+<section>
+<div class="controls"><label for="subset">Phạm vi</label><select id="subset">{{options}}</select>
+<label for="px">Đầu vào</label><select id="px"><option value="640">640 px</option><option value="960">960 px</option></select></div>
+<div aria-live="polite">{{tables}}</div>
+<p class="muted">P, R, F1, AP50, AP50–95 và R nhỏ tính bằng %. P là precision, R là recall. “Nhỏ đúng” đếm số biển nhỏ ghép đúng trên tổng số biển nhỏ. Dòng vàng là mô hình cũ. Thay đổi bộ lọc chỉ đổi nhóm ảnh dùng để chấm.</p>
+<p>Trên 29 ảnh, bản cũ phát hiện 14/28 biển nhỏ ở 640 px và 22/28 ở 960 px. Hai bản YOLO26n cùng đúng 81/92 biển ở 960 px, chênh nhau một hộp báo nhầm.</p></section>
+<section><h2>Chênh lệch F1 có đủ rõ để chọn mô hình?</h2>
+<p>Với 14 nhóm nguồn, khoảng ước lượng 95% của cả tám phép so sánh đều chứa 0. Kết quả chưa xác lập mô hình thắng. Giá trị dương nghiêng về YOLO26n cũ.</p>
+<div class="scroll"><table><thead><tr><th>Đầu vào</th><th>Bản cũ trừ</th><th>Chênh lệch</th><th>Cận dưới</th><th>Cận trên</th></tr></thead><tbody>{{ci}}</tbody></table></div>
+<p class="muted">Đơn vị là điểm phần trăm. Lấy mẫu lại 10.000 lần theo nhóm nguồn trên cùng 29 ảnh. Chưa tính độ biến động từ việc huấn luyện lại.</p></section>
+<section><details open><summary>Quy tắc chấm và giới hạn</summary>
+<p>Ngưỡng điểm 0,25 và IoU 0,50 để tính TP, FP, FN và F1. AP tính riêng bằng COCOeval. Biển nhỏ có cạnh ngắn dưới 16 px sau khi quy cạnh dài ảnh về 640 px. Giữ cùng định nghĩa ở cả hai kích thước.</p>
+<p>Đây là điểm phát hiện trên ảnh. Không gộp với F1 cảnh báo video. Không dùng bảng 198 ảnh để xếp mô hình cũ cùng các ứng viên mới. Chưa chấm test v15_1_final.</p>
+</details></section>
+<footer><a href="scores.csv">60 dòng kết quả</a> · <a href="lineage.csv">Truy nguồn 198 ảnh</a> · <a href="per_image.csv">Từng ảnh</a> · <a href="bootstrap.csv">Khoảng F1</a> · <a href="verification.txt">Kiểm chứng</a></footer>
+</main>
+<script>
+const subset=document.getElementById('subset'),px=document.getElementById('px');
+function show(){
+ const key=subset.value+'-'+px.value;
+ for(const article of document.querySelectorAll('article'))article.hidden=article.id!==key;
+}
+subset.onchange=px.onchange=show;show();
+</script></body></html>

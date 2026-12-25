@@ -1,0 +1,54 @@
+26.4 | CPU only | local technical checks | no final training, no Pi measurements
+Windows, Python 3.12.10, Torch 2.14.0+cpu, ultralytics 8.4.152, ONNX 1.24.0, ORT 1.30.0
+nbformat 5.11.1, pycocotools 2.0.11
+
+Random single-class weights. CPU FP32, ONNX opset 18. Shapes only.
+SHA-256 giao thức d074797a34328abacdff744556d35b04ed32166059460f6973d029f766c92490
+Đã kiểm tra ZIP, 1030 train, 137 valid và 4 cấu hình. Batch 8
+PROBE B_v8n 640 (1, 5, 8400)
+PROBE B_v8n 960 (1, 5, 18900)
+PROBE B_11n 640 (1, 5, 8400)
+PROBE B_11n 960 (1, 5, 18900)
+PROBE B_12n 640 (1, 5, 8400)
+PROBE B_12n 960 (1, 5, 18900)
+PROBE B_26n 640 (1, 300, 6)
+PROBE B_26n 960 (1, 300, 6)
+
+Synthetic CPU-only harness: 4 rectangles, 1 epoch, 64 px, batch 2, CUDA/AMP guards adapted in memory.
+These files and labels were temporary. Detection scores do not evaluate the project.
+"steps": 2,
+"epochs": 1,
+"steps": 2,
+"best_sha256": "87e02a345e42b2d492965fa18bc618aade9772b5069b2b3e0fe9427e7f0e4f01",
+"last_sha256": "349f1cd6d0bac3f3350a5b797905b778f63c4daef04a882ad3e15a99d5c2aace",
+Synthetic export/report check: 4 metric rows and 1 CSV header.
+
+test_archive_and_split (__main__.ColabTest.test_archive_and_split) ... ok
+test_conversion (__main__.ColabTest.test_conversion) ... ok
+test_empty (__main__.ColabTest.test_empty) ... ok
+test_four_recipes (__main__.ColabTest.test_four_recipes) ... ok
+test_fp_and_duplicates (__main__.ColabTest.test_fp_and_duplicates) ... ok
+test_head_decode (__main__.ColabTest.test_head_decode) ... ok
+test_interruption_and_skip (__main__.ColabTest.test_interruption_and_skip) ... ok
+test_notebook (__main__.ColabTest.test_notebook) ... ok
+test_oom (__main__.ColabTest.test_oom) ... ok
+test_paired (__main__.ColabTest.test_paired) ... ok
+test_perfect (__main__.ColabTest.test_perfect) ... ok
+
+SHA-256 giao thức d074797a34328abacdff744556d35b04ed32166059460f6973d029f766c92490
+OK
+OK
+Giữ nguyên B_v8n
+Bootstrap 2 / 2
+[{'left': 'a', 'right': 'b', 'delta': 'left - right', 'metric': 'ap', 'valid_samples': 2, 'ci95': [0.0, 0.0]}, {'left': 'a', 'right': 'b', 'delta': 'left - right', 'metric': 'small_recall', 'valid_samples': 2, 'ci95': [0.0, 0.0]}]
+----------------------------------------------------------------------
+Ran 11 tests in 4.752s
+
+OK
+
+SHA-256
+af19c3dcf42d66a77295728d2182b8657646595641218c89ff348d001c1f6954  build_notebook.py
+05bd788fb952c9098b743efe97a6572810f738975266c015288a6ae2d64e8e02  DATN_26_4_YOLO_Final.ipynb
+934a3365ad913b816341b58bea7b4b1becf8d0f8c503029af95cb491f0a8a4b8  runner26.py
+18a0bde515574950d601d5fbd778d8c563e5f735211eab8b0aad3fbdc52a5f6d  scoring26.py
+1f8cfb8728ec5197036fb9248d2faf1b9c9f7f39aeda6d0be792a741ac03b377  test_colab.py

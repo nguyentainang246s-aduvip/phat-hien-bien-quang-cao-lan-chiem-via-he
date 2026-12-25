@@ -1,0 +1,22 @@
+{
+  "mode": "TRIAL",
+  "profiles": [
+    [
+      "B_26n",
+      640
+    ],
+    [
+      "B_26n",
+      960
+    ]
+  ],
+  "config": {
+    "threads": 4,
+    "require_pi4": false,
+    "seconds": 0,
+    "images": 198,
+    "warmup": 20,
+    "rounds": 3
+  },
+  "manifest_sha256": "2a1785cd4ddbb2183593f6a33f5c0c248a07791fc4fb27f3eb0a1a3c8c3f4589"
+}

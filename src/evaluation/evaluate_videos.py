@@ -56,7 +56,8 @@ from roi.roi_manager import ROIManager
 from roi.source import ROIError, resolve_roi
 from utils.fps_tracker import session_rates
 from utils.config_loader import (
-    load_settings, with_overrides, resolve_model_path, pipeline_metadata,
+    recheck_options,
+    load_settings, with_overrides, resolve_model_path, pipeline_metadata, model_label,
     build_tracker_from_settings,
     build_checker_from_settings,
     build_verifier_from_settings,
@@ -245,7 +246,8 @@ def evaluate_single_video(
                 inference_times.append(simulated_ts)
                 t0 = time.perf_counter()
                 verified_objs = verifier.process_frame(
-                    tracked_objs, checker, roi_manager.polygons, current_timestamp=simulated_ts
+                    tracked_objs, checker, roi_manager.polygons, current_timestamp=simulated_ts,
+                    **recheck_options(tracker, frame),
                 )
                 t_verify = (time.perf_counter() - t0) * 1000
                 verifier_latencies.append(t_verify)
@@ -367,6 +369,8 @@ def evaluate_single_video(
             inference_count=len(track_latencies), tracker_imgsz_counts=scale_counts,
             multiscale_active_at_end=tracker.enable_multiscale_confirm,
             roi_crop_count=roi_crop_count,
+            roi_recheck_calls=getattr(tracker, "roi_recheck_calls", 0),
+            roi_recheck_failed=getattr(tracker, "roi_recheck_failed", False),
             clahe_count=clahe_count, first_confirmed_frame=first_confirmed, alerts=alerts,
         )
     avg_fps = rates["processing_fps"]
@@ -684,6 +688,7 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None, *,
             tracked_hashes[path] = compute_file_sha256(path)
 
         run = next(iter(results_dict_b.values()))["configuration"]
+        detector_label = model_label(cfg, run["model"])
 
         for path in ("configs/settings.yaml", run["tracker_config"], run["model"]):
             tracked_hashes[path] = compute_file_sha256(path)
@@ -691,6 +696,7 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None, *,
         eval_json_data = {
             "metadata": {
                 **source_meta,
+                "detector_label": detector_label,
                 "scoring_protocol": SCORING_PROTOCOL,
                 "observation_protocol": OBSERVATION_PROTOCOL,
                 "scoring_unit": "Mỗi nhãn và mỗi track CONFIRMED chưa ghép được tính một lần.",
@@ -829,7 +835,7 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None, *,
             mf.write(f"| Thông số | Giá trị thực nghiệm | Ghi chú kỹ thuật |\n")
             mf.write(f"| :--- | :--- | :--- |\n")
             mf.write(f"| **Hệ thống thử nghiệm** | CPU {platform.processor()} ({platform.platform()}) | Tối ưu hóa suy luận trên CPU phổ thông |\n")
-            mf.write(f"| **Engine suy luận AI** | {run['runtime']} ({run['device']}) | `{run['model']}`, imgsz={run['imgsz']}, frame_skip={run['frame_skip']} |\n")
+            mf.write(f"| **Engine suy luận AI** | {detector_label} · {run['runtime']} ({run['device']}) | `{run['model']}`, imgsz={run['imgsz']}, frame_skip={run['frame_skip']} |\n")
             mf.write(f"| **Bám vết** | ByteTrack (`{run['tracker_config']}`) | conf={run['conf_threshold']}, kích hoạt={run['activation_conf']}, duy trì={run['retention_conf']} |\n")
             mf.write(f"| **Quy tắc không gian** | Overlap ≥ {run['overlap_threshold']:.1%} | Kiểm tra tiếp đất={run['ground_contact_rule']} |\n")
             mf.write(f"| **Bộ lọc thời gian** | confirm_seconds={run['confirm_seconds']}s, min_avg_confidence={run['min_avg_confidence']} | Đứng yên={run['require_stationary']}, cửa sổ={run['stationary_window_seconds']}s, độ dời={run['max_displacement_pixels']}px |\n")

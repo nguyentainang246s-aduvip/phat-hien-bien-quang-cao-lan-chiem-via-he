@@ -1,0 +1,14 @@
+{
+  "model": "yolo26n_960",
+  "split": "train",
+  "seconds": 23.29610276222229,
+  "metrics": {
+    "metrics/precision(B)": 0.9742854099992004,
+    "metrics/recall(B)": 0.96093874252283,
+    "metrics/mAP50(B)": 0.9833428051216715,
+    "metrics/mAP50-95(B)": 0.808644138527343,
+    "fitness": 0.808644138527343
+  },
+  "instances": 828,
+  "sha": "76f8787dd4c76690b45a8fa66d88b1d213d0ef03e437cfab3ddf6ee926487a12"
+}
