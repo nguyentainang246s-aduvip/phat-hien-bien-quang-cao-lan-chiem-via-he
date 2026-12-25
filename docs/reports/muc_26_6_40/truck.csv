@@ -1,0 +1,7 @@
+﻿mode,hz,raw_truck_boxes,raw_truck_frames,byte_truck_steps,live_truck_steps,held_truck_steps,truck_alerts,fragment_live_steps,last_live,first_back,id_pre,id_back,between_live_s,held,absent,intervening_live,state_back,confirmed_after_s,alert_s
+installed,2,1,[13],0,0,0,0,0,61,133,1,1,3.0,4,1,0,SUSPECTED,8.5,[8.5]
+installed,8,2,"[13, 16]",0,0,0,0,0,70,133,1,1,2.625,16,4,0,SUSPECTED,8.5,[8.5]
+no_fusion,2,1,[13],0,0,0,0,0,61,133,1,1,3.0,4,1,0,SUSPECTED,8.5,[8.5]
+no_fusion,8,2,"[13, 16]",0,0,0,0,0,70,130,1,1,2.5,16,3,0,SUSPECTED,9.0,[9.0]
+fixed960,2,0,[],0,0,0,0,0,73,133,1,1,2.5,4,0,0,SUSPECTED,8.5,[3.0]
+fixed960,8,0,[],0,0,0,0,0,76,133,1,1,2.375,16,2,0,SUSPECTED,8.5,[3.0]

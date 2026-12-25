@@ -1,0 +1,11 @@
+﻿hz,mode,scene,ref,installed,current
+2,fixed960,S01,01.7,-,hit
+2,fixed960,videotesst2,V2_OBJ_9,FN,TP
+2,fixed960,videotest5,extra:6,-,FP
+2,fixed960,videotest6,extra:8,-,FP
+8,no_fusion,videotest4,V4_OBJ_4,FN,TP
+8,fixed960,S01,01.7,-,hit
+8,fixed960,videotesst2,V2_OBJ_9,FN,TP
+8,fixed960,videotest4,V4_OBJ_4,FN,TP
+8,fixed960,videotest5,extra:6,-,FP
+8,fixed960,videotest6,extra:8,-,FP

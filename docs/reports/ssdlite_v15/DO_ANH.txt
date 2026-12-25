@@ -1,0 +1,38 @@
+ĐO BỔ SUNG TRÊN PI 4 • SO SÁNH RIÊNG BỘ PHÁT HIỆN ẢNH V15
+
+Chỉ thực hiện sau khi gói DATN_PI4 đã cài thành công và đã chạy xong hai đợt video.
+Tệp này dùng lại .venv của DATN_PI4. Không chép đè models/best.onnx và không cần cài thêm.
+Cần có quyền sử dụng bộ ảnh valid trong nhóm. Không đăng ZIP lên nơi công khai.
+
+1. Chép DO_ANH_V15.zip vào Home của Pi. Mở Terminal. Giả sử bộ trước nằm ở ~/DATN_PI4.
+Nếu thư mục DO_ANH_V15 đã tồn tại, dùng thư mục trống riêng. Không giải nén đè.
+
+cd "$HOME"
+test ! -e DO_ANH_V15 && python3 -m zipfile -e DO_ANH_V15.zip . &&
+cd DO_ANH_V15 && sha256sum --quiet -c SHA256SUMS && echo OK
+
+2. Sau khi thấy OK, để máy nguội về gần nhiệt độ đầu buổi. Đóng các chương trình nặng.
+Ghi nhận nguồn, nhiệt độ, quạt, RAM và cờ trước khi chạy. Giữ Terminal mở.
+
+vcgencmd measure_temp
+vcgencmd get_throttled
+"$HOME/DATN_PI4/.venv/bin/python" do_so_sanh.py
+
+3. Chờ chương trình kết thúc. Có 10 cấu hình nối tiếp, mỗi cấu hình chạy 20 lượt khởi động
+rồi 3 vòng x 198 ảnh. Không chạy song song. Có thể mất nhiều thời gian. Giữ lại cả lượt chậm.
+Ghi lại nhiệt độ và cờ cuối buổi.
+
+vcgencmd measure_temp
+vcgencmd get_throttled
+ls -lh *.zip
+
+4. Gửi lại OK_*.zip và ảnh Terminal nếu hoàn thành. Nếu lỗi, gửi LOI_*.zip và ảnh lỗi
+sau khi kiểm tra thông tin riêng tư. Tệp kết quả không chứa video, ảnh gốc hay trọng số.
+Nếu mất điện trước khi nén, giữ thư mục do_anh_* và log cùng tên.
+
+Cách đọc
+- Nhóm A so SSDLite và YOLO26n tại 320 px. Nhóm B so bốn YOLO tại 640 và 960 px.
+- Tốc độ chỉ gồm tiền xử lý, ONNX và giải mã dự đoán, không gồm đọc ảnh, ByteTrack,
+  xét vi phạm hay lưu hồ sơ. Không thay thế hai đợt đo video của DATN_PI4.
+- Chỉ dùng lượt đầy đủ nhận đúng PI4_ARM64 và qua kiểm tra tệp. Không dùng --quick cho báo cáo.
+- Thư mục cài khác thì thay "$HOME/DATN_PI4" bằng đường dẫn đã cài ở bước trước.

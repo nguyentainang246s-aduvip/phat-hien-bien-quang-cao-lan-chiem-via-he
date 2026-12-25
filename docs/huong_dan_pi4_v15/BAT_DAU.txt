@@ -1,0 +1,56 @@
+DATN20224083 | YOLO11n v15_1_final | Đo Raspberry Pi 4 Model B
+Đọc Huong_dan_Pi4.pdf hoặc Huong_dan_Pi4.docx trước khi chạy.
+Chạy từng khối trong Bash trên Pi. Dừng nếu có lỗi. Không chạy cả tệp này như script.
+Đây là bản rút gọn để đo trên hai video mô phỏng. Không cần đăng nhập Dashboard.
+
+1. Xem thiết bị. Cần Raspberry Pi 4 Model B, ARM64, 64 bit, Python từ 3.11.
+
+tr -d '\0' < /proc/device-tree/model && echo
+uname -m
+getconf LONG_BIT
+python3 -V
+cat /etc/os-release
+free -h
+df -h ~
+
+2. Nếu đã giải nén, mở Terminal ngay trong thư mục có do_pi4.py rồi chạy từ bước 3.
+Nếu chưa, chép DATN_PI4.zip vào Home và giải nén bằng lệnh sau.
+Nếu ~/DATN_PI4 đã tồn tại, dùng thư mục trống khác. Không chép đè bản cũ.
+
+cd "$HOME"
+test ! -e DATN_PI4 && python3 -m zipfile -e DATN_PI4.zip . &&
+cd DATN_PI4 && pwd
+
+3. Kiểm tra. Phải hiện OK.
+
+sha256sum --check --quiet SHA256SUMS && echo OK
+
+4. Cài bằng tài khoản thường có quyền sudo, cần Internet. Script tự chạy check.
+
+set -o pipefail
+bash deploy/pi4/setup_pi4.sh 2>&1 | tee cai_dat.log
+
+5. Chỉ khi cài thành công, đo ngắn. Giữ Terminal mở và không mở Dashboard.
+
+vcgencmd measure_temp
+vcgencmd get_throttled
+.venv/bin/python do_pi4.py ngan
+
+Đợi DA_DO_XONG và xem trang_thai.txt có 11/11. Gửi ket_qua/ngan_*.zip trước.
+Nếu thiếu vcgencmd, ghi rõ. Nếu cờ khác 0x0, kiểm tra nguồn và tản nhiệt trước khi đo dài.
+
+6. Để bo nguội về gần mức ban đầu rồi mới đo dài. Cần hơn 10 phút.
+
+.venv/bin/python do_pi4.py ben
+vcgencmd measure_temp
+vcgencmd get_throttled
+ls -lh ket_qua/*.zip
+
+7. Gửi thêm ket_qua/ben_*.zip có 2/2, ảnh bo khi đo, thông số nguồn, tản nhiệt, RAM, OS, Python.
+Nếu gặp lỗi, gửi ảnh lỗi và ZIP dở nếu có. Kiểm tra và che thông tin riêng tư trong nhật ký.
+Nếu cài đặt lỗi, gửi 40 dòng cuối của log sau khi rà thông tin riêng tư.
+
+tail -n 40 cai_dat.log
+
+Các lần chạy không tự thay đổi YAML, trọng số hoặc Ground Truth. Ảnh và DB của benchmark là tạm.
+DA_DO_XONG chỉ cho biết đã lấy đủ số liệu. Xem meets_file_rate để đánh giá nhịp xử lý.

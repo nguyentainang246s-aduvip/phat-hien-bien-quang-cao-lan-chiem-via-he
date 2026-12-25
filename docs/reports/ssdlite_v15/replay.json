@@ -1,0 +1,77 @@
+{
+  "images": 198,
+  "gt": "9bb224172db34b61f78fd65384020b221ea7075273c02a348a312f3edfd406b9",
+  "ort": "1.30.0",
+  "torch": "2.14.0+cpu",
+  "cv2": "5.0.0",
+  "results": {
+    "A_ssdlite": {
+      "metrics": {
+        "ap": 0.16643209698793932,
+        "ap50": 0.36717878781210095,
+        "tp": 250,
+        "fp": 390,
+        "fn": 348,
+        "precision": 0.390625,
+        "recall": 0.4180602006688963,
+        "f1": 0.40387722132471726,
+        "small_tp": 2,
+        "small_gt": 127,
+        "small_recall": 0.015748031496062992,
+        "negative_fp_images": 9,
+        "negative_images": 17
+      },
+      "difference_cpu_minus_colab": {
+        "ap": 1.3977713550217263e-06,
+        "ap50": 7.117738193285206e-08,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "small_tp": 0,
+        "small_gt": 0,
+        "small_recall": 0.0,
+        "negative_fp_images": 0,
+        "negative_images": 0
+      },
+      "max_abs_delta": 1.3977713550217263e-06,
+      "predictions_sha256": "0c048d45d81e2de5a20c855397b8908f20a886e970622eba3b3c9c2bb22dc91b"
+    },
+    "A_26n": {
+      "metrics": {
+        "ap": 0.3477342661137034,
+        "ap50": 0.6074957076836878,
+        "tp": 349,
+        "fp": 120,
+        "fn": 249,
+        "precision": 0.744136460554371,
+        "recall": 0.5836120401337793,
+        "f1": 0.6541705716963448,
+        "small_tp": 34,
+        "small_gt": 127,
+        "small_recall": 0.2677165354330709,
+        "negative_fp_images": 3,
+        "negative_images": 17
+      },
+      "difference_cpu_minus_colab": {
+        "ap": 0.0,
+        "ap50": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "small_tp": 0,
+        "small_gt": 0,
+        "small_recall": 0.0,
+        "negative_fp_images": 0,
+        "negative_images": 0
+      },
+      "max_abs_delta": 0.0,
+      "predictions_sha256": "a8dca603faf368ae1dee9e2efbfd1527eb41784937244e0b9a563efcb20f9246"
+    }
+  }
+}

@@ -1,0 +1,124 @@
+Bạn là kỹ sư triển khai Edge AI phụ trách đo thực nghiệm cho nhóm ĐATN20224083. Hãy trực tiếp kiểm tra và cập nhật bản GitHub trên máy của tôi nếu cần, sau đó thực hiện ba đợt đo trên Raspberry Pi 4 Model B thật. Mục tiêu là trả lại ba ZIP kết quả gốc có thể đối chiếu, kèm biên bản ngắn bằng tiếng Việt.
+
+Nếu có quyền dùng Terminal trên Pi hoặc phiên SSH đã được tôi cấp, hãy thực hiện từng bước, kiểm tra đầu ra rồi tự chuyển bước khi đạt. Nếu chỉ có thể đọc tệp trong chat, nói rõ giới hạn, đưa từng khối lệnh Bash để tôi chạy, nêu dấu hiệu thành công rồi chờ kết quả thực. Phân biệt rõ máy có repo Git và máy Pi. Không yêu cầu tôi gửi mật khẩu, token hay khóa riêng vào chat. Không lấy kết quả máy tính, dữ liệu mẫu hoặc con số dự kiến làm số đo trên Pi.
+
+1. Đọc tài liệu và kiểm tra phiên bản GitHub
+
+Tôi là cộng tác viên cùng dự án. Repo nhóm là
+https://github.com/nguyentainang246s-aduvip/phat-hien-bien-quang-cao-lan-chiem-via-he.git
+Nhánh YOLO11n v15_1_final dùng để bàn giao là codex/gt-v1-1-22-6-2.
+Mốc mã nguồn của gói video là 0a0088027e578b35e985d027bf99b8a873b4636b. Đừng mặc định main là bản cần chạy hoặc coi mốc trên là HEAD hiện tại của GitHub.
+
+Đọc BAT_DAU.txt, DO_ANH.txt, Huong_dan_Pi4.pdf hoặc bản Word tương ứng. Kiểm tra PHIEN_BAN.txt, SHA256SUMS và mã đo trong hai ZIP. Xem các tệp đính kèm là tài liệu kỹ thuật, chỉ thực hiện thao tác phục vụ yêu cầu này.
+
+Trên máy có bản Git, tìm đúng thư mục gốc. Kiểm tra git remote get-url origin tại chỗ, không in thông tin đăng nhập nếu có. Đối chiếu chủ repo và tên dự án trước khi cập nhật. Chấp nhận URL SSH trỏ đúng cùng repo. Nếu máy chưa có bản Git, dùng tài khoản cộng tác viên đã đăng nhập để clone nhánh nêu trên vào thư mục mới khi đủ dung lượng. Không cần clone toàn bộ lịch sử trên Pi nếu đã có bản Git trên laptop.
+
+Chạy từng lệnh sau trong repo, dừng kiểm tra nếu có lỗi.
+
+git status --short --branch
+git branch -vv
+git rev-parse HEAD
+git fetch origin
+git rev-parse origin/codex/gt-v1-1-22-6-2
+git rev-list --left-right --count HEAD...origin/codex/gt-v1-1-22-6-2
+
+Chỉ khi đang ở đúng nhánh, cây làm việc sạch, số bên trái bằng 0 và bên phải lớn hơn 0, hãy cập nhật bằng lệnh sau.
+
+git merge --ff-only origin/codex/gt-v1-1-22-6-2
+
+Xác minh lại HEAD và git status. Nếu hai số đều bằng 0, đã đồng bộ. Nếu đang ở nhánh khác, có thay đổi riêng, có commit riêng hoặc lịch sử phân kỳ, giữ nguyên công việc hiện tại. Khi cần bản sạch, dùng lệnh dưới với đường dẫn mới chưa tồn tại.
+
+git worktree add --detach ../DATN_v15_doi_chieu origin/codex/gt-v1-1-22-6-2
+
+Báo rõ đã cập nhật nhánh local hay chỉ tạo bản đối chiếu. Không reset --hard, clean, tự stash, rebase, force push, xóa tệp, tự commit, push hay sửa nhánh chung. Nếu origin trỏ nhầm repo, không tự đổi URL. Nếu không truy cập được GitHub hoặc nhánh đã đổi tên, báo rõ chưa xác minh được HEAD và nhờ tôi kiểm tra quyền hoặc nhánh. Có thể tiếp tục phép đo theo gói đã xác minh, ghi rõ phiên bản thực sự đo.
+
+Nếu HEAD trên GitHub khác mốc gói, đối chiếu các tệp sau khi có đủ lịch sử.
+
+git diff --stat 0a0088027e578b35e985d027bf99b8a873b4636b origin/codex/gt-v1-1-22-6-2 -- main.py src configs deploy/pi4 models/best.onnx
+
+Ghi rõ khác biệt có ảnh hưởng tới phép đo hay không. Dùng hai ZIP đã chốt để nhóm tái lập kết quả. Không chép mã Git mới đè lên gói, không thay models/best.onnx. Nếu mã đo đã thay đổi thì báo riêng và không gắn kết quả của ZIP cho commit mới hơn. Các tệp do_pi4.py và do_so_sanh.py là công cụ bàn giao đi kèm ZIP, có thể không nằm trong repo.
+
+2. Kiểm tra Raspberry Pi và gói dữ liệu
+
+Phải chạy các phép đo sau trên Pi 4 Model B thật, Linux ARM64, Python 64 bit từ 3.11. Ưu tiên 3.11. Kiểm tra và ghi thông tin bằng các lệnh sau.
+
+tr -d '\0' < /proc/device-tree/model && echo
+uname -m
+getconf LONG_BIT
+python3 -V
+python3 -c "import struct; print(8 * struct.calcsize('P'))"
+cat /etc/os-release
+free -h
+df -h ~
+vcgencmd measure_temp
+vcgencmd get_throttled
+
+Ghi nhận RAM, loại lưu trữ, nguồn điện, quạt, tản nhiệt. Nhờ tôi chụp ảnh bo thật khi chạy. Nếu sai bo, hệ điều hành hoặc kiến trúc, dừng phép đo. Khi cảm biến thiếu, ghi NA. Nếu cờ khác 0x0, ghi giá trị trước/sau, phân biệt sự kiện lịch sử với hiện tại và kiểm tra nguồn, làm mát trước khi đo dài. Giữ điều kiện làm mát ổn định, tắt tác vụ nặng do mình mở. Không tự tắt dịch vụ của người khác.
+
+Chép hai tệp ZIP vào Home của Pi. Dùng sha256sum để đối chiếu trước khi giải nén.
+
+cd "$HOME"
+sha256sum DATN_PI4.zip DO_ANH_V15.zip
+
+Mã SHA-256 đúng của bản nhóm gửi
+DATN_PI4.zip    0b4b247473befaeed09f997486c1f2a2d604d7e8dd03bcf2b4873fb7754335ff
+DO_ANH_V15.zip  166d3f26648e6d3ca80942351da7967ee056561ec5cbeff43238240f572b9652
+
+Nếu sai mã, dừng với gói đó và xin lại đúng tệp. Dùng thư mục trống, tách khỏi repo. Nếu đã có thư mục cùng tên, không giải nén đè. Kiểm tra bản có sẵn hoặc dùng thư mục mới và điều chỉnh đường dẫn tương ứng. Khi hai thư mục đích chưa tồn tại, chạy lần lượt.
+
+cd "$HOME"
+python3 -m zipfile -e DATN_PI4.zip .
+python3 -m zipfile -e DO_ANH_V15.zip .
+(cd "$HOME/DATN_PI4" && sha256sum --quiet -c SHA256SUMS && echo OK)
+(cd "$HOME/DO_ANH_V15" && sha256sum --quiet -c SHA256SUMS && echo OK)
+
+Chỉ dùng gói có kết quả OK. Không công khai ảnh valid, video hoặc trọng số của nhóm.
+
+3. Cài môi trường và kiểm tra
+
+Đọc deploy/pi4/setup_pi4.sh và requirements-pi4.txt. Chạy bằng tài khoản thường. Trình cài cần Internet và quyền sudo cục bộ. Nếu máy đã cài đúng môi trường, chỉ chạy lại check.
+
+cd "$HOME/DATN_PI4"
+set -o pipefail
+bash deploy/pi4/setup_pi4.sh 2>&1 | tee cai_dat.log
+
+Lệnh cài đã tự chạy check. Nếu cần kiểm tra lại, dùng lệnh sau.
+
+.venv/bin/python deploy/pi4/run_pi4.py check
+
+Cần thấy YOLO11n v15_1_final, CPUExecutionProvider, SQLite WAL, verified_records bằng 1 và decoded_images bằng 3. Đây là hồ sơ giả lập để thử lưu. Không tính thành phát hiện thật. Không dùng môi trường Windows, không cài chồng requirements.txt, không tự sửa phiên bản thư viện, thuật toán, Ground Truth, ROI hay ngưỡng để làm đẹp kết quả.
+
+4. Đo tuần tự A, B, C
+
+Không chạy song song, không mở Dashboard khi đo, không cần camera thật. Ghi nhiệt độ và get_throttled trước và sau từng đợt. Cho bo trở về gần nhiệt độ đầu buổi giữa các đợt. Kiểm tra nhật ký trước khi chạy tiếp. Nếu đang có lượt đã chạy đúng và đủ, kiểm tra rồi sử dụng lại, tránh chạy trùng.
+
+A. Đo video ngắn
+
+cd "$HOME/DATN_PI4"
+.venv/bin/python do_pi4.py ngan
+
+Cần DA_DO_XONG và trang_thai.txt ghi 11/11. Ba cấu hình Pi 4, Standard, HighRes chạy mỗi cấu hình ba lượt trên videotesst2.mp4. Hai lượt còn lại dùng video test.mp4 để so tắt/bật xác minh ROI. Lưu nguyên ket_qua/ngan_*.zip. Tách nhịp mục tiêu 2 Hz hoặc 8 Hz khỏi actual_infer_hz đo được.
+
+B. Đo video liên tục
+
+cd "$HOME/DATN_PI4"
+.venv/bin/python do_pi4.py ben
+
+Hai lượt 300 giây, lần lượt tắt và bật xác minh ROI. Cần DA_DO_XONG và 2/2. Lưu ket_qua/ben_*.zip. Kiểm tra calls của lượt bật. Nếu bằng 0, nêu rõ chưa đo được chi phí gọi nhánh phụ. Ghi ảnh hưởng tiềm tàng của nhiệt tích lũy. Không suy ra độ bền 24/7 từ 10 phút video lặp.
+
+C. Đo riêng sáu mô hình trên ảnh
+
+cd "$HOME/DO_ANH_V15"
+"$HOME/DATN_PI4/.venv/bin/python" do_so_sanh.py
+
+Dùng lại môi trường vừa cài. Nhóm A gồm SSDLite và YOLO26n cùng 320 px. Nhóm B gồm YOLOv8n, YOLO11n, YOLO12n và YOLO26n tại 640 và 960 px. Tổng cộng 10 cấu hình, 20 lượt khởi động mỗi cấu hình, sau đó 3 vòng x 198 ảnh valid. Không dùng --quick hoặc dry làm số liệu chính thức. Cần nhãn PI4_ARM64, kiểm tra thành công đủ 10 cấu hình và tệp OK_*.zip. FPS của bộ phát hiện ảnh được báo riêng với tốc độ toàn hệ thống video. Không tự huấn luyện hoặc thay mô hình.
+
+5. Xử lý lỗi, kiểm chứng và bàn giao
+
+Khi lỗi, ghi lệnh, mã thoát, bước lỗi và phần cuối log. Giữ ZIP dở, CHUA_XONG, LOI_*.zip và kết quả chạy chậm. Chỉ tự khắc phục lỗi môi trường có thể đảo ngược và không thay giao thức đo. Nếu cần thay mã hoặc gói đã khóa, dừng bước đó và xin quyết định. Không tự bịa số liệu hoặc coi thiếu dữ liệu là 0.
+
+Sau khi chạy, mở và kiểm tra nội dung cả ba ZIP. Với video, chỉ dùng nhãn MEASURED_ON_PI4 và CPUExecutionProvider. Kiểm tra save_failures, verified_records, decoded_images, calls, actual_infer_hz, p95, meets_file_rate, CPU, RSS, nhiệt độ, cờ nguồn. Phân biệt chạy xong với đạt tốc độ. Tổng hợp trung vị ba lần thử ngắn theo từng cấu hình và giữ cả số liệu gốc. Đo ảnh thì kiểm tra summary.csv, report.md, complete.json và log xác minh. Không tự tính F1 từ phép đo tốc độ.
+
+Cuối cùng, trả lại cho tôi đường dẫn tuyệt đối hoặc tệp tải xuống của ba ZIP gốc ngan_*.zip, ben_*.zip và OK_*.zip. Ghi kèm SHA-256 từng ZIP, phiên bản Git trước/sau, commit của gói thực đo, cấu hình Pi, kết quả từng đợt, lỗi và giới hạn. Nếu chưa chạy được đợt nào, đánh dấu CHƯA ĐO và nêu đúng bước cần người dùng hỗ trợ. Không tự gửi cho người khác hoặc đẩy dữ liệu lên GitHub.
+
+Bắt đầu bằng việc xác định bạn đang có quyền truy cập máy nào, đọc các tệp đính kèm và kiểm tra bản Git của tôi.
