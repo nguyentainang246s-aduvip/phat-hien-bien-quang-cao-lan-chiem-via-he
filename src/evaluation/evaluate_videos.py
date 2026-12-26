@@ -70,7 +70,7 @@ LOG_FILE = "artifacts/evaluation/evaluation_run.log"
 
 # Giữ các hàm đã được script thí nghiệm nhập từ evaluate_videos.
 from evaluation.scoring import (
-    SCORING_PROTOCOL, _compute_best_spatial_iou, compute_box_iou, compute_temporal_iou, compute_metrics_from_ground_truth,
+    SCORING_PROTOCOL, MEDIAN_IOU_THRESHOLD, compute_box_iou, compute_temporal_iou, compute_metrics_from_ground_truth,
     export_metrics, match_gt_to_tracks_robust, wilson_score_interval,
 )
 
@@ -92,7 +92,7 @@ def _write_scoring_table(mf, a, b):
     for key, title, note in [
         ("total_tracks", "Track", "Tổng số ID theo từng clip, gồm cả track không được chấm"),
         ("total_ground_truth_objects", "Nhãn", "Mỗi đối tượng tính một lần"),
-        ("matched_gt_count", "Nhãn ghép được", "Đối sánh bằng vị trí và thời gian"),
+        ("matched_gt_count", "Nhãn ghép được", "IoU trung vị ≥ 0,50 trong khoảng nhãn"),
         ("evaluation_row_count", "Dòng đối chiếu", "TP + FP + FN + TN"),
         ("true_positives", "TP", "Nhãn VIOLATION có track đã xác nhận"),
         ("false_positives", "FP", "Xác nhận trên nhãn NORMAL hoặc ngoài cặp ghép"),
@@ -698,9 +698,10 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None, *,
                 **source_meta,
                 "detector_label": detector_label,
                 "scoring_protocol": SCORING_PROTOCOL,
+                "median_iou_threshold": MEDIAN_IOU_THRESHOLD,
                 "observation_protocol": OBSERVATION_PROTOCOL,
                 "scoring_unit": "Mỗi nhãn và mỗi track CONFIRMED chưa ghép được tính một lần.",
-                "match_score_scale": "0–1.3, điểm ghép không phải xác suất. match_confidence là khóa cũ.",
+                "match_score_scale": "IoU trung vị từ 0 đến 1. match_confidence là khóa tương thích.",
                 "tn_definition": "Nhãn NORMAL không có cảnh báo ghép được, kể cả UNKNOWN.",
                 "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
                 "generator_script": "src/evaluation/evaluate_videos.py",
@@ -878,20 +879,17 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None, *,
                 mf.write("\n---\n\n")
 
             mf.write("## 3. Đối chiếu nhãn với track ở phiên bản B\n\n")
-            mf.write(f"Quy tắc `{SCORING_PROTOCOL}` dùng các lượt chạy AI trong khoảng nhãn, kể cả hai đầu. "
-                     "IoU thời gian bằng số lượt thấy track trong khoảng nhãn chia cho số lượt thuộc nhãn hoặc thấy track. "
-                     "Chỉ tính hình học trên các hộp quan sát trong khoảng nhãn. ")
-            mf.write("Điểm ghép có thể đạt 1,3 do có phần thưởng 0,3 khi tâm nằm trong hộp. "
-                     "Đây là điểm xếp hạng. Dấu — ở cột track nghĩa là không ghép được.\n\n")
-            mf.write("| Clip | Mã dòng | Mô tả | Nhãn | Track | IoU không gian | IoU thời gian | Điểm ghép | Trạng thái | Kết quả | Giải thích |\n")
-            mf.write("|---|---|---|---|---:|---:|---:|---:|---|---|---|\n")
+            mf.write(f"Quy tắc `{SCORING_PROTOCOL}` tính IoU cho từng hộp thực sự quan sát được "
+                     "trong khoảng nhãn, kể cả hai đầu. Chỉ ghép khi IoU trung vị ≥ 0,50. "
+                     "Ghép một-một sao cho số cặp hợp lệ lớn nhất, sau đó tối đa tổng IoU trung vị. "
+                     "Dấu — ở cột track nghĩa là không ghép được.\n\n")
+            mf.write("| Clip | Mã dòng | Mô tả | Nhãn | Track | IoU trung vị | Trạng thái | Kết quả | Giải thích |\n")
+            mf.write("|---|---|---|---|---:|---:|---|---|---|\n")
             for item in metrics_b["item_evaluations"]:
                 tid = item["matched_track_id"]
-                score = item["match_score"]
-                iou = item["spatial_iou"] if score is not None else "—"
-                temporal = item["temporal_iou"] if score is not None else "—"
+                iou = round(item["spatial_iou"], 3) if item["match_score"] is not None else "—"
                 mf.write(f"| {item['video_id']} | `{item['object_id']}` | {item['description']} | {item['gt_label']} | "
-                         f"{tid if tid is not None else '—'} | {iou} | {temporal} | {score if score is not None else '—'} | "
+                         f"{tid if tid is not None else '—'} | {iou} | "
                          f"{item['system_status']} | **{item['eval_result']}** | {item['scoring_note']} |\n")
             mf.write("\n")
 
@@ -1013,6 +1011,7 @@ def run_single_video_eval_named(video_filename: str, progress_callback=None, cus
     if labeled:
         vid_key = source["video_id"]
         source_meta["scoring_protocol"] = SCORING_PROTOCOL
+        source_meta["median_iou_threshold"] = MEDIAN_IOU_THRESHOLD
         gt_metrics = compute_metrics_from_ground_truth({vid_key: res}, gt_file)
         vid_items = [it for it in gt_metrics["item_evaluations"] if it["video_id"] == vid_key]
         gt_eval = {"items": vid_items, **{k: gt_metrics[k] for k in ("precision", "recall", "f1_score", "total_ground_truth_objects")},

@@ -10,7 +10,8 @@ from scipy.optimize import linear_sum_assignment
 
 from tracking.verifier import TrackState
 
-SCORING_PROTOCOL = "object_alert_v3"
+SCORING_PROTOCOL = "object_alert_v4"
+MEDIAN_IOU_THRESHOLD = 0.50
 
 
 def wilson_score_interval(successes: int, total: int, confidence: float = 0.95):
@@ -47,37 +48,13 @@ def compute_temporal_iou(r1, r2):
     return inter / union if union > 0 else 0.0
 
 
-def _compute_best_spatial_iou(gbox: list, t_info: dict) -> tuple:
-    """
-    Dùng trung vị IoU và trung vị tọa độ tâm qua các hộp của track.
-    Chỉ dùng best_box khi thiếu lịch sử.
-    """
-    tbox = t_info.get("best_box", [0, 0, 0, 0])
-    all_boxes = t_info.get("boxes", [])
-    if all_boxes:
-        # Tính Median IoU trên chuỗi lịch sử quan sát thực tế (phản ánh độ chính xác định vị tự nhiên, không lấy max 1.00)
-        ious = [compute_box_iou(gbox, b) for b in all_boxes]
-        s_iou = float(np.median(ious)) if ious else compute_box_iou(gbox, tbox)
-        med_cx = float(np.median([(b[0] + b[2]) / 2.0 for b in all_boxes]))
-        med_cy = float(np.median([(b[1] + b[3]) / 2.0 for b in all_boxes]))
-        c_tr = (med_cx, med_cy)
-    else:
-        s_iou = compute_box_iou(gbox, tbox)
-        c_tr = ((tbox[0] + tbox[2]) / 2.0, (tbox[1] + tbox[3]) / 2.0)
-
-    c_gt = ((gbox[0] + gbox[2]) / 2.0, (gbox[1] + gbox[3]) / 2.0)
-    dist_px = ((c_gt[0] - c_tr[0]) ** 2 + (c_gt[1] - c_tr[1]) ** 2) ** 0.5
-    inside = (gbox[0] <= c_tr[0] <= gbox[2]) and (gbox[1] <= c_tr[1] <= gbox[3])
-    return s_iou, dist_px, inside
-
-
 def _validate_history(tracks, times):
     """Các bước của mỗi track trỏ đến đúng một hộp quan sát trong lượt suy luận."""
     if any(not isfinite(t) or t < 0 for t in times) or any(a >= b for a, b in zip(times, times[1:])):
         raise ValueError("Mốc suy luận không hợp lệ")
     for tid, track in tracks.items():
         steps = track.get("observed_steps")
-        if (not steps or len(steps) != len(track["boxes"])
+        if (not steps or len(steps) != len(track.get("boxes", []))
                 or len(steps) != track.get("total_detections", len(steps))
                 or any(type(k) is not int or not 0 <= k < len(times) for k in steps)
                 or any(a >= b for a, b in zip(steps, steps[1:]))):
@@ -92,7 +69,9 @@ def _window_evidence(track, start, end, fps, window):
             return None
         if first < last and (last <= start or first >= end):
             return None
-        return track, compute_temporal_iou((start, end), (first, last)), None, None
+        if first < start or last > end or not track.get("boxes"):
+            raise ValueError("Thiếu mốc quan sát để lọc hộp trong khoảng nhãn")
+        return track["boxes"], compute_temporal_iou((start, end), (first, last)), None, None
 
     # IoU rời rạc trên các lượt thực sự chạy AI, dùng cùng cửa sổ cho hình học.
     lo, hi = window
@@ -103,12 +82,12 @@ def _window_evidence(track, start, end, fps, window):
         return None
     slots = hi - lo
     temporal = hits / (slots + len(steps) - hits)
-    return {"boxes": track["boxes"][left:right]}, temporal, hits, slots
+    return track["boxes"][left:right], temporal, hits, slots
 
 
 def match_gt_to_tracks_robust(gt_items_for_video: list, tracks_summary: dict, fps: float = 24.0,
                               *, inference_times=None) -> dict:
-    """Ghép một-một, tối đa số cặp hợp lệ rồi tối đa tổng điểm. Không dùng ID kỳ vọng."""
+    """Ưu tiên số cặp đạt ngưỡng rồi tổng IoU trung vị. Không xét nhãn hay trạng thái."""
     if not isfinite(fps) or fps <= 0:
         raise ValueError("FPS không hợp lệ")
     if not gt_items_for_video or not tracks_summary:
@@ -118,7 +97,9 @@ def match_gt_to_tracks_robust(gt_items_for_video: list, tracks_summary: dict, fp
     elif any("observed_steps" in t for t in tracks_summary.values()):
         raise ValueError("Thiếu mốc suy luận của video")
     tids = list(tracks_summary)
-    costs = np.full((len(gt_items_for_video), len(tids)), 1e6)
+    # Mỗi IoU thuộc [0, 1]. Phạt cặp bị loại lớn hơn mọi tổng IoU có thể có.
+    invalid_cost = min(len(gt_items_for_video), len(tids)) + 1.0
+    costs = np.full((len(gt_items_for_video), len(tids)), invalid_cost)
     candidates = {}
     for i, item in enumerate(gt_items_for_video):
         box = item["approx_box_xyxy"]
@@ -131,27 +112,21 @@ def match_gt_to_tracks_robust(gt_items_for_video: list, tracks_summary: dict, fp
             evidence = _window_evidence(track, start, end, fps, window)
             if evidence is None:
                 continue
-            local_track, temporal, hits, slots = evidence
-            spatial, dist, inside = _compute_best_spatial_iou(box, local_track)
-            if not (spatial >= 0.05 or (inside and dist <= 150.0)):
+            boxes, temporal, hits, slots = evidence
+            spatial = float(np.median([compute_box_iou(box, b) for b in boxes]))
+            if not isfinite(spatial) or spatial < MEDIAN_IOU_THRESHOLD:
                 continue
-            affinity = (0.4 * spatial + 0.3 * max(0.0, 1.0 - dist / 1000.0)
-                        + 0.3 * temporal + (0.3 if inside else 0.0))
-            if affinity < 0.20:
-                continue
-            costs[i, j] = -affinity
+            costs[i, j] = -spatial
             candidates[i, j] = {
                 "matched_track_id": tid,
                 "expected_track_id": item.get("expected_track_id"),
-                "match_method": "observed_steps_bipartite" if window is not None else "spatio_temporal_bipartite",
+                "match_method": "median_iou_bipartite",
                 "observations_in_window": hits,
                 "inference_steps_in_window": slots,
-                "match_score": round(affinity, 3),
-                "match_confidence": round(affinity, 3),  # Khóa cũ, điểm ghép có thể tới 1,3.
-                "spatial_iou": round(spatial, 3),
+                "match_score": spatial,
+                "match_confidence": spatial,  # Khóa tương thích cho trình đọc kết quả cũ.
+                "spatial_iou": spatial,
                 "temporal_iou": round(temporal, 3),
-                "center_dist_px": round(dist, 1),
-                "is_center_inside": inside,
                 "track_info": track,
             }
     rows, cols = linear_sum_assignment(costs)
@@ -229,7 +204,12 @@ def _extra_alert(vid, tid, track):
 def compute_metrics_from_ground_truth(results_by_video: dict, gt_file: str):
     """Chỉ chấm clip đã xử lý. Track dương khi từng đạt CONFIRMED trong clip."""
     with open(gt_file, encoding="utf-8-sig") as f:
-        items = json.load(f)["ground_truth_items"]
+        gt_data = json.load(f)
+    items = gt_data["ground_truth_items"]
+    meta = gt_data.get("metadata", {})
+    reviewed_empty = set()
+    if meta.get("human_reviewed") is True:
+        reviewed_empty = set(meta.get("empty", [])) & set(meta.get("approved", []))
     if not results_by_video:
         raise ValueError("Chưa có clip để chấm")
     groups = {vid: [] for vid in results_by_video}
@@ -247,7 +227,7 @@ def compute_metrics_from_ground_truth(results_by_video: dict, gt_file: str):
     track_count = 0
     for vid, result in results_by_video.items():
         gt = groups[vid]
-        if not gt or len({it["object_id"] for it in gt}) != len(gt):
+        if bool(gt) == (vid in reviewed_empty) or len({it["object_id"] for it in gt}) != len(gt):
             raise ValueError(f"Thiếu nhãn hoặc trùng mã đối tượng trong {vid}")
         if not result or not isinstance(result.get("tracks"), dict):
             raise ValueError(f"Thiếu kết quả bám vết của {vid}")

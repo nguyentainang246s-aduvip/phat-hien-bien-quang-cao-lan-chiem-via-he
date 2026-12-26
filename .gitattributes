@@ -8,6 +8,9 @@
 /deploy/pi4/*.py text eol=lf
 /deploy/pi4/requirements-pi4.txt text eol=lf
 /deploy/pi4/README_PI4.md text eol=lf
+/docs/doi_chung_pi4_v15/SHA256SUMS text eol=lf
+/docs/doi_chung_pi4_v15/*.sha256 text eol=lf
+/docs/doi_chung_pi4_v15/BAT_DAU.txt text eol=lf
 /scripts/check_video_catalog.py text eol=crlf
 /configs/*.yaml text eol=lf
 /configs/*.json text eol=crlf

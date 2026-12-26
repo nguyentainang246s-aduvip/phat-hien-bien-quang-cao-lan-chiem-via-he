@@ -51,12 +51,12 @@ def test_non_overlapping_times_cannot_match(tmp_path, start, end, first, last):
     assert m["unmatched_confirmed_count"] == 1
 
 
-def test_single_sample_inside_window_and_score_is_not_probability():
+def test_single_sample_inside_window_scores_exact_iou():
     t = track(first=24, last=24)
     match = match_gt_to_tracks_robust([label()], {2: t})
     assert match["item"]["matched_track_id"] == 2
     score = match_gt_to_tracks_robust([label()], {2: track()})["item"]["match_score"]
-    assert 1 < score <= 1.3
+    assert score == 1
 
 
 @pytest.mark.parametrize("seconds,short", [(3, True), (2.63, False), (0, False), (4, True)])
@@ -93,7 +93,7 @@ def test_mixed_counts_and_distinct_units(tmp_path):
 
 def test_one_to_one_competing_labels_do_not_reuse_track(tmp_path):
     m = score(tmp_path, [label(), label("short", start=7.29, end=9.92, x=2)],
-              {"clip": result({3: track()})})
+              {"clip": sampled_result({3: sampled(range(80))})})
     assert [(r["matched_track_id"], r["eval_result"]) for r in m["item_evaluations"]] == [(3, "TP"), (None, "FN")]
 
 
@@ -148,18 +148,18 @@ def sampled_result(tracks):
 
 @pytest.mark.parametrize("reverse", [True, False])
 @pytest.mark.parametrize("dense_status", ["CONFIRMED", "SUSPECTED"])
-def test_sparse_high_iou_cannot_fill_missing_observations(tmp_path, reverse, dense_status):
-    # Ứng viên 3/80 bám sát hộp hơn, nhưng 77/80 có hỗ trợ thời gian tốt hơn.
+def test_only_median_iou_ranks_eligible_tracks(tmp_path, reverse, dense_status):
+    # Both pass 0.50. Coverage and confirmation must not outweigh better localization.
     other = "SUSPECTED" if dense_status == "CONFIRMED" else "CONFIRMED"
     sparse = sampled([47, 63, 79], 3, other)
-    dense = sampled(range(77), 20, dense_status)
+    dense = sampled(range(77), 10, dense_status)
     tracks = {999: sparse, 7: dense} if reverse else {7: dense, 999: sparse}
     m = score(tmp_path, [label()], {"clip": sampled_result(tracks)})
     row = m["item_evaluations"][0]
-    assert row["matched_track_id"] == 7
-    assert (row["observations_in_window"], row["inference_steps_in_window"]) == (77, 80)
-    assert row["temporal_iou"] == pytest.approx(77/80, abs=.00051)
-    assert m["false_positives"] == m["false_negatives"] == int(dense_status != "CONFIRMED")
+    assert row["matched_track_id"] == 999
+    assert (row["observations_in_window"], row["inference_steps_in_window"]) == (3, 80)
+    assert row["temporal_iou"] == pytest.approx(3/80, abs=.00051)
+    assert m["false_positives"] == m["false_negatives"] == int(other != "CONFIRMED")
 
 
 def test_hole_in_track_has_no_real_overlap(tmp_path):
@@ -173,7 +173,7 @@ def test_window_uses_real_timestamps_and_outside_samples_in_union(tmp_path):
     row = score(tmp_path, [label(start=.12, end=.8)], {"clip": r})["item_evaluations"][0]
     assert (row["observations_in_window"], row["inference_steps_in_window"]) == (2, 3)
     assert row["temporal_iou"] == .5  # 2 / (3 + 1)
-    assert row["match_method"] == "observed_steps_bipartite"
+    assert row["match_method"] == "median_iou_bipartite"
 
 
 def test_spatial_evidence_must_also_be_inside_label_window(tmp_path):
@@ -220,3 +220,49 @@ def test_long_track_with_wrong_location_cannot_outweigh_correct_sparse_track(tmp
     m = score(tmp_path, [label()], {"clip": r})
     assert m["item_evaluations"][0]["matched_track_id"] == 5
     assert m["unmatched_confirmed_count"] == 1
+
+
+@pytest.mark.parametrize("width,accepted", [(1, False), (24.999, False), (25, True), (30, True)])
+def test_no_center_or_rounding_bypass_at_half_iou(tmp_path, width, accepted):
+    data = sampled_result({1: sampled([0, 1], width=width)})
+    m = score(tmp_path, [label()], {"clip": data})
+    assert (m["true_positives"], m["false_positives"], m["false_negatives"]) == (
+        int(accepted), int(not accepted), int(not accepted))
+    if accepted:
+        row = m["item_evaluations"][0]
+        assert row["match_score"] == row["spatial_iou"] == width / 50
+
+
+def test_median_includes_zero_overlaps_and_only_in_window_boxes(tmp_path):
+    t = sampled([0, 1, 2, 3, 4])
+    t["boxes"][1:4] = [[0, 0, 24, 50], [0, 0, 24, 50], [0, 0, 50, 50]]
+    data = dict(result({1: t}), inference_times=[0, 1, 2, 3, 4])
+    assert score(tmp_path, [label(start=1, end=3)], {"clip": data})["false_negatives"] == 1
+    t["boxes"][1:4] = [[75, 0, 125, 50], [0, 0, 50, 50], [75, 0, 125, 50]]
+    assert score(tmp_path, [label(start=1, end=3)], {"clip": data})["false_negatives"] == 1
+    row = score(tmp_path, [label(start=1, end=2)], {"clip": data})["item_evaluations"][0]
+    assert row["match_score"] == .5 and row["observations_in_window"] == 2
+
+
+def test_maximum_cardinality_before_total_iou(tmp_path):
+    # The best single edge is 1.0 but using it would strand the second label.
+    data = sampled_result({1: sampled([0]), 2: sampled([0], x=15)})
+    m = score(tmp_path, [label(x=0), label("left", x=-15)], {"clip": data})
+    assert [r["matched_track_id"] for r in m["item_evaluations"]] == [2, 1]
+
+
+def test_legacy_partial_window_cannot_borrow_unlocated_boxes(tmp_path):
+    with pytest.raises(ValueError, match="quan sát"):
+        score(tmp_path, [label(start=1, end=2)], {"clip": result({1: track()})})
+
+
+def test_explicit_reviewed_empty_has_only_unmatched_alerts(tmp_path):
+    path = tmp_path / "empty.json"
+    path.write_text(json.dumps({"metadata": {"empty": ["clip"], "human_reviewed": True,
+                                            "approved": ["clip"]}, "ground_truth_items": []}))
+    m = compute_metrics_from_ground_truth({"clip": sampled_result({1: sampled([0])})}, path)
+    assert (m["total_ground_truth_objects"], m["true_negatives"], m["false_positives"]) == (0, 0, 1)
+    assert m["recall"] is None
+    assert compute_metrics_from_ground_truth({"clip": sampled_result({})}, path)["evaluation_row_count"] == 0
+    with pytest.raises(ValueError):
+        compute_metrics_from_ground_truth({"other": sampled_result({})}, path)

@@ -213,6 +213,8 @@ Thử với `video test.mp4`, chọn bỏ qua 11 khung ở nguồn 24 FPS và gi
 
 #### Raspberry Pi 4
 
+**Đo đối chứng YOLO11n v15 trên Pi 4** · [Hướng dẫn tạo gói từ GitHub và chạy 8 lượt](docs/doi_chung_pi4_v15/README.md) · [Kết quả đợt ABC trước đó](docs/reports/pi4_abc_20261226/README.md). Thử nghiệm so sánh 640 cố định với 640 tự tăng lên 960, giữ xác minh ROI ở cả hai chế độ.
+
 [Bộ triển khai Pi 4](deploy/pi4/README_PI4.md) lấy kích thước cơ sở và mức bỏ khung từ `detector.imgsz` và `performance.pi4_frame_skip` trong YAML. Mặc định là 640 px, skip 11, tương ứng 2 lượt AI/giây ở nguồn 24 FPS. Tracker có thể tăng lên 960 px. Cấu hình 960 px cố định được đo riêng.
 
 Sau khi cài bằng `bash deploy/pi4/setup_pi4.sh` trên Pi, chạy từ thư mục gốc bằng Python của môi trường Linux vừa tạo.
@@ -257,6 +259,14 @@ python src/evaluation/stress_test_synthetic.py --out-dir "artifacts/runs/evaluat
 - **Chỉ sử dụng kết quả có tệp `COMPLETE`**. Cả hai lệnh xuất JSON và Markdown. Lệnh chấm có thêm `per_video.csv`, `per_object.csv`, `evaluation_run.log` và thư mục `video_eval_crops/`. Nếu gặp lỗi, giữ thư mục dở dang để xem nguyên nhân và chạy lại với tên mới.
 - Kiểm tra `$LASTEXITCODE` ngay sau từng lệnh. Trợ giúp hoặc chạy thành công trả `0`. Lỗi ghi hoặc xử lý trả `1`, sai tham số hoặc trùng thư mục trả `2`, Ctrl+C trong khi đánh giá trả `130`.
 - Dashboard chỉ nạp lại kết quả sáu video đã hoàn tất, khớp giao thức chấm, nhãn và SHA-256 của trọng số đang dùng. Nếu chưa có kết quả phù hợp, hãy chạy đánh giá trên Web.
+
+### Chấm cảnh báo theo từng biển
+
+Giao thức `object_alert_v4` tính IoU giữa hộp Ground Truth và từng hộp thực sự quan sát được trong khoảng thời gian của nhãn, kể cả hai đầu. Bỏ qua hộp dự đoán khi mất dấu. Lấy trung vị của các IoU, kể cả các giá trị 0. Chỉ ghép cặp có **IoU trung vị ≥ 0,50** trước khi làm tròn. Trong mỗi clip, ưu tiên số cặp hợp lệ lớn nhất rồi tối đa tổng IoU trung vị. Mỗi biển và mỗi đường bám chỉ được ghép một lần.
+
+Sau khi ghép, một đường bám từng đạt `CONFIRMED` tạo TP nếu khớp biển vi phạm, tạo FP nếu khớp biển hợp lệ hoặc không ghép được. Nhãn vi phạm thiếu cảnh báo là FN. Nhãn hợp lệ thiếu cảnh báo là TN, kể cả khi không ghép được đường bám. Cảnh trống được xác nhận riêng không cộng TN. Thời gian chỉ giới hạn các hộp được xét. Điểm ghép bằng IoU trung vị, không dùng độ tin cậy YOLO, khoảng cách tâm, trạng thái cảnh báo hoặc ID kỳ vọng để xếp hạng.
+
+Đây là phép đánh giá ngoại tuyến. Ngưỡng giao vỉa hè và điều kiện tạo cảnh báo giữ nguyên. Báo cáo `object_alert_v3` lưu trước đây dùng phương pháp khác, cần chấm lại trước khi so sánh.
 
 ### Benchmark
 

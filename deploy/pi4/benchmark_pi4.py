@@ -71,7 +71,8 @@ def rate_metrics(frames, calls, elapsed, fps, skip, latencies, paced):
 
 
 def benchmark_profile(video_path, roi_path, model_path, cfg, name, imgsz, frame_skip,
-                      max_frames=240, *, duration=None, pi4=False):
+                      max_frames=240, *, duration=None, pi4=False, trace=None):
+    """Optional trace stays in memory until after the timed video loop."""
     if not Path(video_path).is_file():
         raise ValueError("Benchmark chỉ hỗ trợ tệp video cục bộ")
     if not cfg["evidence"]["save_full"] or not cfg["evidence"]["save_crop"]:
@@ -124,8 +125,13 @@ def benchmark_profile(video_path, roi_path, model_path, cfg, name, imgsz, frame_
             infer = frames % (frame_skip + 1) == 0
             frames += 1
             if infer:
+                if trace is not None:
+                    old_roi, old_saved = tracker.roi_recheck_calls, recorder.saved_count
+                    attempts = []
                 before = time.perf_counter()
                 tracked = tracker.track(frame)
+                if trace is not None:
+                    track_end = time.perf_counter()
                 if not calls:
                     providers = cpu_providers(tracker)
                 sizes[tracker.last_infer_imgsz] += 1
@@ -134,11 +140,27 @@ def benchmark_profile(video_path, roi_path, model_path, cfg, name, imgsz, frame_
                 items = verifier.process_frame(tracked, checker, roi.polygons,
                                                current_timestamp=frames / fps, defer_alerts=True,
                                                **recheck_options(tracker, frame))
+                if trace is not None:
+                    verify_end = time.perf_counter()
                 for item in items:
                     if item["temporal_status"] == TrackState.CONFIRMED and item["is_new_alert"]:
                         delivered = recorder.record(item, frame, overlay)
                         verifier.finish_alert(item["track_id"], delivered)
-                latencies.append((time.perf_counter() - before) * 1000)
+                        if trace is not None:
+                            attempts.append(item)
+                done = time.perf_counter()
+                latencies.append((done - before) * 1000)
+                if trace is not None:
+                    trace.append(dict(
+                        frame=frames, px=int(tracker.last_infer_imgsz),
+                        start_lag_ms=(before - start - (frames - 1) / fps) * 1000 if duration else None,
+                        latency_ms=latencies[-1], tracking_ms=(track_end - before) * 1000,
+                        overlay_verify_ms=(verify_end - track_end) * 1000,
+                        record_stage_ms=(done - verify_end) * 1000,
+                        roi_calls=tracker.roi_recheck_calls - old_roi, saved=recorder.saved_count - old_saved,
+                        alerts=[dict(track_id=int(item["track_id"]), box=list(map(float, item["box"])))
+                                for item in attempts],
+                    ))
                 calls += 1
             resources.take(time.perf_counter() - start, frames, calls)
             if duration is not None:

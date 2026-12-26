@@ -14,7 +14,7 @@ from frozen_gt import LABEL_SHA256, VERSION
 
 
 CURRENT = dict(ground_truth_version=VERSION, ground_truth_sha256=LABEL_SHA256,
-               scoring_protocol="object_alert_v3", evaluation_mode="batch")
+               scoring_protocol="object_alert_v4", evaluation_mode="batch")
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -31,7 +31,8 @@ def test_default_scores_six_and_reports_each_clip_and_repeat(detector, tmp_path)
     report = ev.run_full_evaluation(out_dir=tmp_path, progress_callback=lambda *a: updates.append(a))
     mb = report["metrics_version_b_official"]
     assert report["metadata"]["ground_truth_version"] == "1.1"
-    assert report["metadata"]["scoring_protocol"] == "object_alert_v3"
+    assert report["metadata"]["scoring_protocol"] == "object_alert_v4"
+    assert report["metadata"]["median_iou_threshold"] == .5
     assert len(report["videos"]) == 6
     assert mb["total_ground_truth_objects"] == 45
     assert (mb["false_negatives"], mb["true_negatives"]) == (43, 2)
@@ -53,7 +54,8 @@ def test_each_clip_including_former_stress_uses_frozen_roi(detector, monkeypatch
     r = ev.run_single_video_eval_named(Path(v["video_path"]).name)
     assert r["metadata"]["ground_truth_version"] == "1.1"
     assert r["metadata"]["ground_truth_used"]
-    assert r["metadata"]["scoring_protocol"] == "object_alert_v3"
+    assert r["metadata"]["scoring_protocol"] == "object_alert_v4"
+    assert r["metadata"]["median_iou_threshold"] == .5
     assert r["gt_eval"]["total_ground_truth_objects"] == n
     assert Path(r["results"]["roi"]).resolve() == Path(v["roi_path"]).resolve()
 
@@ -94,7 +96,8 @@ def test_dashboard_routes_profiles_and_isolates_runs(monkeypatch, tmp_path):
 
 @pytest.mark.parametrize("changes", [
     {"ground_truth_version": "1.0"}, {"ground_truth_sha256": "0"*64},
-    {"scoring_protocol": "object_alert_v2"}, {"evaluation_mode": "single"},
+    {"scoring_protocol": "object_alert_v2"}, {"scoring_protocol": "object_alert_v3"},
+    {"evaluation_mode": "single"},
 ])
 def test_web_skips_stale_completed_batches(tmp_path, monkeypatch, changes):
     monkeypatch.setattr(web, "EVAL_RUNS", tmp_path)

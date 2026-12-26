@@ -1,0 +1,74 @@
+ĐỐI CHỨNG YOLO11n v15 TRÊN RASPBERRY PI 4 MODEL B
+Gói độc lập dùng 1 video mô phỏng phát lặp. KHÔNG mở Dashboard khi đo.
+
+1. Chuẩn bị
+Dùng chính Pi 4, nguồn, quạt và Python của lần đo ABC. Đóng các tác vụ nặng.
+Không cần lấy mã từ GitHub hoặc chép đè thư mục cũ. Không dùng sudo để chạy đo.
+Chép PI4_DOI_CHUNG.zip vào Home trên Pi. Từ Terminal chạy khối sau một lần.
+Nếu đã giải nén, chỉ cd vào thư mục có CHAY.sh và chạy bước 2.
+
+cd "$HOME" &&
+test ! -e PI4_DOI_CHUNG &&
+python3 -m zipfile -e PI4_DOI_CHUNG.zip . &&
+cd PI4_DOI_CHUNG &&
+sha256sum --check --quiet SHA256SUMS && echo OK
+
+Chỉ chạy tiếp khi có OK. Nếu đã có thư mục cùng tên, giải nén vào thư mục trống khác.
+
+2. Chạy đo chính thức
+Kiểm tra nguồn, nhiệt độ trước khi đo. Cờ nguồn phải là 0x0.
+
+vcgencmd measure_temp
+vcgencmd get_throttled
+
+Chạy trong thư mục PI4_DOI_CHUNG. Chọn MỘT trong hai cách.
+
+Cách 1 – Giữ nguyên Terminal đến khi kết thúc.
+bash CHAY.sh
+
+Cách 2 – Qua SSH, để Pi chạy tiếp nếu đóng Terminal.
+nohup bash CHAY.sh > tien_trinh.log 2>&1 < /dev/null &
+echo "PID $!"
+tail -f tien_trinh.log
+
+Ở cách 2, Ctrl+C chỉ dừng tail. Mở lại SSH và xem tiến độ bằng lệnh
+cd "$HOME/PI4_DOI_CHUNG" && tail -n 20 tien_trinh.log
+
+Không khởi động hai lần. Giữ nguồn và quạt liên tục. Đợi khoảng 45–70 phút.
+Mỗi lượt in kết quả khi xong 5 phút, trong lúc chạy có thể không hiện dòng mới.
+Trước mỗi lượt tiếp theo, chương trình chờ tối đa 180 giây để nhiệt độ về gần ban đầu.
+
+3. Gửi kết quả
+Tìm dòng DA_DO_XONG 8/8 và đường dẫn ket_qua/KQ_PI4_AB_*.zip.
+Gửi nguyên ZIP đó, dòng SHA256 cuối, thông tin nguồn/quạt và ảnh bo nếu có.
+Có thể kiểm tra lại trong thư mục gói. Thay đúng tên tệp khi chạy lệnh sau.
+python3 -B deploy/pi4/compare_scales.py verify ket_qua/TEN_TEP.zip
+
+Nếu lỗi, giữ lại thư mục ket_qua, gửi DO_DANG_*.zip và 30 dòng cuối nhật ký nếu có.
+Xem lại thông tin riêng tư trong log trước khi gửi. Không đổi tên gói lỗi thành kết quả.
+Nếu chưa thấy ZIP, gửi ảnh lỗi. Nếu bị tắt nguồn đột ngột, dữ liệu từng lượt nằm trong
+ket_qua/<mã phiên>/. Chạy lại sau khi xử lý lỗi sẽ tạo phiên mới.
+
+4. Môi trường
+CHAY.sh tự tìm Python của lần đo ABC. Nếu nằm nơi khác, chỉ định trước khi chạy.
+Ví dụ khi đúng đường dẫn sau, chạy
+export PI_PY="$HOME/datn-pi4-0a008802/.venv/bin/python"
+bash CHAY.sh
+
+Nếu không còn môi trường ABC, có thể cài riêng vào .venv trong thư mục gói mới.
+Chỉ dùng bước này khi cần cài, có mạng và được phép cài thư viện hệ thống.
+bash deploy/pi4/setup_pi4.sh
+Sau khi cài thành công, chờ bo nguội, dùng .venv của thư mục mới.
+export PI_PY="$PWD/.venv/bin/python"
+bash CHAY.sh
+
+Tùy chọn: bash CHAY.sh thu chạy nhanh 2 lượt để kiểm tra. ZIP THU_ không dùng
+làm số liệu. Để bo nguội trước khi chạy chính thức.
+
+5. Nội dung đo
+A = 640 cố định. B = 640 có tự tăng lên 960. Bốn cặp AB, BA, AB, BA.
+Giữ YOLO11n ONNX, CPU, cùng video test.mp4 và ROI, bỏ 11 khung, mục tiêu 2 Hz.
+Bật xác minh ROI 640 và tắt cắt ROI ở cả hai. Mỗi lượt dùng tiến trình độc lập.
+Không đổi YAML, mô hình hoặc ngưỡng. SQLite và ảnh minh chứng là tạm.
+Gói kết quả gồm thời gian từng lượt AI, số lần vượt 500 ms, số hồ sơ và dữ liệu cảm biến.
+DA_DO_XONG chỉ xác nhận thu đủ và kiểm tra dữ liệu. Không yêu cầu P95 đạt mới gửi.

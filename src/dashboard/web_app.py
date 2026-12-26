@@ -3675,6 +3675,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             if (origin) {
                 origin.textContent = meta.academic_disclosure ||
                     'Nguồn clip chưa được khai báo trong kết quả này.';
+                if (Number.isFinite(meta.median_iou_threshold)) {
+                    const threshold = meta.median_iou_threshold.toFixed(2).replace('.', ',');
+                    origin.textContent += ` Ghép một-một theo IoU trung vị ≥ ${threshold}.`;
+                }
             }
             const tsLabel = document.getElementById('results-timestamp');
             const summary = byId('eval-summary-body');
@@ -3699,7 +3703,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 const result = item.eval_result;
                 const label = {TP: 'TP', FP: 'FP', FN: 'FN (Bỏ sót)', TN: 'TN (Không báo)'}[result] || '—';
                 const tag = label === '—' ? '' : 'eval-tag-' + result.toLowerCase();
-                const note = item.scoring_note || (!hasTrack ? 'Không ghép được track.' : '');
+                let note = item.scoring_note || (!hasTrack ? 'Không ghép được track.' : '');
+                if (hasTrack && item.match_score != null && Number.isFinite(meta.median_iou_threshold)) {
+                    note += ' IoU trung vị ' + item.match_score.toFixed(3).replace('.', ',') + '.';
+                }
                 const pct = (value, factor) => hasTrack && Number.isFinite(value)
                     ? (value * factor).toFixed(1) + '%' : '—';
                 tr.innerHTML = `

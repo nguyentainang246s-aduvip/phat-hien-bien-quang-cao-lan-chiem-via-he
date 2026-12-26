@@ -19,7 +19,8 @@ from scipy.optimize import linear_sum_assignment
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from evaluation.evaluate_videos import evaluate_single_video
 from evaluation.observations import OBSERVATION_PROTOCOL
-from evaluation.scoring import SCORING_PROTOCOL, compute_box_iou, compute_metrics_from_ground_truth, export_metrics
+from evaluation.scoring import (MEDIAN_IOU_THRESHOLD, SCORING_PROTOCOL, compute_box_iou,
+                                compute_metrics_from_ground_truth, export_metrics)
 from utils.config_loader import load_settings, resolve_model_path, with_overrides
 from frozen_gt import LABEL_FILE, VERSION, reference
 from video_catalog import CATALOG, GROUND_TRUTH, LABELED, STRESS, sha256, verified_group
@@ -211,6 +212,7 @@ def run(names, repeats, *, legacy=False):
                      "source_type": "AI_GENERATED", "field_recording": False,
                      "ground_truth_file": gt_file, "ground_truth_version": "legacy" if legacy else VERSION,
                      "alert_iou_threshold": ALERT_IOU, "scoring_protocol": SCORING_PROTOCOL,
+                     "median_iou_threshold": MEDIAN_IOU_THRESHOLD,
                      "observation_protocol": OBSERVATION_PROTOCOL,
                      "profiles": {name: PROFILES[name] for name in names}, "sha256": hashes},
         "summary": summarize(trials), "trials": trials,

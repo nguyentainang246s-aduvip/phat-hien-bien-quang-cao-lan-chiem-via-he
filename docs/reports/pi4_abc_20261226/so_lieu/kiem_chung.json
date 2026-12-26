@@ -1,0 +1,57 @@
+{
+  "input_sha256": {
+    "DATN_PI4.zip": "0b4b247473befaeed09f997486c1f2a2d604d7e8dd03bcf2b4873fb7754335ff",
+    "DO_ANH_V15.zip": "166d3f26648e6d3ca80942351da7967ee056561ec5cbeff43238240f572b9652"
+  },
+  "result_sha256": {
+    "ngan_20261226_014034_187007.zip": "d74a20b0ceb86bd59ac90313da0afaadbeacea4ab128bc8b492dea0a2b5ae2a5",
+    "ben_20261226_014551_917300.zip": "9349e9c8f933b1a76712d99379840bebb88d3968ce0cfb91f37b52502b023963",
+    "OK_20261226_015655_416769.zip": "c03795bda56533f9b3f9cb310482320423efe5b41d417e7debff70762b889d9e"
+  },
+  "video_version": [
+    "DATN20224083 | YOLO11n v15_1_final",
+    "codex/gt-v1-1-22-6-2",
+    "0a0088027e578b35e985d027bf99b8a873b4636b"
+  ],
+  "onnx_sha256": "3314083d49cd96a08f1a98ca0d76d707540422118a04d4bbb064ffe03582cfef",
+  "differences_from_current_files": [
+    "src/dashboard/web_app.py",
+    "src/evaluation/compare_settings.py",
+    "src/evaluation/evaluate_videos.py",
+    "src/evaluation/scoring.py"
+  ],
+  "video_pass": 0,
+  "sensor_samples": {
+    "A": 56,
+    "B": 120,
+    "C": 50
+  },
+  "nonzero_flags": 0,
+  "images_samples": 5940,
+  "medians_a": {
+    "pi4": {
+      "fps": 21.7578,
+      "actual_infer_hz": 1.8131,
+      "infer_latency_p95_ms": 501.619,
+      "cpu_percent_mean": 72.87,
+      "rss_peak_mib": 445.34,
+      "soc_temp_peak_c": 44.8
+    },
+    "standard": {
+      "fps": 8.4299,
+      "actual_infer_hz": 2.81,
+      "infer_latency_p95_ms": 314.019,
+      "cpu_percent_mean": 89.63,
+      "rss_peak_mib": 463.55,
+      "soc_temp_peak_c": 48.7
+    },
+    "highres": {
+      "fps": 13.9534,
+      "actual_infer_hz": 1.1628,
+      "infer_latency_p95_ms": 651.038,
+      "cpu_percent_mean": 81.62,
+      "rss_peak_mib": 469.21,
+      "soc_temp_peak_c": 46.7
+    }
+  }
+}
