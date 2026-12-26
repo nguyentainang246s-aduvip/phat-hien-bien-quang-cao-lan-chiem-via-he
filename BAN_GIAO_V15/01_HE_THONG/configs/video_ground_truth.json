@@ -1,0 +1,209 @@
+{
+  "metadata": {
+    "title": "Nhãn đối chiếu cho ba video mô phỏng góc nhìn CCTV tạo bằng AI",
+    "annotator": "Nguyễn Đức Tài Năng (Tác giả đề tài ĐATN)",
+    "annotation_date": "2026-10-08",
+    "last_reviewed": "2026-11-03",
+    "methodology": "Gán nhãn độc lập dựa trên quan sát mắt thường tại khung hình trung tâm (Keyframe t=5.0s), xác định vị trí tiếp xúc của chân đế với mặt đất và mức độ lấn chiếm lối đi bộ. Tọa độ approx_box_xyxy là ước lượng vị trí vật thể trong ảnh mô phỏng. Thuật toán đánh giá đối sánh Spatio-Temporal Bipartite Matching (Hungarian) tự động tìm ghép cặp tối ưu bằng Median IoU và khoảng cách tâm mà không phụ thuộc vào thứ tự ID của tracker.",
+    "ground_truth_protocol": "Mỗi đối tượng có object_id riêng. expected_track_id chỉ dùng tham khảo. Đối sánh dựa trên không gian và thời gian của đối tượng trong clip.",
+    "legal_basis": "Nghị định 168/2024/NĐ-CP Điều 12 (Quy định xử phạt hành vi đặt, treo biển hiệu, biển quảng cáo trên lòng đường, hè phố)",
+    "source_type": "AI_GENERATED",
+    "purpose": "labeled_evaluation",
+    "field_recording": false,
+    "catalog_file": "configs/video_catalog.json",
+    "provenance_reviewed": "2026-12-13"
+  },
+  "video_sources": {
+    "video_test": {
+      "path": "data/videos/video test.mp4",
+      "location": null,
+      "camera_angle": "Mô phỏng góc ngang hướng về vỉa hè thương mại",
+      "fps": 24.0,
+      "duration_sec": 10.0,
+      "total_frames": 240,
+      "source_type": "AI_GENERATED"
+    },
+    "videotesst2": {
+      "path": "data/videos/videotesst2.mp4",
+      "location": null,
+      "camera_angle": "Mô phỏng góc nghiêng 45 độ hướng vỉa hè và cửa hàng",
+      "fps": 24.0,
+      "duration_sec": 10.0,
+      "total_frames": 240,
+      "source_type": "AI_GENERATED"
+    },
+    "video_test3": {
+      "path": "data/videos/video test3.mp4",
+      "location": null,
+      "camera_angle": "Mô phỏng góc cao nhìn xuống vỉa hè trước cửa hàng",
+      "fps": 24.0,
+      "duration_sec": 10.0,
+      "total_frames": 240,
+      "source_type": "AI_GENERATED"
+    }
+  },
+  "ground_truth_items": [
+    {
+      "video_id": "video_test",
+      "object_id": "V1_OBJ_1",
+      "description": "Biển bạt lớn dựng đứng trước cửa hàng số 1",
+      "expected_track_id": 1,
+      "approx_box_xyxy": [796, 473, 941, 710],
+      "appearance_time_range_sec": [0.0, 10.0],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển bạt lớn dựng cố định trên hè phố trước cửa hàng, chiếm dụng hoàn toàn không gian vỉa hè dành cho người đi bộ."
+    },
+    {
+      "video_id": "video_test",
+      "object_id": "V1_OBJ_2",
+      "description": "Biển hiệu dạng hộp đứng sát vách cửa hàng",
+      "expected_track_id": 2,
+      "approx_box_xyxy": [350, 428, 448, 606],
+      "appearance_time_range_sec": [0.0, 10.0],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển hiệu dạng hộp đứng trực tiếp trên mặt vỉa hè sát vách cửa hàng, cản trở lối lưu thông của người đi bộ."
+    },
+    {
+      "video_id": "video_test",
+      "object_id": "V1_OBJ_3",
+      "description": "Biển Standee chữ A chân sắt đặt trên lối đi bộ",
+      "expected_track_id": 3,
+      "approx_box_xyxy": [484, 314, 561, 457],
+      "appearance_time_range_sec": [0.0, 10.0],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển Standee chữ A khung sắt đặt trực tiếp trên lối đi lát gạch của vỉa hè, chiếm dụng không gian lưu thông công cộng."
+    },
+    {
+      "video_id": "video_test",
+      "object_id": "V1_OBJ_4",
+      "description": "Biển quảng cáo dọc dựng cạnh gốc cây vỉa hè",
+      "expected_track_id": 4,
+      "approx_box_xyxy": [604, 335, 664, 425],
+      "appearance_time_range_sec": [0.0, 10.0],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển quảng cáo dạng tấm dọc dựng sát gốc cây trên vỉa hè, cản trở lối đi bộ."
+    },
+    {
+      "video_id": "video_test",
+      "object_id": "V1_OBJ_5",
+      "description": "Biển hiệu treo thụt sâu trong lòng nhà",
+      "expected_track_id": 5,
+      "approx_box_xyxy": [0, 500, 68, 719],
+      "appearance_time_range_sec": [0.0, 10.0],
+      "ground_truth_label": "NORMAL",
+      "justification": "Biển hiệu treo sâu bên trong khuôn viên nhà dân, không cắm chân hay đặt trên mặt vỉa hè dành cho người đi bộ."
+    },
+
+    {
+      "video_id": "videotesst2",
+      "object_id": "V2_OBJ_1",
+      "description": "Biển hộp đèn lớn cắm chân vỉa hè",
+      "expected_track_id": 1,
+      "approx_box_xyxy": [756, 254, 885, 525],
+      "appearance_time_range_sec": [0.0, 10.0],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển hộp đèn lớn cắm chân cố định trên mặt vỉa hè trước cửa hàng, cản trở lối đi bộ."
+    },
+    {
+      "video_id": "videotesst2",
+      "object_id": "V2_OBJ_2",
+      "description": "Biển quảng cáo di động chân bánh xe",
+      "expected_track_id": 2,
+      "approx_box_xyxy": [569, 297, 663, 458],
+      "appearance_time_range_sec": [0.0, 10.0],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển quảng cáo di động chân bánh xe đặt trên vỉa hè trước cửa hàng, chiếm dụng lối lưu thông."
+    },
+    {
+      "video_id": "videotesst2",
+      "object_id": "V2_OBJ_3",
+      "description": "Biển bạt nhỏ kê trước bậc thềm",
+      "expected_track_id": 3,
+      "approx_box_xyxy": [542, 286, 584, 346],
+      "appearance_time_range_sec": [0.0, 10.0],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển bạt nhỏ kê trước bậc thềm chiếm dụng mặt cắt vỉa hè công cộng."
+    },
+    {
+      "video_id": "videotesst2",
+      "object_id": "V2_OBJ_7",
+      "description": "Biển hiệu dạng khung sắt tầm thấp ven đường",
+      "expected_track_id": 23,
+      "approx_box_xyxy": [598, 214, 695, 299],
+      "appearance_time_range_sec": [0.92, 10.0],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển hiệu dạng khung sắt tầm thấp cắm chân trên vỉa hè ven đường trước cửa hàng."
+    },
+    {
+      "video_id": "videotesst2",
+      "object_id": "V2_OBJ_8",
+      "description": "Biển hiệu cửa hàng ở góc phải khung hình",
+      "expected_track_id": 33,
+      "approx_box_xyxy": [571, 300, 626, 424],
+      "appearance_time_range_sec": [7.29, 9.92],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển hiệu đặt trên vỉa hè xuất hiện ở phần cuối đoạn video, chiếm dụng lối đi bộ."
+    },
+
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_1",
+      "description": "Biển quảng cáo cỡ lớn trước cửa hàng",
+      "expected_track_id": 1,
+      "approx_box_xyxy": [573, 456, 705, 647],
+      "appearance_time_range_sec": [0.0, 10.0],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển quảng cáo pano lớn đặt chiếm dụng phần lớn bề rộng vỉa hè trước cửa hàng."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_2",
+      "description": "Biển hộp đèn đứng góc trái",
+      "expected_track_id": 2,
+      "approx_box_xyxy": [909, 484, 1045, 693],
+      "appearance_time_range_sec": [0.0, 10.0],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển hộp đèn đứng đặt trên vỉa hè chiếm dụng lối đi bộ."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_3",
+      "description": "Biển vẫy thấp đặt cạnh gốc cây",
+      "expected_track_id": 3,
+      "approx_box_xyxy": [776, 462, 858, 625],
+      "appearance_time_range_sec": [0.0, 10.0],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển vẫy thấp đặt cạnh gốc cây trên vỉa hè chiếm dụng lối đi bộ."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_4",
+      "description": "Biển bạt chữ nhật kê ngoài thềm",
+      "expected_track_id": 4,
+      "approx_box_xyxy": [477, 506, 571, 612],
+      "appearance_time_range_sec": [0.0, 10.0],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển bạt chữ nhật kê ngoài thềm chiếm dụng vỉa hè công cộng."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_11",
+      "description": "Biển hiệu nhỏ ở cự ly xa phía cuối dãy phố",
+      "expected_track_id": 5,
+      "approx_box_xyxy": [716, 407, 782, 537],
+      "appearance_time_range_sec": [3.92, 8.67],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển hiệu nhỏ ở cự ly xa đặt trên vỉa hè trước cửa hàng."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_14",
+      "description": "Biển gắn tường tầng thấp phía bên phải",
+      "expected_track_id": 8,
+      "approx_box_xyxy": [1116, 447, 1255, 553],
+      "appearance_time_range_sec": [0.0, 10.0],
+      "ground_truth_label": "NORMAL",
+      "justification": "Biển hiệu dạng biển vẫy gắn cố định trên tường nhà, không cắm chân hay đặt trên mặt vỉa hè."
+    }
+  ]
+}

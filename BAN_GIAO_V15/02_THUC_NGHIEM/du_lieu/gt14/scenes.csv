@@ -1,0 +1,15 @@
+﻿scene,video,seconds,roi_group,tp,fp,fn,tn,duplicates,emitted
+H01,H01,10.0,left,0,0,0,0,0,0
+H02,H02,10.0,right,9,0,5,0,0,9
+H03,H03,10.0,right,4,1,2,2,0,5
+H04,H04,10.0,left,6,1,1,0,0,7
+H05,H05,10.0,right,6,0,0,3,0,6
+H06,H06,10.0,multi,8,2,4,0,0,10
+H07,H07,10.0,right,4,0,0,2,0,4
+H08,H08,10.0,right,0,0,0,3,0,0
+H09,H09,10.0,right,2,0,0,0,0,2
+H10,H10,10.0,right,0,0,0,1,0,0
+H11,H11,10.0,left,0,0,0,0,0,0
+H12,videotest4,10.0,multi,9,0,0,0,0,9
+H13,videotest5,10.0,right,5,0,0,0,0,5
+H14,videotest6,10.0,multi,10,0,1,0,0,10

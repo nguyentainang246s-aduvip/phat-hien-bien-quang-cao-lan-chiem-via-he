@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="15cm" height="15.51562cm" viewBox="0 0 640 662" role="img" aria-labelledby="ttl desc">
+<title id="ttl">Triển khai trên PC và phạm vi đo trên Raspberry Pi 4</title>
+<desc id="desc">PC chạy giám sát và Dashboard cục bộ. Người dùng phát video trong một phiên AI riêng trên web. Pi 4 được đo riêng bằng đầu vào tệp. Camera RTSP là phương án triển khai dự kiến.</desc>
+<rect width="640" height="662" fill="white"/>
+<g stroke="black" stroke-width="1.42" stroke-linejoin="round" stroke-linecap="butt" fill="white">
+<g id="cam">
+<rect x="32.5" y="7" width="241" height="46" rx="2.76" stroke-dasharray="7 5" stroke-width="1.42" fill="#ffffff"/>
+<text x="153" y="35.2728" font-family="Arial" font-weight="700" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Camera CCTV cố định</text>
+</g>
+<g id="rtsp">
+<text x="275" y="79.2728" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">RTSP dự kiến tại hiện trường</text>
+</g>
+<g id="pc">
+<rect x="8" y="94" width="624" height="390" rx="0" stroke-width="1.7" fill="#ffffff"/>
+</g>
+<g id="pc_label">
+<text x="410" y="124.746" font-family="Arial" font-weight="700" font-size="17" text-anchor="middle" fill="black" stroke="none">PC Windows   ·   Ứng dụng cục bộ</text>
+</g>
+<g id="monitor">
+<rect x="27" y="143" width="252" height="112" rx="0" stroke-width="1.42" fill="#ffffff"/>
+</g>
+<g id="mon">
+<text x="153" y="169.2728" font-family="Arial" font-weight="700" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Tiến trình giám sát</text>
+</g>
+<g id="monai">
+<text x="153" y="194.2248" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">YOLO11n và ByteTrack</text>
+<text x="153" y="212.3208" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">ONNX Runtime trên CPU</text>
+</g>
+<g id="input">
+<text x="153" y="242.2728" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Tệp hoặc nguồn camera</text>
+</g>
+<g id="file">
+<rect x="358" y="143" width="254" height="112" rx="0" stroke-width="1.42" fill="#ffffff"/>
+</g>
+<g id="labF">
+<text x="485" y="169.2728" font-family="Arial" font-weight="700" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Video và cấu hình ROI</text>
+</g>
+<g id="video">
+<text x="485" y="201.2248" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Tệp mẫu hoặc video tải lên</text>
+<text x="485" y="219.3208" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Vùng đã lưu theo nguồn</text>
+</g>
+<g id="storage">
+<rect x="27" y="302" width="252" height="118" rx="0" stroke-width="1.42" fill="#ffffff"/>
+</g>
+<g id="labS">
+<text x="153" y="331.2728" font-family="Arial" font-weight="700" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Lưu trữ cục bộ</text>
+</g>
+<g id="db">
+<text x="153" y="363.2728" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">SQLite chạy ở chế độ WAL</text>
+</g>
+<g id="record">
+<text x="153" y="387.2248" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Hồ sơ, tài khoản, nhật ký</text>
+<text x="153" y="405.3208" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">và ba tệp ảnh mỗi hồ sơ</text>
+</g>
+<g id="web">
+<rect x="358" y="286.5" width="254" height="119" rx="0" stroke-width="1.42" fill="#ffffff"/>
+</g>
+<g id="webt">
+<text x="485" y="311.2728" font-family="Arial" font-weight="700" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Tiến trình Dashboard</text>
+</g>
+<g id="webai">
+<text x="485" y="334.2248" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Phiên AI riêng khi phát video</text>
+<text x="485" y="352.3208" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Quản lý video và ROI</text>
+</g>
+<g id="webview">
+<text x="485" y="389.2728" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Xem và xét duyệt hồ sơ</text>
+</g>
+<g id="browser">
+<rect x="358" y="445" width="254" height="32" rx="1.92" stroke-width="1.42" fill="#ffffff"/>
+<text x="485" y="466.2728" font-family="Arial" font-weight="700" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Trình duyệt cục bộ</text>
+</g>
+<g id="cam-monitor"><polyline points="153,53 153,143" stroke-width="1.4" fill="none" stroke-dasharray="7 5"/>
+<polygon fill="black" stroke="none" points="156.84,135 153,143 149.16,135"/>
+</g>
+<g id="file-monitor"><polyline points="358,199 279,199" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="287,202.84 279,199 287,195.16"/>
+</g>
+<g id="file_mon">
+<text x="318" y="188.2728" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Đầu vào</text>
+</g>
+<g id="monitor-storage"><polyline points="153,255 153,302" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="156.84,294 153,302 149.16,294"/>
+</g>
+<g id="io">
+<text x="224" y="283.2728" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Ghi hồ sơ</text>
+</g>
+<g id="web-storage"><polyline points="358,361 279,361" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="287,364.84 279,361 287,357.16"/>
+<polygon fill="black" stroke="none" points="350,357.16 358,361 350,364.84"/>
+</g>
+<g id="rw">
+<text x="318" y="333.2248" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Đọc</text>
+<text x="318" y="351.3208" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">và ghi</text>
+</g>
+<g id="file-web"><polyline points="485,255 485,286.5" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="488.84,278.5 485,286.5 481.16,278.5"/>
+<polygon fill="black" stroke="none" points="481.16,263 485,255 488.84,263"/>
+</g>
+<g id="transfer">
+<text x="548" y="276.2728" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Tải và phát</text>
+</g>
+<g id="web-browser"><polyline points="485,405.5 485,445" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="488.84,437 485,445 481.16,437"/>
+<polygon fill="black" stroke="none" points="481.16,413.5 485,405.5 488.84,413.5"/>
+</g>
+<g id="http">
+<text x="376" y="435.2728" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">HTTP   ·   127.0.0.1</text>
+</g>
+<g id="pi">
+<rect x="8" y="502" width="624" height="152" rx="0" stroke-width="1.7" fill="#ffffff"/>
+</g>
+<g id="pilabel">
+<text x="320" y="529.5094" font-family="Arial" font-weight="700" font-size="16.3" text-anchor="middle" fill="black" stroke="none">Raspberry Pi 4 Model B   ·   Đo riêng trên Linux ARM64</text>
+</g>
+<g id="samples">
+<rect x="24" y="552" width="176" height="62" rx="3.72" stroke-width="1.42" fill="#ffffff"/>
+<text x="112" y="579.2248" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Video và ảnh</text>
+<text x="112" y="597.3208" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">trên thiết bị</text>
+</g>
+<g id="bench">
+<rect x="231.5" y="552" width="183" height="62" rx="3.72" stroke-width="1.42" fill="#ffffff"/>
+<text x="323" y="579.2248" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Suy luận trên CPU</text>
+<text x="323" y="597.3208" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">và xử lý video</text>
+</g>
+<g id="results">
+<rect x="447.5" y="552" width="169" height="62" rx="3.72" stroke-width="1.42" fill="#ffffff"/>
+<text x="532" y="579.2248" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Nhật ký đo và</text>
+<text x="532" y="597.3208" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">ảnh minh chứng</text>
+</g>
+<g id="samples-bench"><polyline points="200,583 231.5,583" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="223.5,579.16 231.5,583 223.5,586.84"/>
+</g>
+<g id="bench-results"><polyline points="414.5,583 447.5,583" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="439.5,579.16 447.5,583 439.5,586.84"/>
+</g>
+<g id="scope">
+<text x="320" y="640.2728" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Chưa đánh giá Dashboard hoặc luồng RTSP thực địa trên Pi 4.</text>
+</g>
+</g>
+</svg>

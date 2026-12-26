@@ -1,0 +1,7 @@
+scene,frames,inferences,rechecks,alerts,wall_sec,same_alerts,same_observations,same_scores
+H01,240,20,0,0,4.5797,True,True,True
+H02,240,20,3,9,2.2805,True,True,True
+H03,240,20,3,5,1.8364,True,True,True
+H04,240,20,0,7,1.2546,True,True,True
+H05,240,20,2,6,1.7111,True,True,True
+H06,240,20,0,10,1.4495,True,True,True

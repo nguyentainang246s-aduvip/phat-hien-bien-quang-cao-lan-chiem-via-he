@@ -1,0 +1,10 @@
+{
+  "model":"YOLO11n v15_1_final",
+  "weights":"models/best.onnx",
+  "options":{"skip_frames":11,"imgsz":640,"roi_crop":false,"roi_recheck":true},
+  "source_fps":24,
+  "primary":"v3 per track including unmatched alerts, pooled, empty clips count false tracks only",
+  "secondary":"median IoU >= 0.50 without center bypass",
+  "scope":"All identifiable free-standing advertising boards. Stationary on sidewalk = VIOLATION. Clearly on shop platform = NORMAL. Fixed facades, traffic signs and illegible ambiguous fixtures logged separately. No ignored predictions.",
+  "review":"AI provisional before inference. Report all scenes and discrepancies. No tuning on this group."
+}

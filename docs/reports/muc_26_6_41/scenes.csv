@@ -1,0 +1,14 @@
+scene,video,role,frames,min_dh,min_ph,related_split,related_group,risk
+video_test,video test.mp4,gt,240,10,14,test,2445,related_scene
+videotesst2,videotesst2.mp4,gt,240,13,12,train,324,related_scene
+video_test3,video test3.mp4,gt,240,16,14,train,1936,related_scene
+videotest4,videotest4.mp4,gt,240,13,12,,,no_clear_match_found
+videotest5,videotest5.mp4,gt,240,12,12,,,no_clear_match_found
+videotest6,videotest6.mp4,gt,240,12,14,,,no_clear_match_found
+S01,gemini_generated_video_144e1ad8.mp4,regression,240,10,14,,,no_clear_match_found
+S02,gemini_generated_video_1b48ceb7.mp4,regression,240,12,12,,,no_clear_match_found
+S03,gemini_generated_video_bb75d25e.mp4,regression,240,10,12,,,no_clear_match_found
+S04,gemini_generated_video_77101ae7.mp4,regression,240,14,14,,,no_clear_match_found
+S05,gemini_generated_video_60106543.mp4,regression,240,11,12,,,no_clear_match_found
+S06,gemini_generated_video_50ff49cc.mp4,regression,240,10,12,,,no_clear_match_found
+S07,5fd65760-ce17-4e81-90e9-d14a45b1e021-1080p.mp4,regression,192,10,14,,,no_clear_match_found

@@ -1,0 +1,406 @@
+{
+  "result": {
+    "configuration": {
+      "model": "models/best.onnx",
+      "runtime": "ONNX Runtime 1.30.0",
+      "device": "cpu",
+      "tracker_config": "configs/bytetrack_custom.yaml",
+      "imgsz": 640,
+      "frame_skip": 11,
+      "conf_threshold": 0.25,
+      "activation_conf": 0.22,
+      "retention_conf": 0.08,
+      "overlap_threshold": 0.3,
+      "ground_contact_rule": true,
+      "base_margin": 15.0,
+      "activation_inside_roi": 0.22,
+      "activation_outside_roi": 0.45,
+      "confirm_frames": 20,
+      "confirm_seconds": 3.0,
+      "max_observation_gap_seconds": 1.5,
+      "min_observation_ratio": 0.75,
+      "cooldown_seconds": 60.0,
+      "min_avg_confidence": 0.4,
+      "require_stationary": true,
+      "max_displacement_pixels": 40.0,
+      "stationary_window_seconds": 1.0,
+      "spatial_adaptive_enabled": true,
+      "hysteresis_coasting_enabled": true,
+      "confirm_imgsz": 960,
+      "enable_multiscale_confirm": true,
+      "roi_recheck_enabled": true,
+      "roi_crop_enabled": false,
+      "roi_crop_padding_ratio": 0.08
+    },
+    "observation_protocol": "observed_only_v1",
+    "observed_boxes": 22,
+    "coasted_boxes": 0,
+    "video_path": "data/videos/gemini_generated_video_1b48ceb7.mp4",
+    "video_basename": "gemini_generated_video_1b48ceb7",
+    "roi_config_path": "configs/roi_gemini_generated_video_1b48ceb7.json",
+    "roi_points": 5,
+    "roi_sha256": "5701b0295d0dac28d1563271db03b5dba2d3b941a1c8ff2a3ff00b97b056878f",
+    "total_frames": 240,
+    "duration_sec": 10.0,
+    "video_timing": {
+      "source_fps": 24.0,
+      "fps_estimated": false,
+      "time_basis": "pts",
+      "declared_frames": 240,
+      "decoded_frames": 240,
+      "frame_count_verified": true
+    },
+    "frames_processed": 240,
+    "inference_count": 20,
+    "elapsed_sec": 1.2800286000128835,
+    "processing_fps": 187.49581063859384,
+    "inference_hz": 15.624650886549487,
+    "sync_playback": false,
+    "avg_fps": 187.49581063859384,
+    "latency_stats": {
+      "warmup_frame_ms": 209.15,
+      "steady_state_fps": 230.9,
+      "overall_fps": 187.5,
+      "tracker_mean_ms": 35.65,
+      "tracker_p50_ms": 34.2,
+      "tracker_p95_ms": 40.89,
+      "verifier_mean_ms": 0.32,
+      "verifier_p50_ms": 0.3,
+      "verifier_p95_ms": 0.44,
+      "inferred_frame_mean_ms": 37.03,
+      "inferred_frame_p50_ms": 35.53,
+      "inferred_frame_p95_ms": 42.28,
+      "skipped_frame_mean_ms": 1.5
+    },
+    "tracks": {
+      "1": {
+        "track_id": 1,
+        "first_frame": 1,
+        "last_frame": 229,
+        "total_detections": 20,
+        "conf_list": [
+          0.8568,
+          0.855,
+          0.8602,
+          0.8509,
+          0.8495,
+          0.8477,
+          0.8554,
+          0.8481,
+          0.8459,
+          0.8498,
+          0.8445,
+          0.8478,
+          0.8425,
+          0.8453,
+          0.8471,
+          0.8496,
+          0.8516,
+          0.8578,
+          0.8587,
+          0.8458
+        ],
+        "overlap_list": [
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ],
+        "boxes": [
+          [
+            522,
+            204,
+            568,
+            276
+          ],
+          [
+            522,
+            204,
+            568,
+            276
+          ],
+          [
+            522,
+            204,
+            568,
+            276
+          ],
+          [
+            522,
+            204,
+            567,
+            276
+          ],
+          [
+            522,
+            204,
+            567,
+            275
+          ],
+          [
+            522,
+            204,
+            567,
+            275
+          ],
+          [
+            522,
+            204,
+            567,
+            276
+          ],
+          [
+            522,
+            204,
+            567,
+            275
+          ],
+          [
+            522,
+            204,
+            567,
+            276
+          ],
+          [
+            522,
+            204,
+            567,
+            276
+          ],
+          [
+            522,
+            204,
+            567,
+            275
+          ],
+          [
+            522,
+            204,
+            567,
+            275
+          ],
+          [
+            522,
+            204,
+            567,
+            275
+          ],
+          [
+            522,
+            204,
+            567,
+            276
+          ],
+          [
+            522,
+            204,
+            567,
+            276
+          ],
+          [
+            522,
+            204,
+            567,
+            276
+          ],
+          [
+            522,
+            204,
+            567,
+            276
+          ],
+          [
+            522,
+            204,
+            568,
+            276
+          ],
+          [
+            522,
+            204,
+            568,
+            276
+          ],
+          [
+            522,
+            204,
+            568,
+            276
+          ]
+        ],
+        "observed_steps": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19
+        ],
+        "best_box": [
+          522,
+          204,
+          568,
+          276
+        ],
+        "is_spatial_viol_count": 20,
+        "final_status": "CONFIRMED",
+        "best_conf": 0.8602,
+        "best_crop_path": "",
+        "coasted_boxes": 0
+      },
+      "2": {
+        "track_id": 2,
+        "first_frame": 1,
+        "last_frame": 1,
+        "total_detections": 1,
+        "conf_list": [
+          0.7708
+        ],
+        "overlap_list": [
+          92.2
+        ],
+        "boxes": [
+          [
+            246,
+            362,
+            318,
+            468
+          ]
+        ],
+        "observed_steps": [
+          0
+        ],
+        "best_box": [
+          246,
+          362,
+          318,
+          468
+        ],
+        "is_spatial_viol_count": 1,
+        "final_status": "SUSPECTED",
+        "best_conf": 0.7708,
+        "best_crop_path": "",
+        "coasted_boxes": 0
+      },
+      "3": {
+        "track_id": 3,
+        "first_frame": 37,
+        "last_frame": 37,
+        "total_detections": 1,
+        "conf_list": [
+          0.865
+        ],
+        "overlap_list": [
+          91.8
+        ],
+        "boxes": [
+          [
+            183,
+            415,
+            275,
+            543
+          ]
+        ],
+        "observed_steps": [
+          3
+        ],
+        "best_box": [
+          183,
+          415,
+          275,
+          543
+        ],
+        "is_spatial_viol_count": 1,
+        "final_status": "SUSPECTED",
+        "best_conf": 0.865,
+        "best_crop_path": "",
+        "coasted_boxes": 0
+      }
+    },
+    "inference_times": [
+      0.041666666666666664,
+      0.5416666666666666,
+      1.0416666666666667,
+      1.5416666666666667,
+      2.0416666666666665,
+      2.5416666666666665,
+      3.0416666666666665,
+      3.5416666666666665,
+      4.041666666666667,
+      4.541666666666667,
+      5.041666666666667,
+      5.541666666666667,
+      6.041666666666667,
+      6.541666666666667,
+      7.041666666666667,
+      7.541666666666667,
+      8.041666666666666,
+      8.541666666666666,
+      9.041666666666666,
+      9.541666666666666
+    ],
+    "confirmed_count": 1,
+    "suspected_count": 2,
+    "normal_count": 0
+  },
+  "diag": {
+    "observed_boxes": 22,
+    "coasted_boxes": 0,
+    "process_cpu_sec": 7.46875,
+    "wall_sec": 1.2800286000128835,
+    "inference_count": 20,
+    "tracker_imgsz_counts": {
+      "640": 20
+    },
+    "multiscale_active_at_end": true,
+    "roi_crop_count": 0,
+    "roi_recheck_calls": 0,
+    "roi_recheck_failed": false,
+    "clahe_count": 0,
+    "first_confirmed_frame": {
+      "1": 73
+    },
+    "alerts": [
+      {
+        "frame": 73,
+        "track_id": 1,
+        "box": [
+          522,
+          204,
+          567,
+          276
+        ]
+      }
+    ]
+  }
+}

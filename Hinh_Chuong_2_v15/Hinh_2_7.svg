@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 363" width="900" height="363" font-family="Arial" fill="#111"><rect width="900" height="363" fill="white"/>
+<polyline points="61,18 174,18 174,266 61,266 61,18 61,18" stroke="rgb(0,0,0)" stroke-width="2" fill="rgb(239,239,239)"  stroke-linejoin="round"/>
+<polyline points="110,40 174,40 174,240 110,240 110,40 110,40" stroke="rgb(0,0,0)" stroke-width="1.2" fill="rgb(209,209,209)"  stroke-linejoin="round"/>
+<polyline points="122,40 110,52" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="134,40 110,64" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="146,40 110,76" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="158,40 110,88" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="170,40 110,100" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="174,48 110,112" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="174,60 110,124" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="174,72 110,136" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="174,84 110,148" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="174,96 110,160" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="174,108 110,172" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="174,120 110,184" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="174,132 110,196" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="174,144 110,208" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="174,156 110,220" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="174,168 110,232" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="174,180 114,240" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="174,192 126,240" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="174,204 138,240" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="174,216 150,240" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="174,228 162,240" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="41,1 194,1 194,286 41,286 41,1" stroke="rgb(0,0,0)" stroke-width="1.7" fill="none" stroke-dasharray="9 6" stroke-linejoin="round"/>
+<polyline points="110,40 310,40 310,240 110,240 110,40" stroke="rgb(0,0,0)" stroke-width="3" fill="none"  stroke-linejoin="round"/>
+<text x="85" y="106.48" text-anchor="middle" font-size="22" font-weight="700">P</text>
+<text x="250" y="125.82" text-anchor="middle" font-size="23" font-weight="700">B</text>
+<circle cx="110" cy="240" r="6" fill="black" stroke="black" stroke-width="2"/>
+<circle cx="210" cy="240" r="6" fill="white" stroke="black" stroke-width="2"/>
+<circle cx="310" cy="240" r="6" fill="white" stroke="black" stroke-width="2"/>
+<text x="210" y="325.48" text-anchor="middle" font-size="22" font-weight="700">(a) R = 32 %   ·   Đạt</text>
+<polyline points="506,18 595,18 595,266 506,266 506,18 506,18" stroke="rgb(0,0,0)" stroke-width="2" fill="rgb(239,239,239)"  stroke-linejoin="round"/>
+<polyline points="555,40 595,40 595,240 555,240 555,40 555,40" stroke="rgb(0,0,0)" stroke-width="1.2" fill="rgb(209,209,209)"  stroke-linejoin="round"/>
+<polyline points="567,40 555,52" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="579,40 555,64" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="591,40 555,76" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="595,48 555,88" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="595,60 555,100" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="595,72 555,112" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="595,84 555,124" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="595,96 555,136" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="595,108 555,148" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="595,120 555,160" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="595,132 555,172" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="595,144 555,184" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="595,156 555,196" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="595,168 555,208" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="595,180 555,220" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="595,192 555,232" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="595,204 559,240" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="595,216 571,240" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="595,228 583,240" stroke="rgb(122,122,122)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="486,1 615,1 615,286 486,286 486,1" stroke="rgb(0,0,0)" stroke-width="1.7" fill="none" stroke-dasharray="9 6" stroke-linejoin="round"/>
+<polyline points="555,40 755,40 755,240 555,240 555,40" stroke="rgb(0,0,0)" stroke-width="3" fill="none"  stroke-linejoin="round"/>
+<text x="530" y="106.48" text-anchor="middle" font-size="22" font-weight="700">P</text>
+<text x="695" y="125.82" text-anchor="middle" font-size="23" font-weight="700">B</text>
+<circle cx="555" cy="240" r="6" fill="black" stroke="black" stroke-width="2"/>
+<circle cx="655" cy="240" r="6" fill="white" stroke="black" stroke-width="2"/>
+<circle cx="755" cy="240" r="6" fill="white" stroke="black" stroke-width="2"/>
+<text x="655" y="325.48" text-anchor="middle" font-size="22" font-weight="700">(b) R = 20 %   ·   Chưa đạt</text>
+<text x="450" y="357.46" text-anchor="middle" font-size="19" font-weight="400">Nét đứt chỉ giới hạn dung sai. Chấm đen chỉ điểm đáy đạt điều kiện.</text>
+</svg>

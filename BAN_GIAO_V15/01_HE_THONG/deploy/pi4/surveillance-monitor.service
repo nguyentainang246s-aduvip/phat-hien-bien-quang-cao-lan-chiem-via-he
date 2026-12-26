@@ -1,0 +1,22 @@
+[Unit]
+Description=DATN20224083 - Monitor Pi 4
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=__WORKDIR__
+LoadCredential=camera.json:/etc/datn20224083/camera.json
+Environment=PYTHONUNBUFFERED=1 YOLO_OFFLINE=true YOLO_AUTOINSTALL=false
+Environment=OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1
+ExecStart="__WORKDIR__/.venv/bin/python" deploy/pi4/run_pi4.py monitor
+Restart=on-failure
+RestartSec=15
+MemoryMax=1536M
+UMask=0077
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

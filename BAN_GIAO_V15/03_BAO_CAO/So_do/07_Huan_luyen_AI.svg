@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="15cm" height="19.06154cm" viewBox="0 0 650 826" role="img" aria-labelledby="ttl desc">
+<title id="ttl">Huấn luyện và chọn mô hình cho v15</title>
+<desc id="desc">Tách ảnh theo nhóm cảnh trước khi dùng biến thể cho tập huấn luyện. Mỗi mô hình được đánh giá trên tập xác thực. Sau khi kiểm tra ONNX, nhóm so sánh các ứng viên và chỉ chấm test cho YOLO11n đã chọn.</desc>
+<rect width="650" height="826" fill="white"/>
+<g stroke="black" stroke-width="1.42" stroke-linejoin="round" stroke-linecap="butt" fill="white">
+<g id="start">
+<rect x="21" y="6" width="136" height="36" rx="18" stroke-width="1.42" fill="#ffffff"/>
+<text x="89" y="29.3404" font-family="Arial" font-weight="700" font-size="15.8" text-anchor="middle" fill="black" stroke="none">Bắt đầu</text>
+</g>
+<g id="data">
+<rect x="186" y="6" width="278" height="36" rx="0" stroke-width="1.42" fill="#ffffff"/>
+<text x="325" y="29.3404" font-family="Arial" font-weight="400" font-size="15.8" text-anchor="middle" fill="black" stroke="none">Thu thập ảnh, chuẩn hóa nhãn</text>
+</g>
+<g id="labels">
+<polygon points="183,88 325,59 467,88 325,117" stroke-width="1.42" fill="#ffffff"/>
+<text x="325" y="93.3404" font-family="Arial" font-weight="400" font-size="15.8" text-anchor="middle" fill="black" stroke="none">Nhãn hợp lệ?</text>
+</g>
+<g id="fix">
+<rect x="493" y="70.5" width="136" height="35" rx="0" stroke-width="1.42" fill="#ffffff"/>
+<text x="561" y="93.3404" font-family="Arial" font-weight="400" font-size="15.8" text-anchor="middle" fill="black" stroke="none">Sửa nhãn</text>
+</g>
+<g id="split">
+<rect x="170" y="134" width="310" height="38" rx="0" stroke-width="1.42" fill="#ffffff"/>
+<text x="325" y="158.3404" font-family="Arial" font-weight="400" font-size="15.8" text-anchor="middle" fill="black" stroke="none">Chia train, valid, test theo nhóm cảnh</text>
+</g>
+<g id="rotate">
+<rect x="186" y="190" width="278" height="50" rx="0" stroke-width="1.42" fill="#ffffff"/>
+<text x="325" y="211.1764" font-family="Arial" font-weight="400" font-size="15.8" text-anchor="middle" fill="black" stroke="none">Tăng cường riêng tập train</text>
+<text x="325" y="229.5044" font-family="Arial" font-weight="400" font-size="15.8" text-anchor="middle" fill="black" stroke="none">Luân phiên ảnh theo epoch</text>
+</g>
+<g id="init">
+<rect x="186" y="255" width="278" height="34" rx="0" stroke-width="1.42" fill="#ffffff"/>
+<text x="325" y="277.3404" font-family="Arial" font-weight="400" font-size="15.8" text-anchor="middle" fill="black" stroke="none">Nạp trọng số khởi tạo</text>
+</g>
+<g id="train">
+<rect x="186" y="304" width="278" height="34" rx="0" stroke-width="1.42" fill="#ffffff"/>
+<text x="325" y="326.3404" font-family="Arial" font-weight="400" font-size="15.8" text-anchor="middle" fill="black" stroke="none">Huấn luyện một epoch</text>
+</g>
+<g id="valid">
+<rect x="186" y="353" width="278" height="34" rx="0" stroke-width="1.42" fill="#ffffff"/>
+<text x="325" y="375.3404" font-family="Arial" font-weight="400" font-size="15.8" text-anchor="middle" fill="black" stroke="none">Đánh giá trên tập valid</text>
+</g>
+<g id="stop">
+<polygon points="183,433 325,404 467,433 325,462" stroke-width="1.42" fill="#ffffff"/>
+<text x="325" y="438.3404" font-family="Arial" font-weight="400" font-size="15.8" text-anchor="middle" fill="black" stroke="none">Đủ điều kiện dừng?</text>
+</g>
+<g id="best">
+<rect x="186" y="480" width="278" height="34" rx="0" stroke-width="1.42" fill="#ffffff"/>
+<text x="325" y="502.3404" font-family="Arial" font-weight="400" font-size="15.8" text-anchor="middle" fill="black" stroke="none">Chọn trọng số tốt nhất trên valid</text>
+</g>
+<g id="onnx">
+<rect x="186" y="527" width="278" height="46" rx="0" stroke-width="1.42" fill="#ffffff"/>
+<text x="325" y="546.1764" font-family="Arial" font-weight="400" font-size="15.8" text-anchor="middle" fill="black" stroke="none">Xuất ONNX động và đối chiếu</text>
+<text x="325" y="564.5044" font-family="Arial" font-weight="400" font-size="15.8" text-anchor="middle" fill="black" stroke="none">với PyTorch trên valid</text>
+</g>
+<g id="match">
+<polygon points="177,620 325,586 473,620 325,654" stroke-width="1.42" fill="#ffffff"/>
+<text x="325" y="616.1764" font-family="Arial" font-weight="400" font-size="15.8" text-anchor="middle" fill="black" stroke="none">Sai lệch trong</text>
+<text x="325" y="634.5044" font-family="Arial" font-weight="400" font-size="15.8" text-anchor="middle" fill="black" stroke="none">giới hạn cho phép?</text>
+</g>
+<g id="blocked">
+<rect x="487" y="593" width="154" height="54" rx="27" stroke-width="1.42" fill="#ffffff"/>
+<text x="564" y="616.1764" font-family="Arial" font-weight="400" font-size="15.8" text-anchor="middle" fill="black" stroke="none">Tạm dừng</text>
+<text x="564" y="634.5044" font-family="Arial" font-weight="400" font-size="15.8" text-anchor="middle" fill="black" stroke="none">để đối soát</text>
+</g>
+<g id="remaining">
+<polygon points="183,698 325,669 467,698 325,727" stroke-width="1.42" fill="#ffffff"/>
+<text x="325" y="703.3404" font-family="Arial" font-weight="400" font-size="15.8" text-anchor="middle" fill="black" stroke="none">Còn ứng viên?</text>
+</g>
+<g id="next">
+<rect x="17" y="467" width="146" height="48" rx="0" stroke-width="1.42" fill="#ffffff"/>
+<text x="90" y="487.1764" font-family="Arial" font-weight="400" font-size="15.8" text-anchor="middle" fill="black" stroke="none">Chuyển sang</text>
+<text x="90" y="505.5044" font-family="Arial" font-weight="400" font-size="15.8" text-anchor="middle" fill="black" stroke="none">ứng viên kế tiếp</text>
+</g>
+<g id="choice">
+<rect x="186" y="743" width="278" height="34" rx="0" stroke-width="1.42" fill="#ffffff"/>
+<text x="325" y="765.3404" font-family="Arial" font-weight="400" font-size="15.8" text-anchor="middle" fill="black" stroke="none">So sánh và chọn YOLO11n</text>
+</g>
+<g id="test">
+<rect x="186" y="790" width="278" height="32" rx="0" stroke-width="1.42" fill="#ffffff"/>
+<text x="325" y="811.3404" font-family="Arial" font-weight="400" font-size="15.8" text-anchor="middle" fill="black" stroke="none">Đánh giá tập test ở 640 px</text>
+</g>
+<g id="end">
+<rect x="493.5" y="790" width="135" height="32" rx="16" stroke-width="1.42" fill="#ffffff"/>
+<text x="561" y="811.3404" font-family="Arial" font-weight="700" font-size="15.8" text-anchor="middle" fill="black" stroke="none">Kết thúc</text>
+</g>
+<g id="start-data"><polyline points="157,24 186,24" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="178,20.16 186,24 178,27.84"/>
+</g>
+<g id="data-labels"><polyline points="325,42 325,59" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="328.84,51 325,59 321.16,51"/>
+</g>
+<g id="labels-fix"><polyline points="467,88 493,88" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="485,84.16 493,88 485,91.84"/>
+<text x="480" y="81.8404" font-family="Arial" font-weight="700" font-size="15.8" text-anchor="middle" fill="black" stroke="none">S</text>
+</g>
+<g id="fix-data"><polyline points="561,70.5 561,24 464,24" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="472,27.84 464,24 472,20.16"/>
+</g>
+<g id="labels-split"><polyline points="325,117 325,134" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="328.84,126 325,134 321.16,126"/>
+<text x="338" y="130.8404" font-family="Arial" font-weight="700" font-size="15.8" text-anchor="middle" fill="black" stroke="none">Đ</text>
+</g>
+<g id="split-rotate"><polyline points="325,172 325,190" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="328.84,182 325,190 321.16,182"/>
+</g>
+<g id="rotate-init"><polyline points="325,240 325,255" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="328.84,247 325,255 321.16,247"/>
+</g>
+<g id="init-train"><polyline points="325,289 325,304" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="328.84,296 325,304 321.16,296"/>
+</g>
+<g id="train-valid"><polyline points="325,338 325,353" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="328.84,345 325,353 321.16,345"/>
+</g>
+<g id="valid-stop"><polyline points="325,387 325,404" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="328.84,396 325,404 321.16,396"/>
+</g>
+<g id="stop-train"><polyline points="467,433 561,433 561,321 464,321" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="472,324.84 464,321 472,317.16"/>
+<text x="490" y="426.3404" font-family="Arial" font-weight="700" font-size="15.8" text-anchor="middle" fill="black" stroke="none">S</text>
+</g>
+<g id="stop-best"><polyline points="325,462 325,480" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="328.84,472 325,480 321.16,472"/>
+<text x="338" y="476.3404" font-family="Arial" font-weight="700" font-size="15.8" text-anchor="middle" fill="black" stroke="none">Đ</text>
+</g>
+<g id="best-onnx"><polyline points="325,514 325,527" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="328.84,519 325,527 321.16,519"/>
+</g>
+<g id="onnx-match"><polyline points="325,573 325,586" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="328.84,578 325,586 321.16,578"/>
+</g>
+<g id="match-blocked"><polyline points="473,620 487,620" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="479,616.16 487,620 479,623.84"/>
+<text x="480" y="613.8404" font-family="Arial" font-weight="700" font-size="15.8" text-anchor="middle" fill="black" stroke="none">S</text>
+</g>
+<g id="match-remaining"><polyline points="325,654 325,669" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="328.84,661 325,669 321.16,661"/>
+<text x="338" y="666.8404" font-family="Arial" font-weight="700" font-size="15.8" text-anchor="middle" fill="black" stroke="none">Đ</text>
+</g>
+<g id="remaining-next"><polyline points="183,698 90,698 90,515" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="86.16,523 90,515 93.84,523"/>
+<text x="164" y="691.3404" font-family="Arial" font-weight="700" font-size="15.8" text-anchor="middle" fill="black" stroke="none">Đ</text>
+</g>
+<g id="next-init"><polyline points="90,467 90,272 186,272" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="178,268.16 186,272 178,275.84"/>
+</g>
+<g id="remaining-choice"><polyline points="325,727 325,743" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="328.84,735 325,743 321.16,735"/>
+<text x="338" y="740.3404" font-family="Arial" font-weight="700" font-size="15.8" text-anchor="middle" fill="black" stroke="none">S</text>
+</g>
+<g id="choice-test"><polyline points="325,777 325,790" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="328.84,782 325,790 321.16,782"/>
+</g>
+<g id="test-end"><polyline points="464,806 493.5,806" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="485.5,802.16 493.5,806 485.5,809.84"/>
+</g>
+</g>
+</svg>

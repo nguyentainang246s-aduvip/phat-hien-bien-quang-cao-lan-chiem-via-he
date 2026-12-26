@@ -1,0 +1,14 @@
+scene,frames,inferences,rechecks,alerts,wall_sec,same_alerts
+video_test,240,20,2,5,3.6111,True
+videotesst2,240,20,1,4,1.5599,True
+video_test3,240,20,0,7,1.5901,True
+videotest4,240,20,2,9,1.7,True
+videotest5,240,20,0,5,1.2711,True
+videotest6,240,20,4,10,1.9747,True
+S01,240,20,0,3,1.3476,True
+S02,240,20,0,1,1.28,True
+S03,240,20,0,4,1.4156,True
+S04,240,20,0,0,1.3477,True
+S05,240,20,0,1,1.7393,True
+S06,240,20,0,2,1.4871,True
+S07,192,16,0,4,2.1036,True

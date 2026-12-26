@@ -1,0 +1,13 @@
+id,label,review,overlap_pct,feet,consistent
+H07_01,VIOLATION,False,100.0,3,True
+H07_02,VIOLATION,False,100.0,3,True
+H07_03,VIOLATION,True,14.5,2,False
+H07_04,VIOLATION,False,67.2,3,True
+H07_05,VIOLATION,True,100.0,3,True
+H07_06,VIOLATION,True,38.5,3,True
+H08_01,NORMAL,False,0.0,0,True
+H08_02,NORMAL,True,0.0,0,True
+H08_03,NORMAL,False,0.0,1,True
+H09_01,VIOLATION,False,41.8,3,True
+H09_02,VIOLATION,False,34.8,3,True
+H10_01,NORMAL,True,0.0,0,True

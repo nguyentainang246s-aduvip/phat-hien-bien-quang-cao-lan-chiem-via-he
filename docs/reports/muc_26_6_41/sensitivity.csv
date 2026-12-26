@@ -1,0 +1,13 @@
+mode,hz,subset,videos,TP,FP,FN,TN,precision,recall,f1
+roi640,2,all,6,40,0,3,2,1.0,0.930233,0.963855
+roi640,2,exclude_train_links,4,29,0,1,1,1.0,0.966667,0.983051
+roi640,2,exclude_all_links,3,24,0,1,0,1.0,0.96,0.979592
+roi640,8,all,6,39,0,4,2,1.0,0.906977,0.95122
+roi640,8,exclude_train_links,4,28,0,2,1,1.0,0.933333,0.965517
+roi640,8,exclude_all_links,3,23,0,2,0,1.0,0.92,0.958333
+base,2,all,6,38,0,5,2,1.0,0.883721,0.938272
+base,2,exclude_train_links,4,27,0,3,1,1.0,0.9,0.947368
+base,2,exclude_all_links,3,23,0,2,0,1.0,0.92,0.958333
+base,8,all,6,38,0,5,2,1.0,0.883721,0.938272
+base,8,exclude_train_links,4,27,0,3,1,1.0,0.9,0.947368
+base,8,exclude_all_links,3,23,0,2,0,1.0,0.92,0.958333

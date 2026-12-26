@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 341" width="900" height="341" font-family="Arial" fill="#111"><rect width="900" height="341" fill="white"/>
+<polyline points="9,70 201,70 201,156 9,156 9,70 9,70" stroke="rgb(0,0,0)" stroke-width="2.3" fill="rgb(242,242,242)"  stroke-linejoin="round"/>
+<text x="105.0" y="120.14" text-anchor="middle" font-size="21" font-weight="700">NORMAL</text>
+<polyline points="357,70 549,70 549,156 357,156 357,70 357,70" stroke="rgb(0,0,0)" stroke-width="2.3" fill="rgb(242,242,242)"  stroke-linejoin="round"/>
+<text x="453.0" y="120.14" text-anchor="middle" font-size="21" font-weight="700">SUSPECTED</text>
+<polyline points="704,70 892,70 892,156 704,156 704,70 704,70" stroke="rgb(0,0,0)" stroke-width="2.3" fill="rgb(242,242,242)"  stroke-linejoin="round"/>
+<text x="798.0" y="120.14" text-anchor="middle" font-size="21" font-weight="700">CONFIRMED</text>
+<polyline points="201,99 357,99" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none"  stroke-linejoin="round"/>
+<polyline points="357,99 346.82600034156957,103.18207256635478 346.82600034156957,94.81792743364522 357,99" stroke="rgb(0,0,0)" stroke-width="1" fill="rgb(0,0,0)"  stroke-linejoin="round"/>
+<text x="279" y="59.12" text-anchor="middle" font-size="18" font-weight="400">Đạt điều kiện</text>
+<text x="279" y="82.12" text-anchor="middle" font-size="18" font-weight="400">không gian</text>
+<polyline points="549,99 704,99" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none"  stroke-linejoin="round"/>
+<polyline points="704,99 693.8260003415695,103.18207256635478 693.8260003415695,94.81792743364522 704,99" stroke="rgb(0,0,0)" stroke-width="1" fill="rgb(0,0,0)"  stroke-linejoin="round"/>
+<text x="627" y="59.12" text-anchor="middle" font-size="18" font-weight="400">Đủ điều kiện</text>
+<text x="627" y="82.12" text-anchor="middle" font-size="18" font-weight="400">xác nhận</text>
+<polyline points="357,139 201,139" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none"  stroke-linejoin="round"/>
+<polyline points="201,139 211.17399965843043,134.81792743364522 211.17399965843043,143.18207256635478 201,139" stroke="rgb(0,0,0)" stroke-width="1" fill="rgb(0,0,0)"  stroke-linejoin="round"/>
+<text x="278" y="172.12" text-anchor="middle" font-size="18" font-weight="400">Đặt lại chuỗi</text>
+<polyline points="417,70 417,13 488,13 488,70" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none"  stroke-linejoin="round"/>
+<polyline points="488,70 483.8179274336452,59.826000341569554 492.1820725663548,59.826000341569554 488,70" stroke="rgb(0,0,0)" stroke-width="1" fill="rgb(0,0,0)"  stroke-linejoin="round"/>
+<text x="454" y="48.12" text-anchor="middle" font-size="18" font-weight="400">Chờ</text>
+<polyline points="798,156 798,218" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none"  stroke-linejoin="round"/>
+<polyline points="798,218 793.8179274336452,207.82600034156957 802.1820725663548,207.82600034156957 798,218" stroke="rgb(0,0,0)" stroke-width="1" fill="rgb(0,0,0)"  stroke-linejoin="round"/>
+<polyline points="652,218 892,218 892,321 652,321 652,218 652,218" stroke="rgb(0,0,0)" stroke-width="2.3" fill="rgb(255,255,255)"  stroke-linejoin="round"/>
+<text x="772.0" y="264.25" text-anchor="middle" font-size="21" font-weight="400">Kiểm tra trùng</text>
+<text x="772.0" y="289.03" text-anchor="middle" font-size="21" font-weight="400">và thử lưu hồ sơ</text>
+<polyline points="652,269 493,269" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none"  stroke-linejoin="round"/>
+<polyline points="493,269 503.17399965843043,264.8179274336452 503.17399965843043,273.18207256635475 493,269" stroke="rgb(0,0,0)" stroke-width="1" fill="rgb(0,0,0)"  stroke-linejoin="round"/>
+<text x="573" y="250.12" text-anchor="middle" font-size="18" font-weight="400">Ghi thành công</text>
+<polyline points="239,230 493,230 493,308 239,308 239,230 239,230" stroke="rgb(0,0,0)" stroke-width="2.3" fill="rgb(255,255,255)"  stroke-linejoin="round"/>
+<text x="366.0" y="276.48" text-anchor="middle" font-size="22" font-weight="700">Hồ sơ chờ duyệt</text>
+<polyline points="704,133 652,133 652,193 105,193 105,156" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none"  stroke-linejoin="round"/>
+<polyline points="105,156 109.18207256635478,166.17399965843043 100.81792743364522,166.17399965843043 105,156" stroke="rgb(0,0,0)" stroke-width="1" fill="rgb(0,0,0)"  stroke-linejoin="round"/>
+<text x="331" y="217.12" text-anchor="middle" font-size="18" font-weight="400">Kết thúc chuỗi theo dõi</text>
+</svg>

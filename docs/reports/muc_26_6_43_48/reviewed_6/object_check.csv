@@ -1,0 +1,51 @@
+id,description,width,height,track,v3,strict,strict_track,status
+H02_01,Trắng gần chậu cây,50,89,1,TP,TP,1,CONFIRMED
+H02_02,Vàng bên phải,54,95,3,TP,TP,3,CONFIRMED
+H02_03,Vàng gần cột,39,65,2,TP,TP,2,CONFIRMED
+H02_04,Xanh nhạt cạnh cột,38,67,5,TP,TP,5,CONFIRMED
+H02_05,Trắng đỏ gần người đi bộ,35,55,4,TP,TP,4,CONFIRMED
+H02_06,Trắng đỏ gần gốc cây,29,50,8,TP,TP,8,CONFIRMED
+H02_07,Nâu sau người đứng,27,42,,FN,FN,,UNKNOWN
+H02_08,Trắng đỏ trước bồn cây,22,41,10,FN,FN,,SUSPECTED
+H02_09,Xanh nhạt cao,23,47,9,TP,TP,9,CONFIRMED
+H02_10,Vàng cạnh cột đèn,22,36,6,TP,TP,6,CONFIRMED
+H02_11,Bảng nhiều dòng giữa lối,22,35,,FN,FN,,UNKNOWN
+H02_12,Trắng ở mép bồn,19,29,,FN,FN,,UNKNOWN
+H02_13,Cam cạnh thân cây,18,32,,FN,FN,,UNKNOWN
+H02_14,Vàng phía xa,18,27,7,TP,TP,7,CONFIRMED
+H03_01,Phở bò gần camera,80,129,1,TP,TP,1,CONFIRMED
+H03_02,Sửa xe máy,52,81,2,TP,TP,2,CONFIRMED
+H03_03,Trà đá cạnh xe máy,65,104,3,TP,TP,3,CONFIRMED
+H03_04,Trắng đỏ gần gốc cây,44,75,5,TP,TP,5,CONFIRMED
+H03_05,Trắng phía sau xe máy,42,73,6,FN,FN,6,NORMAL
+H03_06,Đỏ trên thềm cửa hàng,56,80,4,TN,TN,,NORMAL
+H03_07,Thuốc tây trên nền cửa hàng,68,99,7,TN,TN,,NORMAL
+H03_08,Trắng cạnh xe tay ga,27,42,8,TP,FN,,CONFIRMED
+H04_01,Phở bò sáng,75,122,1,TP,TP,1,CONFIRMED
+H04_02,Cơm tấm vàng,58,93,5,TP,TP,5,CONFIRMED
+H04_03,Hộp sáng sát đường,41,73,2,TP,TP,2,CONFIRMED
+H04_04,Đen chữ vàng,48,71,6,TP,TP,6,CONFIRMED
+H04_05,Xanh đậm,42,65,4,TP,TP,4,CONFIRMED
+H04_06,Vàng chữ đỏ,35,54,3,TP,FN,,CONFIRMED
+H04_07,Trắng phía xa,26,36,7,TP,TP,7,CONFIRMED
+H05_01,Phở bò,87,148,1,TP,TP,1,CONFIRMED
+H05_02,Sửa xe máy,70,112,3,TP,TP,3,CONFIRMED
+H05_03,Trà đá,58,99,4,TP,TP,4,CONFIRMED
+H05_04,Đỏ nhiều dòng,56,104,7,TP,TP,7,CONFIRMED
+H05_05,Xôi sau xe máy,49,73,5,TP,TP,5,CONFIRMED
+H05_06,Bảng đen chữ A,34,52,11,TP,TP,11,CONFIRMED
+H05_07,Đen trên thềm,46,72,8,TN,TN,8,NORMAL
+H05_08,Nhà thuốc,73,106,2,TN,TN,2,NORMAL
+H05_09,Cơm tấm trên bậc,87,123,6,TN,TN,6,NORMAL
+H06_01,Trắng đỏ tiền cảnh,64,101,3,TP,TP,3,CONFIRMED
+H06_02,Bảng chữ A,70,101,4,TP,TP,4,CONFIRMED
+H06_03,Cà phê,59,88,1,TP,TP,1,CONFIRMED
+H06_04,Vàng lối phải,56,80,2,TP,TP,2,CONFIRMED
+H06_05,Vàng cuối lối phải,41,58,5,TP,TP,5,CONFIRMED
+H06_06,Nghiêng trái,35,70,,FN,FN,,UNKNOWN
+H06_07,Trắng đỏ bên trái,49,72,8,TP,FN,,CONFIRMED
+H06_08,Trắng sát mép đường,41,55,,FN,FN,,UNKNOWN
+H06_09,Trắng xanh gần cột,46,68,10,TP,FN,,CONFIRMED
+H06_10,Vàng góc đối diện,28,46,9,TP,TP,9,CONFIRMED
+H06_11,Trắng góc đối diện,26,45,6,TP,TP,6,CONFIRMED
+H06_12,Trắng sát quầy,27,42,7,TP,TP,7,CONFIRMED

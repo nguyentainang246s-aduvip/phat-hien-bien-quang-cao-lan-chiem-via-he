@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 440" width="900" height="440" font-family="Arial" fill="#111"><rect width="900" height="440" fill="white"/>
+<text x="136" y="27.82" text-anchor="middle" font-size="23" font-weight="700">Trích xuất</text>
+<text x="432" y="27.82" text-anchor="middle" font-size="23" font-weight="700">Kết hợp đa mức</text>
+<text x="775" y="27.82" text-anchor="middle" font-size="23" font-weight="700">Phát hiện</text>
+<polyline points="9,51 257,51 257,102 9,102 9,51 9,51" stroke="rgb(0,0,0)" stroke-width="2.3" fill="rgb(242,242,242)"  stroke-linejoin="round"/>
+<text x="133.0" y="83.98" text-anchor="middle" font-size="22" font-weight="700">Ảnh 640 × 640</text>
+<polyline points="9,137 257,137 257,190 9,190 9,137 9,137" stroke="rgb(0,0,0)" stroke-width="2.3" fill="rgb(255,255,255)"  stroke-linejoin="round"/>
+<text x="133.0" y="170.64" text-anchor="middle" font-size="21" font-weight="400">P3   ·   Conv, C3k2</text>
+<polyline points="9,237 257,237 257,290 9,290 9,237 9,237" stroke="rgb(0,0,0)" stroke-width="2.3" fill="rgb(255,255,255)"  stroke-linejoin="round"/>
+<text x="133.0" y="270.64" text-anchor="middle" font-size="21" font-weight="400">P4   ·   Conv, C3k2</text>
+<polyline points="9,337 257,337 257,422 9,422 9,337 9,337" stroke="rgb(0,0,0)" stroke-width="2.3" fill="rgb(255,255,255)"  stroke-linejoin="round"/>
+<text x="133.0" y="374.25" text-anchor="middle" font-size="21" font-weight="400">P5   ·   Conv, C3k2</text>
+<text x="133.0" y="399.03" text-anchor="middle" font-size="21" font-weight="400">SPPF, C2PSA</text>
+<polyline points="133,102 133,137" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none"  stroke-linejoin="round"/>
+<polyline points="133,137 128.81792743364522,126.82600034156955 137.18207256635478,126.82600034156955 133,137" stroke="rgb(0,0,0)" stroke-width="1" fill="rgb(0,0,0)"  stroke-linejoin="round"/>
+<polyline points="133,190 133,237" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none"  stroke-linejoin="round"/>
+<polyline points="133,237 128.81792743364522,226.82600034156957 137.18207256635478,226.82600034156957 133,237" stroke="rgb(0,0,0)" stroke-width="1" fill="rgb(0,0,0)"  stroke-linejoin="round"/>
+<polyline points="133,290 133,337" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none"  stroke-linejoin="round"/>
+<polyline points="133,337 128.81792743364522,326.82600034156957 137.18207256635478,326.82600034156957 133,337" stroke="rgb(0,0,0)" stroke-width="1" fill="rgb(0,0,0)"  stroke-linejoin="round"/>
+<polyline points="345,137 521,137 521,190 345,190 345,137 345,137" stroke="rgb(0,0,0)" stroke-width="2.3" fill="rgb(255,255,255)"  stroke-linejoin="round"/>
+<text x="433.0" y="170.64" text-anchor="middle" font-size="21" font-weight="400">Ghép + C3k2</text>
+<polyline points="345,237 521,237 521,290 345,290 345,237 345,237" stroke="rgb(0,0,0)" stroke-width="2.3" fill="rgb(255,255,255)"  stroke-linejoin="round"/>
+<text x="433.0" y="270.64" text-anchor="middle" font-size="21" font-weight="400">Ghép + C3k2</text>
+<polyline points="257,163 345,163" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none"  stroke-linejoin="round"/>
+<polyline points="345,163 334.82600034156957,167.18207256635478 334.82600034156957,158.81792743364522 345,163" stroke="rgb(0,0,0)" stroke-width="1" fill="rgb(0,0,0)"  stroke-linejoin="round"/>
+<polyline points="257,263 345,263" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none"  stroke-linejoin="round"/>
+<polyline points="345,263 334.82600034156957,267.18207256635475 334.82600034156957,258.81792743364525 345,263" stroke="rgb(0,0,0)" stroke-width="1" fill="rgb(0,0,0)"  stroke-linejoin="round"/>
+<polyline points="257,378 433,378 433,290" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none"  stroke-linejoin="round"/>
+<polyline points="433,290 437.1820725663548,300.17399965843043 428.8179274336452,300.17399965843043 433,290" stroke="rgb(0,0,0)" stroke-width="1" fill="rgb(0,0,0)"  stroke-linejoin="round"/>
+<polyline points="433,237 433,190" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none"  stroke-linejoin="round"/>
+<polyline points="433,190 437.1820725663548,200.17399965843043 428.8179274336452,200.17399965843043 433,190" stroke="rgb(0,0,0)" stroke-width="1" fill="rgb(0,0,0)"  stroke-linejoin="round"/>
+<text x="348" y="350.12" text-anchor="middle" font-size="18" font-weight="400">Tăng 2 lần</text>
+<text x="357" y="218.12" text-anchor="middle" font-size="18" font-weight="400">Tăng 2 lần</text>
+<polyline points="637,137 775,137 775,190 637,190 637,137 637,137" stroke="rgb(0,0,0)" stroke-width="2.3" fill="rgb(239,239,239)"  stroke-linejoin="round"/>
+<text x="706.0" y="170.98" text-anchor="middle" font-size="22" font-weight="700">80 × 80</text>
+<polyline points="637,237 775,237 775,290 637,290 637,237 637,237" stroke="rgb(0,0,0)" stroke-width="2.3" fill="rgb(239,239,239)"  stroke-linejoin="round"/>
+<text x="706.0" y="270.98" text-anchor="middle" font-size="22" font-weight="700">40 × 40</text>
+<polyline points="637,352 775,352 775,405 637,405 637,352 637,352" stroke="rgb(0,0,0)" stroke-width="2.3" fill="rgb(239,239,239)"  stroke-linejoin="round"/>
+<text x="706.0" y="385.98" text-anchor="middle" font-size="22" font-weight="700">20 × 20</text>
+<polyline points="521,163 637,163" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none"  stroke-linejoin="round"/>
+<polyline points="637,163 626.8260003415695,167.18207256635478 626.8260003415695,158.81792743364522 637,163" stroke="rgb(0,0,0)" stroke-width="1" fill="rgb(0,0,0)"  stroke-linejoin="round"/>
+<polyline points="521,263 637,263" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none"  stroke-linejoin="round"/>
+<polyline points="637,263 626.8260003415695,267.18207256635475 626.8260003415695,258.81792743364525 637,263" stroke="rgb(0,0,0)" stroke-width="1" fill="rgb(0,0,0)"  stroke-linejoin="round"/>
+<polyline points="433,378 637,378" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none"  stroke-linejoin="round"/>
+<polyline points="637,378 626.8260003415695,382.18207256635475 626.8260003415695,373.81792743364525 637,378" stroke="rgb(0,0,0)" stroke-width="1" fill="rgb(0,0,0)"  stroke-linejoin="round"/>
+<circle cx="433" cy="378" r="3" fill="black" stroke="black" stroke-width="2"/>
+<polyline points="555,163 555,263" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none"  stroke-linejoin="round"/>
+<polyline points="555,263 550.8179274336452,252.82600034156957 559.1820725663548,252.82600034156957 555,263" stroke="rgb(0,0,0)" stroke-width="1" fill="rgb(0,0,0)"  stroke-linejoin="round"/>
+<circle cx="555" cy="163" r="3" fill="black" stroke="black" stroke-width="2"/>
+<circle cx="555" cy="263" r="3" fill="black" stroke="black" stroke-width="2"/>
+<polyline points="555,263 555,378" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none"  stroke-linejoin="round"/>
+<polyline points="555,378 550.8179274336452,367.82600034156957 559.1820725663548,367.82600034156957 555,378" stroke="rgb(0,0,0)" stroke-width="1" fill="rgb(0,0,0)"  stroke-linejoin="round"/>
+<circle cx="555" cy="263" r="3" fill="black" stroke="black" stroke-width="2"/>
+<circle cx="555" cy="378" r="3" fill="black" stroke="black" stroke-width="2"/>
+<text x="600" y="207.78" text-anchor="middle" font-size="17" font-weight="400">Giảm 2</text>
+<text x="600" y="226.78" text-anchor="middle" font-size="17" font-weight="400">lần</text>
+<text x="600" y="313.78" text-anchor="middle" font-size="17" font-weight="400">Giảm 2</text>
+<text x="600" y="332.78" text-anchor="middle" font-size="17" font-weight="400">lần</text>
+<polyline points="810,137 892,137 892,405 810,405 810,137 810,137" stroke="rgb(0,0,0)" stroke-width="2.3" fill="rgb(255,255,255)"  stroke-linejoin="round"/>
+<text x="851.0" y="265.75" text-anchor="middle" font-size="21" font-weight="700">Đầu</text>
+<text x="851.0" y="290.53" text-anchor="middle" font-size="21" font-weight="700">Detect</text>
+<polyline points="775,163 810,163" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none"  stroke-linejoin="round"/>
+<polyline points="810,163 799.8260003415695,167.18207256635478 799.8260003415695,158.81792743364522 810,163" stroke="rgb(0,0,0)" stroke-width="1" fill="rgb(0,0,0)"  stroke-linejoin="round"/>
+<polyline points="775,263 810,263" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none"  stroke-linejoin="round"/>
+<polyline points="810,263 799.8260003415695,267.18207256635475 799.8260003415695,258.81792743364525 810,263" stroke="rgb(0,0,0)" stroke-width="1" fill="rgb(0,0,0)"  stroke-linejoin="round"/>
+<polyline points="775,378 810,378" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none"  stroke-linejoin="round"/>
+<polyline points="810,378 799.8260003415695,382.18207256635475 799.8260003415695,373.81792743364525 810,378" stroke="rgb(0,0,0)" stroke-width="1" fill="rgb(0,0,0)"  stroke-linejoin="round"/>
+<polyline points="634,49 892,49 892,104 634,104 634,49 634,49" stroke="rgb(0,0,0)" stroke-width="2.3" fill="rgb(255,255,255)"  stroke-linejoin="round"/>
+<text x="763.0" y="83.64" text-anchor="middle" font-size="21" font-weight="700">Hộp và điểm lớp</text>
+<polyline points="852,137 852,104" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none"  stroke-linejoin="round"/>
+<polyline points="852,104 856.1820725663548,114.17399965843045 847.8179274336452,114.17399965843045 852,104" stroke="rgb(0,0,0)" stroke-width="1" fill="rgb(0,0,0)"  stroke-linejoin="round"/>
+<text x="699" y="121.78" text-anchor="middle" font-size="17" font-weight="400">Lưới đặc trưng</text>
+<text x="468" y="426.12" text-anchor="middle" font-size="18" font-weight="400">Mỗi nút ghép qua khối C3k2</text>
+</svg>

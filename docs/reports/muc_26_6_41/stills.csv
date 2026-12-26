@@ -1,0 +1,15 @@
+scene,alias,filename,dh_ph,inliers,spread,ssim,coverage
+video_test,P0001,"ChatGPT Image Sep 30, 2026, 09_51_43 PM.png",21,156,0.60436,0.91828,0.83333
+videotesst2,P0005,Screenshot 2026-09-30 214856.png,4,150,0.45836,0.84106,0.97181
+videotesst2,P0021,"ChatGPT Image Sep 30, 2026, 09_47_22 PM.png",4,152,0.53861,0.8345,1.0
+video_test3,P0000,"ChatGPT Image Sep 30, 2026, 09_49_42 PM.png",16,175,0.54809,0.91793,0.91665
+videotest4,P0003,Gemini_Generated_Image_8ddixp8ddixp8ddi.png,3,185,0.70107,0.88922,0.99213
+videotest5,P0002,Gemini_Generated_Image_137eek137eek137e.png,2,179,0.85881,0.89796,0.99178
+videotest6,P0004,Gemini_Generated_Image_czc4omczc4omczc4.png,15,172,0.75899,0.92205,0.90104
+S01,P0016,Gemini_Generated_Image_5ij0n75ij0n75ij0.png,6,186,0.79943,0.90958,0.99995
+S02,P0020,Vietnamese Avenue Street Scene.png,6,165,0.74698,0.92021,1.0
+S03,P0025,Gemini_Generated_Image_wlfsuwwlfsuwwlfs.png,2,187,0.90485,0.92328,1.0
+S04,P0014,Busy Vietnamese Shopping District Street.png,1,202,0.69689,0.93741,1.0
+S05,P0018,Nighttime Street Food Avenue.png,4,163,0.58963,0.94682,1.0
+S06,P0013,Busy Vietnamese Café Avenue.png,0,182,0.75004,0.93111,1.0
+S07,P0015,Gemini_Generated_Image_10cb3310cb3310cb.png,4,220,0.67997,0.88887,1.0

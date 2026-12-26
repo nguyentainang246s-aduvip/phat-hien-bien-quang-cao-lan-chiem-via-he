@@ -1,0 +1,1001 @@
+{
+  "metadata": {
+    "status": "REVIEWED",
+    "human_reviewed": true,
+    "reviewer": "R01",
+    "approved": [
+      "H01",
+      "H03",
+      "H04",
+      "H05",
+      "H06",
+      "H02"
+    ],
+    "empty": [
+      "H01"
+    ],
+    "source_draft": "v15-review-ab3808f996fa4c5131616a0d7d70050768b952bedf88bc8875624a5a6aac1ffe"
+  },
+  "ground_truth_items": [
+    {
+      "video_id": "H02",
+      "object_id": "H02_01",
+      "description": "Trắng gần chậu cây",
+      "approx_box_xyxy": [
+        968,
+        529,
+        1018,
+        618
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H02",
+      "object_id": "H02_02",
+      "description": "Vàng bên phải",
+      "approx_box_xyxy": [
+        1028,
+        515,
+        1082,
+        610
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H02",
+      "object_id": "H02_03",
+      "description": "Vàng gần cột",
+      "approx_box_xyxy": [
+        733,
+        375,
+        772,
+        440
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H02",
+      "object_id": "H02_04",
+      "description": "Xanh nhạt cạnh cột",
+      "approx_box_xyxy": [
+        786,
+        368,
+        824,
+        435
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H02",
+      "object_id": "H02_05",
+      "description": "Trắng đỏ gần người đi bộ",
+      "approx_box_xyxy": [
+        659,
+        314,
+        694,
+        369
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H02",
+      "object_id": "H02_06",
+      "description": "Trắng đỏ gần gốc cây",
+      "approx_box_xyxy": [
+        591,
+        283,
+        620,
+        333
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H02",
+      "object_id": "H02_07",
+      "description": "Nâu sau người đứng",
+      "approx_box_xyxy": [
+        557,
+        236,
+        584,
+        278
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "high"
+    },
+    {
+      "video_id": "H02",
+      "object_id": "H02_08",
+      "description": "Trắng đỏ trước bồn cây",
+      "approx_box_xyxy": [
+        527,
+        240,
+        549,
+        281
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H02",
+      "object_id": "H02_09",
+      "description": "Xanh nhạt cao",
+      "approx_box_xyxy": [
+        509,
+        217,
+        532,
+        264
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H02",
+      "object_id": "H02_10",
+      "description": "Vàng cạnh cột đèn",
+      "approx_box_xyxy": [
+        471,
+        206,
+        493,
+        242
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H02",
+      "object_id": "H02_11",
+      "description": "Bảng nhiều dòng giữa lối",
+      "approx_box_xyxy": [
+        431,
+        171,
+        453,
+        206
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H02",
+      "object_id": "H02_12",
+      "description": "Trắng ở mép bồn",
+      "approx_box_xyxy": [
+        410,
+        156,
+        429,
+        185
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "high"
+    },
+    {
+      "video_id": "H02",
+      "object_id": "H02_13",
+      "description": "Cam cạnh thân cây",
+      "approx_box_xyxy": [
+        389,
+        150,
+        407,
+        182
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "high"
+    },
+    {
+      "video_id": "H02",
+      "object_id": "H02_14",
+      "description": "Vàng phía xa",
+      "approx_box_xyxy": [
+        350,
+        127,
+        368,
+        154
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "high"
+    },
+    {
+      "video_id": "H03",
+      "object_id": "H03_01",
+      "description": "Phở bò gần camera",
+      "approx_box_xyxy": [
+        722,
+        568,
+        802,
+        697
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H03",
+      "object_id": "H03_02",
+      "description": "Sửa xe máy",
+      "approx_box_xyxy": [
+        642,
+        374,
+        694,
+        455
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H03",
+      "object_id": "H03_03",
+      "description": "Trà đá cạnh xe máy",
+      "approx_box_xyxy": [
+        906,
+        401,
+        971,
+        505
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H03",
+      "object_id": "H03_04",
+      "description": "Trắng đỏ gần gốc cây",
+      "approx_box_xyxy": [
+        641,
+        280,
+        685,
+        355
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H03",
+      "object_id": "H03_05",
+      "description": "Trắng phía sau xe máy",
+      "approx_box_xyxy": [
+        884,
+        305,
+        926,
+        378
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H03",
+      "object_id": "H03_06",
+      "description": "Đỏ trên thềm cửa hàng",
+      "approx_box_xyxy": [
+        992,
+        365,
+        1048,
+        445
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "NORMAL",
+      "justification": "Đặt trên nền riêng của cửa hàng",
+      "priority": "high"
+    },
+    {
+      "video_id": "H03",
+      "object_id": "H03_07",
+      "description": "Thuốc tây trên nền cửa hàng",
+      "approx_box_xyxy": [
+        1096,
+        451,
+        1164,
+        550
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "NORMAL",
+      "justification": "Đặt trên nền riêng của cửa hàng",
+      "priority": "high"
+    },
+    {
+      "video_id": "H03",
+      "object_id": "H03_08",
+      "description": "Trắng cạnh xe tay ga",
+      "approx_box_xyxy": [
+        568,
+        209,
+        595,
+        251
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "high"
+    },
+    {
+      "video_id": "H04",
+      "object_id": "H04_01",
+      "description": "Phở bò sáng",
+      "approx_box_xyxy": [
+        547,
+        531,
+        622,
+        653
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H04",
+      "object_id": "H04_02",
+      "description": "Cơm tấm vàng",
+      "approx_box_xyxy": [
+        566,
+        414,
+        624,
+        507
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H04",
+      "object_id": "H04_03",
+      "description": "Hộp sáng sát đường",
+      "approx_box_xyxy": [
+        578,
+        265,
+        619,
+        338
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "high"
+    },
+    {
+      "video_id": "H04",
+      "object_id": "H04_04",
+      "description": "Đen chữ vàng",
+      "approx_box_xyxy": [
+        350,
+        301,
+        398,
+        372
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H04",
+      "object_id": "H04_05",
+      "description": "Xanh đậm",
+      "approx_box_xyxy": [
+        384,
+        255,
+        426,
+        320
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H04",
+      "object_id": "H04_06",
+      "description": "Vàng chữ đỏ",
+      "approx_box_xyxy": [
+        432,
+        203,
+        467,
+        257
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H04",
+      "object_id": "H04_07",
+      "description": "Trắng phía xa",
+      "approx_box_xyxy": [
+        473,
+        144,
+        499,
+        180
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "high"
+    },
+    {
+      "video_id": "H05",
+      "object_id": "H05_01",
+      "description": "Phở bò",
+      "approx_box_xyxy": [
+        658,
+        538,
+        745,
+        686
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H05",
+      "object_id": "H05_02",
+      "description": "Sửa xe máy",
+      "approx_box_xyxy": [
+        674,
+        388,
+        744,
+        500
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H05",
+      "object_id": "H05_03",
+      "description": "Trà đá",
+      "approx_box_xyxy": [
+        776,
+        348,
+        834,
+        447
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H05",
+      "object_id": "H05_04",
+      "description": "Đỏ nhiều dòng",
+      "approx_box_xyxy": [
+        797,
+        277,
+        853,
+        381
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "high"
+    },
+    {
+      "video_id": "H05",
+      "object_id": "H05_05",
+      "description": "Xôi sau xe máy",
+      "approx_box_xyxy": [
+        690,
+        256,
+        739,
+        329
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "high"
+    },
+    {
+      "video_id": "H05",
+      "object_id": "H05_06",
+      "description": "Bảng đen chữ A",
+      "approx_box_xyxy": [
+        888,
+        196,
+        922,
+        248
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "high"
+    },
+    {
+      "video_id": "H05",
+      "object_id": "H05_07",
+      "description": "Đen trên thềm",
+      "approx_box_xyxy": [
+        973,
+        254,
+        1019,
+        326
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "NORMAL",
+      "justification": "Đặt trên nền riêng của cửa hàng",
+      "priority": "high"
+    },
+    {
+      "video_id": "H05",
+      "object_id": "H05_08",
+      "description": "Nhà thuốc",
+      "approx_box_xyxy": [
+        1042,
+        299,
+        1115,
+        405
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "NORMAL",
+      "justification": "Đặt trên nền riêng của cửa hàng",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H05",
+      "object_id": "H05_09",
+      "description": "Cơm tấm trên bậc",
+      "approx_box_xyxy": [
+        1103,
+        364,
+        1190,
+        487
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "NORMAL",
+      "justification": "Đặt trên nền riêng của cửa hàng",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H06",
+      "object_id": "H06_01",
+      "description": "Trắng đỏ tiền cảnh",
+      "approx_box_xyxy": [
+        711,
+        589,
+        775,
+        690
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H06",
+      "object_id": "H06_02",
+      "description": "Bảng chữ A",
+      "approx_box_xyxy": [
+        798,
+        543,
+        868,
+        644
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H06",
+      "object_id": "H06_03",
+      "description": "Cà phê",
+      "approx_box_xyxy": [
+        902,
+        448,
+        961,
+        536
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H06",
+      "object_id": "H06_04",
+      "description": "Vàng lối phải",
+      "approx_box_xyxy": [
+        986,
+        366,
+        1042,
+        446
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H06",
+      "object_id": "H06_05",
+      "description": "Vàng cuối lối phải",
+      "approx_box_xyxy": [
+        1094,
+        288,
+        1135,
+        346
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H06",
+      "object_id": "H06_06",
+      "description": "Nghiêng trái",
+      "approx_box_xyxy": [
+        147,
+        391,
+        182,
+        461
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H06",
+      "object_id": "H06_07",
+      "description": "Trắng đỏ bên trái",
+      "approx_box_xyxy": [
+        280,
+        311,
+        329,
+        383
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H06",
+      "object_id": "H06_08",
+      "description": "Trắng sát mép đường",
+      "approx_box_xyxy": [
+        281,
+        267,
+        322,
+        322
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H06",
+      "object_id": "H06_09",
+      "description": "Trắng xanh gần cột",
+      "approx_box_xyxy": [
+        230,
+        264,
+        276,
+        332
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H06",
+      "object_id": "H06_10",
+      "description": "Vàng góc đối diện",
+      "approx_box_xyxy": [
+        546,
+        181,
+        574,
+        227
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H06",
+      "object_id": "H06_11",
+      "description": "Trắng góc đối diện",
+      "approx_box_xyxy": [
+        719,
+        184,
+        745,
+        229
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H06",
+      "object_id": "H06_12",
+      "description": "Trắng sát quầy",
+      "approx_box_xyxy": [
+        577,
+        164,
+        604,
+        206
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đặt trên lối đi",
+      "priority": "high"
+    }
+  ],
+  "video_sources": {
+    "H01": {
+      "path": "ground truth/gemini_generated_video_0d1e7730.mp4",
+      "sha256": "817ea2460986262e9af5ff4ee28c143488c320958b07d1af904e68e339f3b153",
+      "total_frames": 240,
+      "duration_sec": 10,
+      "width": 1280,
+      "height": 720,
+      "exact_overlap": 0,
+      "roi_path": "docs/reports/muc_26_6_43_48/roi/H01.json",
+      "roi_sha256": "e22ffbb61e9374318ca2a0b1c3f4e65b8d2dfed28c4826ddfdb681ee6854bb3b",
+      "ai_empty": true,
+      "reviewed_empty": false
+    },
+    "H02": {
+      "path": "ground truth/gemini_generated_video_0e98d619.mp4",
+      "sha256": "a6151801fa750cc3cbdbdf56a1ee71a66fdffb86b2a06728b3b840de673bb145",
+      "total_frames": 240,
+      "duration_sec": 10,
+      "width": 1280,
+      "height": 720,
+      "exact_overlap": 0,
+      "roi_path": "docs/reports/muc_26_6_43_48/roi/H02.json",
+      "roi_sha256": "d866629ed5d373b31a3e5a1d2ba78c123c73a9eaf223be349cf33892aeac27df",
+      "ai_empty": false,
+      "reviewed_empty": false
+    },
+    "H03": {
+      "path": "ground truth/gemini_generated_video_96ec5f31.mp4",
+      "sha256": "8ecd2623cb010d429d9c34820429b6279a2e11326f14ccf59d1492e97ecab5f5",
+      "total_frames": 240,
+      "duration_sec": 10,
+      "width": 1280,
+      "height": 720,
+      "exact_overlap": 0,
+      "roi_path": "docs/reports/muc_26_6_43_48/roi/H03.json",
+      "roi_sha256": "581f0ddb8807b78f709b35cd643902c719dec2f941e8ab9b4e985644a82f6ed5",
+      "ai_empty": false,
+      "reviewed_empty": false
+    },
+    "H04": {
+      "path": "ground truth/gemini_generated_video_981d2ff0.mp4",
+      "sha256": "e4230d4f02b412bc90e4168f3409db2610cdda7d57f9545598f8b6fe6c9f8d60",
+      "total_frames": 240,
+      "duration_sec": 10,
+      "width": 1280,
+      "height": 720,
+      "exact_overlap": 0,
+      "roi_path": "docs/reports/muc_26_6_43_48/roi/H04.json",
+      "roi_sha256": "48f590aa73f3f9ab77a24f0db58e8b7917f6d97b0e18994f0bdf7090723be050",
+      "ai_empty": false,
+      "reviewed_empty": false
+    },
+    "H05": {
+      "path": "ground truth/gemini_generated_video_acc0280d.mp4",
+      "sha256": "c27091635341df5e6bcfed8039dca29472463397004216be8fe2d558e787a60a",
+      "total_frames": 240,
+      "duration_sec": 10,
+      "width": 1280,
+      "height": 720,
+      "exact_overlap": 0,
+      "roi_path": "docs/reports/muc_26_6_43_48/roi/H05.json",
+      "roi_sha256": "e1e8643aacaa922dd56149fc2b92430af6f6058be0af3b46feaf4faa5c7e8a1a",
+      "ai_empty": false,
+      "reviewed_empty": false
+    },
+    "H06": {
+      "path": "ground truth/gemini_generated_video_b9491381.mp4",
+      "sha256": "45e2481675d7c8cce039c43ea9e8225d8cb35435b678e576ed6e604b38230c4c",
+      "total_frames": 240,
+      "duration_sec": 10,
+      "width": 1280,
+      "height": 720,
+      "exact_overlap": 0,
+      "roi_path": "docs/reports/muc_26_6_43_48/roi/H06.json",
+      "roi_sha256": "a1517e40a03354d2a7aaaebc40a659e3ead230fe5ad54719f41f1c91133dcdce",
+      "ai_empty": false,
+      "reviewed_empty": false
+    }
+  }
+}

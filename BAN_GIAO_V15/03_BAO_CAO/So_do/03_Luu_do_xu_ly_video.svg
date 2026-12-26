@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="15cm" height="18.52273cm" viewBox="0 0 660 815" role="img" aria-labelledby="ttl desc">
+<title id="ttl">Xử lý video theo phiên</title>
+<desc id="desc">Khi nguồn gián đoạn hoặc lặp tệp, hệ thống xóa trạng thái theo dõi và chuỗi quan sát trước khi đồng bộ ROI. Chỉ lượt suy luận mới cập nhật dấu hiệu lấn chiếm. Mọi đường thoát đều giải phóng tài nguyên.</desc>
+<rect width="660" height="815" fill="white"/>
+<g stroke="black" stroke-width="1.42" stroke-linejoin="round" stroke-linecap="butt" fill="white">
+<g id="start">
+<rect x="15" y="9" width="122" height="38" rx="19" stroke-width="1.42" fill="#ffffff"/>
+<text x="76" y="33.408" font-family="Arial" font-weight="700" font-size="16" text-anchor="middle" fill="black" stroke="none">Bắt đầu</text>
+</g>
+<g id="setup">
+<rect x="176" y="9" width="234" height="38" rx="0" stroke-width="1.42" fill="#ffffff"/>
+<text x="293" y="33.408" font-family="Arial" font-weight="400" font-size="16" text-anchor="middle" fill="black" stroke="none">Nạp ROI và mở nguồn</text>
+</g>
+<g id="read">
+<rect x="182" y="68" width="222" height="34" rx="0" stroke-width="1.42" fill="#ffffff"/>
+<text x="293" y="90.408" font-family="Arial" font-weight="400" font-size="16" text-anchor="middle" fill="black" stroke="none">Đọc khung hình</text>
+</g>
+<g id="has">
+<polygon points="186,147 293,120 400,147 293,174" stroke-width="1.42" fill="#ffffff"/>
+<text x="293" y="152.408" font-family="Arial" font-weight="400" font-size="16" text-anchor="middle" fill="black" stroke="none">Đọc được khung?</text>
+</g>
+<g id="wait">
+<polygon points="428,147 525,115 622,147 525,179" stroke-width="1.42" fill="#ffffff"/>
+<text x="525" y="143.128" font-family="Arial" font-weight="400" font-size="16" text-anchor="middle" fill="black" stroke="none">Tiếp tục chờ</text>
+<text x="525" y="161.688" font-family="Arial" font-weight="400" font-size="16" text-anchor="middle" fill="black" stroke="none">nguồn?</text>
+</g>
+<g id="cut">
+<polygon points="180,231 293,192 406,231 293,270" stroke-width="1.42" fill="#ffffff"/>
+<text x="293" y="227.128" font-family="Arial" font-weight="400" font-size="16" text-anchor="middle" fill="black" stroke="none">Gián đoạn</text>
+<text x="293" y="245.688" font-family="Arial" font-weight="400" font-size="16" text-anchor="middle" fill="black" stroke="none">hoặc lặp tệp?</text>
+</g>
+<g id="reset">
+<rect x="23" y="198" width="136" height="66" rx="0" stroke-width="1.42" fill="#ffffff"/>
+<text x="91" y="227.128" font-family="Arial" font-weight="400" font-size="16" text-anchor="middle" fill="black" stroke="none">Đặt lại theo dõi</text>
+<text x="91" y="245.688" font-family="Arial" font-weight="400" font-size="16" text-anchor="middle" fill="black" stroke="none">và chuỗi mẫu</text>
+</g>
+<g id="scale">
+<rect x="166" y="287" width="254" height="34" rx="0" stroke-width="1.42" fill="#ffffff"/>
+<text x="293" y="309.408" font-family="Arial" font-weight="400" font-size="16" text-anchor="middle" fill="black" stroke="none">Đồng bộ ROI nếu cần</text>
+</g>
+<g id="due">
+<polygon points="170,366 293,339 416,366 293,393" stroke-width="1.42" fill="#ffffff"/>
+<text x="293" y="371.408" font-family="Arial" font-weight="400" font-size="16" text-anchor="middle" fill="black" stroke="none">Đến lượt suy luận?</text>
+</g>
+<g id="reuse">
+<rect x="441" y="340" width="168" height="52" rx="0" stroke-width="1.42" fill="#ffffff"/>
+<text x="525" y="362.128" font-family="Arial" font-weight="400" font-size="16" text-anchor="middle" fill="black" stroke="none">Dùng kết quả</text>
+<text x="525" y="380.688" font-family="Arial" font-weight="400" font-size="16" text-anchor="middle" fill="black" stroke="none">gần nhất</text>
+</g>
+<g id="size">
+<rect x="166" y="410" width="254" height="34" rx="0" stroke-width="1.42" fill="#ffffff"/>
+<text x="293" y="432.408" font-family="Arial" font-weight="400" font-size="16" text-anchor="middle" fill="black" stroke="none">Chọn cỡ 640 hoặc 960 px</text>
+</g>
+<g id="detect">
+<rect x="166" y="459" width="254" height="34" rx="0" stroke-width="1.42" fill="#ffffff"/>
+<text x="293" y="481.408" font-family="Arial" font-weight="400" font-size="16" text-anchor="middle" fill="black" stroke="none">Phát hiện bằng YOLO11n</text>
+</g>
+<g id="track">
+<rect x="166" y="508" width="254" height="34" rx="0" stroke-width="1.42" fill="#ffffff"/>
+<text x="293" y="530.408" font-family="Arial" font-weight="400" font-size="16" text-anchor="middle" fill="black" stroke="none">Bám vết bằng ByteTrack</text>
+</g>
+<g id="verify">
+<rect x="166" y="557" width="254" height="34" rx="0" stroke-width="1.42" fill="#ffffff"/>
+<text x="293" y="579.408" font-family="Arial" font-weight="400" font-size="16" text-anchor="middle" fill="black" stroke="none">Xét dấu hiệu lấn chiếm</text>
+</g>
+<g id="alert">
+<polygon points="170,634 293,607 416,634 293,661" stroke-width="1.42" fill="#ffffff"/>
+<text x="293" y="639.408" font-family="Arial" font-weight="400" font-size="16" text-anchor="middle" fill="black" stroke="none">Có yêu cầu ghi?</text>
+</g>
+<g id="save">
+<rect x="438" y="608" width="164" height="52" rx="0" stroke-width="1.42" fill="#ffffff"/>
+<text x="520" y="630.128" font-family="Arial" font-weight="400" font-size="16" text-anchor="middle" fill="black" stroke="none">Ghi từng hồ sơ,</text>
+<text x="520" y="648.688" font-family="Arial" font-weight="400" font-size="16" text-anchor="middle" fill="black" stroke="none">kiểm tra kết quả</text>
+</g>
+<g id="update">
+<rect x="166" y="681" width="254" height="34" rx="0" stroke-width="1.42" fill="#ffffff"/>
+<text x="293" y="703.408" font-family="Arial" font-weight="400" font-size="16" text-anchor="middle" fill="black" stroke="none">Cập nhật khung hình</text>
+</g>
+<g id="stop">
+<polygon points="172,765 293,734 414,765 293,796" stroke-width="1.42" fill="#ffffff"/>
+<text x="293" y="770.408" font-family="Arial" font-weight="400" font-size="16" text-anchor="middle" fill="black" stroke="none">Dừng giám sát?</text>
+</g>
+<g id="release">
+<rect x="438.5" y="731" width="189" height="38" rx="0" stroke-width="1.42" fill="#ffffff"/>
+<text x="533" y="755.408" font-family="Arial" font-weight="400" font-size="16" text-anchor="middle" fill="black" stroke="none">Giải phóng tài nguyên</text>
+</g>
+<g id="end">
+<rect x="455" y="782" width="156" height="30" rx="15" stroke-width="1.42" fill="#ffffff"/>
+<text x="533" y="802.408" font-family="Arial" font-weight="700" font-size="16" text-anchor="middle" fill="black" stroke="none">Kết thúc</text>
+</g>
+<g id="start-setup"><polyline points="137,28 176,28" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="168,24.16 176,28 168,31.84"/>
+</g>
+<g id="setup-read"><polyline points="293,47 293,68" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="296.84,60 293,68 289.16,60"/>
+</g>
+<g id="read-has"><polyline points="293,102 293,120" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="296.84,112 293,120 289.16,112"/>
+</g>
+<g id="has-wait"><polyline points="400,147 428,147" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="420,143.16 428,147 420,150.84"/>
+<text x="414" y="140.908" font-family="Arial" font-weight="700" font-size="16" text-anchor="middle" fill="black" stroke="none">S</text>
+</g>
+<g id="wait-read"><polyline points="525,115 525,85 404,85" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="412,88.84 404,85 412,81.16"/>
+<text x="538" y="105.408" font-family="Arial" font-weight="700" font-size="16" text-anchor="middle" fill="black" stroke="none">Đ</text>
+</g>
+<g id="wait-release"><polyline points="622,147 650,147 650,750 627.5,750" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="635.5,753.84 627.5,750 635.5,746.16"/>
+<text x="637" y="139.408" font-family="Arial" font-weight="700" font-size="16" text-anchor="middle" fill="black" stroke="none">S</text>
+</g>
+<g id="has-cut"><polyline points="293,174 293,192" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="296.84,184 293,192 289.16,184"/>
+<text x="306" y="188.408" font-family="Arial" font-weight="700" font-size="16" text-anchor="middle" fill="black" stroke="none">Đ</text>
+</g>
+<g id="cut-reset"><polyline points="180,231 159,231" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="167,234.84 159,231 167,227.16"/>
+<text x="169.5" y="224.908" font-family="Arial" font-weight="700" font-size="16" text-anchor="middle" fill="black" stroke="none">Đ</text>
+</g>
+<g id="reset-scale"><polyline points="91,264 91,304 166,304" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="158,300.16 166,304 158,307.84"/>
+</g>
+<g id="cut-scale"><polyline points="293,270 293,287" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="296.84,279 293,287 289.16,279"/>
+<text x="306" y="283.908" font-family="Arial" font-weight="700" font-size="16" text-anchor="middle" fill="black" stroke="none">S</text>
+</g>
+<g id="scale-due"><polyline points="293,321 293,339" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="296.84,331 293,339 289.16,331"/>
+</g>
+<g id="due-reuse"><polyline points="416,366 441,366" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="433,362.16 441,366 433,369.84"/>
+<text x="428.5" y="359.908" font-family="Arial" font-weight="700" font-size="16" text-anchor="middle" fill="black" stroke="none">S</text>
+</g>
+<g id="due-size"><polyline points="293,393 293,410" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="296.84,402 293,410 289.16,402"/>
+<text x="306" y="406.908" font-family="Arial" font-weight="700" font-size="16" text-anchor="middle" fill="black" stroke="none">Đ</text>
+</g>
+<g id="size-detect"><polyline points="293,444 293,459" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="296.84,451 293,459 289.16,451"/>
+</g>
+<g id="detect-track"><polyline points="293,493 293,508" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="296.84,500 293,508 289.16,500"/>
+</g>
+<g id="track-verify"><polyline points="293,542 293,557" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="296.84,549 293,557 289.16,549"/>
+</g>
+<g id="verify-alert"><polyline points="293,591 293,607" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="296.84,599 293,607 289.16,599"/>
+</g>
+<g id="alert-save"><polyline points="416,634 438,634" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="430,630.16 438,634 430,637.84"/>
+<text x="427" y="627.908" font-family="Arial" font-weight="700" font-size="16" text-anchor="middle" fill="black" stroke="none">Đ</text>
+</g>
+<g id="alert-update"><polyline points="293,661 293,681" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="296.84,673 293,681 289.16,673"/>
+<text x="306" y="676.408" font-family="Arial" font-weight="700" font-size="16" text-anchor="middle" fill="black" stroke="none">S</text>
+</g>
+<g id="save-update"><polyline points="520,660 520,688 420,688" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="428,691.84 420,688 428,684.16"/>
+</g>
+<g id="reuse-update"><polyline points="609,366 626,366 626,706 420,706" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="428,709.84 420,706 428,702.16"/>
+</g>
+<g id="update-stop"><polyline points="293,715 293,734" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="296.84,726 293,734 289.16,726"/>
+</g>
+<g id="stop-read"><polyline points="172,765 9,765 9,85 182,85" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="174,81.16 182,85 174,88.84"/>
+<text x="146" y="757.408" font-family="Arial" font-weight="700" font-size="16" text-anchor="middle" fill="black" stroke="none">S</text>
+</g>
+<g id="stop-release"><polyline points="414,765 438.5,765" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="430.5,761.16 438.5,765 430.5,768.84"/>
+<text x="426.25" y="758.908" font-family="Arial" font-weight="700" font-size="16" text-anchor="middle" fill="black" stroke="none">Đ</text>
+</g>
+<g id="release-end"><polyline points="533,769 533,782" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="536.84,774 533,782 529.16,774"/>
+</g>
+</g>
+</svg>

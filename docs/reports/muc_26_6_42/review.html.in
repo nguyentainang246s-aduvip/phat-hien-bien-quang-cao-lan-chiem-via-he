@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rà soát Ground Truth · 26.6.42</title>
+<style>
+*{box-sizing:border-box}body{background:#eef3f6;color:#142e3e;font:16px/1.45 Arial;margin:auto;max-width:1140px;padding:16px}
+header,article,nav{background:white;border:1px solid #d9e4eb;border-radius:12px;padding:16px;margin-bottom:12px}
+header{background:#133446;color:white}h1{font-size:24px}h2{font-size:18px}h1,h2,p{margin:5px 0}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+select,button{background:white;color:#114355;border:1px solid #99adb7;border-radius:7px;padding:9px;font:inherit;cursor:pointer}
+button:hover{border-color:#067571;background:#f1fafb}strong{color:#00746c}.review strong{color:#9b4900}.scope strong{color:#ad233a}
+section{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}canvas{width:100%;display:block}small{display:block;color:#486477}
+dialog{width:min(1260px,98%);border:none;border-radius:10px}dialog::backdrop{background:#061c2ecc}
+@media(max-width:680px){section{grid-template-columns:repeat(2,1fr)}body{padding:6px}nav{position:static}}
+</style>
+<header><small style="color:#8bebe1">DATN20224083 · 26.6.42 · CHỈ ĐỌC</small>
+<h1>Đối chiếu 45 nhãn trên 6 video</h1>
+<p>Khung xanh là hộp GT. Đường vàng là biên ROI. Chọn ảnh để xem toàn cảnh. Chỉ số bên dưới dùng xác minh ROI 2 Hz.</p>
+<p>Đây là ghi chú rà soát mẫu ở 5 thời điểm. Nhãn v1.1 vẫn giữ nguyên.</p></header>
+<nav><select aria-label="Video" id="video"><option value="">Tất cả video</option></select>
+<select aria-label="Mức rà soát" id="level"><option value="">Tất cả nhãn</option><option value="attention">Cần xem lại hoặc lệch phạm vi</option>
+<option value="review">Cần xem lại</option><option value="scope">Lệch phạm vi</option><option value="ok">Chưa thấy vấn đề rõ</option>
+<option value="FN">Bỏ sót</option><option value="TN">Nhãn âm</option></select>
+<label><input type="checkbox" id="overlay" checked> Hiện hộp và ROI</label><b id="count"></b></nav>
+<main></main>
+<dialog><button id="close">Đóng</button><p id="caption"></p><canvas width="1280" height="720"></canvas></dialog>
+<script>
+const [items,clips]=/*FIXTURE*/;
+const $=s=>document.querySelector(s), video=$('#video'), level=$('#level'), dlg=$('dialog');
+const names={ok:'Chưa thấy vấn đề rõ',scope:'Lệch phạm vi',review:'Cần xem lại'}, cache={};
+for(const [key,c] of Object.entries(clips)){
+ video.add(new Option(c.name,key));
+ for(const [n,src] of Object.entries(c.frames)){
+  const im=new Image(); im.src=src; cache[key+'_'+n]=im;
+ }
+}
+function elem(parent,tag,txt){let x=document.createElement(tag);parent.append(x);if(txt)x.textContent=txt;return x}
+function draw(can,r,f,full){
+ const im=cache[r.video_id+'_'+f],ctx=can.getContext('2d');
+ const [x,y,u,v]=r.approx_box_xyxy,w=u-x,h=v-y;
+ const k=full?1:Math.min(can.width/(w*1.8),can.height/(h*1.5),5);
+ ctx.setTransform(k,0,0,k,full?0:can.width/2-k*(x+u)/2,full?0:can.height/2-k*(y+v)/2);
+ ctx.drawImage(im,0,0);
+ if(!$('#overlay').checked)return;
+ ctx.lineWidth=2/k;ctx.strokeStyle='#ffdb38';
+ for(const poly of clips[r.video_id].poly){ctx.beginPath();for(const p of poly)ctx.lineTo(...p);ctx.closePath();ctx.stroke()}
+ ctx.strokeStyle='#00ffb7';ctx.strokeRect(x,y,w,h);
+}
+function render(){
+ const main=$('main');main.replaceChildren();let n=0;
+ for(const r of items){
+  const p=r.notes.priority,m=r.matches,g=r.geometry,l=level.value;
+  if(video.value&&r.video_id!==video.value)continue;
+  if(l&&l!==p&&l!==m.outcome&&!(l==='attention'&&p!=='ok'))continue;
+  n++;const a=elem(main,'article');a.className=p;
+  elem(a,'strong',names[p]+' · '+r.ground_truth_label+' · '+m.outcome);
+  elem(a,'h2',r.object_id+' · '+r.description);elem(a,'p',r.notes.note);
+  const row=elem(a,'section');
+  for(const f of Object.keys(clips[r.video_id].frames)){
+   const b=elem(row,'button'),can=elem(b,'canvas');can.width=290;can.height=215;
+   draw(can,r,f,false);elem(b,'small','Khung '+f);
+   b.onclick=()=>{draw($('dialog canvas'),r,f,true);$('#caption').textContent=r.object_id+' · '+clips[r.video_id].name+' · Khung '+f;dlg.showModal()};
+  }
+  elem(a,'small','Giao ROI '+g.roi_pct+'% · Điểm đáy trong dung sai '+g.foot_count+'/3 · '+(m.track?'ID '+m.track+' · IoU trung vị '+m.median_iou:'Không ghép được track'));
+ }
+ $('#count').textContent=n+' / 45';
+}
+$('#close').onclick=()=>dlg.close();document.querySelectorAll('nav input,select').forEach(e=>e.onchange=render);
+Promise.all(Object.values(cache).map(im=>im.decode())).then(render);
+</script></html>

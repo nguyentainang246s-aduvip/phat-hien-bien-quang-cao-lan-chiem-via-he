@@ -1,0 +1,109 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Duyệt biển đặt đất · V15</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:#172f43;font:15px/1.45 system-ui}header{background:#102e3d;color:white;padding:15px 3%;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1,h2,p{margin:0}h1{font-size:22px}h2{font-size:17px}small{font-weight:bold;letter-spacing:1px;color:#62e1c5}
+main{max-width:1660px;margin:auto;padding:14px 2%}
+nav,.row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+button,input{font:inherit;border-radius:7px;border:1px solid #bbcad5;background:white;color:inherit;padding:8px 12px;max-width:100%}
+button{cursor:pointer;font-weight:600;color:#1d394b}button:hover{border-color:#008477}button.on,.ok{background:#006857;color:white;border-color:#006857}
+button:disabled{opacity:.48;cursor:default}input{color:#112838;min-width:0}#who{width:155px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:15px}aside,article{background:white;padding:13px;border-radius:12px;border:1px solid #d6e0e8;min-width:0}
+#stage{position:relative;aspect-ratio:16/9;background:#102e3d;overflow:hidden}#stage>*{width:100%;height:100%;position:absolute;inset:0}canvas{touch-action:none;cursor:crosshair}
+#seek{flex:1;accent-color:#006857;padding:0}#list{max-height:36vh;overflow:auto;margin:10px 0;border-block:1px solid #d2dfe7}
+#list button{border:0;border-radius:0;display:block;width:100%;text-align:left;font-weight:500;font-size:14px;padding:9px 5px;border-left:4px solid #138f78}
+#list button.n{border-color:#4071ca}#list button.pick{background:#e1eff7;font-weight:700;color:#10345b}
+#list b{color:#ab5000}#list span{color:#a65d0a}
+#tip,#status{color:#48647a;font-size:14px;margin:8px 0}#name{width:100%;margin:8px 0}#del{color:#b13036}#approve{width:100%;margin:10px 0 0}
+#zoom{display:block;width:100%;height:128px;background:#112f3f}#back{margin-left:auto}
+@media(max-width:930px){.grid{grid-template-columns:1fr}#list{max-height:190px}#zoom{height:158px}button{padding:7px 9px}}
+</style>
+<header><div><small>DATN20224083 &nbsp; / &nbsp; V15</small><h1>Duyệt biển quảng cáo đặt đất</h1></div>
+<div class="row" style="margin:0"><strong id="count"></strong><input id="who" placeholder="Tên người duyệt" aria-label="Tên người duyệt"><button id="export">Xuất JSON</button></div></header>
+<main><nav id="tabs"></nav><div class="grid"><article>
+<div class="row"><button id="add">＋ Vẽ biển</button><button id="undo">↶ Hoàn tác</button><label><input type=checkbox id="roi" checked> ROI</label><label><input type=checkbox id="boxes" checked> Nhãn</label><span id="back"></span></div>
+<div id="stage"><video id="vid" muted playsinline preload="auto"></video><canvas id="overlay" width=1280 height=720></canvas></div>
+<div class="row" style="margin:9px 0"><button id="play">Phát</button><input aria-label="Thời điểm" id="seek" type=range step=".04166667" min=0 max=9.96 value=0><span id="clock">0.0 s</span></div>
+<p id="tip">Chọn khung để xem gần. Kéo bên trong để di chuyển, kéo góc dưới phải để đổi kích thước. Khi vẽ, bao trọn chân biển nhìn thấy.</p>
+<p><b style="color:#00785c">Xanh lá · trên lối đi</b> &nbsp; <b style="color:#255aaa">Xanh dương · ngoài vùng</b> &nbsp; <b style="color:#a65d0a">★ cần xem kỹ</b></p>
+<p id="status"></p>
+</article><aside><h2 id="total"></h2><div id="list"></div>
+<div id="edit"><canvas id="zoom" width=560 height=256></canvas>
+<input id="name" aria-label="Mô tả biển" placeholder="Mô tả biển">
+<div class="row"><button id="pos">Lấn chiếm</button><button id="neg">Hợp lệ</button><button id="del">Xóa</button></div></div>
+<p id="note"></p><button id="approve" class="ok"></button></aside></div>
+<p style="padding:12px 0">Duyệt hết 6 clip rồi xuất một tệp. Bản nháp tự lưu trên trình duyệt này khi được phép. Tệp gốc được giữ nguyên. Chỉ đánh dấu cảnh trống khi toàn clip không có biển đặt đất, kể cả biển hợp lệ.</p></main>
+<script>
+const base=/*DATA*/,zones=/*ZONES*/,key='v15-review-/*HASH*/',ids=Object.keys(base.video_sources),$=id=>document.getElementById(id);
+const v=$('vid'),o=$('overlay'),ctx=o.getContext('2d'),z=$('zoom').getContext('2d');
+let state={items:base.ground_truth_items,approved:[],reviewer:''},scene=ids[0],sel,drag,adding=false,historyStack=[];
+try{state=JSON.parse(localStorage.getItem(key))||state}catch{}
+$('who').value=state.reviewer;
+const group=()=>state.items.filter(g=>g.video_id===scene), selected=()=>group().find(g=>g.object_id===sel);
+function persist(){try{localStorage.setItem(key,JSON.stringify(state));$('status').textContent='Đã lưu cục bộ · '+base.video_sources[scene].path.split('/').pop()}catch{$('status').textContent='Không lưu được trên trình duyệt. Giữ trang mở đến khi xuất tệp.'}}
+function before(){historyStack.push(JSON.stringify(state));state.approved=state.approved.filter(x=>x!==scene)}
+function choose(s){v.pause();scene=s;historyStack=[];sel=group()[0]?.object_id;adding=false;drag=null;v.src='../../../'+base.video_sources[s].path;render()}
+function box(c,b,color,width){c.strokeStyle=color;c.lineWidth=width;c.strokeRect(b[0],b[1],b[2]-b[0],b[3]-b[1])}
+function draw(){
+ ctx.clearRect(0,0,1280,720);
+ if($('roi').checked)for(let p of zones[scene]){ctx.beginPath();p.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.strokeStyle='#ffdb4d';ctx.lineWidth=2;ctx.stroke()}
+ let g=selected();
+ if($('boxes').checked)for(let t of group()){
+ let b=t.approx_box_xyxy,c=t.ground_truth_label==='NORMAL'?'#63acff':'#45ffd0';
+ if(t===g)box(ctx,b,'#111e2c',6);
+ box(ctx,b,c,t===g?3:2);
+ if(t===g){ctx.fillStyle='#fff';ctx.fillRect(b[2]-6,b[3]-6,12,12);ctx.fillRect(b[0],b[1]-22,76,21);ctx.fillStyle='#112d42';ctx.font='bold 16px Arial';ctx.fillText(sel,b[0]+3,b[1]-6)}
+ }
+ if(drag?.preview)box(ctx,drag.preview,'white',3);
+ z.clearRect(0,0,560,256);
+ if(g&&v.readyState>=2){let [x,y,X,Y]=g.approx_box_xyxy;let scale=Math.min(560/(X-x+66),256/(Y-y+32));z.save();z.translate(280,128);z.scale(scale,scale);z.translate(-(x+X)/2,-(y+Y)/2);z.drawImage(v,0,0);box(z,g.approx_box_xyxy,'#ffe046',1.6/scale);z.restore()}
+}
+function render(){
+ const list=group(),g=selected(),ok=state.approved.includes(scene);
+ $('tabs').replaceChildren(...ids.map(s=>{let b=document.createElement('button');b.textContent=s+' · '+state.items.filter(t=>t.video_id===s).length+(state.approved.includes(s)?' ✓':'');b.className=s===scene?'on':'';b.onclick=()=>choose(s);return b}));
+ $('count').textContent=state.approved.length+'/6 đã duyệt';
+ $('total').textContent=list.length+' biển · '+list.filter(t=>t.ground_truth_label==='NORMAL').length+' hợp lệ';
+ $('list').replaceChildren(...list.map(t=>{let b=document.createElement('button');b.textContent=t.object_id.slice(4)+'   '+t.description;b.className=(t===g?'pick ':'')+(t.ground_truth_label==='NORMAL'?'n':'');if(t.priority==='high'){let star=document.createElement('span');star.textContent=' ★';b.append(star)}b.onclick=()=>{sel=t.object_id;adding=false;render()};return b}));
+ $('edit').hidden=!g;
+ if(g){$('name').value=g.description;$('pos').className=g.ground_truth_label==='VIOLATION'?'on':'';$('neg').className=g.ground_truth_label==='NORMAL'?'on':''}
+ $('note').textContent=g?(g.priority==='high'?'★ Kiểm tra chân, mép và vật che. ':'')+g.object_id:'Xem hết clip để kiểm tra có biển nào cần thêm.';
+ $('add').textContent=adding?'Hủy vẽ':'＋ Vẽ biển';$('undo').disabled=!historyStack.length;
+ $('approve').textContent=ok?'Bỏ duyệt '+scene:list.length?'Duyệt '+scene:'Xác nhận cảnh trống '+scene;
+ $('export').disabled=state.approved.length!==ids.length||!state.reviewer.trim();
+ persist();draw()
+}
+$('who').oninput=()=>{state.reviewer=$('who').value;persist();$('export').disabled=state.approved.length!==ids.length||!state.reviewer.trim()};
+$('approve').onclick=()=>{if(v.readyState<2)return alert('Chưa đọc được video gốc.');if(state.approved.includes(scene))state.approved=state.approved.filter(s=>s!==scene);else state.approved.push(scene);render()};
+$('undo').onclick=()=>{let who=state.reviewer;state=JSON.parse(historyStack.pop());state.reviewer=who;sel=selected()?.object_id||group()[0]?.object_id;render()};
+$('add').onclick=()=>{v.pause();adding=!adding;$('boxes').checked=true;render()};
+$('del').onclick=()=>{before();state.items=state.items.filter(g=>g.object_id!==sel);sel=group()[0]?.object_id;render()};
+for(let id of ['pos','neg'])$(id).onclick=()=>{before();selected().ground_truth_label=id==='pos'?'VIOLATION':'NORMAL';selected().justification='Người duyệt phân loại lại';render()};
+$('name').onchange=()=>{before();selected().description=$('name').value.trim()||sel;render()};
+$('play').onclick=()=>v.paused?v.play():v.pause();v.onplay=()=>$('play').textContent='Dừng';v.onpause=()=>$('play').textContent='Phát';
+v.ontimeupdate=()=>{$('seek').value=v.currentTime;$('clock').textContent=v.currentTime.toFixed(1)+' s';draw()};v.onloadeddata=draw;v.onseeked=draw;
+v.onerror=()=>$('status').textContent='Không đọc được MP4. Mở trang trong thư mục dự án với Edge hoặc Chrome và kiểm tra đường dẫn video.';
+$('seek').oninput=()=>{v.pause();v.currentTime=+$('seek').value};$('roi').onchange=$('boxes').onchange=draw;
+function clamp(x,max){return Math.max(0,Math.min(x,max))}
+function point(e){let r=o.getBoundingClientRect();return [clamp(Math.round((e.clientX-r.left)*1280/r.width),1280),clamp(Math.round((e.clientY-r.top)*720/r.height),720)]}
+o.onpointerdown=e=>{
+ if(!$('boxes').checked)return;v.pause();let [x,y]=point(e);o.setPointerCapture(e.pointerId);
+ if(adding){drag={x,y};return}
+ let g=selected(),b=g?.approx_box_xyxy,resize=b&&Math.abs(x-b[2])<=10&&Math.abs(y-b[3])<=10;
+ if(!resize)g=group().filter(t=>{let [a,b,c,d]=t.approx_box_xyxy;return a<=x&&x<=c&&b<=y&&y<=d}).pop();
+ if(g){sel=g.object_id;drag={x,y,b:g.approx_box_xyxy,resize};render();$('list').querySelector('.pick')?.scrollIntoView({block:'nearest'})}
+};
+o.onpointermove=e=>{if(!drag)return;let [x,y]=point(e),{x:a,y:b,b:r}=drag;
+ if(!r)drag.preview=[Math.min(a,x),Math.min(b,y),Math.max(a,x),Math.max(b,y)];
+ else if(drag.resize)drag.preview=[r[0],r[1],x,y];
+ else{let w=r[2]-r[0],h=r[3]-r[1],i=clamp(r[0]+x-a,1280-w),j=clamp(r[1]+y-b,720-h);drag.preview=[i,j,i+w,j+h]}draw()};
+o.onpointercancel=()=>{drag=null;draw()};
+o.onpointerup=()=>{let p=drag?.preview;if(p&&p[2]-p[0]>=4&&p[3]-p[1]>=4&&String(p)!==String(drag.b)){
+ before();if(adding){let n=1;while(group().some(g=>g.object_id===scene+'_M'+n))n++;sel=scene+'_M'+n;
+ state.items.push({video_id:scene,object_id:sel,description:'Biển bổ sung',approx_box_xyxy:p,ground_truth_label:'VIOLATION',appearance_time_range_sec:[0,10],justification:'Bổ sung khi duyệt',priority:'high'});adding=false}
+ else selected().approx_box_xyxy=p}
+ drag=null;render()};
+$('export').onclick=()=>{
+ const out={metadata:{status:'REVIEWED',human_reviewed:true,reviewer:state.reviewer.trim(),approved:state.approved,empty:ids.filter(s=>!state.items.some(g=>g.video_id===s)),source_draft:key},ground_truth_items:state.items,video_sources:base.video_sources};
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'}));link.download='GT_V15_6_reviewed.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1500)};
+choose(scene);
+</script></html>

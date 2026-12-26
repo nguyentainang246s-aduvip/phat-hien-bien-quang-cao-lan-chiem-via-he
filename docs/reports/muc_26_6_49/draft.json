@@ -1,0 +1,289 @@
+{
+  "metadata": {
+    "status": "AI_DRAFT",
+    "human_reviewed": false,
+    "batch": "B",
+    "approved": [],
+    "basis": "Visual draft without predictions"
+  },
+  "video_sources": {
+    "H07": {
+      "path": "ground truth/gemini_generated_video_206c219f.mp4",
+      "sha256": "959218e785b2ab4bafb3d1b7579a15818d40f7e5f4cd3fcacfeda75abeb299c0",
+      "total_frames": 240,
+      "duration_sec": 10,
+      "width": 1280,
+      "height": 720,
+      "exact_overlap": 0,
+      "roi_path": "docs/reports/muc_26_6_49/roi/H07.json",
+      "roi_sha256": "9ebb6c1d8141f3145f8ee4a18c3bb7ae9d070ceca7c69ec4566081d88b29692f",
+      "ai_empty": false
+    },
+    "H08": {
+      "path": "ground truth/gemini_generated_video_6c5481c8.mp4",
+      "sha256": "45de711a45cfc5c551e2789c64a5cd6676e48c7de42772fe055618eb7b401371",
+      "total_frames": 240,
+      "duration_sec": 10,
+      "width": 1280,
+      "height": 720,
+      "exact_overlap": 0,
+      "roi_path": "docs/reports/muc_26_6_49/roi/H08.json",
+      "roi_sha256": "b759781e0578a4c2bb15a31dced87731345fdd0fff1f19e044d4078623657a9a",
+      "ai_empty": false
+    },
+    "H09": {
+      "path": "ground truth/gemini_generated_video_803102db.mp4",
+      "sha256": "99dbcbd06599c8ba6c3871f67bbc07f519a1230f78ea964deb9dffca0224c3cf",
+      "total_frames": 240,
+      "duration_sec": 10,
+      "width": 1280,
+      "height": 720,
+      "exact_overlap": 0,
+      "roi_path": "docs/reports/muc_26_6_49/roi/H09.json",
+      "roi_sha256": "af4b07b12914f4b5fce085187fb67e5c9804f5963c1b285de5adc4007d73307d",
+      "ai_empty": false
+    },
+    "H10": {
+      "path": "ground truth/gemini_generated_video_87618e00.mp4",
+      "sha256": "48620002179dff01de823e6029aa82be4dbca8de1dada27c36fb6412d2240999",
+      "total_frames": 240,
+      "duration_sec": 10,
+      "width": 1280,
+      "height": 720,
+      "exact_overlap": 0,
+      "roi_path": "docs/reports/muc_26_6_49/roi/H10.json",
+      "roi_sha256": "7a1dc6be2b346bd74ebe479fa16035e4e6f7b8720251b14ec797db252daa3fc4",
+      "ai_empty": false
+    },
+    "H11": {
+      "path": "ground truth/gemini_generated_video_b824a28e.mp4",
+      "sha256": "0d74a240dbedbbd6cd7de4dff258af4982224c3a4c08f86735cf560f473de579",
+      "total_frames": 240,
+      "duration_sec": 10,
+      "width": 1280,
+      "height": 720,
+      "exact_overlap": 0,
+      "roi_path": "docs/reports/muc_26_6_49/roi/H11.json",
+      "roi_sha256": "03ad5dab72311574af4db9d0eb00a7233974590636df5ed44a781386b40dc604",
+      "ai_empty": true
+    }
+  },
+  "ground_truth_items": [
+    {
+      "video_id": "H07",
+      "object_id": "H07_01",
+      "description": "Phở bò · cơm bình dân",
+      "approx_box_xyxy": [
+        549,
+        448,
+        690,
+        641
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Hai chân trên nền xám.",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H07",
+      "object_id": "H07_02",
+      "description": "Sửa xe · thay dầu",
+      "approx_box_xyxy": [
+        617,
+        267,
+        694,
+        387
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Hai chân trước bồn cây.",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H07",
+      "object_id": "H07_03",
+      "description": "Cà phê · trà đá",
+      "approx_box_xyxy": [
+        906,
+        307,
+        1000,
+        452
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Chân trái chạm lối đi, chân phải trên gạch đỏ. Cần xác nhận ranh giới.",
+      "priority": "high"
+    },
+    {
+      "video_id": "H07",
+      "object_id": "H07_04",
+      "description": "Nhà thuốc GPP",
+      "approx_box_xyxy": [
+        757,
+        159,
+        809,
+        245
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Cạnh xe máy, chân trên phần lát xám.",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H07",
+      "object_id": "H07_05",
+      "description": "Bảng vàng sát cây",
+      "approx_box_xyxy": [
+        638,
+        134,
+        682,
+        210
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Chân gần bồn cây, chữ bị biến dạng.",
+      "priority": "high"
+    },
+    {
+      "video_id": "H07",
+      "object_id": "H07_06",
+      "description": "Bảng đỏ cạnh tủ kính",
+      "approx_box_xyxy": [
+        731,
+        96,
+        772,
+        155
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Kiểm tra chân sát mép bậc, có lúc bị người che.",
+      "priority": "high"
+    },
+    {
+      "video_id": "H08",
+      "object_id": "H08_01",
+      "description": "Cà phê · sinh tố",
+      "approx_box_xyxy": [
+        334,
+        466,
+        435,
+        611
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "NORMAL",
+      "justification": "Chân bảng chữ A trên nền gạch đỏ cạnh bàn ghế.",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H08",
+      "object_id": "H08_02",
+      "description": "Sửa xe máy",
+      "approx_box_xyxy": [
+        488,
+        231,
+        554,
+        333
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "NORMAL",
+      "justification": "Nằm trên gạch hồng sát mép dốc.",
+      "priority": "high"
+    },
+    {
+      "video_id": "H08",
+      "object_id": "H08_03",
+      "description": "Bảng đỏ gần cột",
+      "approx_box_xyxy": [
+        562,
+        120,
+        610,
+        200
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "NORMAL",
+      "justification": "Trên nền hồng trước quán.",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H09",
+      "object_id": "H09_01",
+      "description": "Sửa xe máy · vá săm",
+      "approx_box_xyxy": [
+        578,
+        215,
+        678,
+        361
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Hai chân trên hè, xe tải đi ngang che một phần.",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H09",
+      "object_id": "H09_02",
+      "description": "Cơm tấm · bún chả",
+      "approx_box_xyxy": [
+        844,
+        270,
+        947,
+        442
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Chân đặt trên hè trước bậc đỏ, xe tải đi qua.",
+      "priority": "standard"
+    },
+    {
+      "video_id": "H10",
+      "object_id": "H10_01",
+      "description": "Bảng nhỏ sát cửa nhà thuốc",
+      "approx_box_xyxy": [
+        750,
+        202,
+        776,
+        255
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "NORMAL",
+      "justification": "Có vẻ là bảng đứng trên thềm cao. Xóa nếu là bảng gắn tường hoặc tủ hàng.",
+      "priority": "high"
+    }
+  ]
+}

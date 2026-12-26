@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="15cm" height="15.00000cm" viewBox="0 0 640 640" role="img" aria-labelledby="ttl desc">
+<title id="ttl">Ca sử dụng của hệ thống</title>
+<desc id="desc">Ba vai trò cùng có các chức năng của người dùng. Đội trưởng kế thừa quyền của cán bộ thẩm định. Chỉ quản trị viên quản lý tài khoản, tải video và lưu vùng. Đội trưởng và quản trị viên cùng xem nhật ký và chạy đánh giá.</desc>
+<rect width="640" height="640" fill="white"/>
+<g stroke="black" stroke-width="1.42" stroke-linejoin="round" stroke-linecap="butt" fill="white">
+<g id="sys">
+<rect x="94" y="123" width="452" height="508" rx="0" stroke-width="1.42" fill="#ffffff"/>
+</g>
+<g id="name">
+<text x="320" y="613.2728" font-family="Arial" font-weight="700" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Hệ thống giám sát biển quảng cáo trên vỉa hè</text>
+</g>
+<g id="user">
+</g>
+<g id="user_icon" fill="white" stroke-width="1.5"><circle cx="320" cy="38" r="9"/><path fill="none" d="M320 47v22 M304 54h32 M304 85l16 -16 16 16"/></g>
+<g id="user_txt">
+<text x="320" y="19.2728" font-family="Arial" font-weight="700" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Người dùng</text>
+</g>
+<g id="staff">
+</g>
+<g id="staff_icon" fill="white" stroke-width="1.5"><circle cx="44" cy="281" r="9"/><path fill="none" d="M44 290v22 M28 297h32 M28 328l16 -16 16 16"/></g>
+<g id="staff_txt">
+<text x="44" y="345.2248" font-family="Arial" font-weight="700" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Cán bộ</text>
+<text x="44" y="363.3208" font-family="Arial" font-weight="700" font-size="15.6" text-anchor="middle" fill="black" stroke="none">thẩm định</text>
+</g>
+<g id="admin">
+</g>
+<g id="admin_icon" fill="white" stroke-width="1.5"><circle cx="596" cy="281" r="9"/><path fill="none" d="M596 290v22 M580 297h32 M580 328l16 -16 16 16"/></g>
+<g id="admin_txt">
+<text x="596" y="345.2248" font-family="Arial" font-weight="700" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Quản trị</text>
+<text x="596" y="363.3208" font-family="Arial" font-weight="700" font-size="15.6" text-anchor="middle" fill="black" stroke="none">viên</text>
+</g>
+<g id="lead">
+</g>
+<g id="lead_icon" fill="white" stroke-width="1.5"><circle cx="44" cy="482" r="9"/><path fill="none" d="M44 491v22 M28 498h32 M28 529l16 -16 16 16"/></g>
+<g id="lead_txt">
+<text x="44" y="547.2728" font-family="Arial" font-weight="700" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Đội trưởng</text>
+</g>
+<g id="login">
+<ellipse cx="152" cy="168" rx="53" ry="36" stroke-width="1.42" fill="#ffffff"/>
+<text x="152" y="173.2728" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Đăng nhập</text>
+</g>
+<g id="user-login"><polyline points="304,85 183.8,139.2" stroke-width="1.4" fill="none"/>
+</g>
+<g id="watch">
+<ellipse cx="264" cy="168" rx="53" ry="36" stroke-width="1.42" fill="#ffffff"/>
+<text x="264" y="164.2248" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Xem video</text>
+<text x="264" y="182.3208" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">với AI</text>
+</g>
+<g id="user-watch"><polyline points="304,85 278.84,133.44" stroke-width="1.4" fill="none"/>
+</g>
+<g id="list">
+<ellipse cx="376" cy="168" rx="53" ry="36" stroke-width="1.42" fill="#ffffff"/>
+<text x="376" y="164.2248" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Tra cứu</text>
+<text x="376" y="182.3208" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">hồ sơ</text>
+</g>
+<g id="user-list"><polyline points="336,85 361.16,133.44" stroke-width="1.4" fill="none"/>
+</g>
+<g id="hash">
+<ellipse cx="488" cy="168" rx="53" ry="36" stroke-width="1.42" fill="#ffffff"/>
+<text x="488" y="164.2248" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Kiểm tra</text>
+<text x="488" y="182.3208" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">minh chứng</text>
+</g>
+<g id="user-hash"><polyline points="336,85 456.2,139.2" stroke-width="1.4" fill="none"/>
+</g>
+<g id="staff0">
+<ellipse cx="210" cy="239" rx="97" ry="26" stroke-width="1.42" fill="#ffffff"/>
+<text x="210" y="244.2728" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Xác nhận hồ sơ</text>
+</g>
+<g id="staff-staff0"><polyline points="60,297 113,239" stroke-width="1.4" fill="none"/>
+</g>
+<g id="staff1">
+<ellipse cx="210" cy="301" rx="97" ry="26" stroke-width="1.42" fill="#ffffff"/>
+<text x="210" y="306.2728" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Bác bỏ hồ sơ</text>
+</g>
+<g id="staff-staff1"><polyline points="60,297 113,301" stroke-width="1.4" fill="none"/>
+</g>
+<g id="staff2">
+<ellipse cx="210" cy="363" rx="97" ry="26" stroke-width="1.42" fill="#ffffff"/>
+<text x="210" y="368.2728" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Đánh dấu đã xử lý</text>
+</g>
+<g id="staff-staff2"><polyline points="60,297 113,363" stroke-width="1.4" fill="none"/>
+</g>
+<g id="admin0">
+<ellipse cx="430" cy="239" rx="97" ry="26" stroke-width="1.42" fill="#ffffff"/>
+<text x="430" y="244.2728" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Quản lý tài khoản</text>
+</g>
+<g id="admin-admin0"><polyline points="580,297 527,239" stroke-width="1.4" fill="none"/>
+</g>
+<g id="admin1">
+<ellipse cx="430" cy="301" rx="97" ry="26" stroke-width="1.42" fill="#ffffff"/>
+<text x="430" y="306.2728" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Tải video lên</text>
+</g>
+<g id="admin-admin1"><polyline points="580,297 527,301" stroke-width="1.4" fill="none"/>
+</g>
+<g id="admin2">
+<ellipse cx="430" cy="363" rx="97" ry="26" stroke-width="1.42" fill="#ffffff"/>
+<text x="430" y="368.2728" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Lưu vùng ROI</text>
+</g>
+<g id="admin-admin2"><polyline points="580,297 527,363" stroke-width="1.4" fill="none"/>
+</g>
+<g id="priv0">
+<ellipse cx="320" cy="429" rx="126" ry="25" stroke-width="1.42" fill="#ffffff"/>
+<text x="320" y="434.2728" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Mở lại hồ sơ</text>
+</g>
+<g id="lead-priv0"><polyline points="60,498 194,429" stroke-width="1.4" fill="none"/>
+</g>
+<g id="priv1">
+<ellipse cx="320" cy="489" rx="126" ry="25" stroke-width="1.42" fill="#ffffff"/>
+<text x="320" y="494.2728" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Xem nhật ký</text>
+</g>
+<g id="lead-priv1"><polyline points="60,498 194,489" stroke-width="1.4" fill="none"/>
+</g>
+<g id="admin-priv1"><polyline points="580,297 553,344 553,489 446,489" stroke-width="1.4" fill="none"/>
+</g>
+<g id="priv2">
+<ellipse cx="320" cy="549" rx="126" ry="25" stroke-width="1.42" fill="#ffffff"/>
+<text x="320" y="554.2728" font-family="Arial" font-weight="400" font-size="15.6" text-anchor="middle" fill="black" stroke="none">Chạy đánh giá video</text>
+</g>
+<g id="lead-priv2"><polyline points="60,498 194,549" stroke-width="1.4" fill="none"/>
+</g>
+<g id="admin-priv2"><polyline points="580,297 562,344 562,549 446,549" stroke-width="1.4" fill="none"/>
+</g>
+<g id="staff-user"><polyline points="44,272 44,54 304,54" stroke-width="1.4" fill="none"/>
+<polygon fill="white" stroke="black" points="291,47.76 304,54 291,60.24"/>
+</g>
+<g id="admin-user"><polyline points="596,272 596,54 336,54" stroke-width="1.4" fill="none"/>
+<polygon fill="white" stroke="black" points="349,60.24 336,54 349,47.76"/>
+</g>
+<g id="lead-staff"><polyline points="44,473 44,372.5" stroke-width="1.4" fill="none"/>
+<polygon fill="white" stroke="black" points="37.76,385.5 44,372.5 50.24,385.5"/>
+</g>
+</g>
+</svg>

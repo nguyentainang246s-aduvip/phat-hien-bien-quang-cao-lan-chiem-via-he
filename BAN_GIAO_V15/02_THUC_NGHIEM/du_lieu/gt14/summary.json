@@ -1,0 +1,29 @@
+{
+  "video_count": 14,
+  "seconds": 140.0,
+  "protocol": "object_alert_v4",
+  "threshold": 0.5,
+  "total_tracks": 81,
+  "total_ground_truth_objects": 87,
+  "evaluation_row_count": 91,
+  "matched_gt_count": 72,
+  "unmatched_confirmed_count": 4,
+  "unmatched_tn_count": 4,
+  "unmatched_fn_count": 11,
+  "short_positive_ids": [],
+  "true_positives": 63,
+  "false_positives": 4,
+  "false_negatives": 13,
+  "true_negatives": 11,
+  "precision": 0.9402985074626866,
+  "recall": 0.8289473684210527,
+  "f1_score": 0.8811188811188811,
+  "precision_wilson_95_ci": [
+    0.8563049895862848,
+    0.976540648860181
+  ],
+  "recall_wilson_95_ci": [
+    0.729021253009869,
+    0.8972198094472776
+  ]
+}

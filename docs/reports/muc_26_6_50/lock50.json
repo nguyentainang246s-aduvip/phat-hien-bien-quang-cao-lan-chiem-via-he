@@ -1,0 +1,14 @@
+{
+  "artifacts/runs/holdout_26_6_43_48/new/hashes.json": "9bd2f91530c1bb51e53799215378e52e727ba75db0370f18542dd094890a5b89",
+  "artifacts/runs/holdout_26_6_50/GT_V15_B_5_reviewed.json": "d1500782488324ce7a2353dcc910984a08c0b2b9e6f018dd0d24c2a44bd00775",
+  "docs/reports/muc_26_6_43_48/capture.py": "b60839d32f2397a961d7e56e45d7deadf5f5a140e57d09129fd92f78e8566bcb",
+  "docs/reports/muc_26_6_43_48/holdout.py": "21cb2b3e1a94f924ea2467539245f86b8b5512da663aa89f38a86adc313015e9",
+  "docs/reports/muc_26_6_43_48/lock43.json": "8edccbe0fed03bf5b473819a161defe6f137d426ca2479ca680f02657f8f329b",
+  "docs/reports/muc_26_6_43_48/lock46.json": "e581128cfd47c091997b9348494936327f5950b61a8d35f8f89db2757a980551",
+  "docs/reports/muc_26_6_43_48/reviewed_6/labels.json": "4ab0d84caef6fa1d7c807b85725b1e4aa3aac68594da790fa75a267f95e7b21c",
+  "docs/reports/muc_26_6_43_48/reviewed_6/scores.csv": "5084693d42cb62e827f8bd2bb9ccb11ddad9aa6889eff73fffc514b917bd1ae2",
+  "docs/reports/muc_26_6_49/batch49.py": "1f02994efef35148d99146a51de48b9b766b04f1d46d9287b179b4eec92d3f09",
+  "docs/reports/muc_26_6_49/lock49.json": "10e502d7900eb74f5198291a1f510918499e75f820af9dde26830bea89833268",
+  "docs/reports/muc_26_6_50/geometry_B.csv": "80b6d8bf0060c7579ae28386ea03ae9f2c5ad6f7f8ad10a383260136335ccb6c",
+  "docs/reports/muc_26_6_50/labels_B.json": "dad69d24cb381923a4a7a6219bca11909e3bbdba4bdb71abbcaa3f7755e0e59a"
+}

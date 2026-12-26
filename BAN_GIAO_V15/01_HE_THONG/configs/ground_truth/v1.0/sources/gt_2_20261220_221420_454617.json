@@ -1,0 +1,110 @@
+{
+  "metadata": {
+    "source_type": "AI_GENERATED",
+    "purpose": "labeled_evaluation",
+    "field_recording": false,
+    "reviewed_at": "2026-12-20T22:14:20.454617+07:00",
+    "revision": 19,
+    "scope": "2",
+    "assisted_annotation": true,
+    "methodology": "Đề xuất có hỗ trợ YOLO26n và rà hình. Người dùng duyệt từng biển. Một hộp tham chiếu và một khoảng thời gian mỗi biển."
+  },
+  "video_sources": {
+    "videotesst2": {
+      "path": "data/videos/videotesst2.mp4",
+      "source_type": "AI_GENERATED",
+      "location": null,
+      "sha256": "497e1d9cb747747af8c4d09e2667a26e579192a244c33606628c4b300eddaccd",
+      "fps": 24,
+      "total_frames": 240,
+      "duration_sec": 10.0
+    }
+  },
+  "ground_truth_items": [
+    {
+      "video_id": "videotesst2",
+      "object_id": "V2_OBJ_1",
+      "description": "Cơm cháo · Phở",
+      "approx_box_xyxy": [
+        757,
+        252,
+        889,
+        539
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển lớn ở tiền cảnh sát lề đường."
+    },
+    {
+      "video_id": "videotesst2",
+      "object_id": "V2_OBJ_2",
+      "description": "Hoa tươi",
+      "approx_box_xyxy": [
+        569,
+        295,
+        660,
+        456
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Chỉ đề xuất một biển. Nhãn cũ V2_OBJ_8 nằm trong V2_OBJ_2. Xem lại ở giây 8."
+    },
+    {
+      "video_id": "videotesst2",
+      "object_id": "V2_OBJ_3",
+      "description": "Biển trắng sau Hoa tươi",
+      "approx_box_xyxy": [
+        544,
+        285,
+        586,
+        356
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bị che một phần, cần xác định vị trí chân."
+    },
+    {
+      "video_id": "videotesst2",
+      "object_id": "V2_OBJ_7",
+      "description": "Cơm cháo · nền đen",
+      "approx_box_xyxy": [
+        602,
+        213,
+        696,
+        390
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Có mặt ngay từ đầu clip. Phần dưới khuất sau biển Hoa tươi."
+    },
+    {
+      "video_id": "videotesst2",
+      "object_id": "V2_OBJ_9",
+      "description": "Biển đỏ cạnh ô tô trắng",
+      "approx_box_xyxy": [
+        345,
+        62,
+        388,
+        128
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển xa từng có cảnh báo chưa ghép. Xác nhận vị trí so với vỉa hè."
+    }
+  ]
+}

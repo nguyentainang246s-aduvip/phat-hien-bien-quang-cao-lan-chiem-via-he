@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 174" width="900" height="174" font-family="Arial" fill="#111"><rect width="900" height="174" fill="white"/>
+<polyline points="5,6 895,6 895,168 5,168 5,6 5,6" stroke="rgb(0,0,0)" stroke-width="2.3" fill="rgb(255,255,255)"  stroke-linejoin="round"/>
+<polyline points="238,24 862,24 862,150 238,150 238,24 238,24" stroke="rgb(0,0,0)" stroke-width="2.3" fill="rgb(255,255,255)"  stroke-linejoin="round"/>
+<polyline points="425,43 832,43 832,131 425,131 425,43 425,43" stroke="rgb(0,0,0)" stroke-width="2.3" fill="rgb(255,255,255)"  stroke-linejoin="round"/>
+<text x="119" y="94.48" text-anchor="middle" font-size="22" font-weight="700">Trí tuệ nhân tạo</text>
+<text x="332" y="94.48" text-anchor="middle" font-size="22" font-weight="700">Học máy</text>
+<text x="628" y="77.48" text-anchor="middle" font-size="22" font-weight="700">Học sâu</text>
+<text x="628" y="112.14" text-anchor="middle" font-size="21" font-weight="400">Mạng phát hiện YOLO11n</text>
+</svg>

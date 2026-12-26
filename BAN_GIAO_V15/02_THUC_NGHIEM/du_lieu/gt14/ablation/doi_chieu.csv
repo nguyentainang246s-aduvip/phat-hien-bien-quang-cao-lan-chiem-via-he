@@ -1,0 +1,19 @@
+﻿Mã,Phương án,Đối chứng,Cách đo,Video có cùng đầu vào xác minh với cấu hình đầy đủ,TP,FP,FN,TN,Precision (%),Recall (%),F1 (%),Chênh F1 (điểm phần trăm),Trễ trung vị TP (giây video),Số ID cảnh báo,Lượt phát sau chống trùng,Lượt xác minh ROI,Lượt 960 px,Lượt CLAHE
+full,Cấu hình đầy đủ,,Chạy MP4,14,63,4,13,11,94.03,82.89,88.11,,3.042,67,67,14,5,0
+direct025,"Báo ngay khi đạt không gian và điểm ≥ 0,25",full,Chấm lại,14,63,6,13,11,91.3,82.89,86.9,-1.22,0.042,69,,,5,0
+direct_any,"Báo ngay khi đạt không gian, không lọc thêm điểm",full,Chấm lại,14,64,7,12,11,90.14,84.21,87.07,-1.04,0.042,71,,,5,0
+no_time,"Bỏ thời gian tích lũy 3 s, giữ cửa sổ 7 mẫu",full,Chạy MP4,14,63,4,13,11,94.03,82.89,88.11,0.0,2.542,67,67,15,5,0
+no_density,Bỏ tỷ lệ quan sát tối thiểu 75%,full,Chạy MP4,14,63,4,13,11,94.03,82.89,88.11,0.0,3.042,67,67,15,5,0
+no_motion,"Bỏ quyết định chuyển động và đứng yên, giữ xác minh ROI",full,Chạy MP4,14,63,4,13,11,94.03,82.89,88.11,0.0,3.042,67,67,14,5,0
+no_roi,Tắt xác minh ROI,full,Chạy MP4,14,61,3,15,11,95.31,80.26,87.14,-0.97,3.042,64,64,0,5,0
+no_roi_conf,"Bỏ ngưỡng điểm trung bình 0,40 khi đã tắt xác minh ROI",no_roi,Chạy MP4,14,64,5,12,11,92.75,84.21,88.28,1.13,3.042,69,69,0,5,0
+no_cooldown,"Tắt thời gian chờ giữa các ID, vẫn giữ cờ đã báo của từng ID",full,Chạy MP4,14,63,4,13,11,94.03,82.89,88.11,0.0,3.042,67,67,14,5,0
+no_ema,Tắt làm mượt tọa độ EMA,full,Chạy MP4,3,63,4,13,11,94.03,82.89,88.11,0.0,3.042,67,67,14,5,0
+fixed640,Suy luận 640 px cố định,full,Chạy MP4,9,62,4,14,11,93.94,81.58,87.32,-0.79,3.042,66,66,15,0,0
+no_clahe,Tắt CLAHE khi thiếu sáng,full,Chạy MP4,14,63,4,13,11,94.03,82.89,88.11,0.0,3.042,67,67,14,5,0
+no_stitch,Tắt nối lại ID,full,Chạy MP4,14,63,4,13,11,94.03,82.89,88.11,0.0,3.042,67,67,14,5,0
+no_coast,Tắt duy trì hộp khi mất dấu,full,Chạy MP4,14,63,4,13,11,94.03,82.89,88.11,0.0,3.042,67,67,14,5,0
+no_adaptive,Tắt ngưỡng điểm thích ứng theo vị trí,full,Chạy MP4,14,63,4,13,11,94.03,82.89,88.11,0.0,3.042,67,67,14,5,0
+no_retention,"Dùng cùng ngưỡng 0,22 để kích hoạt và duy trì",full,Chạy MP4,9,62,3,14,11,95.38,81.58,87.94,-0.17,3.042,65,65,6,4,0
+no_foot,"Bỏ kiểm tra chân biển, giữ tỷ lệ giao 30%",full,Chạy MP4,14,63,4,13,11,94.03,82.89,88.11,0.0,3.042,67,67,14,5,0
+no_area,"Bỏ mốc 30%, vẫn cần diện tích giao dương và chân biển đạt",full,Chạy MP4,11,64,6,12,9,91.43,84.21,87.67,-0.44,3.042,70,70,14,5,0

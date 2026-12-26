@@ -1,0 +1,27 @@
+{
+  "source": "video test.mp4",
+  "records": 5,
+  "repeat_records": 5,
+  "three_images_verified": 15,
+  "matched_fields": [
+    "track_id",
+    "bbox_x1",
+    "bbox_y1",
+    "bbox_x2",
+    "bbox_y2",
+    "status",
+    "confidence",
+    "overlap_pct",
+    "raw_sha256",
+    "crop_sha256"
+  ],
+  "track_ids": [
+    1,
+    2,
+    3,
+    5,
+    7
+  ],
+  "db_integrity": "ok",
+  "pi_zip": "28c802a4c56183df426ce0cff349afa99a10f3a2c311e2df38ea246ca7154297"
+}

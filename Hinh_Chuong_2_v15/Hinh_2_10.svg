@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 298" width="900" height="298" font-family="Arial" fill="#111"><rect width="900" height="298" fill="white"/>
+<polyline points="22,31 203,31 203,153 22,153 22,31" stroke="rgb(0,0,0)" stroke-width="2.7" fill="none"  stroke-linejoin="round"/>
+<polyline points="94,89 277,89 277,211 94,211 94,89" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none" stroke-dasharray="9 6" stroke-linejoin="round"/>
+<polyline points="94,89 203,89 203,153 94,153 94,89 94,89" stroke="rgb(0,0,0)" stroke-width="1.4" fill="rgb(191,191,191)"  stroke-linejoin="round"/>
+<text x="56" y="68.16" text-anchor="middle" font-size="24" font-weight="700">B</text>
+<text x="244" y="191.16" text-anchor="middle" font-size="24" font-weight="700">G</text>
+<text x="150" y="127.8" text-anchor="middle" font-size="20" font-weight="400">Giao</text>
+<text x="151" y="240.46" text-anchor="middle" font-size="19" font-weight="400">Hợp gồm cả hai hộp</text>
+<text x="150" y="284.14" text-anchor="middle" font-size="21" font-weight="700">(a) IoU của hai hộp</text>
+<polyline points="445,222 445,18" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none"  stroke-linejoin="round"/>
+<polyline points="445,18 449.1820725663548,28.173999658430443 440.8179274336452,28.173999658430443 445,18" stroke="rgb(0,0,0)" stroke-width="1" fill="rgb(0,0,0)"  stroke-linejoin="round"/>
+<polyline points="445,222 866,222" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none"  stroke-linejoin="round"/>
+<polyline points="866,222 855.8260003415695,226.18207256635478 855.8260003415695,217.81792743364522 866,222" stroke="rgb(0,0,0)" stroke-width="1" fill="rgb(0,0,0)"  stroke-linejoin="round"/>
+<text x="347" y="34.8" text-anchor="middle" font-size="20" font-weight="700">Precision</text>
+<text x="830" y="250.8" text-anchor="middle" font-size="20" font-weight="700">Recall</text>
+<text x="425" y="235.12" text-anchor="middle" font-size="18" font-weight="400">0</text>
+<text x="425" y="41.12" text-anchor="middle" font-size="18" font-weight="400">1</text>
+<text x="837" y="214.12" text-anchor="middle" font-size="18" font-weight="400">1</text>
+<polyline points="445,42 525,42 525,71 620,71 620,109 709,109 709,158 786,158 786,222 445,222 445,42" stroke="rgb(0,0,0)" stroke-width="1.2" fill="rgb(237,237,237)"  stroke-linejoin="round"/>
+<polyline points="456,220 456,42" stroke="rgb(140,140,140)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="472,220 472,42" stroke="rgb(140,140,140)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="488,220 488,42" stroke="rgb(140,140,140)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="504,220 504,42" stroke="rgb(140,140,140)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="520,220 520,42" stroke="rgb(140,140,140)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="536,220 536,71" stroke="rgb(140,140,140)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="552,220 552,71" stroke="rgb(140,140,140)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="568,220 568,71" stroke="rgb(140,140,140)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="584,220 584,71" stroke="rgb(140,140,140)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="600,220 600,71" stroke="rgb(140,140,140)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="616,220 616,71" stroke="rgb(140,140,140)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="632,220 632,109" stroke="rgb(140,140,140)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="648,220 648,109" stroke="rgb(140,140,140)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="664,220 664,109" stroke="rgb(140,140,140)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="680,220 680,109" stroke="rgb(140,140,140)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="696,220 696,109" stroke="rgb(140,140,140)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="712,220 712,158" stroke="rgb(140,140,140)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="728,220 728,158" stroke="rgb(140,140,140)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="744,220 744,158" stroke="rgb(140,140,140)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="760,220 760,158" stroke="rgb(140,140,140)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="776,220 776,158" stroke="rgb(140,140,140)" stroke-width="1.25" fill="none"  stroke-linejoin="round"/>
+<polyline points="445,42 525,42 525,71 620,71 620,109 709,109 709,158 786,158 786,222" stroke="rgb(0,0,0)" stroke-width="3" fill="none"  stroke-linejoin="round"/>
+<text x="584" y="174.48" text-anchor="middle" font-size="22" font-weight="700">AP</text>
+<text x="620" y="284.14" text-anchor="middle" font-size="21" font-weight="700">(b) Đường bao Precision–Recall minh họa</text>
+</svg>

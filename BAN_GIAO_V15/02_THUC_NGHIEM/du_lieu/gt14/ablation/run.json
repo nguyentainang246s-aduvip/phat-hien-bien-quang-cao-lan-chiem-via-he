@@ -1,0 +1,127 @@
+{
+  "started": "2026-12-26T23:10:12+07:00",
+  "device": "cpu",
+  "protocol": "object_alert_v4",
+  "python": "3.12.16",
+  "versions": {
+    "torch": "2.14.0",
+    "ultralytics": "8.4.152",
+    "onnxruntime": "1.30.0",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "shapely": "2.1.2"
+  },
+  "variants": {
+    "full": [
+      "",
+      "",
+      null
+    ],
+    "no_time": [
+      "full",
+      "probe.seconds",
+      false
+    ],
+    "no_density": [
+      "full",
+      "probe.density",
+      false
+    ],
+    "no_motion": [
+      "full",
+      "probe.motion",
+      false
+    ],
+    "no_roi": [
+      "full",
+      "enhancements.roi_recheck.enabled",
+      false
+    ],
+    "no_roi_conf": [
+      "no_roi",
+      "temporal.min_avg_confidence",
+      0.0
+    ],
+    "no_cooldown": [
+      "full",
+      "temporal.cooldown_seconds",
+      0.0
+    ],
+    "no_ema": [
+      "full",
+      "enhancements.zero_retraining.enable_box_smoothing",
+      false
+    ],
+    "fixed640": [
+      "full",
+      "enhancements.zero_retraining.enable_multiscale_confirm",
+      false
+    ],
+    "no_clahe": [
+      "full",
+      "enhancements.zero_retraining.enable_lowlight_clahe",
+      false
+    ],
+    "no_stitch": [
+      "full",
+      "enhancements.hysteresis_tracking.enable_stitching",
+      false
+    ],
+    "no_coast": [
+      "full",
+      "enhancements.hysteresis_tracking.enable_coasting",
+      false
+    ],
+    "no_adaptive": [
+      "full",
+      "enhancements.spatial_adaptive.enabled",
+      false
+    ],
+    "no_retention": [
+      "full",
+      "enhancements.hysteresis_tracking.retention_conf",
+      0.22
+    ],
+    "no_foot": [
+      "full",
+      "spatial.ground_contact_rule",
+      false
+    ],
+    "no_area": [
+      "full",
+      "spatial.overlap_threshold",
+      0.0
+    ]
+  },
+  "options": {
+    "skip_frames": 11,
+    "imgsz": 640,
+    "roi_recheck": true,
+    "roi_crop": false
+  },
+  "source_ids": [
+    "H01",
+    "H02",
+    "H03",
+    "H04",
+    "H05",
+    "H06",
+    "H07",
+    "H08",
+    "H09",
+    "H10",
+    "H11",
+    "videotest4",
+    "videotest5",
+    "videotest6"
+  ],
+  "runner_sha256": "48aa638bad2884fa344161693a42aa7386571130b2a5dba4a5d559b77b610232",
+  "origin_sha256": "bb390c7981d2fee78178b82b96dcf4564fdbc97e5b4f5a2bfdb2739199b7c17d",
+  "model_sha256": "3314083d49cd96a08f1a98ca0d76d707540422118a04d4bbb064ffe03582cfef",
+  "ground_truth_sha256": "918f9d9a2b9c114b9b96d3557577b687b9f0e819e6940b7fe05126e09730482a",
+  "scorer_sha256": "30bfc26884de502391fbf7b76950c09e8328a5e6bad6edb7ea1b9d4babc2428c",
+  "helper_sha256": "c8ce6e2004d404e64ec7ea1c0eaa4956cab310297648742c66183612268db92e",
+  "finished": "2026-12-26T23:16:16+07:00",
+  "video_runs": 224,
+  "traces_sha256": "dc978cfa970cc56938695461c5b65dcbcfff76f538a5a35a9d5331b702818601"
+}

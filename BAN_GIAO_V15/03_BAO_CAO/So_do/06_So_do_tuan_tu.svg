@@ -1,0 +1,266 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="15cm" height="18.64583cm" viewBox="0 0 720 895" role="img" aria-labelledby="ttl desc">
+<title id="ttl">Trình tự lập hồ sơ và xét duyệt</title>
+<desc id="desc">Phiên giám sát gửi yêu cầu ghi. Web kiểm tra quyền, trạng thái và lý do. Tầng truy cập dữ liệu kiểm tra lại trạng thái, đối chiếu ảnh khi xác nhận và lưu quyết định cùng nhật ký trong một giao dịch. Khi bị từ chối, quyết định không được ghi.</desc>
+<rect width="720" height="895" fill="white"/>
+<g stroke="black" stroke-width="1.42" stroke-linejoin="round" stroke-linecap="butt" fill="white">
+<g id="ai">
+<rect x="6" y="5.5" width="114" height="53" rx="0" stroke-width="1.42" fill="#ffffff"/>
+<text x="63" y="27.8376" font-family="Arial" font-weight="700" font-size="17.2" text-anchor="middle" fill="black" stroke="none">Giám sát</text>
+<text x="63" y="47.7896" font-family="Arial" font-weight="700" font-size="17.2" text-anchor="middle" fill="black" stroke="none">AI</text>
+</g>
+<g id="ai_life"><polyline points="63,58.5 63,891" stroke-width="1.15" fill="none" stroke-dasharray="7 5"/>
+</g>
+<g id="store">
+<rect x="136" y="5.5" width="132" height="53" rx="0" stroke-width="1.42" fill="#ffffff"/>
+<text x="202" y="27.8376" font-family="Arial" font-weight="700" font-size="17.2" text-anchor="middle" fill="black" stroke="none">Bộ ghi</text>
+<text x="202" y="47.7896" font-family="Arial" font-weight="700" font-size="17.2" text-anchor="middle" fill="black" stroke="none">minh chứng</text>
+</g>
+<g id="store_life"><polyline points="202,58.5 202,891" stroke-width="1.15" fill="none" stroke-dasharray="7 5"/>
+</g>
+<g id="data">
+<rect x="285" y="5.5" width="146" height="53" rx="0" stroke-width="1.42" fill="#ffffff"/>
+<text x="358" y="27.8376" font-family="Arial" font-weight="700" font-size="17.2" text-anchor="middle" fill="black" stroke="none">Tầng truy cập</text>
+<text x="358" y="47.7896" font-family="Arial" font-weight="700" font-size="17.2" text-anchor="middle" fill="black" stroke="none">dữ liệu</text>
+</g>
+<g id="data_life"><polyline points="358,58.5 358,891" stroke-width="1.15" fill="none" stroke-dasharray="7 5"/>
+</g>
+<g id="web">
+<rect x="448" y="5.5" width="138" height="53" rx="0" stroke-width="1.42" fill="#ffffff"/>
+<text x="517" y="27.8376" font-family="Arial" font-weight="700" font-size="17.2" text-anchor="middle" fill="black" stroke="none">Ứng dụng</text>
+<text x="517" y="47.7896" font-family="Arial" font-weight="700" font-size="17.2" text-anchor="middle" fill="black" stroke="none">web</text>
+</g>
+<g id="web_life"><polyline points="517,58.5 517,891" stroke-width="1.15" fill="none" stroke-dasharray="7 5"/>
+</g>
+<g id="human">
+<rect x="602" y="5.5" width="112" height="53" rx="0" stroke-width="1.42" fill="#ffffff"/>
+<text x="658" y="27.8376" font-family="Arial" font-weight="700" font-size="17.2" text-anchor="middle" fill="black" stroke="none">Người</text>
+<text x="658" y="47.7896" font-family="Arial" font-weight="700" font-size="17.2" text-anchor="middle" fill="black" stroke="none">xét duyệt</text>
+</g>
+<g id="human_life"><polyline points="658,58.5 658,891" stroke-width="1.15" fill="none" stroke-dasharray="7 5"/>
+</g>
+<g id="opt">
+<rect x="78" y="154" width="379" height="145" rx="0" stroke-width="1.2" fill="none"/>
+</g>
+<g id="opttype">
+<rect x="78" y="154" width="44" height="24" rx="0" stroke-width="1.15" fill="#ffffff"/>
+<text x="100" y="171.8136" font-family="Arial" font-weight="700" font-size="17.2" text-anchor="middle" fill="black" stroke="none">opt</text>
+</g>
+<g id="optguard">
+<text x="274" y="172.8136" font-family="Arial" font-weight="700" font-size="17.2" text-anchor="middle" fill="black" stroke="none">[Chưa trùng]</text>
+</g>
+<g id="break">
+<rect x="217" y="506" width="493" height="59" rx="0" stroke-width="1.2" fill="none"/>
+</g>
+<g id="breaktype">
+<rect x="217" y="506" width="59" height="24" rx="0" stroke-width="1.15" fill="#ffffff"/>
+<text x="246.5" y="523.8136" font-family="Arial" font-weight="700" font-size="17.2" text-anchor="middle" fill="black" stroke="none">break</text>
+</g>
+<g id="breakguardbg">
+<rect x="295.525" y="509" width="198.95" height="20" rx="0" stroke-width="0" fill="#ffffff"/>
+</g>
+<g id="breakguard">
+<text x="395" y="524.8136" font-family="Arial" font-weight="700" font-size="17.2" text-anchor="middle" fill="black" stroke="none">[Yêu cầu không hợp lệ]</text>
+</g>
+<g id="verify">
+<rect x="91" y="626" width="370" height="82" rx="0" stroke-width="1.2" fill="none"/>
+</g>
+<g id="verifytype">
+<rect x="91" y="626" width="44" height="24" rx="0" stroke-width="1.15" fill="#ffffff"/>
+<text x="113" y="643.8136" font-family="Arial" font-weight="700" font-size="17.2" text-anchor="middle" fill="black" stroke="none">opt</text>
+</g>
+<g id="verifyguard">
+<text x="275" y="644.8136" font-family="Arial" font-weight="700" font-size="17.2" text-anchor="middle" fill="black" stroke="none">[Xác nhận]</text>
+</g>
+<g id="outcome">
+<rect x="84" y="718" width="625" height="169" rx="0" stroke-width="1.2" fill="none"/>
+</g>
+<g id="outcometype">
+<rect x="84" y="718" width="44" height="24" rx="0" stroke-width="1.15" fill="#ffffff"/>
+<text x="106" y="735.8136" font-family="Arial" font-weight="700" font-size="17.2" text-anchor="middle" fill="black" stroke="none">alt</text>
+</g>
+<g id="outcomeguard">
+<text x="275" y="736.8136" font-family="Arial" font-weight="700" font-size="17.2" text-anchor="middle" fill="black" stroke="none">[Hợp lệ]</text>
+</g>
+<g id="operand"><polyline points="84,812 709,812" stroke-width="1.16" fill="none" stroke-dasharray="7 5"/>
+</g>
+<g id="failbg">
+<rect x="130.525" y="819" width="202.95" height="20" rx="0" stroke-width="0" fill="#ffffff"/>
+</g>
+<g id="fail">
+<text x="232" y="834.8136" font-family="Arial" font-weight="700" font-size="17.2" text-anchor="middle" fill="black" stroke="none">[Lỗi ảnh hoặc xung đột]</text>
+</g>
+<g id="run">
+<rect x="58" y="70" width="10" height="260" rx="0" stroke-width="1.22" fill="#ffffff"/>
+</g>
+<g id="rec">
+<rect x="197" y="95" width="10" height="231" rx="0" stroke-width="1.22" fill="#ffffff"/>
+</g>
+<g id="dup">
+<rect x="353" y="124" width="10" height="25" rx="0" stroke-width="1.22" fill="#ffffff"/>
+</g>
+<g id="create">
+<rect x="353" y="263" width="10" height="27" rx="0" stroke-width="1.22" fill="#ffffff"/>
+</g>
+<g id="page">
+<rect x="512" y="356" width="10" height="79" rx="0" stroke-width="1.22" fill="#ffffff"/>
+</g>
+<g id="read">
+<rect x="353" y="381" width="10" height="29" rx="0" stroke-width="1.22" fill="#ffffff"/>
+</g>
+<g id="view">
+<rect x="653" y="339" width="10" height="97" rx="0" stroke-width="1.22" fill="#ffffff"/>
+</g>
+<g id="choose">
+<rect x="653" y="448" width="10" height="437" rx="0" stroke-width="1.22" fill="#ffffff"/>
+</g>
+<g id="decision">
+<rect x="512" y="466" width="10" height="415" rx="0" stroke-width="1.22" fill="#ffffff"/>
+</g>
+<g id="apply">
+<rect x="353" y="612" width="10" height="263" rx="0" stroke-width="1.22" fill="#ffffff"/>
+</g>
+<g id="alert"><polyline points="68,95 197,95" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="189,91.16 197,95 189,98.84"/>
+</g>
+<g id="alert_txt">
+<text x="132.5" y="88.8136" font-family="Arial" font-weight="400" font-size="17.2" text-anchor="middle" fill="black" stroke="none">Yêu cầu ghi</text>
+</g>
+<g id="check"><polyline points="207,124 353,124" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="345,120.16 353,124 345,127.84"/>
+</g>
+<g id="check_txt">
+<text x="280" y="117.8136" font-family="Arial" font-weight="400" font-size="17.2" text-anchor="middle" fill="black" stroke="none">Kiểm tra trùng</text>
+</g>
+<g id="match"><polyline points="353,149 207,149" stroke-width="1.4" fill="none" stroke-dasharray="7 5"/>
+<polyline fill="none" points="215,152.84 207,149 215,145.16"/>
+</g>
+<g id="match_txt">
+<text x="280" y="142.8136" font-family="Arial" font-weight="400" font-size="17.2" text-anchor="middle" fill="black" stroke="none">Kết quả</text>
+</g>
+<g id="imagesnest">
+<rect x="188.5" y="228" width="9" height="18" rx="0" stroke-width="1.12" fill="#ffffff"/>
+</g>
+<g id="images"><polyline points="197,228 141,228 141,246 188.5,246" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="180.5,242.16 188.5,246 180.5,249.84"/>
+</g>
+<g id="images_txt">
+<text x="140" y="201.8376" font-family="Arial" font-weight="400" font-size="17.2" text-anchor="middle" fill="black" stroke="none">Lưu 3 ảnh,</text>
+<text x="140" y="221.7896" font-family="Arial" font-weight="400" font-size="17.2" text-anchor="middle" fill="black" stroke="none">tính SHA-256</text>
+</g>
+<g id="insert"><polyline points="207,263 353,263" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="345,259.16 353,263 345,266.84"/>
+</g>
+<g id="insert_txt">
+<text x="280" y="236.8376" font-family="Arial" font-weight="400" font-size="17.2" text-anchor="middle" fill="black" stroke="none">Tạo hồ sơ</text>
+<text x="280" y="256.7896" font-family="Arial" font-weight="400" font-size="17.2" text-anchor="middle" fill="black" stroke="none">chờ duyệt</text>
+</g>
+<g id="created"><polyline points="353,290 207,290" stroke-width="1.4" fill="none" stroke-dasharray="7 5"/>
+<polyline fill="none" points="215,293.84 207,290 215,286.16"/>
+</g>
+<g id="created_txt">
+<text x="280" y="283.8136" font-family="Arial" font-weight="400" font-size="17.2" text-anchor="middle" fill="black" stroke="none">Mã hồ sơ</text>
+</g>
+<g id="delivery"><polyline points="197,326 68,326" stroke-width="1.4" fill="none" stroke-dasharray="7 5"/>
+<polyline fill="none" points="76,329.84 68,326 76,322.16"/>
+</g>
+<g id="delivery_txt">
+<text x="132.5" y="319.8136" font-family="Arial" font-weight="400" font-size="17.2" text-anchor="middle" fill="black" stroke="none">Kết quả</text>
+</g>
+<g id="open"><polyline points="653,356 522,356" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="530,359.84 522,356 530,352.16"/>
+</g>
+<g id="open_txt">
+<text x="587.5" y="349.8136" font-family="Arial" font-weight="400" font-size="17.2" text-anchor="middle" fill="black" stroke="none">Mở hồ sơ</text>
+</g>
+<g id="lookup"><polyline points="512,381 363,381" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="371,384.84 363,381 371,377.16"/>
+</g>
+<g id="lookup_txt">
+<text x="437.5" y="374.8136" font-family="Arial" font-weight="400" font-size="17.2" text-anchor="middle" fill="black" stroke="none">Tra cứu hồ sơ</text>
+</g>
+<g id="record"><polyline points="363,410 512,410" stroke-width="1.4" fill="none" stroke-dasharray="7 5"/>
+<polyline fill="none" points="504,406.16 512,410 504,413.84"/>
+</g>
+<g id="record_txt">
+<text x="437.5" y="403.8136" font-family="Arial" font-weight="400" font-size="17.2" text-anchor="middle" fill="black" stroke="none">Dữ liệu, liên kết</text>
+</g>
+<g id="display"><polyline points="522,434 653,434" stroke-width="1.4" fill="none" stroke-dasharray="7 5"/>
+<polyline fill="none" points="645,430.16 653,434 645,437.84"/>
+</g>
+<g id="display_txt">
+<text x="587.5" y="427.8136" font-family="Arial" font-weight="400" font-size="17.2" text-anchor="middle" fill="black" stroke="none">Hồ sơ và ảnh</text>
+</g>
+<g id="choice"><polyline points="653,466 522,466" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="530,469.84 522,466 530,462.16"/>
+</g>
+<g id="choice_txt">
+<text x="587.5" y="459.8136" font-family="Arial" font-weight="400" font-size="17.2" text-anchor="middle" fill="black" stroke="none">Gửi quyết định</text>
+</g>
+<g id="rightsnest">
+<rect x="503.5" y="479" width="9" height="18" rx="0" stroke-width="1.12" fill="#ffffff"/>
+</g>
+<g id="rights"><polyline points="512,479 452,479 452,497 503.5,497" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="495.5,493.16 503.5,497 495.5,500.84"/>
+</g>
+<g id="rights_txt">
+<text x="436" y="452.8376" font-family="Arial" font-weight="400" font-size="17.2" text-anchor="middle" fill="black" stroke="none">Kiểm tra quyền,</text>
+<text x="436" y="472.7896" font-family="Arial" font-weight="400" font-size="17.2" text-anchor="middle" fill="black" stroke="none">trạng thái, lý do</text>
+</g>
+<g id="webfail"><polyline points="522,554 653,554" stroke-width="1.4" fill="none" stroke-dasharray="7 5"/>
+<polyline fill="none" points="645,550.16 653,554 645,557.84"/>
+</g>
+<g id="webfail_txt">
+<text x="587.5" y="547.8136" font-family="Arial" font-weight="400" font-size="17.2" text-anchor="middle" fill="black" stroke="none">Báo lỗi</text>
+</g>
+<g id="change"><polyline points="512,612 363,612" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="371,615.84 363,612 371,608.16"/>
+</g>
+<g id="change_txt">
+<text x="437.5" y="585.8376" font-family="Arial" font-weight="400" font-size="17.2" text-anchor="middle" fill="black" stroke="none">Cập nhật có</text>
+<text x="437.5" y="605.7896" font-family="Arial" font-weight="400" font-size="17.2" text-anchor="middle" fill="black" stroke="none">điều kiện</text>
+</g>
+<g id="hashnest">
+<rect x="344.5" y="679" width="9" height="18" rx="0" stroke-width="1.12" fill="#ffffff"/>
+</g>
+<g id="hash"><polyline points="353,679 297,679 297,697 344.5,697" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="336.5,693.16 344.5,697 336.5,700.84"/>
+</g>
+<g id="hash_txt">
+<text x="277" y="672.8136" font-family="Arial" font-weight="400" font-size="17.2" text-anchor="middle" fill="black" stroke="none">Kiểm SHA-256</text>
+</g>
+<g id="commitnest">
+<rect x="344.5" y="786" width="9" height="18" rx="0" stroke-width="1.12" fill="#ffffff"/>
+</g>
+<g id="commit"><polyline points="353,786 297,786 297,804 344.5,804" stroke-width="1.4" fill="none"/>
+<polygon fill="black" stroke="none" points="336.5,800.16 344.5,804 336.5,807.84"/>
+</g>
+<g id="commit_txt">
+<text x="274" y="759.8376" font-family="Arial" font-weight="400" font-size="17.2" text-anchor="middle" fill="black" stroke="none">Lưu quyết định</text>
+<text x="274" y="779.7896" font-family="Arial" font-weight="400" font-size="17.2" text-anchor="middle" fill="black" stroke="none">và nhật ký</text>
+</g>
+<g id="dbok"><polyline points="363,801 512,801" stroke-width="1.4" fill="none" stroke-dasharray="7 5"/>
+<polyline fill="none" points="504,797.16 512,801 504,804.84"/>
+</g>
+<g id="dbok_txt">
+<text x="437.5" y="794.8136" font-family="Arial" font-weight="400" font-size="17.2" text-anchor="middle" fill="black" stroke="none">Thành công</text>
+</g>
+<g id="notify"><polyline points="522,801 653,801" stroke-width="1.4" fill="none" stroke-dasharray="7 5"/>
+<polyline fill="none" points="645,797.16 653,801 645,804.84"/>
+</g>
+<g id="notify_txt">
+<text x="587.5" y="794.8136" font-family="Arial" font-weight="400" font-size="17.2" text-anchor="middle" fill="black" stroke="none">Đã lưu</text>
+</g>
+<g id="dbno"><polyline points="363,875 512,875" stroke-width="1.4" fill="none" stroke-dasharray="7 5"/>
+<polyline fill="none" points="504,871.16 512,875 504,878.84"/>
+</g>
+<g id="dbno_txt">
+<text x="437.5" y="868.8136" font-family="Arial" font-weight="400" font-size="17.2" text-anchor="middle" fill="black" stroke="none">Không ghi</text>
+</g>
+<g id="refuse"><polyline points="522,875 653,875" stroke-width="1.4" fill="none" stroke-dasharray="7 5"/>
+<polyline fill="none" points="645,871.16 653,875 645,878.84"/>
+</g>
+<g id="refuse_txt">
+<text x="587.5" y="868.8136" font-family="Arial" font-weight="400" font-size="17.2" text-anchor="middle" fill="black" stroke="none">Báo lỗi</text>
+</g>
+</g>
+</svg>

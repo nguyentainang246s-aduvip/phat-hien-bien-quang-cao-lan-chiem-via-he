@@ -1,0 +1,14 @@
+﻿stage,job,video,fps,elapsed_s,n640,n960,budget_ms,mean_ms,p95_over_budget_ms,flags_sampled,duplicate_alerts,host,roi_on,calls,imgsz,frame_skip,frames_processed,inference_count,actual_infer_hz,target_infer_hz,first_infer_ms,infer_latency_p50_ms,infer_latency_p95_ms,meets_file_rate,cpu_percent_mean,rss_peak_mib,soc_temp_peak_c,throttled_nonzero,verified_records,decoded_images,save_failures
+A,1_pi4,videotesst2.mp4,21.7578,11.0305,19,1,500.0,320.575,-3.482,4,0,MEASURED_ON_PI4,False,0,640,11,240,20,1.8131,2.0,2837.187,293.959,496.518,False,72.87,445.34,41.9,False,4,12,0
+A,1_standard,videotesst2.mp4,8.4299,28.4702,78,2,125.0,304.587,189.019,7,0,MEASURED_ON_PI4,False,0,640,2,240,80,2.81,8.0,2820.048,294.371,314.019,False,89.64,463.55,47.2,False,4,12,0
+A,1_highres,videotesst2.mp4,13.9929,17.1516,0,20,500.0,629.198,148.416,5,0,MEASURED_ON_PI4,False,0,960,11,240,20,1.1661,2.0,3138.898,615.18,648.416,False,81.62,469.22,44.8,False,5,15,0
+A,2_standard,videotesst2.mp4,8.333,28.8013,78,2,125.0,309.334,191.455,7,0,MEASURED_ON_PI4,False,0,640,2,240,80,2.7777,8.0,2826.247,297.653,316.455,False,89.59,463.55,49.2,False,4,12,0
+A,2_highres,videotesst2.mp4,13.6888,17.5326,0,20,500.0,648.37,172.468,5,0,MEASURED_ON_PI4,False,0,960,11,240,20,1.1407,2.0,3133.629,634.727,672.468,False,81.7,469.13,47.2,False,5,15,0
+A,2_pi4,videotesst2.mp4,21.8465,10.9858,19,1,500.0,320.246,1.619,4,0,MEASURED_ON_PI4,False,0,640,11,240,20,1.8205,2.0,2822.302,294.204,501.619,False,72.72,445.34,45.3,False,4,12,0
+A,3_highres,videotesst2.mp4,13.9534,17.2001,0,20,500.0,628.506,151.038,5,0,MEASURED_ON_PI4,False,0,960,11,240,20,1.1628,2.0,3164.742,614.594,651.038,False,81.29,469.21,46.7,False,5,15,0
+A,3_pi4,videotesst2.mp4,21.4696,11.1786,19,1,500.0,329.998,4.693,4,0,MEASURED_ON_PI4,False,0,640,11,240,20,1.7891,2.0,2818.845,303.806,504.693,False,73.31,445.33,44.8,False,4,12,0
+A,3_standard,videotesst2.mp4,8.4416,28.4308,78,2,125.0,304.797,187.7,7,0,MEASURED_ON_PI4,False,0,640,2,240,80,2.8139,8.0,2819.696,293.729,312.7,False,89.63,463.55,48.7,False,4,12,0
+A,video1_off,video test.mp4,21.5766,11.1232,19,1,500.0,320.635,-13.384,4,0,MEASURED_ON_PI4,False,0,640,11,240,20,1.798,2.0,2821.33,294.687,486.616,False,72.66,445.41,45.3,False,4,12,0
+A,video1_on,video test.mp4,19.8108,12.1146,19,1,500.0,372.481,188.197,4,0,MEASURED_ON_PI4,True,2,640,11,240,20,1.6509,2.0,2828.297,301.08,688.197,False,73.5,484.06,44.8,False,5,15,0
+B,paced_off,video test.mp4,24.0,300.0001,563,37,500.0,314.887,121.016,60,0,MEASURED_ON_PI4,False,0,640,11,7200,600,2.0,2.0,2829.492,294.806,621.016,False,75.2,466.71,47.2,False,4,12,0
+B,paced_on,video test.mp4,24.0,300.0001,563,37,500.0,324.446,119.678,60,0,MEASURED_ON_PI4,True,2,640,11,7200,600,2.0,2.0,2817.115,303.642,619.678,False,76.86,509.68,47.7,False,5,15,0

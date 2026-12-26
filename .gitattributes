@@ -95,3 +95,9 @@
 /docs/reports/kiem_toan_v13_7/** -text
 /docs/reports/kiem_tra_4_yolo_fc57e79/** -text
 /docs/reports/v14_final/** -text
+/docs/reports/cham_iou_v4/** -text
+
+# Keep the V15 handoff and GT14 inputs byte-identical across checkouts.
+/BAN_GIAO_V15/** -text !eol
+/GT_V15_14.json -text
+"/ground truth/*.mp4" binary

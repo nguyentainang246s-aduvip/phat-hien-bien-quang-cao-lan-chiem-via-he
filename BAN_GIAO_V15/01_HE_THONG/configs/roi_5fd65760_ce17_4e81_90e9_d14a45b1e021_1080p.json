@@ -1,0 +1,49 @@
+{
+    "camera_id": "5fd65760-ce17-4e81-90e9-d14a45b1e021-1080p",
+    "description": "Vung via he co dinh (Ho tro Multi-ROI: Via he trai, phai)",
+    "resolution": {
+        "width": 1920,
+        "height": 1080
+    },
+    "total_regions": 1,
+    "total_points": 4,
+    "polygons": [
+        [
+            [
+                1068,
+                2
+            ],
+            [
+                1355,
+                1076
+            ],
+            [
+                1904,
+                1067
+            ],
+            [
+                1202,
+                10
+            ]
+        ]
+    ],
+    "polygon_points": [
+        [
+            1068,
+            2
+        ],
+        [
+            1355,
+            1076
+        ],
+        [
+            1904,
+            1067
+        ],
+        [
+            1202,
+            10
+        ]
+    ],
+    "created_at": "2026-12-14 21:59:55"
+}

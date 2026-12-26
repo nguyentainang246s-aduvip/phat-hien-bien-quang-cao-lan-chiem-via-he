@@ -1,0 +1,6 @@
+scene,frames,inferences,rechecks,alerts,wall_sec,same_alerts,same_tracks,same_inference_times,same_configuration
+H07,240,20,0,4,2.9699,True,True,True,True
+H08,240,20,0,0,1.1672,True,True,True,True
+H09,240,20,0,2,1.145,True,True,True,True
+H10,240,20,0,0,1.1978,True,True,True,True
+H11,240,20,0,0,1.2218,True,True,True,True

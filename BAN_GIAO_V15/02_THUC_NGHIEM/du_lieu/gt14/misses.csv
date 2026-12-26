@@ -1,0 +1,14 @@
+﻿scene,video,object_id,description,height_px,category,track,median_iou,peak_iou,observations,hits_at_050,status,highest_iou
+H02,H02,H02_07,Nâu sau người đứng,42,no_intersection,,0,0,0,0,,0
+H02,H02,H02_08,Trắng đỏ trước bồn cây,41,weak,10,0.3310104529616725,0.34377174669450244,9,0,SUSPECTED,0.34377174669450244
+H02,H02,H02_11,Bảng nhiều dòng giữa lối,35,no_intersection,,0,0,0,0,,0
+H02,H02,H02_12,Trắng ở mép bồn,29,no_intersection,,0,0,0,0,,0
+H02,H02,H02_13,Cam cạnh thân cây,32,no_intersection,,0,0,0,0,,0
+H03,H03,H03_05,Trắng phía sau xe máy,73,matched_unconfirmed,6,0.6499032882011605,0.7035127296165001,20,20,NORMAL,0.7035127296165001
+H03,H03,H03_08,Trắng cạnh xe tay ga,42,borderline_fp,8,0.46938775510204084,0.5906040268456376,19,7,CONFIRMED,0.5906040268456376
+H04,H04,H04_06,Vàng chữ đỏ,54,borderline_fp,3,0.4401860831364748,0.5142857142857142,20,1,CONFIRMED,0.5142857142857142
+H06,H06,H06_06,Nghiêng trái,70,no_intersection,,0,0,0,0,,0
+H06,H06,H06_07,Trắng đỏ bên trái,72,borderline_fp,8,0.4910714285714286,0.5396825396825397,20,9,CONFIRMED,0.5396825396825397
+H06,H06,H06_08,Trắng sát mép đường,55,weak,8,0.04240901648250771,0.043735528685361465,20,0,CONFIRMED,0.043735528685361465
+H06,H06,H06_09,Trắng xanh gần cột,68,borderline_fp,10,0.4891304347826087,0.5153452685421995,20,4,CONFIRMED,0.5153452685421995
+H14,videotest6,V6_OBJ_14,Biển xanh xa bên trái,31,matched_unconfirmed,11,0.5553997194950911,0.6199158485273493,14,14,SUSPECTED,0.6199158485273493

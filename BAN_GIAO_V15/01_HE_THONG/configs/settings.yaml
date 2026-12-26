@@ -1,0 +1,118 @@
+# ==============================================================================
+# HỆ THỐNG GIÁM SÁT & PHÁT HIỆN BIỂN QUẢNG CÁO LẤN CHIẾM VỈA HÈ QUA CCTV
+# DATN · YOLO11n · v15_1_final. Đường dẫn tương đối tính từ thư mục gốc dự án.
+# ==============================================================================
+
+system:
+  project_name: "DATN20224083"
+  version: "2.0"
+  description: "Phát hiện biển hiệu lấn chiếm vỉa hè qua CCTV cố định"
+
+camera:
+  # ID camera lấy từ tệp ROI của nguồn.
+  reconnect_delay: 2.0         # Thời gian chờ (giây) trước khi thử kết nối lại RTSP
+  max_retries: 10              # Số lần thử kết nối lại tối đa
+  # Luồng trực tiếp luôn đọc nền để giữ khung mới nhất.
+
+detector:
+  model_path: "models/best.pt"
+  onnx_path: "models/best.onnx"
+  release:
+    label: "YOLO11n · v15_1_final"
+    pt_sha256: "ad2e59fa89055495ceaf021f127e725c52f2b49908e805aa26f9c5efd8557608"
+    onnx_sha256: "3314083d49cd96a08f1a98ca0d76d707540422118a04d4bbb064ffe03582cfef"
+  imgsz: 640                   # Kích thước ảnh chuẩn khi suy luận (640x640 tối ưu cho CPU)
+  conf_threshold: 0.25         # Ngưỡng tin cậy tối thiểu cho bounding box
+  iou_threshold: 0.50          # Ngưỡng IoU cho NMS của YOLO11n
+  device: "cpu"                # 'cpu' hoặc 'cuda:0'
+
+performance:
+  frame_skip: 2                # Số frames bỏ qua giữa các lần infer (0: tắt, 1: chạy 1 bỏ 1, 2: chạy 1 bỏ 2)
+  use_onnx: true               # Tự động ưu tiên ONNX Runtime khi có sẵn
+  sync_playback: true          # Đồng bộ tốc độ phát video đúng thời gian thực (1x speed, tiết kiệm điện cho Edge)
+  target_fps: 24.0             # Nhịp phát video khi khóa FPS
+  pi4_frame_skip: 11           # Hai cấu hình thử tải Pi 4, tương ứng 2 Hz khi nguồn 24 FPS
+
+tracking:
+  tracker_config: "configs/bytetrack_custom.yaml" # File cấu hình ByteTrack chuẩn Ultralytics
+  # Chỉnh ngưỡng và bộ đệm của ByteTrack trong tệp trên.
+
+spatial:
+  overlap_threshold: 0.30      # Ngưỡng diện tích lấn chiếm tối thiểu (30% diện tích box)
+  ground_contact_rule: true    # Bắt buộc điểm chân đế (đáy bbox) phải nằm trong vỉa hè
+  base_margin: 15.0           # Dung sai 3 điểm đáy (px) dùng chung cho tracker và checker
+  # Tỷ lệ giao luôn tính trên diện tích hộp.
+
+temporal:
+  confirm_frames: 20           # Số mẫu thật cần có trong chế độ đếm (confirm_seconds = 0)
+  confirm_seconds: 3.0         # Tích lũy thời gian giữa các lần thấy thật liên tiếp
+  max_observation_gap_seconds: 1.5 # Quá ngưỡng này phải tính lại cho từng ID
+  min_observation_ratio: 0.75   # Tỷ lệ lượt suy luận gần nhất thấy biển tĩnh trong ROI
+  cooldown_seconds: 60.0       # Thời gian chờ (giây) chống gửi cảnh báo trùng lặp
+  max_missing_frames: 45       # Số lượt suy luận ở 8 Hz, tự co giãn theo nhịp
+  tolerance_frames: 5          # Dung sai khi chân biển chập chờn ngoài ROI
+  min_avg_confidence: 0.40     # Ngưỡng confidence trung bình tối thiểu để CONFIRMED
+  # Cấu hình chuyển động tại enhancements.motion_filter.
+  spatial_cooldown_radius: 50.0 # Bán kính không gian (pixels) để khử trùng khi nhảy ID
+
+# ==============================================================================
+# CÁC KỸ THUẬT HẬU XỬ LÝ KHÔNG CẦN HUẤN LUYỆN LẠI
+# ==============================================================================
+enhancements:
+  # Chạy thêm YOLO 640 px khi biển tĩnh đủ thời gian nhưng độ tin cậy thấp.
+  # Chỉ dùng với luồng chính toàn khung, ROI có độ phân giải và lọc chuyển động.
+  roi_recheck:
+    enabled: false
+
+  # Cắt ảnh trước khi chạy YOLO. Giữ nguyên đa giác xét vi phạm và ảnh bằng chứng.
+  roi_crop:
+    enabled: false          # Bật riêng khi camera có ROI đúng nguồn, hoặc dùng --roi-crop.
+    padding_ratio: 0.08     # Đệm mỗi bên theo chiều rộng/cao ảnh gốc.
+
+  # Kỹ thuật 1: Hysteresis Thresholding (Ngưỡng trễ kép kích hoạt & duy trì ByteTrack)
+  hysteresis_tracking:
+    enabled: true
+    activation_conf: 0.22      # Ngưỡng tối thiểu kích hoạt track mới (lọc bỏ nhiễu ban đầu)
+    retention_conf: 0.08       # Ngưỡng tối thiểu duy trì track đã bám vết (chống đứt vết khi che khuất)
+    enable_coasting: true      # Duy trì hiển thị box khi bị che khuất ngắn (chống chớp tắt 100%)
+    max_coast_frames: 16       # Số frames giữ hiển thị khi mất dấu (~0.7s at 24fps, ~2.0s at skip=2)
+    enable_stitching: true     # Hàn gắn lại ID cũ nếu biển tĩnh xuất hiện lại sau che khuất dài
+    stitch_memory_frames: 180  # Số lần suy luận giữ lịch sử tại 8 Hz, tự đổi theo FPS hiệu dụng
+
+  # Kỹ thuật 2: Motion Filter (Bộ lọc vận tốc & loại trừ phương tiện/người di chuyển)
+  motion_filter:
+    enabled: true
+    max_displacement_pixels: 40.0   # Độ dời tâm tối đa cho phép trong cửa sổ trượt (pixels)
+    max_velocity_pixels_per_sec: 35.0 # Vận tốc dịch chuyển tối đa (px/s) để coi là biển tĩnh
+    stationary_window_seconds: 1.0  # Độ dài cửa sổ trượt tính vận tốc & độ dời (giây)
+    min_stationary_seconds: 2.0     # Thời gian đứng yên liên tục tối thiểu để chuyển sang diện nghi vấn
+    adaptive_perspective_scale: true # Co giãn ngưỡng dịch chuyển theo kích thước BBox ở xa
+
+  # Kỹ thuật 3: Spatial Adaptive Thresholding (Ngưỡng tự thích ứng không gian theo ROI)
+  spatial_adaptive:
+    enabled: true
+    conf_inside_roi: 0.20      # Sàn cục bộ. Track mới phải đạt cả activation_conf (mặc định 0.22)
+    conf_outside_roi: 0.45     # Ngưỡng khắt khe ngoài ROI (tối đa hóa Precision, triệt tiêu báo động giả)
+
+  # Kỹ thuật 4: Combo Zero-Retraining Nâng Cao (Làm mượt EMA + CLAHE ban đêm + Đa phân giải 640->960 + Cooldown phối cảnh)
+  zero_retraining:
+    enable_box_smoothing: true        # Làm mượt EMA tọa độ hộp cho biển tĩnh (giảm rung cạnh đáy y2)
+    box_ema_alpha: 0.45               # Trọng số EMA (0.45 mượt tốt, không trễ; tự tắt khi dịch chuyển > 20px)
+    enable_lowlight_clahe: true       # Tự động cân bằng tương phản CLAHE kênh L khi vùng quan sát thiếu sáng
+    lowlight_luma_threshold: 65.0     # Ngưỡng độ sáng trung bình (<65 mới bật CLAHE; ban ngày = 0ms chi phí)
+    enable_multiscale_confirm: true   # Quét xác nhận định kỳ ở 960px cho biển nhỏ hậu cảnh (ONNX Dynamic Shape)
+    confirm_imgsz: 960                # Độ phân giải xác nhận biển xa
+    multiscale_interval: 16           # Chu kỳ khung hình suy luận (mỗi ~16 frame infer khi có biển conf thấp)
+    multiscale_low_conf: 0.42         # Ngưỡng conf nghi vấn kích hoạt xác nhận 960px
+    adaptive_spatial_cooldown: true   # Co giãn bán kính khử trùng lặp theo chiều rộng box (tránh gộp 2 biển xa)
+    spatial_cooldown_width_ratio: 0.45
+    min_spatial_cooldown_radius: 18.0
+
+evidence:
+  base_dir: "artifacts/evidence"
+  save_crop: true              # Lưu ảnh cận cảnh phóng to biển hiệu
+  save_full: true              # Lưu ảnh toàn cảnh có đóng dấu tem pháp lý (Watermark)
+  # Bộ lưu bằng chứng mã hóa JPEG.
+
+database:
+  db_path: "data/surveillance.db"

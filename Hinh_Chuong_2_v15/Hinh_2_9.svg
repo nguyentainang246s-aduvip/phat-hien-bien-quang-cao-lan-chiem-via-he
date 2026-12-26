@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 196" width="900" height="196" font-family="Arial" fill="#111"><rect width="900" height="196" fill="white"/>
+<polyline points="6,12 231,12 231,93 6,93 6,12 6,12" stroke="rgb(0,0,0)" stroke-width="2.3" fill="rgb(255,255,255)"  stroke-linejoin="round"/>
+<text x="118.5" y="47.0" text-anchor="middle" font-size="22" font-weight="700">Mô hình</text>
+<text x="118.5" y="72.96000000000001" text-anchor="middle" font-size="22" font-weight="700">YOLO11n</text>
+<polyline points="297,12 570,12 570,93 297,93 297,12 297,12" stroke="rgb(0,0,0)" stroke-width="2.3" fill="rgb(255,255,255)"  stroke-linejoin="round"/>
+<text x="433.5" y="47.0" text-anchor="middle" font-size="22" font-weight="700">Đồ thị ONNX</text>
+<text x="433.5" y="72.96000000000001" text-anchor="middle" font-size="22" font-weight="700">đầu vào động</text>
+<polyline points="638,12 892,12 892,93 638,93 638,12 638,12" stroke="rgb(0,0,0)" stroke-width="2.3" fill="rgb(255,255,255)"  stroke-linejoin="round"/>
+<text x="765.0" y="47.0" text-anchor="middle" font-size="22" font-weight="700">ONNX Runtime</text>
+<text x="765.0" y="72.96000000000001" text-anchor="middle" font-size="22" font-weight="700">thực thi trên CPU</text>
+<polyline points="231,52 297,52" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none"  stroke-linejoin="round"/>
+<polyline points="297,52 286.82600034156957,56.182072566354776 286.82600034156957,47.817927433645224 297,52" stroke="rgb(0,0,0)" stroke-width="1" fill="rgb(0,0,0)"  stroke-linejoin="round"/>
+<polyline points="570,52 638,52" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none"  stroke-linejoin="round"/>
+<polyline points="638,52 627.8260003415695,56.182072566354776 627.8260003415695,47.817927433645224 638,52" stroke="rgb(0,0,0)" stroke-width="1" fill="rgb(0,0,0)"  stroke-linejoin="round"/>
+<polyline points="638,133 892,133 892,187 638,187 638,133 638,133" stroke="rgb(0,0,0)" stroke-width="2.3" fill="rgb(255,255,255)"  stroke-linejoin="round"/>
+<text x="765.0" y="167.14" text-anchor="middle" font-size="21" font-weight="400">Dự đoán thô</text>
+<polyline points="765,93 765,133" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none"  stroke-linejoin="round"/>
+<polyline points="765,133 760.8179274336452,122.82600034156955 769.1820725663548,122.82600034156955 765,133" stroke="rgb(0,0,0)" stroke-width="1" fill="rgb(0,0,0)"  stroke-linejoin="round"/>
+<polyline points="297,133 570,133 570,187 297,187 297,133 297,133" stroke="rgb(0,0,0)" stroke-width="2.3" fill="rgb(255,255,255)"  stroke-linejoin="round"/>
+<text x="433.5" y="167.14" text-anchor="middle" font-size="21" font-weight="400">Lọc điểm và NMS</text>
+<polyline points="6,133 231,133 231,187 6,187 6,133 6,133" stroke="rgb(0,0,0)" stroke-width="2.3" fill="rgb(255,255,255)"  stroke-linejoin="round"/>
+<text x="118.5" y="167.14" text-anchor="middle" font-size="21" font-weight="400">Hộp cho bám vết</text>
+<polyline points="638,160 570,160" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none"  stroke-linejoin="round"/>
+<polyline points="570,160 580.1739996584305,155.81792743364522 580.1739996584305,164.18207256635478 570,160" stroke="rgb(0,0,0)" stroke-width="1" fill="rgb(0,0,0)"  stroke-linejoin="round"/>
+<polyline points="297,160 231,160" stroke="rgb(0,0,0)" stroke-width="2.3" fill="none"  stroke-linejoin="round"/>
+<polyline points="231,160 241.17399965843043,155.81792743364522 241.17399965843043,164.18207256635478 231,160" stroke="rgb(0,0,0)" stroke-width="1" fill="rgb(0,0,0)"  stroke-linejoin="round"/>
+</svg>

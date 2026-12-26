@@ -1,0 +1,892 @@
+{
+  "metadata": {
+    "source_type": "AI_GENERATED",
+    "purpose": "labeled_evaluation",
+    "field_recording": false,
+    "assisted_annotation": true,
+    "scope": "Biển quảng cáo đặt dưới đất trên hoặc gần vỉa hè. Loại biển treo cao và biển gắn cố định trên mặt tiền.",
+    "annotation": "Mỗi đối tượng có một hộp tham chiếu xyxy tính theo pixel nguồn và một khoảng giây. Che tạm thời vẫn giữ cùng đối tượng.",
+    "version": "1.1",
+    "status": "frozen",
+    "frozen_at": "2026-12-21T20:39:30+07:00",
+    "parent_version": "1.0",
+    "reviewed_exports": [
+      {
+        "file": "gt_all_20261221_203711_026469.json",
+        "sha256": "cb575e978bc279b5afe6ef1864f744e07f60ed9bd2a426ee8ee3c19cad7b7735",
+        "source_type": "AI_GENERATED",
+        "purpose": "labeled_evaluation",
+        "field_recording": false,
+        "reviewed_at": "2026-12-21T20:37:11.026469+07:00",
+        "revision": 87,
+        "scope": "all",
+        "assisted_annotation": true,
+        "methodology": "Đề xuất có hỗ trợ YOLO26n và rà hình. Người dùng duyệt từng biển. Một hộp tham chiếu và một khoảng thời gian mỗi biển."
+      }
+    ],
+    "excluded_object_ids": [
+      "V2_OBJ_10",
+      "V3_OBJ_18",
+      "V4_OBJ_10",
+      "V4_OBJ_11",
+      "V4_OBJ_12",
+      "V5_OBJ_6",
+      "V5_OBJ_7",
+      "V5_OBJ_8",
+      "V6_OBJ_6",
+      "V6_OBJ_10",
+      "V6_OBJ_13",
+      "V6_OBJ_15",
+      "V6_OBJ_16",
+      "V6_OBJ_17"
+    ],
+    "review": "Giữ nguyên toàn bộ 45 dòng từ bản xuất chung đã duyệt. ROI và video giữ như GT v1.0. Bỏ V6_OBJ_13 theo bản duyệt, không có lý do loại trong tệp xuất. Chỉnh hộp V5_OBJ_3."
+  },
+  "video_sources": {
+    "video_test": {
+      "path": "data/videos/video test.mp4",
+      "source_type": "AI_GENERATED",
+      "location": null,
+      "sha256": "d37cb2f5605cebde85bb7b03213628753ed9305ba2626a5447e584608593e94e",
+      "fps": 24,
+      "total_frames": 240,
+      "duration_sec": 10.0,
+      "width": 1280,
+      "height": 720,
+      "roi_path": "configs/roi_video_test_version_b.json",
+      "roi_sha256": "8c5840b81cd34eaa231a1ed9b7dfc2ad16b4668d8a4acb2c87b4d180bfb99c2c"
+    },
+    "videotesst2": {
+      "path": "data/videos/videotesst2.mp4",
+      "source_type": "AI_GENERATED",
+      "location": null,
+      "sha256": "497e1d9cb747747af8c4d09e2667a26e579192a244c33606628c4b300eddaccd",
+      "fps": 24,
+      "total_frames": 240,
+      "duration_sec": 10.0,
+      "width": 1280,
+      "height": 720,
+      "roi_path": "configs/roi_videotesst2.json",
+      "roi_sha256": "79933d29cf75b569e929dbc1b04ecfd9694b8ff06cab3122b5da89599bbd8263"
+    },
+    "video_test3": {
+      "path": "data/videos/video test3.mp4",
+      "source_type": "AI_GENERATED",
+      "location": null,
+      "sha256": "0375333d414cc16354f8eb66aa4742b852f72b790d8e720b764a71404900a755",
+      "fps": 24,
+      "total_frames": 240,
+      "duration_sec": 10.0,
+      "width": 1280,
+      "height": 720,
+      "roi_path": "configs/roi_video_test3.json",
+      "roi_sha256": "529ee774742c5d8b5f6a7730dec484f85f0a72755f323e3f9e626b5ae00b9fd9"
+    },
+    "videotest4": {
+      "path": "data/videos/videotest4.mp4",
+      "source_type": "AI_GENERATED",
+      "location": null,
+      "sha256": "156fa7d47972ab0e2c0bb01a35d99fabceb4bbeb3653bda1b569c4be555b2b4f",
+      "fps": 24,
+      "total_frames": 240,
+      "duration_sec": 10.0,
+      "width": 1280,
+      "height": 720,
+      "roi_path": "configs/roi_videotest4.json",
+      "roi_sha256": "ae839efc5378a96f6059d53701776395f74d4b93cdb7c9575e4ae24e7af74481"
+    },
+    "videotest5": {
+      "path": "data/videos/videotest5.mp4",
+      "source_type": "AI_GENERATED",
+      "location": null,
+      "sha256": "901a3af1c6a73e008b6e5e48cf592ade7f34510ef509953618bdaf5883b6dd99",
+      "fps": 24,
+      "total_frames": 240,
+      "duration_sec": 10.0,
+      "width": 1280,
+      "height": 720,
+      "roi_path": "configs/roi_videotest5.json",
+      "roi_sha256": "84fdfd88c1bbc32d728430f33f6fbb897e88c87979967611722c671e1aa18c17"
+    },
+    "videotest6": {
+      "path": "data/videos/videotest6.mp4",
+      "source_type": "AI_GENERATED",
+      "location": null,
+      "sha256": "3188aa577f963cbc9bc023ce00edab93082dcc36713e8f01c29fc516063cd6b2",
+      "fps": 24,
+      "total_frames": 240,
+      "duration_sec": 10.0,
+      "width": 1280,
+      "height": 720,
+      "roi_path": "configs/roi_videotest6.json",
+      "roi_sha256": "1a6c71f3ec1f1e81fd12c9c1ce3b174b0d37f3498c23446ea340345c6cdc2bd2"
+    }
+  },
+  "ground_truth_items": [
+    {
+      "video_id": "video_test",
+      "object_id": "V1_OBJ_1",
+      "description": "Tóc nam nữ · sát đường",
+      "approx_box_xyxy": [
+        797,
+        473,
+        940,
+        711
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Chân biển sát mép đường, kiểm tra cả hai chân."
+    },
+    {
+      "video_id": "video_test",
+      "object_id": "V1_OBJ_2",
+      "description": "Tóc nam nữ · cạnh xe máy",
+      "approx_box_xyxy": [
+        349,
+        429,
+        449,
+        606
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bị người đi bộ che ở giữa clip."
+    },
+    {
+      "video_id": "video_test",
+      "object_id": "V1_OBJ_3",
+      "description": "Cơm bình dân",
+      "approx_box_xyxy": [
+        485,
+        314,
+        562,
+        457
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Khung đứng trên lối đi."
+    },
+    {
+      "video_id": "video_test",
+      "object_id": "V1_OBJ_4",
+      "description": "Thảo · cạnh cây",
+      "approx_box_xyxy": [
+        604,
+        335,
+        664,
+        427
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Xem kỹ hai chân biển sát gốc cây."
+    },
+    {
+      "video_id": "video_test",
+      "object_id": "V1_OBJ_5",
+      "description": "Biển đỏ sát mép trái",
+      "approx_box_xyxy": [
+        0,
+        501,
+        72,
+        719
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "NORMAL",
+      "justification": "Khung hình cắt mất một phần biển. Đối chiếu đường biên bên trái."
+    },
+    {
+      "video_id": "video_test",
+      "object_id": "V1_OBJ_6",
+      "description": "Biển xanh phía sau",
+      "approx_box_xyxy": [
+        311,
+        262,
+        373,
+        334
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển xa ở phía sau mái hiên. Cần kiểm tra chân biển."
+    },
+    {
+      "video_id": "videotesst2",
+      "object_id": "V2_OBJ_1",
+      "description": "Cơm cháo · Phở",
+      "approx_box_xyxy": [
+        757,
+        252,
+        889,
+        539
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển lớn ở tiền cảnh sát lề đường."
+    },
+    {
+      "video_id": "videotesst2",
+      "object_id": "V2_OBJ_2",
+      "description": "Hoa tươi",
+      "approx_box_xyxy": [
+        569,
+        295,
+        660,
+        456
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Chỉ đề xuất một biển. Nhãn cũ V2_OBJ_8 nằm trong V2_OBJ_2. Xem lại ở giây 8."
+    },
+    {
+      "video_id": "videotesst2",
+      "object_id": "V2_OBJ_3",
+      "description": "Biển trắng sau Hoa tươi",
+      "approx_box_xyxy": [
+        544,
+        285,
+        586,
+        356
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bị che một phần, cần xác định vị trí chân."
+    },
+    {
+      "video_id": "videotesst2",
+      "object_id": "V2_OBJ_7",
+      "description": "Cơm cháo · nền đen",
+      "approx_box_xyxy": [
+        602,
+        213,
+        696,
+        390
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Có mặt ngay từ đầu clip. Phần dưới khuất sau biển Hoa tươi."
+    },
+    {
+      "video_id": "videotesst2",
+      "object_id": "V2_OBJ_9",
+      "description": "Biển đỏ cạnh ô tô trắng",
+      "approx_box_xyxy": [
+        345,
+        62,
+        388,
+        128
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển xa từng có cảnh báo chưa ghép. Xác nhận vị trí so với vỉa hè."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_1",
+      "description": "Chăn ga gối đệm",
+      "approx_box_xyxy": [
+        572,
+        450,
+        707,
+        650
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Khung có chân đứng giữa lối đi."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_2",
+      "description": "Tổng đại lý đệm",
+      "approx_box_xyxy": [
+        897,
+        479,
+        1046,
+        705
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Kiểm tra chân biển ở ranh cửa hàng."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_3",
+      "description": "Sofa giá rẻ",
+      "approx_box_xyxy": [
+        778,
+        460,
+        860,
+        628
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển đỏ đứng độc lập."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_4",
+      "description": "Nghỉ trọ",
+      "approx_box_xyxy": [
+        474,
+        504,
+        576,
+        642
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Gần mép đường, có chân kim loại."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_11",
+      "description": "Gối đệm · số 100",
+      "approx_box_xyxy": [
+        715,
+        405,
+        785,
+        558
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đã thấy trước giây 3,92 của nhãn cũ. Kiểm tra từ đầu clip."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_14",
+      "description": "Sông Hồng · mặt tiền",
+      "approx_box_xyxy": [
+        1044,
+        317,
+        1266,
+        607
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "NORMAL",
+      "justification": "Bảng lớn ốp mặt tiền, phân biệt với đệm trưng bày."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_15",
+      "description": "Biển trắng nhỏ phía xa",
+      "approx_box_xyxy": [
+        320,
+        109,
+        346,
+        165
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Từng có cảnh báo chưa ghép. Xem kỹ cạnh biển xanh phía sau."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_16",
+      "description": "Biển xanh nhỏ phía xa",
+      "approx_box_xyxy": [
+        342,
+        109,
+        369,
+        166
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Gần biển trắng. Chưa rõ chân biển độc lập."
+    },
+    {
+      "video_id": "video_test3",
+      "object_id": "V3_OBJ_17",
+      "description": "Biển cam sau Nghỉ trọ",
+      "approx_box_xyxy": [
+        509,
+        458,
+        570,
+        509
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Chỉ thấy phần trên, có thể là một biển riêng."
+    },
+    {
+      "video_id": "videotest4",
+      "object_id": "V4_OBJ_1",
+      "description": "Bún bò Huế · bên trái",
+      "approx_box_xyxy": [
+        193,
+        468,
+        258,
+        576
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển gần mép vỉa hè bên trái."
+    },
+    {
+      "video_id": "videotest4",
+      "object_id": "V4_OBJ_2",
+      "description": "Bảng vàng sáng bên trái",
+      "approx_box_xyxy": [
+        374,
+        305,
+        408,
+        361
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển đứng trước cửa, gần người đi bộ."
+    },
+    {
+      "video_id": "videotest4",
+      "object_id": "V4_OBJ_3",
+      "description": "Bún · bảng vàng phía sau",
+      "approx_box_xyxy": [
+        416,
+        279,
+        451,
+        335
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Nằm trên lối đi phía trái."
+    },
+    {
+      "video_id": "videotest4",
+      "object_id": "V4_OBJ_4",
+      "description": "Biển trắng sau bảng bún",
+      "approx_box_xyxy": [
+        445,
+        265,
+        466,
+        316
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Bị che một phần, kích thước nhỏ."
+    },
+    {
+      "video_id": "videotest4",
+      "object_id": "V4_OBJ_5",
+      "description": "Biển sáng ở cuối phố",
+      "approx_box_xyxy": [
+        477,
+        231,
+        497,
+        258
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Khó thấy chân do lóa sáng."
+    },
+    {
+      "video_id": "videotest4",
+      "object_id": "V4_OBJ_6",
+      "description": "Nhà nghỉ · nền vàng",
+      "approx_box_xyxy": [
+        872,
+        525,
+        1012,
+        720
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Chân biển bị cắt ở mép dưới. Kiểm tra bậc thềm."
+    },
+    {
+      "video_id": "videotest4",
+      "object_id": "V4_OBJ_7",
+      "description": "Hải sản",
+      "approx_box_xyxy": [
+        763,
+        434,
+        837,
+        568
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển xanh đứng bên phải."
+    },
+    {
+      "video_id": "videotest4",
+      "object_id": "V4_OBJ_8",
+      "description": "Phở gà",
+      "approx_box_xyxy": [
+        732,
+        378,
+        791,
+        487
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Đế bị che một phần sau biển Hải sản."
+    },
+    {
+      "video_id": "videotest4",
+      "object_id": "V4_OBJ_9",
+      "description": "Phở · nền vàng",
+      "approx_box_xyxy": [
+        705,
+        309,
+        757,
+        392
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển bên phải ở xa."
+    },
+    {
+      "video_id": "videotest5",
+      "object_id": "V5_OBJ_1",
+      "description": "Cháo gà · nền vàng",
+      "approx_box_xyxy": [
+        910,
+        541,
+        1046,
+        712
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Kiểm tra chân gần mép bậc cửa."
+    },
+    {
+      "video_id": "videotest5",
+      "object_id": "V5_OBJ_2",
+      "description": "Vịt gà · nền trắng",
+      "approx_box_xyxy": [
+        836,
+        418,
+        937,
+        565
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Khung đứng trên lối đi."
+    },
+    {
+      "video_id": "videotest5",
+      "object_id": "V5_OBJ_3",
+      "description": "Biển chữ đỏ lớn",
+      "approx_box_xyxy": [
+        790,
+        267,
+        844,
+        357
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Xác nhận điểm tựa phía dưới."
+    },
+    {
+      "video_id": "videotest5",
+      "object_id": "V5_OBJ_4",
+      "description": "Bún · biển hẹp",
+      "approx_box_xyxy": [
+        839,
+        266,
+        869,
+        340
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Có thể gắn vào cửa hàng, xem chân biển."
+    },
+    {
+      "video_id": "videotest5",
+      "object_id": "V5_OBJ_5",
+      "description": "Biển vàng phía xa",
+      "approx_box_xyxy": [
+        773,
+        221,
+        803,
+        269
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển nhỏ ở rìa vỉa hè."
+    },
+    {
+      "video_id": "videotest6",
+      "object_id": "V6_OBJ_1",
+      "description": "Laptop giá rẻ",
+      "approx_box_xyxy": [
+        918,
+        557,
+        999,
+        698
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển trên nền gạch đỏ, kiểm tra ranh cửa hàng."
+    },
+    {
+      "video_id": "videotest6",
+      "object_id": "V6_OBJ_2",
+      "description": "Bảng giá trước cột điện",
+      "approx_box_xyxy": [
+        793,
+        531,
+        858,
+        632
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển có khung đứng bên phải."
+    },
+    {
+      "video_id": "videotest6",
+      "object_id": "V6_OBJ_3",
+      "description": "Biển sáng cạnh xe máy",
+      "approx_box_xyxy": [
+        756,
+        429,
+        818,
+        524
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển vàng sát lề đường."
+    },
+    {
+      "video_id": "videotest6",
+      "object_id": "V6_OBJ_4",
+      "description": "Biển vàng cạnh cột",
+      "approx_box_xyxy": [
+        810,
+        427,
+        863,
+        503
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Xem lại điểm tựa dưới biển."
+    },
+    {
+      "video_id": "videotest6",
+      "object_id": "V6_OBJ_5",
+      "description": "Biển vàng xa bên phải",
+      "approx_box_xyxy": [
+        757,
+        350,
+        784,
+        412
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển nhỏ bị khuất ở rìa mái."
+    },
+    {
+      "video_id": "videotest6",
+      "object_id": "V6_OBJ_7",
+      "description": "Biển đỏ sát lòng đường",
+      "approx_box_xyxy": [
+        199,
+        568,
+        261,
+        655
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Biển đỏ đặt bên trái, gần vạch lề."
+    },
+    {
+      "video_id": "videotest6",
+      "object_id": "V6_OBJ_8",
+      "description": "Biển vàng bên trái",
+      "approx_box_xyxy": [
+        142,
+        534,
+        206,
+        628
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Chân biển bị xe máy che một phần."
+    },
+    {
+      "video_id": "videotest6",
+      "object_id": "V6_OBJ_9",
+      "description": "Biển đỏ sau xe máy",
+      "approx_box_xyxy": [
+        72,
+        554,
+        135,
+        640
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Khó xác định có chân đặt trên hè hay treo."
+    },
+    {
+      "video_id": "videotest6",
+      "object_id": "V6_OBJ_11",
+      "description": "Biển trắng trước cửa hàng",
+      "approx_box_xyxy": [
+        302,
+        420,
+        340,
+        505
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Sát bậc cửa và xe máy."
+    },
+    {
+      "video_id": "videotest6",
+      "object_id": "V6_OBJ_12",
+      "description": "Hộp đèn xanh bên trái",
+      "approx_box_xyxy": [
+        492,
+        351,
+        518,
+        398
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Hộp sáng có chân bên lối đi."
+    },
+    {
+      "video_id": "videotest6",
+      "object_id": "V6_OBJ_14",
+      "description": "Biển xanh xa bên trái",
+      "approx_box_xyxy": [
+        555,
+        290,
+        578,
+        321
+      ],
+      "appearance_time_range_sec": [
+        0,
+        10
+      ],
+      "ground_truth_label": "VIOLATION",
+      "justification": "Cạnh bảng đỏ, chưa thấy rõ chân."
+    }
+  ]
+}

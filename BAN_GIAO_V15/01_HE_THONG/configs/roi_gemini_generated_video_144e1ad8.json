@@ -1,0 +1,49 @@
+{
+    "camera_id": "gemini_generated_video_144e1ad8",
+    "description": "Vung via he co dinh (Ho tro Multi-ROI: Via he trai, phai)",
+    "resolution": {
+        "width": 1280,
+        "height": 720
+    },
+    "total_regions": 1,
+    "total_points": 4,
+    "polygons": [
+        [
+            [
+                665,
+                66
+            ],
+            [
+                801,
+                719
+            ],
+            [
+                1255,
+                715
+            ],
+            [
+                719,
+                61
+            ]
+        ]
+    ],
+    "polygon_points": [
+        [
+            665,
+            66
+        ],
+        [
+            801,
+            719
+        ],
+        [
+            1255,
+            715
+        ],
+        [
+            719,
+            61
+        ]
+    ],
+    "created_at": "2026-12-14 22:00:06"
+}

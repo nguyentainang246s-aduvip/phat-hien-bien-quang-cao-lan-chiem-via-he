@@ -1,0 +1,47 @@
+{
+  "H07": {
+    "path": "ground truth/gemini_generated_video_206c219f.mp4",
+    "sha256": "959218e785b2ab4bafb3d1b7579a15818d40f7e5f4cd3fcacfeda75abeb299c0",
+    "total_frames": 240,
+    "duration_sec": 10,
+    "width": 1280,
+    "height": 720,
+    "exact_overlap": 0
+  },
+  "H08": {
+    "path": "ground truth/gemini_generated_video_6c5481c8.mp4",
+    "sha256": "45de711a45cfc5c551e2789c64a5cd6676e48c7de42772fe055618eb7b401371",
+    "total_frames": 240,
+    "duration_sec": 10,
+    "width": 1280,
+    "height": 720,
+    "exact_overlap": 0
+  },
+  "H09": {
+    "path": "ground truth/gemini_generated_video_803102db.mp4",
+    "sha256": "99dbcbd06599c8ba6c3871f67bbc07f519a1230f78ea964deb9dffca0224c3cf",
+    "total_frames": 240,
+    "duration_sec": 10,
+    "width": 1280,
+    "height": 720,
+    "exact_overlap": 0
+  },
+  "H10": {
+    "path": "ground truth/gemini_generated_video_87618e00.mp4",
+    "sha256": "48620002179dff01de823e6029aa82be4dbca8de1dada27c36fb6412d2240999",
+    "total_frames": 240,
+    "duration_sec": 10,
+    "width": 1280,
+    "height": 720,
+    "exact_overlap": 0
+  },
+  "H11": {
+    "path": "ground truth/gemini_generated_video_b824a28e.mp4",
+    "sha256": "0d74a240dbedbbd6cd7de4dff258af4982224c3a4c08f86735cf560f473de579",
+    "total_frames": 240,
+    "duration_sec": 10,
+    "width": 1280,
+    "height": 720,
+    "exact_overlap": 0
+  }
+}

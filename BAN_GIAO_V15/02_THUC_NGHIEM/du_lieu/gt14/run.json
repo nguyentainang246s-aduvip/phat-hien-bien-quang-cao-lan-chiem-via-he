@@ -1,0 +1,89 @@
+{
+  "started": "2026-12-26T22:37:04+07:00",
+  "device": "cpu",
+  "python": "3.12.16",
+  "versions": {
+    "torch": "2.14.0",
+    "ultralytics": "8.4.152",
+    "onnxruntime": "1.30.0",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "shapely": "2.1.2"
+  },
+  "ground_truth_sha256": "918f9d9a2b9c114b9b96d3557577b687b9f0e819e6940b7fe05126e09730482a",
+  "model_sha256": "3314083d49cd96a08f1a98ca0d76d707540422118a04d4bbb064ffe03582cfef",
+  "scorer_sha256": "30bfc26884de502391fbf7b76950c09e8328a5e6bad6edb7ea1b9d4babc2428c",
+  "runner_sha256": "cb4c76b99261d28f64e474a35b511cd9e6261c846ff0a7e75c5332f0775826c8",
+  "helper_sha256": "c8ce6e2004d404e64ec7ea1c0eaa4956cab310297648742c66183612268db92e",
+  "options": {
+    "skip_frames": 11,
+    "imgsz": 640,
+    "roi_recheck": true,
+    "roi_crop": false
+  },
+  "source_ids": [
+    "H01",
+    "H02",
+    "H03",
+    "H04",
+    "H05",
+    "H06",
+    "H07",
+    "H08",
+    "H09",
+    "H10",
+    "H11",
+    "videotest4",
+    "videotest5",
+    "videotest6"
+  ],
+  "protocol": "object_alert_v4",
+  "variants": {
+    "full": {},
+    "roi10": {
+      "overlap": 0.1
+    },
+    "roi20": {
+      "overlap": 0.2
+    },
+    "roi40": {
+      "overlap": 0.4
+    },
+    "roi50": {
+      "overlap": 0.5
+    },
+    "sec1": {
+      "confirm_seconds": 1
+    },
+    "sec2": {
+      "confirm_seconds": 2
+    },
+    "sec4": {
+      "confirm_seconds": 4
+    },
+    "sec5": {
+      "confirm_seconds": 5
+    },
+    "fixed": {},
+    "off": {
+      "roi_recheck": false
+    },
+    "off_motion": {
+      "require_stationary": false,
+      "roi_recheck": false
+    }
+  },
+  "fixed_disables_multiscale": true,
+  "shared_controls": [
+    "det",
+    "foot",
+    "spatial",
+    "bt"
+  ],
+  "inference_replayed": false,
+  "finished": "2026-12-26T22:42:43+07:00",
+  "traces_sha256": "320277477b1bbf77c84ab1dfe8fc6f1dfb0f6ebcc3a61cac621305ddba9a9bb9",
+  "pipeline_video_runs": 168,
+  "shared_detector_video_runs": 14,
+  "video_mode_pairs": 224
+}
