@@ -55,6 +55,23 @@ def ready():
     return v
 
 
+@pytest.mark.parametrize("last_conf, expected, rechecks", [
+    (0.4999, "SUSPECTED", 1),
+    (0.5000, "CONFIRMED", 0),
+    (0.5001, "CONFIRMED", 0),
+])
+def test_mean_confidence_at_threshold_confirms_without_roi(last_conf, expected, rechecks):
+    # At 2 Hz the seventh observation completes 3 s. Exactly 2.8 / 7 must pass.
+    v = TemporalVerifier(source_fps=2, min_avg_confidence=0.40)
+    match = Mock(return_value=set())
+    for i, score in enumerate((0.3, 0.3, 0.3, 0.4, 0.5, 0.5, last_conf)):
+        out = step(v, i / 2, match, [dict(ITEM, conf=score)])[0]
+    assert out["violation_seconds"] == 3.0
+    assert out["temporal_status"] == expected, out["suspect_reason"]
+    assert out["is_new_alert"] == (expected == "CONFIRMED")
+    assert match.call_count == rechecks
+
+
 def test_two_votes_held_only_for_current_candidate():
     v = ready()
     match = Mock(return_value={1})

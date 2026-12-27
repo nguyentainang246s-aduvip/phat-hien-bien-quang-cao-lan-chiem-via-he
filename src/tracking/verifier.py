@@ -456,9 +456,11 @@ class TemporalVerifier:
                     while steps and steps[0] <= cutoff:
                         steps.popleft()
 
-                    # Tính confidence trung bình trên chuỗi quan sát
-                    confs = [c for t, c in record["viol_confs"]]
-                    avg_conf = (sum(confs) / len(confs)) if confs else 0.0
+                    # Hạn chế sai số cộng dồn trên tối đa 200 quan sát.
+                    confs = [c for _, c in record["viol_confs"]]
+                    avg_conf = math.fsum(confs) / len(confs)
+                    # Tổng và phép chia có thể lệch vài bước biểu diễn (2.8 / 7 < 0.40).
+                    below_conf = self.min_avg_confidence - avg_conf > 2 * math.ulp(self.min_avg_confidence)
 
                     # Kiểm tra đã đạt ngưỡng thời gian/frame chưa
                     if self._confirm_threshold_reached(record):
@@ -466,7 +468,7 @@ class TemporalVerifier:
                             # Vừa mới dừng lại, chưa đủ thời gian đứng yên tối thiểu
                             record["status"] = TrackState.SUSPECTED
                             suspect_reason = f"CHO TINH ({stationary_dur:.1f}s<{self.min_stationary_seconds:.1f}s)"
-                        elif (avg_conf < self.min_avg_confidence
+                        elif (below_conf
                               and not self._roi_confirm(record, current_timestamp, matches if roi_recheck else None)):
                             record["status"] = TrackState.SUSPECTED
                             suspect_reason = f"CONF {int(avg_conf * 100)}%<{int(self.min_avg_confidence * 100)}%"

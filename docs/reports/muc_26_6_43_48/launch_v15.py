@@ -28,10 +28,15 @@ REVIEW_DIGESTS = {
     "src/utils/visualizer.py": "9a51b3981a286fc78ba43d397e140b846d0218288dd8fbe8c824c7a6cf28520e",
 }
 
+CONFIDENCE_FIX_DIGESTS = {
+    **REVIEW_DIGESTS,
+    "src/tracking/verifier.py": "8ba1de6384bdea418ae39dc01b06025c347cf5cfc5224940a2f62b52843f3c9d",
+}
+
 def verify_version(original, actual):
-    if actual in (original, {**original, **V4_DIGESTS}, {**original, **REVIEW_DIGESTS}):
+    expected = {**original, **CONFIDENCE_FIX_DIGESTS}
+    if actual in (original, {**original, **V4_DIGESTS}, {**original, **REVIEW_DIGESTS}, expected):
         return
-    expected = {**original, **REVIEW_DIGESTS}
     changed = [key for key in expected if expected[key] != actual.get(key)]
     raise SystemExit("Không khớp bản chạy v15 đã khóa · " + ", ".join(changed))
 

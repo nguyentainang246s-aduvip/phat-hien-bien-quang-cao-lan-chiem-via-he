@@ -118,7 +118,7 @@
     "src/tracking/roi_crop.py": "25143f9bd01a7709201fba08813efe4e4e60d8494c39e8dff5beb5d1343ba26e",
     "src/tracking/session_bytetrack.py": "a6d446694ce1d84e4d87c9b2ffa63e88a131f01635edb06606a4e0c61d85f08c",
     "src/tracking/tracker.py": "d6b35b260a199d0e821a0e32cadd8b702adad2ffd34102da170b31d97e2d0a10",
-    "src/tracking/verifier.py": "4a26768beb1600abd8d7a5c38739b0a6fe62f502392d24c2bdf68029b1531188",
+    "src/tracking/verifier.py": "8ba1de6384bdea418ae39dc01b06025c347cf5cfc5224940a2f62b52843f3c9d",
     "src/utils/__init__.py": "81c08c6bfa64f3aed23c7e91e5286cbcf0e9197863fd0625f3e1f7116ec1b49f",
     "src/utils/config_loader.py": "a7a42feab711c0de211e3307d1b49ca56f850074ed6ce93da03478521e56e78b",
     "src/utils/fps_tracker.py": "ba5ff316dc289170584e016ff2feca6b29a6a083943689ca02c84d2c7943fe4b",
@@ -129,7 +129,7 @@
     "src/violation/checker.py": "db8faf380fdecb4e3b42a64aa11d0db659762567963efe58057097022d025fd8"
   },
   "base_commit": "d554eb66493257bd092a36b7ce1077996deb16e1",
-  "revision": "YOLO11n v15_1_final. Các tệp trong files xác định bản chạy sau cập nhật bám vết, hiển thị và lưu hồ sơ. Phép đo Pi 4 thuộc lần chạy trước.",
+  "revision": "YOLO11n v15_1_final. Các tệp trong files xác định bản chạy sau cập nhật bám vết, hiển thị và lưu hồ sơ. Phép đo Pi 4 thuộc lần chạy trước. Đã sửa sai số ở ngưỡng tin cậy trung bình. Mã nguồn trước bản vá và các kết quả đã lưu có thể đối chiếu tại commit 5cba262.",
   "functional_checks": "S01–S07. Xem du_lieu/tinh_huong/doi_chieu.json và chay_lai.csv. Không đưa vào chỉ số GT14.",
   "base_created": "2026-12-26T20:08:55.834253+07:00",
   "local_created": "2026-12-27T19:34:55+07:00"
