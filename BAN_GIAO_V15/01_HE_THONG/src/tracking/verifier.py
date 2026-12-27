@@ -369,7 +369,7 @@ class TemporalVerifier:
             measured = obj.get("measured_box", box)
             anchor = rec_existing.get("candidate_anchor") if rec_existing else None
             changed_site = (is_spatial_viol and anchor is not None and not rec_existing["alerted"]
-                            and not same_sign_box(measured, anchor))
+                            and (obj.get("motion_linked", False) or not same_sign_box(measured, anchor)))
             if changed_site:
                 self._clear_candidate(rec_existing)
                 if "last_alert_box" in rec_existing:

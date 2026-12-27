@@ -3373,19 +3373,25 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 }
 
                 const frameStat = document.getElementById('player-stat-frame');
-                if (frameStat) frameStat.textContent = `Khung ${data.current_frame || 0}/${data.total_frames || '?'}`;
+                if (frameStat) frameStat.textContent = `Lượt ${data.playback_round || 1} · Khung ${data.current_frame || 0}/${data.total_frames || '?'}`;
 
                 const violStat = document.getElementById('player-stat-viol');
-                if (violStat) violStat.textContent = `${data.violations_count || 0} cảnh báo`;
+                if (violStat) violStat.textContent = `${data.active_confirmed_count || 0} đang thấy · ${data.round_alerts || 0} cảnh báo lượt này`;
 
                 const violAlert = document.getElementById('player-violation-alert');
                 const violAlertText = document.getElementById('player-viol-alert-text');
                 if (data.violations_count && data.violations_count > 0) {
-                    if (violAlert) violAlert.style.display = 'flex';
+                    if (violAlert) {
+                        violAlert.style.display = 'flex';
+                        const review = violAlert.querySelector('.btn-goto-viol-tab');
+                        if (review) review.style.display = data.saving_enabled ? 'flex' : 'none';
+                    }
                     if (violAlertText) {
                         const savedCnt = data.saved_new_count || 0;
                         const dupCnt = data.dup_skipped_count || 0;
-                        violAlertText.textContent = `AI ghi nhận ${data.violations_count} cảnh báo · Lưu mới ${savedCnt} hồ sơ · Bỏ qua ${dupCnt} lượt trùng`;
+                        violAlertText.textContent = `Cả phiên · ${data.violations_count} cảnh báo AI` +
+                            (data.saving_enabled ? ` · ${savedCnt} hồ sơ mới · ${dupCnt} lượt trùng`
+                                                 : ' · Chỉ xem, không lưu hồ sơ');
                         if (data.save_error_count > 0) {
                             violAlertText.append(` · ${data.save_error_count} lượt lưu thất bại`);
                         }
@@ -4391,6 +4397,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 warning = ("FPS nguồn không hợp lệ, đang ước lượng 24 FPS. " + warning).strip()
 
             from evidence.recorder import EvidenceRecorder
+            from utils.visualizer import visible_detections
             from tracking import TrackState
             from utils import (
                 FPSTracker,
@@ -4418,6 +4425,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
             roi_validated = False
             last_results = []
+            playback_round = 1
+            previous_alerts = 0
             recorder = EvidenceRecorder(db, evidence_saver, camera_clean_id, force_save=force_save) if save_evidence else None
 
             started_at = time.perf_counter()
@@ -4430,8 +4439,12 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         warning = (warning + " Chưa xác minh được tổng số khung. Đã dừng sau một lượt.").strip()
                         break
                     video.rewind()
+                    playback_round += 1
+                    previous_alerts = verifier.alert_count
                     verifier.reset()
                     tracker.reset()
+                    if recorder is not None:
+                        recorder.reset_views()
                     ret, frame = video.read()
 
                 frame_idx = video.decoded
@@ -4460,6 +4473,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
 
                     if not session.current():
                         break
+                    last_results = visible_detections(last_results)
+                    if recorder is not None:
+                        recorder.observe(last_results, clean_frame, sim_ts)
                     events = []
                     for obj in last_results:
                         tid = obj["track_id"]
@@ -4511,6 +4527,10 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         "roi_ready": bool(roi_manager.polygons),
                         "fps": round(curr_fps, 1),
                         "objects_count": len(last_results),
+                        "playback_round": playback_round,
+                        "round_alerts": verifier.alert_count - previous_alerts,
+                        "active_confirmed_count": sum(e["status"] == "CONFIRMED" for e in events),
+                        "saving_enabled": recorder is not None,
                         "violations_count": verifier.alert_count,
                         "saved_new_count": recorder.saved_count if recorder else 0,
                         "dup_skipped_count": recorder.duplicate_count if recorder else 0,
@@ -4545,7 +4565,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         draw_detection(frame, box, lbl, is_violation=(stat == TrackState.CONFIRMED), track_id=tid, status=draw_stat)
 
                     # Trình phát Web hiển thị FPS nguồn, tốc độ xử lý và tần suất AI từ telemetry.
-                    hud_title = f"{video_name} | Khung {frame_idx}/{total_frames or '?'} | Canh bao: {verifier.alert_count}"
+                    hud_title = (f"{video_name} | Khung {frame_idx}/{total_frames or '?'}"
+                                 f" | Luot {playback_round}: {verifier.alert_count - previous_alerts} canh bao")
                     cv2.putText(frame, hud_title, (20, fh - 20), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (0, 0, 0), 4)
                     cv2.putText(frame, hud_title, (20, fh - 20), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (56, 189, 248), 2)
 

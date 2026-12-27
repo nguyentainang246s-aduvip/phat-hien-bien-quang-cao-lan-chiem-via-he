@@ -57,6 +57,44 @@ def establish(t, *rows):
         step(t, *rows)
 
 
+def test_two_hz_carried_sign_bridges_one_miss_without_inventing_observations(make_tracker):
+    t = make_tracker()
+    t.adapt_to_effective_fps(2)
+    verifier = TemporalVerifier(source_fps=2)
+    visible, moving = [], []
+    for tick, (raw, x) in enumerate([(1, 8), (1, 28), (0, 0), (2, 68),
+                                      (0, 0), (3, 108), (0, 0), (4, 148)]):
+        tracks = step(t, row(raw, (x, 10, x + 50, 75))) if raw else step(t)
+        results = verifier.process_frame(tracks, ViolationChecker(), ROI, current_timestamp=tick / 2)
+        for item in results:
+            if not item.get("is_coasted"):
+                visible.append(item["track_id"])
+                moving.append(item["is_moving"])
+    assert visible == [1, 1, 1, 1, 1]
+    assert all(moving[2:])
+    assert verifier.alert_count == 0
+
+
+@pytest.mark.parametrize("mode", ["static", "reverse", "ambiguous", "expired", "fast", "class", "occupied"])
+def test_low_rate_prediction_must_not_take_a_neighbours_identity(make_tracker, mode):
+    t = make_tracker()
+    t.adapt_to_effective_fps(8 if mode == "fast" else 2)
+    def box(x):
+        return (x, 10, x + 50, 75)
+    step(t, row(1, box(48 if mode == "static" else 28)))
+    step(t, row(1, box(48)))
+    step(t)
+    if mode == "expired":
+        step(t)
+    candidates = [row(2, box(8 if mode == "reverse" else 88), cls=int(mode == "class"))]
+    if mode == "ambiguous":
+        candidates += [row(3, box(68))]
+    if mode == "occupied":
+        candidates += [row(1, box(48))]
+    found = step(t, *candidates)
+    assert all(obj["track_id"] != 1 for obj in found if not obj["is_coasted"] and obj["box"] != box(48))
+
+
 def test_new_id_requires_activation_and_existing_id_can_retain(make_tracker):
     t = make_tracker()
     for conf in [0.08, 0.12, 0.21]:
@@ -319,6 +357,21 @@ def test_ema_contact_is_computed_on_output_box(make_tracker):
     obj = step(t, row(1, (10, 40, 50, 119), 0.18))[0]
     assert obj["box"][3] == 113 and not obj["is_coasted"]
     assert obj["in_roi"] == ViolationChecker().check_multi(obj["box"], ROI)["is_base_inside"] is True
+
+
+def test_shelf_touching_sidewalk_never_becomes_an_alert():
+    # S07, hai hộp đã đo của cùng một giá hàng sát ranh giới vùng.
+    polygons = [[[1068, 2], [1355, 1076], [1904, 1067], [1202, 10]]]
+    checker = build_checker_from_settings(load_settings())
+    v = TemporalVerifier(source_fps=2)
+    for tick in range(16):
+        box = [(1602, 543, 1732, 761), (1600, 548, 1729, 761)][tick % 2]
+        obj = dict(track_id=5, box=box, conf=.82)
+        item, = v.process_frame([obj], checker, polygons, current_timestamp=tick/2)
+        assert item["spatial_res"]["is_base_inside"]
+        assert item["spatial_res"]["overlap_pct"] in (25.9, 27.8)
+        assert item["temporal_status"] == "NORMAL"
+    assert v.alert_count == 0
 
 
 def test_only_one_corner_and_exact_overlap_boundary():

@@ -1,5 +1,5 @@
 {
-  "started": "2026-12-26T22:37:04+07:00",
+  "started": "2026-12-27T19:09:47+07:00",
   "device": "cpu",
   "python": "3.12.16",
   "versions": {
@@ -81,8 +81,8 @@
     "bt"
   ],
   "inference_replayed": false,
-  "finished": "2026-12-26T22:42:43+07:00",
-  "traces_sha256": "320277477b1bbf77c84ab1dfe8fc6f1dfb0f6ebcc3a61cac621305ddba9a9bb9",
+  "finished": "2026-12-27T19:17:40+07:00",
+  "traces_sha256": "a359bdacbe85a226a47b5f2fefbd37c89cd52176255e141978e6ca4258c1e7d1",
   "pipeline_video_runs": 168,
   "shared_detector_video_runs": 14,
   "video_mode_pairs": 224

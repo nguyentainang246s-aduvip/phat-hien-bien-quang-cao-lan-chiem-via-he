@@ -4,11 +4,17 @@
 
 Hệ thống hỗ trợ cán bộ xem xét biển hiệu và biển quảng cáo từ một góc camera cố định. AI đề xuất hồ sơ `pending`. Người có thẩm quyền trong ứng dụng xem ảnh, đối chiếu hoàn cảnh và ghi quyết định. Hệ thống không tự xử phạt.
 
-**Mô hình** · YOLO11n huấn luyện trên `v15_1_final`. Mặc định chạy ONNX trên CPU, suy luận cơ sở ở 640 px và xác nhận ở 960 px khi cần. [Báo cáo v15](docs/reports/muc_26_6_36/README.md) · [Kết quả từng biển](docs/reports/muc_26_6_36/scores.csv) · [Nhật ký 13 video](docs/reports/muc_26_6_36/monitor.csv)
+**Mô hình** · YOLO11n trên `v15_1_final`, dùng ONNX trên CPU. Lượt chính ở 640 px có thể chuyển sang 960 px. Xác minh ROI là lượt riêng ở 640 px. [Báo cáo v15](BAN_GIAO_V15/03_BAO_CAO/Do_an.pdf) · [14 video có nhãn](BAN_GIAO_V15/02_THUC_NGHIEM/du_lieu/gt14/scenes.csv) · [7 cảnh kiểm tra chức năng](BAN_GIAO_V15/02_THUC_NGHIEM/du_lieu/tinh_huong/minh_hoa.html)
 
 **Trình diễn trên Windows** · Sau khi cài `.venv-demo` theo mục 2, nhấp đúp [CHAY_DEMO.cmd](CHAY_DEMO.cmd) ở thư mục gốc. Để xem nhanh, nhấn **Enter** cho Monitor chạy cảnh 01 rồi mở Dashboard.
 
 **Thêm video** · Đăng nhập quản trị rồi vào **Video AI** hoặc **Vùng ROI** và chọn **＋ Thêm video** để tải MP4 trực tiếp từ máy.
+
+**Kiểm tra cảnh bị che** · Trong Video AI, mở `gemini_generated_video_bb75d25e.mp4`, chọn ONNX 640, bỏ 11 khung, bật cắt ROI và tắt xác minh ROI để đối chiếu Phụ lục A.4. Khung 97 chỉ còn ba biển được quan sát. Hộp tạm không được vẽ hay tính thêm thời gian. Giữa hai lượt AI, hình vẫn dùng kết quả lượt gần nhất.
+
+**Đọc bộ đếm** · Cảnh báo của lượt phát bắt đầu lại khi tua. Tổng cảnh báo, hồ sơ mới và số lượt trùng tính cho cả phiên. Phiên chỉ xem không ghi hồ sơ. Khi ảnh xác nhận kém rõ, ảnh chú thích có thể thêm một dải tham chiếu cùng ID và ghi rõ thời gian tương đối. Ảnh gốc và ảnh cắt vẫn ở khung xác nhận.
+
+**Hai phép đo** · Cấu hình toàn khung, bật xác minh ROI, dùng để đánh giá 14 video có nhãn. Bảy video tình huống kiểm tra cả cấu hình này và cấu hình cắt ROI. Hai bộ video được báo cáo riêng. Xem [hướng dẫn chạy lại](BAN_GIAO_V15/README.md).
 
 ## 1. Kiến trúc và nơi kiểm tra
 

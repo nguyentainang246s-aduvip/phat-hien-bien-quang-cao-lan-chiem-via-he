@@ -4,6 +4,12 @@ Module hỗ trợ vẽ các thành phần đồ họa (Visualizer)
 import cv2
 import numpy as np
 
+
+def visible_detections(results):
+    """Chỉ hiển thị đối tượng có quan sát thật tại lượt suy luận gần nhất."""
+    return [item for item in results if not item.get("is_coasted")]
+
+
 def draw_fps_badge(frame, fps_value: float, video_fps: float = None, *, estimated: bool = False):
     text = f"FPS (EMA): {fps_value:.1f}"
     if video_fps:

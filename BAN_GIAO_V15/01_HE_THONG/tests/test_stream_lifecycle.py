@@ -50,6 +50,40 @@ def stream(monkeypatch):
     return SimpleNamespace(run=run, cap=cap, handler=handler, tracker=tracker)
 
 
+def test_web_hides_predicted_boxes_chips_and_concurrent_count(stream, monkeypatch):
+    verifier = Mock(alert_count=2)
+    verifier.process_frame.return_value = [
+        dict(track_id=i, box=(10, 30, 70, 50), temporal_status="CONFIRMED",
+             spatial_res={"overlap_pct": 85}, is_coasted=i == 1) for i in [1, 2]]
+    monkeypatch.setattr(utils, "build_verifier_from_settings", Mock(return_value=verifier))
+    draw = Mock()
+    monkeypatch.setattr(utils, "draw_detection", draw)
+    stream.run(overlay=True)
+    assert [c.kwargs["track_id"] for c in draw.call_args_list] == [2]
+    info = poll()
+    assert [e["track_id"] for e in info["events"]] == [2]
+    assert info["objects_count"] == info["active_confirmed_count"] == 1
+    assert info["violations_count"] == 2 and info["saved_new_count"] == 0
+
+
+def test_rewind_clears_only_round_alerts(stream, monkeypatch):
+    verifier = Mock(alert_count=0)
+    def detect(*args, **kwargs):
+        if not verifier.reset.called:
+            verifier.alert_count += 1
+        return []
+    verifier.process_frame.side_effect = detect
+    monkeypatch.setattr(utils, "build_verifier_from_settings", Mock(return_value=verifier))
+    stream.cap.get.side_effect = lambda prop: {cv2.CAP_PROP_FPS: 8, cv2.CAP_PROP_FRAME_COUNT: 1}.get(prop, 0)
+    stream.cap.read.side_effect = [(True, FRAME.copy()), (False, None), (True, FRAME.copy()), (False, None)]
+    stream.cap.set.side_effect = [True, False]
+    stream.run()
+    info = poll()
+    assert info["playback_round"] == 2 and info["round_alerts"] == 0
+    assert info["violations_count"] == 1 and info["saved_new_count"] == 0
+    assert not info["saving_enabled"]
+
+
 def test_web_overlay_draws_each_id_once_and_leaves_fps_to_player(stream, monkeypatch):
     verifier = Mock(alert_count=1)
     verifier.process_frame.return_value = [

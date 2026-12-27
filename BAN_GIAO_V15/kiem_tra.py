@@ -26,9 +26,10 @@ def compare_documents(tables):
         with zipfile.ZipFile(B/(file+'.docx')) as z:
             assert z.testzip() is None
             xml=ET.fromstring(z.read('word/document.xml'))
-            words=list(xml.iter(prefix+'tbl'));assert len(words)==14,file
+            words=list(xml.iter(prefix+'tbl'))
+            assert len(words)==(15 if file=='Do_an' else 14),file
             body=list(xml.find(prefix+'body'))
-            for j,table in enumerate(words,1):
+            for j,table in enumerate(words[:14],1):
                 caption=''.join(t.text or '' for t in body[body.index(table)-1].iter(prefix+'t'))
                 assert caption==f"Bảng 4.{j}. "+tables[j]['title'],(file,caption)
                 vals=[[''.join(t.text or '' for t in cell.iter(prefix+'t')) for cell in row.findall(prefix+'tc')] for row in table.findall(prefix+'tr')]
@@ -38,12 +39,80 @@ def compare_documents(tables):
                 instr=' '.join(n.text or '' for n in xml.iter(prefix+'instrText'))
                 # Word có thể lưu số thứ tự ở w:fldSimple hoặc w:instrText.
                 instr+=' '+' '.join(n.get(prefix+'instr','') for n in xml.iter(prefix+'fldSimple'))
-                assert instr.count('SEQ Bang ')==14 and instr.count('SEQ Hinh ')==14
+                assert instr.count('SEQ Bang ')==15 and instr.count('SEQ Hinh ')==16
                 assert instr.count('TOC ')==3 and 'REF F' in instr and 'REF B' in instr
+                appendix=words[14]
+                cap=''.join(t.text or '' for t in body[body.index(appendix)-1].iter(prefix+'t'))
+                assert cap.startswith('Bảng A.1.')
+                values=[[''.join(t.text or '' for t in cell.iter(prefix+'t')) for cell in row.findall(prefix+'tc')]
+                        for row in appendix.findall(prefix+'tr')]
+                with (D/'tinh_huong/tong_hop.csv').open(encoding='utf-8-sig',newline='') as f:
+                    assert values==list(csv.reader(f))
         assert (B/(file+'.pdf')).read_bytes().startswith(b'%PDF-')
     for ext in ['drawio','svg']:
         paths=list((B/'So_do').glob('*.'+ext));assert len(paths)==8
         for p in paths:ET.parse(p)
+def check_scenarios():
+    path=D/'tinh_huong'
+    data=read(path/'doi_chieu.json')
+    cases=data['scenes']
+    assert list(cases)==[f'S{i:02d}' for i in range(1,8)]
+    assert data['model_sha256']==sha(C/'models/best.onnx')
+    assert data['source_fps']==24 and data['step']==12
+    with (path/'tong_hop.csv').open(encoding='utf-8-sig',newline='') as f:
+        table=list(csv.reader(f))
+    assert table==[data['header']]+[list(map(str,row)) for row in data['rows']]
+    assert len(table)==9 and sum(s['source']['frames'] for s in cases.values())==1632
+    events=rows(path/'canh_bao.csv')
+    runs=rows(path/'chay_lai.csv')
+    assert len(events)==46 and len(runs)==28
+    for key,line in zip(cases,table[1:-1],strict=True):
+        obj=cases[key]
+        meta=obj['source']
+        assert key==line[0] and meta['frames']==12*int(line[2])
+        assert sha(C/meta['video'])==meta['sha'] and sha(C/meta['roi'])==meta['roi_sha']
+        for mode in ('monitor','full','demo'):
+            record=obj[mode]
+            emitted=[v for v in record['objects'] if v['event']]
+            assert len(emitted)==record['alerts']==len(record['images'])
+            assert all(v['status']=='CONFIRMED' and not v['coast'] for v in emitted)
+            detections=[r for r in events if r['scene']==key and r['mode']==mode]
+            assert [(v['frame'],v['id']) for v in emitted]==[(int(r['frame']),int(r['track'])) for r in detections]
+            assert all(float(r['iou_median'])>=.5 for r in detections)
+            assert {i['id'] for i in record['images']}=={v['id'] for v in emitted}
+        assert len(obj['web'])==int(line[2])
+        for j,web in enumerate(obj['web']):
+            real=[v for v in obj['monitor']['objects'] if v['frame']==1+12*j and not v['coast']]
+            assert not web['saving_enabled'] and web['saved_new_count']==0
+            assert web['active_confirmed_count']==sum(v['status']=='CONFIRMED' for v in real)
+            assert sorted(v['id'] for v in real)==sorted(x['track_id'] for x in web['events'])
+        alerts=obj['web'][-1]['violations_count']
+        assert alerts==obj['monitor']['alerts']
+        assert list(map(int,line[3:]))==[obj['demo']['alerts'],alerts,alerts,3*alerts,alerts]
+        for mode in ('monitor','replay','demo','full'):
+            row,=[r for r in runs if r['Cảnh']==key and r['Chế độ']==mode]
+            assert row['Khớp vết']=='True' and int(row['Lỗi'])==0
+            count=obj['monitor' if mode=='replay' else mode]['alerts']
+            assert int(row['Cảnh báo'])==count and int(row['Ảnh khớp'])==3*count
+            assert int(row['Mới'])==(0 if mode=='replay' else count)
+            assert int(row['Trùng'])==(count if mode=='replay' else 0)
+    assert [sum(int(line[i]) for line in table[1:-1]) for i in range(2,8)]==[136,15,16,16,48,16]
+    assert list(map(int,table[-1][2:]))==[136,15,16,16,48,16]
+    loop=data['repeat']
+    assert [(s['playback_round'],s['round_alerts'],s['violations_count']) for s in loop
+            if s['current_frame']==240]==[(1,4,4),(2,4,8)]
+    assert any(s['playback_round']==2 and s['round_alerts']==0 and s['violations_count']==4 for s in loop)
+    assert not any(s['saved_new_count'] for s in loop)
+    def observations(scene,track):
+        return [v for v in cases[scene]['monitor']['objects'] if v['id']==track and not v['coast']]
+    assert [v['frame'] for v in observations('S02',2)]==[1,13,37,61,85,97]
+    assert not any(v['event'] for v in observations('S02',2))
+    assert [v['frame'] for v in observations('S03',1) if v['event']]==[73]
+    assert [r['id'] for r in cases['S03']['monitor']['images'] if r['reference']]==[1]
+    shelf=[v['overlap_pct'] for v in observations('S07',5)]
+    assert (len(shelf),min(shelf),max(shelf))==(12,25.9,27.8)
+    print('OK Bảng A.1 · 7 cảnh, 28 lượt Monitor, 48 ảnh và 16 lượt trùng ở chế độ cắt ROI.')
+
 def check_gt14():
     a=D/'gt14'
     run=read(a/'run.json')
@@ -270,6 +339,7 @@ def check():
         assert int(r['Bảng'])==n and r['Tên']==t['title']
         assert json.loads(r['Dữ liệu hiển thị (JSON)'])==[t['header']]+t['rows']
     compare_documents(b.tables)
+    check_scenarios()
     print('OK 14 bảng khớp trong cả hai tệp Word. Đủ 8 cặp Draw.io và SVG.')
     manifest=rows(S/'manifest.csv')
     groups=[{r['group'] for r in manifest if r['subset']==k} for k in ('train','valid','test')]

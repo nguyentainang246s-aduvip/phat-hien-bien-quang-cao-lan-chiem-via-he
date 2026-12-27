@@ -44,6 +44,54 @@ def rows(recorder):
         con.close()
 
 
+def preview_sample(status="SUSPECTED", score=.92, box=(100, 100, 180, 220), **kw):
+    item = dict(detection(box=box), temporal_status=status, conf=score,
+                is_new_alert=status == "CONFIRMED")
+    item["spatial_res"]["is_violation"] = True
+    item.update(kw)
+    return item
+
+
+def test_clear_reference_is_separate_from_the_confirmation_and_hashed(recorder):
+    prior = np.zeros((360, 640, 3), np.uint8)
+    prior[100:220:4, 100:180] = 255
+    now = np.full_like(prior, 42)
+    recorder.observe([preview_sample()], prior, 1.0)
+    prior.fill(0)
+    recorder.observe([preview_sample()], prior, 1.5)
+    alert = preview_sample("CONFIRMED", .6, box=(102, 100, 180, 198))
+    recorder.observe([alert], now, 2.0)
+    assert recorder.record(alert, now, now)
+    row = rows(recorder)[0]
+    def image(key):
+        return cv2.imdecode(np.fromfile(row[key + "_image_path"], dtype=np.uint8), cv2.IMREAD_COLOR)
+    full = image("full")
+    assert full.shape[0] > 360 and full[360:].max() > 200
+    assert image("raw").shape == now.shape and np.all(image("raw") == 42)
+    assert image("crop").shape == (98, 78, 3) and np.all(image("crop") == 42)
+    assert np.all(now == 42)
+    assert recorder.db.verify_evidence_integrity(row["id"])["valid"]
+
+
+@pytest.mark.parametrize("interruption", ["moving", "coast", "missing", "reset", "stale", "jump", "clock", "normal", "sharp"])
+def test_reference_never_crosses_an_interruption_or_replaces_a_good_view(recorder, interruption):
+    frame = np.full((360, 640, 3), 106, np.uint8)
+    recorder.observe([preview_sample()], frame, 1.)
+    choice = {"moving": [preview_sample(is_moving=True)], "normal": [preview_sample("NORMAL")],
+              "coast": [preview_sample(is_coasted=True)], "missing": []}
+    if interruption in choice:
+        recorder.observe(choice[interruption], frame, 1.5)
+    if interruption == "reset":
+        recorder.reset_views()
+    alert = preview_sample("CONFIRMED", .95 if interruption == "sharp" else .60)
+    if interruption == "jump":
+        alert["box"] = (320, 100, 400, 220)
+    recorder.observe([alert], frame, {"stale": 10., "clock": .5}.get(interruption, 2.))
+    assert recorder.record(alert, frame, frame)
+    path = rows(recorder)[0]["full_image_path"]
+    assert cv2.imdecode(np.fromfile(path, np.uint8), cv2.IMREAD_COLOR).shape == frame.shape
+
+
 def assert_bundles(recorder, count):
     records = rows(recorder)
     assert len(records) == count

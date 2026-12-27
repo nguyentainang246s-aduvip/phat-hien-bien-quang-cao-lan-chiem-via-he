@@ -17,11 +17,23 @@ V4_DIGESTS = {
     "src/evaluation/scoring.py": "30bfc26884de502391fbf7b76950c09e8328a5e6bad6edb7ea1b9d4babc2428c",
 }
 
+# Accept only whole revisions. Preserve lock43 and the original scoring build.
+REVIEW_DIGESTS = {
+    **V4_DIGESTS,
+    "main.py": "2b572cf10a92840fa09a6ae3a89cbeb911677b0f711b5f50414f9382145d106c",
+    "src/dashboard/web_app.py": "572e0b7ab32d8f90f157113414c43c2d28f88f4d5838c10f1ce55aafeffac334",
+    "src/evidence/recorder.py": "76533acd7de40f30c78c685b714cf3f222493ddcad5cb131941dd489146c7a8f",
+    "src/tracking/tracker.py": "d6b35b260a199d0e821a0e32cadd8b702adad2ffd34102da170b31d97e2d0a10",
+    "src/tracking/verifier.py": "4a26768beb1600abd8d7a5c38739b0a6fe62f502392d24c2bdf68029b1531188",
+    "src/utils/visualizer.py": "9a51b3981a286fc78ba43d397e140b846d0218288dd8fbe8c824c7a6cf28520e",
+}
+
 def verify_version(original, actual):
-    if actual == original or actual == {**original, **V4_DIGESTS}:
+    if actual in (original, {**original, **V4_DIGESTS}, {**original, **REVIEW_DIGESTS}):
         return
-    changed = [key for key in original if original[key] != actual.get(key)]
-    raise SystemExit("Không khớp trọn bộ 26.6.43 hoặc IoU v4 · " + ", ".join(changed))
+    expected = {**original, **REVIEW_DIGESTS}
+    changed = [key for key in expected if expected[key] != actual.get(key)]
+    raise SystemExit("Không khớp bản chạy v15 đã khóa · " + ", ".join(changed))
 
 def arguments(argv):
     if argv == ["dashboard"]:

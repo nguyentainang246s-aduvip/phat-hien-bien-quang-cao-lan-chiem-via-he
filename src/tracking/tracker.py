@@ -361,12 +361,77 @@ class ObjectTracker:
                 matches.sort(key=lambda pair: pair[0], reverse=True)
                 if len(matches) == 1 or matches[0][0] - matches[1][0] >= 0.10:
                     matches[0][1]["matched"] = oid
+            if self.effective_fps and 1.5 <= self.effective_fps <= 3:
+                self._link_motion(detections)
 
         # Không tái sử dụng ID chuẩn đã cấp khi ByteTrack trả lại ID cũ ở nơi khác.
         for d in sorted(pending, key=lambda d: d["raw_id"]):
             if d["matched"] is None:
                 self._last_id = max(self._last_id + 1, d["raw_id"])
                 d["matched"] = self._last_id
+
+    def _link_motion(self, detections):
+        """Nhịp thưa, trượt đúng một lượt. Chỉ nối khi cả hai phía đều duy nhất."""
+        claimed = {d["matched"] for d in detections}
+        options = {}
+        for oid, rec in self.track_memory.items():
+            step = rec.get("motion_step")
+            if oid in claimed or rec["miss"] != 1 or step is None:
+                continue
+            dx, dy = step
+            a, b, c, e = rec["measured_box"]
+            prediction = (a + 2*dx, b + 2*dy, c + 2*dx, e + 2*dy)
+            candidates = []
+            for d in detections:
+                if d["class_id"] != rec["class_id"]:
+                    continue
+                box = d["measured_box"]
+                if self.calc_iou(prediction, box) >= .40:
+                    candidates.append(d)
+            if len(candidates) == 1:
+                d = candidates[0]
+                if d["matched"] is None and d["raw_id"] > 0:
+                    options.setdefault(d["raw_id"], []).append((oid, d))
+
+        for matches in options.values():
+            if len(matches) != 1:
+                continue
+            oid, d = matches[0]
+            rec = self.track_memory[oid]
+            x, y, u, v = d["measured_box"]
+            a, b, c, e = rec["measured_box"]
+            dx, dy = rec["motion_step"]
+            rx, ry = (x + u - a - c)/2, (y + v - b - e)/2
+            # Vận tốc, hướng và kích thước phải phù hợp. Không phá quyết định
+            # từ chối một cặp IoU mơ hồ ở bước ghép tĩnh.
+            length = math.hypot(rx, ry)
+            speed = math.hypot(dx, dy)
+            if (not speed <= length <= 3.5*speed or rx*dx + ry*dy < .90*length*speed
+                    or not .7 <= (u-x)/(c-a) <= 1.4 or not .7 <= (v-y)/(e-b) <= 1.4):
+                continue
+            if any(r["class_id"] == d["class_id"] and self.calc_iou(d["box"], r["box"]) >= .35
+                   for r in self.track_memory.values()):
+                continue
+            d["matched"] = oid
+            d["motion_linked"] = True
+
+    @staticmethod
+    def _motion_step(prev, det):
+        """Ước lượng từ hai hộp thật trước EMA. Không khởi tạo từ một vết tĩnh lâu."""
+        if not prev or (prev["hits"] > 1 and not prev.get("motion_step")):
+            return None
+        if prev["miss"] and not det.get("motion_linked"):
+            return None
+        x, y, u, v = det["measured_box"]
+        a, b, c, e = prev["measured_box"]
+        if u <= x or v <= y or c <= a or e <= b:
+            return None
+        dt = 2 * (1 + prev["miss"])
+        dx, dy = (x + u - a - c)/dt, (y + v - b - e)/dt
+        diagonal = math.hypot(u-x, v-y)
+        if max(8, .12*diagonal) <= math.hypot(dx, dy) <= .55*diagonal:
+            return dx, dy
+        return None
 
     def _track_view(self, **kwargs):
         if self.last_roi_crop is not None:
@@ -486,12 +551,12 @@ class ObjectTracker:
                 self.id_mapping[raw_id] = canonical_id
                 self.track_memory[canonical_id] = dict(
                     det, raw_id=raw_id, smooth_box=smooth_box, hits=prev.get("hits", 0) + 1,
-                    miss=0, last_seen=self.frame_idx,
+                    miss=0, last_seen=self.frame_idx, motion_step=self._motion_step(prev, det),
                 )
             final_tracked.append(dict(det, track_id=canonical_id, conf=round(det["conf"], 4),
                                       is_coasted=False))
 
-        # 4. Kỹ thuật Visual Coasting (Duy trì hiển thị box khi bị che khuất ngắn, chống chớp tắt)
+        # 4. Coasting chỉ giữ vết nội bộ khi mất quan sát, không hiển thị như số đo.
         for old_id, rec in self.track_memory.items():
             if old_id not in current_active_ids and old_id > 0:
                 rec["miss"] += 1

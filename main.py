@@ -109,6 +109,7 @@ def run_monitor_mode(args):
 
     from camera import StreamReader
     from utils.fps_tracker import session_rates
+    from utils.visualizer import visible_detections
     from roi.source import ROIError, resolve_roi
     from tracking import TrackState
     from database import ViolationDatabase
@@ -336,6 +337,7 @@ def run_monitor_mode(args):
             if reader.looped or reader.discontinuity:
                 tracker.reset()
                 verifier.reset()
+                recorder.reset_views()
                 last_verified_render.clear()
                 last_confirmed_count = last_suspected_count = last_moving_count = last_object_count = 0
                 session_frame = 0
@@ -372,6 +374,8 @@ def run_monitor_mode(args):
                     tracked_objects, checker, roi_manager.polygons, current_timestamp=current_ts,
                     defer_alerts=True, **recheck_options(tracker, clean_frame),
                 )
+                verified_objects = visible_detections(verified_objects)
+                recorder.observe(verified_objects, clean_frame, current_ts)
 
                 current_frame_confirmed = 0
                 current_frame_suspected = 0

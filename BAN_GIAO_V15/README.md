@@ -6,6 +6,7 @@
 |---|---|
 | Đọc và chỉnh báo cáo | [Bản Word](03_BAO_CAO/Do_an.docx) · [PDF để rà trang](03_BAO_CAO/Do_an.pdf) |
 | Kiểm tra Bảng 4a và 4b | [Đối chứng từng thành phần](02_THUC_NGHIEM/du_lieu/gt14/ablation/doi_chieu.csv) · [Thay đổi theo biển](02_THUC_NGHIEM/du_lieu/gt14/ablation/changes.csv) |
+| Kiểm tra 7 tình huống | [Mở 12 ảnh minh họa](02_THUC_NGHIEM/du_lieu/tinh_huong/minh_hoa.html) · [Bảng A.1](02_THUC_NGHIEM/du_lieu/tinh_huong/tong_hop.csv) · [Kết quả chạy lại](02_THUC_NGHIEM/du_lieu/tinh_huong/chay_lai.csv) |
 | Xem 14 video đã chấm | [Từng video](02_THUC_NGHIEM/du_lieu/gt14/scenes.csv) · [Từng biển và cảnh báo](02_THUC_NGHIEM/du_lieu/gt14/objects.csv) · [13 biển bỏ sót](02_THUC_NGHIEM/du_lieu/gt14/misses.csv) · [16 phương án](02_THUC_NGHIEM/du_lieu/gt14/metrics.csv) |
 | Đối chiếu 14 yêu cầu của thầy | [Bảng và cách đo](03_BAO_CAO/14_bang.pdf) · [Bảng Word](03_BAO_CAO/14_bang.docx) · [Dữ liệu và nguồn từng bảng](02_THUC_NGHIEM/14_bang.csv) |
 | Chạy thử trên Windows | [Menu BAT_DAU](01_HE_THONG/BAT_DAU.cmd) và hướng dẫn bên dưới |
@@ -48,9 +49,9 @@ py -3.12 -m venv .venv
 
 ## 2. Phiên bản và quyết định
 
-Gốc là nhánh `codex/gt-v1-1-22-6-2`, commit `e24b61a0b3098ab627ace638dddcb7ffff873825`. Thư mục này là bản trích riêng từ máy làm việc. Một số tài liệu đo và nhãn mới còn ngoài Git. Clone riêng commit sẽ không có đủ tệp bàn giao. Không có thay đổi lên lịch sử Git hoặc tải dữ liệu lên mạng.
+Bản chạy lấy từ dự án DATN20224083. Bản sửa hiện tại được xác định bằng các mã băm trong `02_THUC_NGHIEM/khoa.json`. Mã commit gốc dùng để tra lịch sử. Số đo CPU và Raspberry Pi 4 tại các bảng hiệu năng thuộc lần đo đã lưu, chưa đo lại trên Pi 4 sau thay đổi hiển thị và ảnh tham chiếu.
 
-**Giữ nguyên** trọng số YOLO11n, mã xử lý chính, nhãn, cấu hình gốc và mẫu video. Tệp `demo.py` nạp cấu hình bằng tham số dòng lệnh. Dùng ONNX 640, chuyển 960 theo điều kiện, bỏ 11 khung, xác minh ROI bật, cắt ROI lượt chính tắt, giao tối thiểu 30%, thời gian tích lũy 3 giây. Tự gọi `main.py` không truyền tham số sẽ dùng các mặc định khác. Một số README lịch sử đã khóa có liên kết về kho gốc. Với bộ bàn giao, ưu tiên tài liệu ở đây.
+**Giữ nguyên** trọng số YOLO11n, nhãn, cấu hình gốc và mẫu video. Tệp `demo.py` nạp cấu hình bằng tham số dòng lệnh. Dùng ONNX 640, chuyển 960 theo điều kiện, bỏ 11 khung, xác minh ROI bật, cắt ROI lượt chính tắt, giao tối thiểu 30%, thời gian tích lũy 3 giây. Tự gọi `main.py` không truyền tham số sẽ dùng các mặc định khác. Một số README lịch sử đã khóa có liên kết về kho gốc. Với bộ bàn giao, ưu tiên tài liệu ở đây.
 
 **Bộ 14 video Ground Truth** gồm H01–H14, tổng cộng 140 giây mô phỏng, 76 biển dương và 11 biển âm. H01, H11 được duyệt trống. H12, H13 và H14 lần lượt là videotest4, videotest5 và videotest6. Ba video này đã tham gia phát triển nên phép đo có tính hồi cứu. Loại video test.mp4, videotesst2.mp4 và video test3.mp4 vì có nguy cơ trùng cảnh với dữ liệu ảnh. Bảy video tình huống vẫn tách riêng. [Danh sách và nhãn](02_THUC_NGHIEM/nguon/GT_V15_14.json) giữ ID nguồn để tra đúng tệp.
 
@@ -59,6 +60,26 @@ Gốc là nhánh `codex/gt-v1-1-22-6-2`, commit `e24b61a0b3098ab627ace638dddcb7f
 **Đọc kết quả**. Ghép một đối tượng với tối đa một đường bám theo IoU trung vị ≥ 0,5 trong khoảng xuất hiện, chỉ xét các hộp thực sự quan sát được. Chấm trạng thái CONFIRMED trước khâu chống trùng khi lưu hồ sơ. Cấu hình đầy đủ có 63 TP, 4 FP, 13 FN, 11 TN. Precision đạt 94,03%, Recall 82,89%, F1 88,11%. Bốn FP là đường bám đã xác nhận chưa ghép được nên số dòng chấm là 91, gồm 87 nhãn và 4 cảnh báo dư. Phần 4a cho thấy cách gom theo ID có F1 cao hơn trên mẫu này. Ở phần 4b, khi giữ nguyên đường bám, xác minh đầy đủ giảm FP từ 6 xuống 4 so với báo ngay ở mức 0,25. Giữ nguyên cấu hình và tách kết quả video khỏi điểm test ảnh và tốc độ Pi 4.
 
 **Còn thiếu kết quả hiện trường**. Phiên Pi ABC dùng tệp có sẵn và đúng mã băm mô hình. P95 619,678 ms vượt ngân sách 500 ms, dù trung bình đạt 2 Hz. Cần nhận đúng ZIP tám lượt so 640 cố định với 640→960 trên Pi 4. Đợt này chỉ thay cỡ suy luận của YOLO11n. Nếu cần kết luận giữa hai mô hình trên Pi, phải có phép chạy video của YOLO26n cùng điều kiện. Chưa có số đo công suất hoặc vận hành 24/7.
+
+### Bảy tình huống kiểm tra chức năng
+
+Mở [ảnh đối chiếu](02_THUC_NGHIEM/du_lieu/tinh_huong/minh_hoa.html) hoặc Phụ lục A.3 và A.4, trang in 33–34. Bản báo cáo gồm 14 bảng chính và một bảng phụ lục. Bảy video tình huống được tách khỏi 14 video chấm theo biển. Không cộng hai bộ khi tính độ chính xác.
+
+- **Tái hiện trên Web**. Dùng trang Video AI, chọn `gemini_generated_video_bb75d25e.mp4`, bật nhận diện, 640 px, bỏ 11 khung, bật Cắt ROI và tắt Xác minh ROI. Tại khung 97, ba biển còn nhìn thấy và bốn cảnh báo trong lượt. Mốc 2 Hz tính theo thời gian video. Hộp vẽ trên khung xen giữa vẫn dùng quan sát gần nhất, có thể trễ tới 11 khung hình nguồn.
+- **Tua lại**. Bộ đếm lượt bắt đầu lại, tổng cảnh báo và hồ sơ tính cho cả phiên. S03 phát hai vòng ở chế độ chỉ xem cho 4 và 4 cảnh báo, tổng phiên 8, lưu mới 0. Đăng nhập và bật lưu là một phép thử khác. Bình thường, hồ sơ trùng còn hiệu lực sẽ chặn lần ghi mới.
+- **Ảnh tham chiếu**. Với vết đang nghi vấn, giữ tối đa một ảnh nhỏ cho mỗi ID và 16 ID cùng lúc, cạnh dài tối đa 160 px. Mất quan sát, đổi vị trí, chuyển động hoặc tua lại sẽ loại ảnh cũ. Điểm chọn ảnh là độ tin cậy nhân với 1 + 0,25 × V / (V + 100), với V là phương sai Laplacian ảnh xám. Chỉ thêm dải tham chiếu khi cùng vị trí, cách tối đa 4 giây và điểm trước lớn hơn 1,12 lần điểm lúc xác nhận. Đây là quy tắc hỗ trợ nhìn, chưa được kiểm chứng bằng người đọc. Mã băm ảnh chú thích bao gồm dải này. Hai lớp ảnh gốc và cắt giữ đúng thời điểm xác nhận.
+- **Bám vết thưa**. Khi mất đúng một lượt ở nhịp 1,5–3 Hz, hệ thống có thể nối lại ID từ hướng và độ dời của hai hộp thật. Ưu tiên cặp đã ghép. Loại các trường hợp mơ hồ, khác lớp hoặc biến dạng lớn. Không chạy YOLO thêm. Kết quả S02 khi cắt ROI giữ một ID. Chế độ toàn khung có hai quan sát rời rạc và hai ID. Cả hai chỉ lưu cảnh báo cho biển đứng yên.
+- **Giá hàng**. Ở S07, giá phụ kiện là mẫu dễ nhầm. Tỷ lệ giao đo trên 12 hộp của chế độ cắt nằm trong khoảng 25,9–27,8%. Giữ nguyên điều kiện chân và 30%. Cần kiểm chứng riêng khi đổi góc đặt camera. Không dùng kết quả này để tuyên bố loại được mọi giá hàng.
+
+Tại thư mục BAN_GIAO_V15, chạy bằng Python của môi trường đã cài. Tệp kết quả mới nằm ngoài thư mục bàn giao. Có thể thêm `--scene S03` để thử riêng một cảnh.
+
+```powershell
+$py = (Resolve-Path .\01_HE_THONG\.venv\Scripts\python.exe).Path
+$out = Join-Path (Split-Path -Parent $PWD.Path) ("tinh_huong_" + (Get-Date -Format yyyyMMdd_HHmmss))
+& $py -B .\02_THUC_NGHIEM\chay_tinh_huong.py $out
+```
+
+Lệnh đọc lại bảy video trong Monitor, chạy không khóa tốc độ phát với bốn lượt mỗi cảnh. Các tên trong CSV gồm `monitor` (cắt ROI), `replay` (phát lại trên cùng DB), `full` (toàn khung, tắt xác minh) và `demo` (toàn khung, bật xác minh). Cột khớp vết so cả tọa độ, điểm, trạng thái và hồ sơ với dữ liệu lưu. Nếu máy khác trả sai khác số thực, kiểm tra `observations.json` trước khi kết luận. Lệnh không phát lại Web. Vết Web thu riêng qua MJPEG và API, lưu trong [doi_chieu.json](02_THUC_NGHIEM/du_lieu/tinh_huong/doi_chieu.json). Khi đọc `canh_bao.csv`, thời gian tương đối tính từ khung đầu. Bảng đo GT14 dùng mốc đầu tiên 1/24 giây và không dùng cột này.
 
 ### Tra cứu 8 sơ đồ trong báo cáo
 
@@ -83,7 +104,7 @@ Muốn chỉnh một khối hoặc mũi tên, mở tệp Draw.io tương ứng. 
 
 Mở PowerShell từ BAN_GIAO_V15. Lệnh `kiem_tra.py` đọc mã băm, tính lại số đếm và đối chiếu từng ô của cả hai tệp Word với mã lập bảng. Việc này kiểm tra nhất quán nội bộ, không phải chữ ký số. Sau khi sửa báo cáo hãy kiểm tra lại trên bản gốc giải nén riêng.
 
-Bộ 614 kiểm thử dành cho bản sạch cần Python 3.12, Node.js có trên PATH và các gói thử. Kiểm tra 614 thay cho việc viện dẫn tổng kiểm thử lịch sử gồm các mục đã loại khỏi gói. Bài kiểm tra tracker đọc video thật trong bộ mẫu và bắt buộc có ID qua ba lần dùng một khung. Với bản này, thiếu video làm kiểm thử thất bại.
+Bộ 635 kiểm thử của bản bàn giao dùng Python 3.12, Node.js trên PATH và các gói thử. Bài kiểm tra tracker đọc video trong bộ mẫu và yêu cầu ID qua ba lần dùng một khung. Nếu thiếu video, kiểm thử sẽ thất bại.
 
 ```powershell
 Set-Location .\01_HE_THONG

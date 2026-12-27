@@ -52,6 +52,16 @@ def test_v15_launcher_forbids_mixed_versions(h):
         with pytest.raises(SystemExit):
             launcher.verify_version(original, {**updated, key: 'old'})
 
+
+def test_v15_launcher_never_mixes_player_and_recorder_revisions(h):
+    import launch_v15 as launcher
+    original = {key: 'old' for key in launcher.REVIEW_DIGESTS}
+    current = {**original, **launcher.REVIEW_DIGESTS}
+    launcher.verify_version(original, current)
+    for key in ["src/evidence/recorder.py", "src/tracking/tracker.py", "main.py"]:
+        with pytest.raises(SystemExit):
+            launcher.verify_version(original, {**current, key: 'old'})
+
 @pytest.mark.parametrize('mode',['dashboard','monitor'])
 def test_v15_profile_matches_evaluation(h,mode,monkeypatch):
     import main

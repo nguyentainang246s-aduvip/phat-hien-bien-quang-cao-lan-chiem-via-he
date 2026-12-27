@@ -1,0 +1,47 @@
+﻿scene,mode,video,marker,sign,track,frame,box,score,iou_median,real_obs,time_from_first_frame_s
+S01,monitor,gemini_generated_video_144e1ad8.mp4,01.4,Cơm nhà,1,73,"[803, 426, 889, 573]",0.8855,0.92398,20,3.0
+S01,monitor,gemini_generated_video_144e1ad8.mp4,01.6,Vàng phía xa,2,73,"[715, 159, 740, 197]",0.8305,0.73088,20,3.0
+S01,monitor,gemini_generated_video_144e1ad8.mp4,01.5,Vàng ở giữa,3,73,"[733, 213, 766, 268]",0.7844,0.86557,20,3.0
+S01,monitor,gemini_generated_video_144e1ad8.mp4,01.7,Đỏ phía xa,5,73,"[701, 128, 716, 154]",0.6977,0.64145,20,3.0
+S01,demo,gemini_generated_video_144e1ad8.mp4,01.4,Cơm nhà,1,73,"[806, 426, 890, 560]",0.8753,0.84779,20,3.0
+S01,demo,gemini_generated_video_144e1ad8.mp4,01.6,Vàng phía xa,2,73,"[713, 159, 740, 198]",0.7919,0.67376,20,3.0
+S01,demo,gemini_generated_video_144e1ad8.mp4,01.5,Vàng ở giữa,3,73,"[734, 212, 765, 262]",0.7502,0.74941,20,3.0
+S01,full,gemini_generated_video_144e1ad8.mp4,01.4,Cơm nhà,1,73,"[806, 426, 890, 560]",0.8753,0.84779,20,3.0
+S01,full,gemini_generated_video_144e1ad8.mp4,01.6,Vàng phía xa,2,73,"[713, 159, 740, 198]",0.7919,0.67376,20,3.0
+S01,full,gemini_generated_video_144e1ad8.mp4,01.5,Vàng ở giữa,3,73,"[734, 212, 765, 262]",0.7502,0.74941,20,3.0
+S02,monitor,gemini_generated_video_1b48ceb7.mp4,02.1,Bánh mì,1,73,"[524, 204, 569, 275]",0.8615,0.95146,20,3.0
+S02,demo,gemini_generated_video_1b48ceb7.mp4,02.1,Bánh mì,1,73,"[522, 204, 567, 276]",0.8554,0.92362,20,3.0
+S02,full,gemini_generated_video_1b48ceb7.mp4,02.1,Bánh mì,1,73,"[522, 204, 567, 276]",0.8554,0.92362,20,3.0
+S03,monitor,gemini_generated_video_bb75d25e.mp4,03.2,Rửa xe,2,73,"[814, 292, 866, 374]",0.8342,0.91209,20,3.0
+S03,monitor,gemini_generated_video_bb75d25e.mp4,03.4,Biển trắng xa,3,73,"[764, 108, 788, 150]",0.791,0.84045,20,3.0
+S03,monitor,gemini_generated_video_bb75d25e.mp4,03.3,Biển vàng,4,73,"[783, 185, 821, 250]",0.7621,0.90809,20,3.0
+S03,monitor,gemini_generated_video_bb75d25e.mp4,03.1,Sửa xe,1,73,"[862, 477, 933, 596]",0.6344,0.95888,16,3.0
+S03,demo,gemini_generated_video_bb75d25e.mp4,03.2,Rửa xe,2,73,"[812, 290, 868, 378]",0.8536,0.93198,20,3.0
+S03,demo,gemini_generated_video_bb75d25e.mp4,03.3,Biển vàng,3,73,"[781, 185, 823, 255]",0.7465,0.91865,20,3.0
+S03,demo,gemini_generated_video_bb75d25e.mp4,03.4,Biển trắng xa,4,73,"[763, 108, 788, 146]",0.6307,0.78904,20,3.0
+S03,demo,gemini_generated_video_bb75d25e.mp4,03.1,Sửa xe,1,205,"[854, 478, 935, 614]",0.8757,0.94979,15,8.5
+S03,full,gemini_generated_video_bb75d25e.mp4,03.2,Rửa xe,2,73,"[812, 290, 868, 378]",0.8536,0.93198,20,3.0
+S03,full,gemini_generated_video_bb75d25e.mp4,03.3,Biển vàng,3,73,"[781, 185, 823, 255]",0.7465,0.91865,20,3.0
+S03,full,gemini_generated_video_bb75d25e.mp4,03.4,Biển trắng xa,4,73,"[763, 108, 788, 146]",0.6307,0.78904,20,3.0
+S03,full,gemini_generated_video_bb75d25e.mp4,03.1,Sửa xe,1,205,"[854, 478, 935, 614]",0.8757,0.94979,15,8.5
+S05,monitor,gemini_generated_video_60106543.mp4,05.2,Bún riêu,1,73,"[956, 513, 1021, 606]",0.8636,0.88166,20,3.0
+S05,demo,gemini_generated_video_60106543.mp4,05.2,Bún riêu,1,73,"[956, 512, 1022, 604]",0.8095,0.87268,20,3.0
+S05,full,gemini_generated_video_60106543.mp4,05.2,Bún riêu,1,73,"[956, 512, 1022, 604]",0.8095,0.87268,20,3.0
+S06,monitor,gemini_generated_video_50ff49cc.mp4,06.1,Cà phê,1,73,"[162, 466, 269, 629]",0.8586,0.90904,20,3.0
+S06,monitor,gemini_generated_video_50ff49cc.mp4,06.2,Nước mía,2,73,"[357, 281, 414, 361]",0.8582,0.82869,20,3.0
+S06,demo,gemini_generated_video_50ff49cc.mp4,06.2,Nước mía,1,73,"[361, 280, 414, 359]",0.8195,0.86634,20,3.0
+S06,demo,gemini_generated_video_50ff49cc.mp4,06.1,Cà phê,2,73,"[166, 466, 269, 623]",0.655,0.81472,20,3.0
+S06,full,gemini_generated_video_50ff49cc.mp4,06.2,Nước mía,1,73,"[361, 280, 414, 359]",0.8195,0.86634,20,3.0
+S06,full,gemini_generated_video_50ff49cc.mp4,06.1,Cà phê,2,73,"[166, 466, 269, 623]",0.655,0.81472,20,3.0
+S07,monitor,5fd65760-ce17-4e81-90e9-d14a45b1e021-1080p.mp4,07.2,Phụ kiện,1,73,"[1434, 603, 1567, 834]",0.8729,0.95618,16,3.0
+S07,monitor,5fd65760-ce17-4e81-90e9-d14a45b1e021-1080p.mp4,07.3,Cơm tấm,3,73,"[1262, 192, 1334, 310]",0.8687,0.91188,16,3.0
+S07,monitor,5fd65760-ce17-4e81-90e9-d14a45b1e021-1080p.mp4,07.1,Ép kính,2,73,"[1298, 348, 1392, 500]",0.8662,0.93374,16,3.0
+S07,monitor,5fd65760-ce17-4e81-90e9-d14a45b1e021-1080p.mp4,07.4,Đỏ phía xa,4,73,"[1156, 75, 1204, 161]",0.8315,0.87056,16,3.0
+S07,demo,5fd65760-ce17-4e81-90e9-d14a45b1e021-1080p.mp4,07.1,Ép kính,2,73,"[1304, 349, 1389, 502]",0.7154,0.8917,16,3.0
+S07,demo,5fd65760-ce17-4e81-90e9-d14a45b1e021-1080p.mp4,07.3,Cơm tấm,4,73,"[1260, 193, 1331, 312]",0.6981,0.92199,16,3.0
+S07,demo,5fd65760-ce17-4e81-90e9-d14a45b1e021-1080p.mp4,07.4,Đỏ phía xa,3,73,"[1157, 75, 1202, 141]",0.6857,0.67009,16,3.0
+S07,demo,5fd65760-ce17-4e81-90e9-d14a45b1e021-1080p.mp4,07.2,Phụ kiện,1,73,"[1441, 605, 1561, 818]",0.0962,0.87056,16,3.0
+S07,full,5fd65760-ce17-4e81-90e9-d14a45b1e021-1080p.mp4,07.1,Ép kính,2,73,"[1304, 349, 1389, 502]",0.7154,0.8917,16,3.0
+S07,full,5fd65760-ce17-4e81-90e9-d14a45b1e021-1080p.mp4,07.3,Cơm tấm,4,73,"[1260, 193, 1331, 312]",0.6981,0.92199,16,3.0
+S07,full,5fd65760-ce17-4e81-90e9-d14a45b1e021-1080p.mp4,07.4,Đỏ phía xa,3,73,"[1157, 75, 1202, 141]",0.6857,0.67009,16,3.0
+S07,full,5fd65760-ce17-4e81-90e9-d14a45b1e021-1080p.mp4,07.2,Phụ kiện,1,73,"[1441, 605, 1561, 818]",0.0962,0.87056,16,3.0

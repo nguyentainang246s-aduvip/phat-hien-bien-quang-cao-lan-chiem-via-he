@@ -97,7 +97,7 @@
 /docs/reports/v14_final/** -text
 /docs/reports/cham_iou_v4/** -text
 
-# Keep the V15 handoff and GT14 inputs byte-identical across checkouts.
-/BAN_GIAO_V15/** -text !eol
+# Keep the V15 handoff byte-identical, including CRLF files with pinned hashes.
+/BAN_GIAO_V15/** -text !eol whitespace=cr-at-eol
 /GT_V15_14.json -text
 "/ground truth/*.mp4" binary
