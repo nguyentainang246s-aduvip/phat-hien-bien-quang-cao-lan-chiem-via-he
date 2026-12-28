@@ -1,0 +1,103 @@
+Hãy giúp Tuấn chạy phép đo cuối trên Raspberry Pi 4 Model B của nhóm DATN20224083.
+Hãy thao tác thực tế nếu đã được cấp quyền truy cập Pi. Trả lời Tuấn bằng tiếng Việt.
+Mục tiêu là thu và kiểm tra trọn bộ 8 lượt đo, sau đó để sẵn ZIP gốc cho Tuấn gửi lại nhóm.
+Nếu chỉ có máy tính, hãy chuẩn bị gói tại đó rồi hướng dẫn Tuấn kết nối Pi hoặc chạy từng khối Bash trên Pi. Không xin mật khẩu, token hay khóa SSH qua chat. Ghi trung thực bước đã làm và bước chưa thể làm. Không tự gửi dữ liệu ra ngoài hoặc đẩy kết quả lên GitHub.
+
+1. Nhận diện đúng bản cần chạy
+
+Dự án dùng YOLO11n v15_1_final, ONNX Runtime CPU. Phép đo mới mang mã pi4_scales_v2, có lọc hộp dự đoán khi che khuất và chọn ảnh tham chiếu như Monitor. Dùng đúng các mã sau.
+
+Gói nhóm gửi     PI4_DOI_CHUNG_FINAL.zip
+SHA-256 ZIP      25d571d9148b7515dc934874bed5275519548a8af8d7811f695b4fb4d5d4503f
+SHA-256 tệp SHA256SUMS sau giải nén
+448ba97f26e2ebf628611ceb1c65dbac9b96bbadb8ebfefad026eec67c9adccf
+Kho nguồn        https://github.com/nguyentainang246s-aduvip/phat-hien-bien-quang-cao-lan-chiem-via-he
+Nhánh            main
+Thư mục          docs/doi_chung_pi4_v15
+
+Bỏ qua PI4_DOI_CHUNG.zip, Huong_dan_Pi4_AB.docx và PDF đợt trước. Giữ nguyên tệp cũ. Không chạy lại gói ABC hoặc các phép đo ảnh, không cần train lại, không đổi mô hình, ngưỡng, ROI hoặc cấu hình. Hãy đọc BAT_DAU.txt trong gói mới sau khi xác minh nguồn.
+
+2. Cập nhật mã nếu đang dùng GitHub
+
+Kiểm tra đúng kho bằng git remote get-url origin, không chia sẻ URL có token. Chạy git status --short --branch rồi git fetch origin main. Chỉ khi đang ở main sạch và đúng kho mới chạy git merge --ff-only origin/main. Kiểm tra git rev-parse HEAD và git rev-parse origin/main phải trùng trước khi dùng mã để đóng gói. Ghi lại commit thực tế.
+
+Nếu cây đang có sửa đổi, ở nhánh khác hoặc lịch sử đã phân kỳ, giữ nguyên công việc của Tuấn. Có thể dùng bản sao sạch ở thư mục mới hoặc dùng ZIP chuẩn nhóm gửi. Không reset, clean, ép chuyển nhánh, ghi đè, push hoặc sửa tệp nguồn. Nếu không có quyền Git nhưng đã nhận ZIP khớp SHA-256, có thể đo trực tiếp từ ZIP đó. Ghi rõ trường hợp này trong báo cáo.
+
+Nếu chưa có ZIP, tại gốc kho sạch chạy bằng Python 3.11 trở lên
+python3 -B docs/doi_chung_pi4_v15/dong_goi.py
+
+Trên Windows có thể dùng python thay python3. Tệp được tạo trong docs/doi_chung_pi4_v15. Nếu trình đóng gói báo khác tệp, dừng và lấy đúng phiên bản. Không sửa SHA256SUMS để bỏ qua lỗi. Phân biệt hai trường hợp sau.
+- ZIP nhóm gửi phải khớp chính xác mã ZIP đã ghi trên. Nếu lệch hãy chép lại.
+- Nếu tự tạo ZIP từ Git, thư viện nén có thể cho mã ZIP khác. So mã ZIP trên máy tạo và Pi để xác nhận truyền đúng. Bắt buộc mã SHA256SUMS sau giải nén khớp mã trên và cả 63 tệp khớp. Trước khi giải nén chỉ dùng ZIP nhóm gửi đã khớp hoặc ZIP tự tạo từ trình đóng gói của nhóm.
+
+3. Chuẩn bị Pi, làm lần lượt từng khối
+
+Dùng cùng bo Pi 4, nguồn cấp, quạt, thẻ, hệ điều hành và môi trường của đợt trước nếu còn. Ghi thông tin thực tế và mọi khác biệt. Không ép xung, tự chỉnh bộ điều tốc hay tắt dịch vụ của người khác. Đảm bảo Dashboard và tác vụ nặng không chạy đồng thời. Nếu có phiên đo đang chạy, theo dõi phiên đó, đừng mở lần hai.
+
+Chép ZIP đã kiểm tra vào Home của Pi. Trong Bash trên Pi chạy
+
+cd "$HOME" &&
+sha256sum PI4_DOI_CHUNG_FINAL.zip &&
+tr -d '\0' </proc/device-tree/model && echo
+uname -m
+getconf LONG_BIT
+df -h .
+free -h
+vcgencmd measure_temp
+vcgencmd get_throttled
+
+Chỉ đi tiếp với đúng Raspberry Pi 4 Model B, Linux aarch64, 64 bit, đọc được nhiệt độ và throttled=0x0. Nếu có cờ khác 0x0, dừng và báo Tuấn kiểm tra nguồn, tản nhiệt. Không sửa cờ hoặc làm giả thông tin phần cứng.
+
+Sau khi đối chiếu mã ZIP, tạo thư mục riêng cho lần này trong cùng phiên Bash
+
+RUN_DIR="$(mktemp -d "$HOME/datn-pi4-final.XXXXXXXX")" &&
+python3 -m zipfile -e "$HOME/PI4_DOI_CHUNG_FINAL.zip" "$RUN_DIR" &&
+cd "$RUN_DIR/PI4_DOI_CHUNG_FINAL" &&
+printf '%s  SHA256SUMS\n' '448ba97f26e2ebf628611ceb1c65dbac9b96bbadb8ebfefad026eec67c9adccf' | sha256sum --check - &&
+sha256sum --check --quiet SHA256SUMS &&
+pwd && echo "DA_KIEM_TRA_GOI"
+
+Lưu lại đường dẫn tuyệt đối vừa in để trở lại nếu SSH ngắt. Dừng nếu không có DA_KIEM_TRA_GOI. Chỉ chạy từ thư mục đã giải nén có CHAY.sh và SHA256SUMS. Không chạy CHAY.sh trực tiếp trong cây Git.
+
+4. Kiểm tra Python và chạy thử
+
+CHAY.sh tự tìm Python của đợt trước. Nếu cần, đặt PI_PY thành đường dẫn tuyệt đối đến .venv/bin/python đã kiểm tra, ví dụ nếu đúng vị trí
+export PI_PY="$HOME/datn-pi4-0a008802/.venv/bin/python"
+
+Cần Python 64 bit từ 3.11, đúng phiên bản thư viện trong deploy/pi4/requirements-pi4.txt. Không dùng sudo để chạy phép đo. Chỉ khi thiếu môi trường và đã được Tuấn cho phép cài gói hệ thống, xem mục 5 của BAT_DAU.txt để cài riêng. Không cài đè .venv cũ.
+Chạy
+bash CHAY.sh thu
+
+Yêu cầu thấy THU 2/2. A phải chỉ có 640, B phải thực sự có 640 và 960. Xác nhận có hồ sơ được kiểm tra ở cả hai. Không ép số hồ sơ theo PC. THU_FINAL_*.zip chỉ là chạy thử.
+Chờ nhiệt độ về gần mức nghỉ ban đầu và kiểm tra vcgencmd get_throttled lần nữa trước khi chạy chính thức.
+
+5. Đo chính thức đúng một phiên
+
+Giữ nguyên môi trường. Dùng lệnh sau trong thư mục giải nén. Ghi lại PID và đường dẫn log. Không chạy thêm lệnh đo trực tiếp song song.
+
+nohup bash CHAY.sh do > do_final.log 2>&1 < /dev/null &
+echo "PID $! | $PWD/do_final.log"
+tail -n 30 do_final.log
+
+Theo dõi bằng tail -n 30 do_final.log định kỳ. Khi SSH ngắt, trở lại đúng thư mục đã ghi và kiểm tra PID, log, ket_qua. Mỗi lượt có thể im lặng hơn 5 phút. Chương trình chờ bo nguội tối đa 180 giây giữa các lượt. Tổng thời gian đo là 40 phút cộng thêm khởi động và chờ. Không gọi lại lệnh do chỉ vì chưa có dòng mới.
+
+Thứ tự tự động ABBAABBA, bốn cặp AB, BA, AB, BA. Mỗi lượt 300 giây, tiến trình riêng, cùng clip mô phỏng video test.mp4 phát lặp ở 24 FPS. Bỏ 11 khung, mục tiêu 2 Hz. A cố định 640, B tự chuyển 640 lên 960. Cả hai bật xác minh ROI, tắt cắt ROI. Chỉ khác cờ kích hoạt tự tăng cỡ. Không bỏ lượt chậm, không ghép các phiên, không chạy đi chạy lại để lấy kết quả đẹp.
+
+6. Kiểm tra kết quả và bàn giao cho Tuấn
+
+Chờ có DA_DO_XONG 8/8 và KQ_PI4_AB_FINAL_*.zip. Trong cùng thư mục mới, sau khi xác nhận phiên đã kết thúc, chạy
+
+files=(ket_qua/KQ_PI4_AB_FINAL_*.zip)
+if [[ ${#files[@]} -eq 1 && -f "${files[0]}" ]]; then
+    python3 -B deploy/pi4/compare_scales.py verify "${files[0]}" &&
+    sha256sum "${files[0]}" &&
+    realpath "${files[0]}"
+else
+    echo 'Kiểm tra lại mã phiên trong log, chưa có đúng một ZIP hoàn chỉnh'
+fi
+
+Đối chiếu với SHA256 cuối log. Chỉ kết luận hoàn tất khi verify thành công. Đọc phien.json, trang_thai.txt, KET_QUA.txt và tong_hop.csv, kiểm tra đúng pi4_scales_v2, đủ 8 lượt, không dùng THU_FINAL hay DO_DANG_FINAL làm số liệu.
+
+Trả cho Tuấn một tin nhắn ngắn kèm đường dẫn tuyệt đối ZIP gốc, SHA-256, loại bo, RAM, nguồn, tản nhiệt, hệ điều hành, phiên bản Python và commit nếu có. Ghi trung vị P95 từng chế độ, trung vị chênh P95 từng cặp B trừ A, số lượt đạt nhịp trên 4, khoảng nhiệt độ và cờ nguồn. Nếu có quyền truy cập cả hai máy, chép nguyên ZIP về máy Tuấn và đối chiếu SHA-256 hai đầu. Không tự gửi ra ngoài. Kiểm tra log có thông tin riêng tư trước khi chia sẻ.
+
+Đạt nhịp từng lượt cần đồng thời FPS đọc từ 23,76, AI từ 1,98 Hz và P95 không quá 500 ms. Đã thu đủ dữ liệu vẫn có thể không đạt nhịp. Không suy ra Precision, Recall, độ bền 24/7 hay hiệu năng RTSP từ tệp mô phỏng phát lặp. Nếu lỗi, giữ thư mục phiên và DO_DANG_FINAL_*.zip nếu có. Báo lệnh lỗi, 30 dòng log cuối đã ẩn thông tin riêng tư và bước cần khắc phục. Không sửa dữ liệu, không đổi tên ZIP lỗi thành kết quả.

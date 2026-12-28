@@ -29,6 +29,7 @@ from deploy.pi4.pi_runtime import (
 from evidence.recorder import EvidenceRecorder
 from roi.roi_manager import ROIManager
 from tracking.verifier import TrackState
+from utils.visualizer import visible_detections
 from utils.config_loader import (
     build_checker_from_settings, build_evidence_from_settings, build_tracker_from_settings,
     build_verifier_from_settings, load_settings, model_runtime, pipeline_metadata, recheck_options,
@@ -137,12 +138,16 @@ def benchmark_profile(video_path, roi_path, model_path, cfg, name, imgsz, frame_
                 sizes[tracker.last_infer_imgsz] += 1
                 overlay = frame.copy()
                 roi.draw_overlay(overlay, alpha=0.25)
+                current_ts = frames / fps
                 items = verifier.process_frame(tracked, checker, roi.polygons,
-                                               current_timestamp=frames / fps, defer_alerts=True,
+                                               current_timestamp=current_ts, defer_alerts=True,
                                                **recheck_options(tracker, frame))
+                visible = visible_detections(items)
                 if trace is not None:
                     verify_end = time.perf_counter()
-                for item in items:
+                # Như Monitor, cập nhật ảnh tham chiếu từ khung sạch ở mọi lượt AI.
+                recorder.observe(visible, frame, current_ts)
+                for item in visible:
                     if item["temporal_status"] == TrackState.CONFIRMED and item["is_new_alert"]:
                         delivered = recorder.record(item, frame, overlay)
                         verifier.finish_alert(item["track_id"], delivered)
@@ -157,6 +162,7 @@ def benchmark_profile(video_path, roi_path, model_path, cfg, name, imgsz, frame_
                         latency_ms=latencies[-1], tracking_ms=(track_end - before) * 1000,
                         overlay_verify_ms=(verify_end - track_end) * 1000,
                         record_stage_ms=(done - verify_end) * 1000,
+                        visible_count=len(visible), coasted_count=len(items) - len(visible),
                         roi_calls=tracker.roi_recheck_calls - old_roi, saved=recorder.saved_count - old_saved,
                         alerts=[dict(track_id=int(item["track_id"]), box=list(map(float, item["box"])))
                                 for item in attempts],

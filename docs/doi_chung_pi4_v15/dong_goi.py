@@ -6,7 +6,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-NAME = "PI4_DOI_CHUNG"
+NAME = "PI4_DOI_CHUNG_FINAL"
 
 
 def read_input(key, expected):

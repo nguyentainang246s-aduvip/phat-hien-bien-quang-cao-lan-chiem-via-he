@@ -15,6 +15,14 @@ from deploy.pi4 import benchmark_pi4 as bench
 from utils.config_loader import load_settings
 
 
+def test_scale_cli_can_write_vietnamese_to_a_redirected_log(monkeypatch):
+    monkeypatch.setenv("PYTHONIOENCODING", "ascii")
+    result = subprocess.run([sys.executable, "-B", "-S", "deploy/pi4/compare_scales.py", "--help"],
+                            capture_output=True)
+    assert result.returncode == 0, result.stderr
+    assert "8 lượt trên Pi 4" in result.stdout.decode("utf8")
+
+
 def test_package_restores_git_line_endings_but_rejects_a_code_edit(tmp_path):
     """A clean checkout can use different EOLs. A real edit must stop packaging."""
     doc = tmp_path / "docs/doi_chung_pi4_v15"
@@ -34,17 +42,43 @@ def test_package_restores_git_line_endings_but_rejects_a_code_edit(tmp_path):
                            else expected.replace(b"\n", b"\r\n"))
         lines.append(sha256(expected).hexdigest() + "  " + name + "\n")
     (doc / "SHA256SUMS").write_bytes("".join(lines).encode("ascii"))
+    previous = doc / "PI4_DOI_CHUNG.zip"
+    previous.write_bytes(b"earlier protocol")
     cmd = [sys.executable, "-B", str(doc / "dong_goi.py")]
     result = subprocess.run(cmd, capture_output=True)
     assert result.returncode == 0, result.stderr
-    archive = doc / "PI4_DOI_CHUNG.zip"
+    assert previous.read_bytes() == b"earlier protocol"
+    archive = doc / "PI4_DOI_CHUNG_FINAL.zip"
     with ZipFile(archive) as package:
         for name, expected in entries.items():
-            assert package.read("PI4_DOI_CHUNG/" + name) == expected
+            assert package.read("PI4_DOI_CHUNG_FINAL/" + name) == expected
     original = archive.read_bytes()
     (tmp_path / "deploy/pi4/compare_scales.py").write_bytes(b"other()\r\n")
     assert subprocess.run(cmd, capture_output=True).returncode != 0
     assert archive.read_bytes() == original
+
+
+@pytest.mark.parametrize("traced", [True, False])
+def test_benchmark_keeps_real_reference_but_skips_coasted_boxes(monkeypatch, traced):
+    """Real verifier, evidence images and SQLite, with a weaker seventh observation."""
+    tracker = Mock(last_infer_imgsz=640, roi_recheck_calls=0)
+    tracker.track.side_effect = [
+        [dict(track_id=1, box=[450, 225, 550, 370], conf=conf),
+         dict(track_id=2, box=[350, 210, 410, 310], conf=.99, is_coasted=True)]
+        for conf in [.99]*6 + [.55]
+    ]
+    monkeypatch.setattr(bench, "build_tracker_from_settings", lambda *a, **kw: tracker)
+    monkeypatch.setattr(bench, "pipeline_metadata", lambda *a: {})
+    monkeypatch.setattr(bench, "cpu_providers", lambda *a: ["CPUExecutionProvider"])
+    trace = [] if traced else None
+    p = bench.benchmark_profile("data/videos/video test.mp4", "configs/roi_video_test_version_b.json",
+                                "m.onnx", load_settings(), "test", 640, 11, max_frames=73, trace=trace)
+    assert p["verified_records"] == 1 and p["decoded_images"] == 3
+    assert p["reference_images"] == 1
+    if traced:
+        assert len(trace) == 7
+        assert all((r["visible_count"], r["coasted_count"]) == (1, 1) for r in trace)
+        assert [r["frame"] for r in trace if r["saved"]] == [73]
 
 
 def test_per_call_trace_matches_paced_clock(monkeypatch):
@@ -79,6 +113,7 @@ def test_per_call_trace_matches_paced_clock(monkeypatch):
 
 def test_balanced_and_only_scale_changes():
     from deploy.pi4 import compare_scales as ab
+    assert ab.PROTOCOL == "pi4_scales_v2"
     assert ab.ORDER == "ABBAABBA"
     a, b = ab.settings("A"), ab.settings("B")
     assert a["enhancements"]["roi_recheck"]["enabled"]
@@ -135,7 +170,9 @@ def test_in_memory_full_plan_recomputes_trace_and_blocks_inconsistent_run():
             ms = 2600 if j == 0 else (640 if high else 300)
             rows.append(dict(frame=1+j*12,px=960 if high else 640,latency_ms=ms,
                              tracking_ms=ms-10,overlay_verify_ms=10,record_stage_ms=0,
-                             alerts=[],roi_calls=0,saved=0))
+                             visible_count=1,coasted_count=0,
+                             alerts=[dict(track_id=1,box=[100,100,200,300])] if j==6 else [],
+                             roi_calls=0,saved=int(j==6)))
         profile = bench.rate_metrics(7200,600,300,24,11,[r["latency_ms"] for r in rows],True)
         cfg = dict(model=ab.MODEL,roi_recheck_enabled=True,roi_crop_enabled=False,
                    frame_skip=11,imgsz=640,confirm_imgsz=960,enable_multiscale_confirm=adaptive)
@@ -143,8 +180,8 @@ def test_in_memory_full_plan_recomputes_trace_and_blocks_inconsistent_run():
                        frame_skip=11,source_frames=240,mode="paced",duration_requested_sec=300,
                        throttled_nonzero=False,samples=[dict(soc_temp_c=40,throttled="0x0")],
                        sizes_used={"640":563,"960":37} if adaptive else {"640":600},
-                       journal_mode="wal",save_failures=0,verified_records=0,confirmed_alerts_saved=0,
-                       decoded_images=0,duplicate_alerts=0,cpu_percent_mean=70,rss_peak_mib=500,
+                       journal_mode="wal",save_failures=0,verified_records=1,confirmed_alerts_saved=1,
+                       decoded_images=3,reference_images=1,duplicate_alerts=0,cpu_percent_mean=70,rss_peak_mib=500,
                        soc_temp_start_c=30,soc_temp_peak_c=40)
         runs.append(dict(trial=False,mode=mode,model="test",board="Raspberry Pi 4 Model B",
                          cpu="aarch64",python="test",profile=profile,trace=rows))
@@ -152,6 +189,20 @@ def test_in_memory_full_plan_recomputes_trace_and_blocks_inconsistent_run():
     assert len(out["luot_ai.csv"].splitlines()) == 4801
     assert len(out["tong_hop.csv"].splitlines()) == 9
     assert "340.000" in out["KET_QUA.txt"].decode()
+    assert ab.PROTOCOL in out["KET_QUA.txt"].decode()
+    assert b"reference_images" in out["tong_hop.csv"]
+    runs[-1]["trace"][6]["visible_count"] = 0
+    with pytest.raises(ValueError, match="quan sát"):
+        ab.inspect_run(runs[-1], "A", False)
+    runs[-1]["trace"][6]["visible_count"] = 1
+    empty = {**runs[-1], "profile":dict(profile, verified_records=0,confirmed_alerts_saved=0,
+                                         reference_images=0,decoded_images=0),
+             "trace":[dict(r, saved=0,alerts=[]) for r in rows]}
+    with pytest.raises(ValueError, match="hồ sơ"):
+        ab.inspect_run(empty, "A", False)
+    no_sensor = {**runs[-1], "profile":dict(profile, samples=[])}
+    with pytest.raises(ValueError, match="nhiệt độ"):
+        ab.inspect_run(no_sensor, "A", False)
     runs[-1]["profile"]["infer_latency_p95_ms"] = 400
     with pytest.raises(ValueError,match="phân vị"):
         ab.aggregate(runs,False)

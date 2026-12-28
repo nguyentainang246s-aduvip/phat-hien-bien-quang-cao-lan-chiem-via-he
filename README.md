@@ -219,7 +219,7 @@ Thử với `video test.mp4`, chọn bỏ qua 11 khung ở nguồn 24 FPS và gi
 
 #### Raspberry Pi 4
 
-**Đo đối chứng YOLO11n v15 trên Pi 4** · [Hướng dẫn tạo gói từ GitHub và chạy 8 lượt](docs/doi_chung_pi4_v15/README.md) · [Kết quả đợt ABC trước đó](docs/reports/pi4_abc_20261226/README.md). Thử nghiệm so sánh 640 cố định với 640 tự tăng lên 960, giữ xác minh ROI ở cả hai chế độ.
+**Đo cuối YOLO11n v15 trên Pi 4** · [Tạo PI4_DOI_CHUNG_FINAL.zip và chạy 8 lượt](docs/doi_chung_pi4_v15/README.md) · [Prompt cho AI của Tuấn](docs/doi_chung_pi4_v15/PROMPT_AI_TUAN.txt) · [Kết quả đợt ABC trước đó](docs/reports/pi4_abc_20261226/README.md). Giao thức `pi4_scales_v2` so sánh 640 cố định với 640 tự tăng lên 960, giữ xác minh ROI ở cả hai chế độ và tính cả bước chọn ảnh tham chiếu của Monitor.
 
 [Bộ triển khai Pi 4](deploy/pi4/README_PI4.md) lấy kích thước cơ sở và mức bỏ khung từ `detector.imgsz` và `performance.pi4_frame_skip` trong YAML. Mặc định là 640 px, skip 11, tương ứng 2 lượt AI/giây ở nguồn 24 FPS. Tracker có thể tăng lên 960 px. Cấu hình 960 px cố định được đo riêng.
 

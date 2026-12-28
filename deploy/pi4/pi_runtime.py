@@ -58,13 +58,19 @@ def verify_records(db, expected):
         rows = conn.execute("SELECT id, raw_image_path, crop_image_path, full_image_path FROM violations").fetchall()
     if wal.lower() != "wal" or len(rows) != expected:
         raise RuntimeError(f"SQLite {wal}: có {len(rows)} hồ sơ, dự kiến {expected}")
+    reference_images = 0
     for row in rows:
         paths = [row[key] for key in ("raw_image_path", "crop_image_path", "full_image_path")]
-        if len(set(paths)) != 3 or any(not p or cv2.imread(p) is None for p in paths):
+        images = [cv2.imread(p) if p else None for p in paths]
+        if len(set(paths)) != 3 or any(img is None for img in images):
             raise RuntimeError(f"Bộ ảnh không đầy đủ hoặc không đọc được ở hồ sơ #{row['id']}")
         if not db.verify_evidence_integrity(row["id"])["valid"]:
             raise RuntimeError(f"SHA-256 không khớp ở hồ sơ #{row['id']}")
-    return {"journal_mode": wal, "verified_records": len(rows), "decoded_images": len(rows) * 3}
+        # ReferenceViews adds a band below the annotated frame only.
+        raw, _, annotated = images
+        reference_images += int(annotated.shape[0] > raw.shape[0])
+    return {"journal_mode": wal, "verified_records": len(rows), "decoded_images": len(rows) * 3,
+            "reference_images": reference_images}
 
 
 def vcgencmd(command):

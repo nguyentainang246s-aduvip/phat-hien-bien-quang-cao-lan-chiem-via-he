@@ -1,40 +1,19 @@
-Nhờ bạn chạy giúp mình đo đối chứng YOLO11n trên đúng Pi 4 của đợt ABC.
-Chỉ cần file PI4_DOI_CHUNG.zip. Gói đã có model, video, ROI, mã đo.
-Không cần cập nhật GitHub hay train lại. Giữ nguồn, quạt và môi trường Python lần trước.
-Đóng Dashboard và các tác vụ nặng. Chép ZIP vào Home trên Pi, giữ nguyên tên.
+Tuấn chạy giúp mình bộ đo cuối trên đúng Pi 4 của lần trước nhé.
 
-1. Mở Terminal trên Pi, chạy khối sau để kiểm tra, giải nén và xem cờ nguồn.
+Gửi AI của bạn hai tệp PI4_DOI_CHUNG_FINAL.zip và PROMPT_AI_TUAN.txt,
+rồi nhắn "Đọc PROMPT_AI_TUAN.txt và thực hiện trên Pi 4 giúp tôi".
+Nếu đang dùng GitHub, cập nhật main và mở docs/doi_chung_pi4_v15/README.md.
+Nhóm đã đổi mã đo sang pi4_scales_v2 để tính cả bước chọn ảnh tham chiếu.
+Đừng dùng PI4_DOI_CHUNG.zip hoặc hướng dẫn Word/PDF của đợt trước.
 
-cd "$HOME" &&
-echo '28c802a4c56183df426ce0cff349afa99a10f3a2c311e2df38ea246ca7154297  PI4_DOI_CHUNG.zip' | sha256sum -c - &&
-test ! -e PI4_DOI_CHUNG &&
-python3 -m zipfile -e PI4_DOI_CHUNG.zip . &&
-cd PI4_DOI_CHUNG &&
-sha256sum --check --quiet SHA256SUMS &&
-vcgencmd measure_temp && vcgencmd get_throttled
+SHA-256 của PI4_DOI_CHUNG_FINAL.zip do nhóm gửi
+25d571d9148b7515dc934874bed5275519548a8af8d7811f695b4fb4d5d4503f
 
-Nếu thư mục đã có sẵn, không ghi đè. Xem BAT_DAU.txt trong ZIP.
-Chỉ đo khi kiểm tra thành công và thấy throttled=0x0.
+Giữ nguồn, quạt, Python và môi trường cũ nếu có. Giải nén vào thư mục riêng.
+Chạy thử trước bằng bash CHAY.sh thu, sau đó để bo nguội và chạy bash CHAY.sh do
+đúng một lần. Dự trù khoảng một giờ. Chỉ so sánh 640 cố định và 640 tự lên 960.
 
-2. Trong cùng Terminal, chọn MỘT cách.
-
-Nếu ngồi trước Pi và giữ nguyên Terminal:
-bash CHAY.sh
-
-Nếu dùng SSH từ laptop và muốn đo tiếp khi mất kết nối:
-nohup bash CHAY.sh > tien_trinh.log 2>&1 < /dev/null &
-tail -f tien_trinh.log
-
-Với cách SSH, Ctrl+C chỉ thoát tail. Xem lại tiến độ sau khi kết nối lại:
-cd "$HOME/PI4_DOI_CHUNG" && tail -n 20 tien_trinh.log
-
-3. Chạy 8 lượt × 5 phút, có thời gian chờ bo nguội. Dự kiến 45–70 phút.
-A là 640 cố định, B là 640 tự chuyển lên 960. Để chương trình tự chạy hết.
-Không chạy lại khi thấy chậm, không chỉnh YAML, không mở Dashboard trong lúc đo.
-
-4. Khi thấy DA_DO_XONG 8/8, gửi lại nguyên file ket_qua/KQ_PI4_AB_*.zip
-cùng dòng SHA256 cuối, thông tin nguồn và quạt. Gửi cả khi P95 vượt 500 ms.
-Nếu lỗi, gửi DO_DANG_*.zip và báo lỗi sau khi rà thông tin riêng tư trong log.
-Nếu không tự tìm được Python, xem BAT_DAU.txt. Đường dẫn lần trước là
-$HOME/datn-pi4-0a008802/.venv/bin/python.
-Cảm ơn bạn!
+Khi có DA_DO_XONG 8/8, kiểm tra lại bằng lệnh verify trong BAT_DAU.txt.
+Gửi mình nguyên KQ_PI4_AB_FINAL_*.zip, dòng SHA256, thông tin RAM, nguồn và quạt.
+Giữ cả lượt chậm. Nếu lỗi, gửi DO_DANG_FINAL_*.zip nếu có và 30 dòng log cuối
+sau khi kiểm tra thông tin riêng tư. Cảm ơn Tuấn.

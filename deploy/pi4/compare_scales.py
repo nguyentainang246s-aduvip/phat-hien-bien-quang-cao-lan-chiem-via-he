@@ -32,7 +32,7 @@ PINS = {
     "configs/settings.yaml": "0edd3b493e9f0c0f6ad46375c2d65cbe38ea41eb240309aa00618d1ad5fe9b51",
     "configs/bytetrack_custom.yaml": "1c25c9903e64d62b5c77f49de3d62c2eca6c86b3ab4d6d07ebc9334524cc299a",
 }
-PROTOCOL = "pi4_scales_v1"
+PROTOCOL = "pi4_scales_v2"
 
 
 def require(condition, msg):
@@ -155,7 +155,7 @@ def inspect_run(r, mode, trial):
         require(r["board"].startswith("Raspberry Pi 4 Model B") and r["cpu"] in ("aarch64","arm64")
                 and p["mode"] == "paced" and p["duration_requested_sec"] == SECONDS
                 and p["elapsed_sec"] >= SECONDS and p["throttled_nonzero"] is False
-                and all(s["soc_temp_c"] is not None and int(s["throttled"],16) == 0 for s in p["samples"]),
+                and p["samples"] and all(s["soc_temp_c"] is not None and int(s["throttled"],16) == 0 for s in p["samples"]),
                 "Kiểm tra thời lượng, thiết bị, nhiệt độ và cờ nguồn")
     sizes = [x["px"] for x in trace]
     check_sizes(mode, sizes, cfg["enable_multiscale_confirm"])
@@ -165,10 +165,14 @@ def inspect_run(r, mode, trial):
             and len(trace) > 10 and p["sizes_used"] == {str(k):sizes.count(k) for k in set(sizes)},
             "Sai chuỗi khung hoặc kích thước")
     for row in trace:
+        require(0 <= row["saved"] <= len(row["alerts"]) <= row["visible_count"]
+                and row["coasted_count"] >= 0, "Sai số quan sát thật hoặc số cảnh báo")
         pieces = [row[k] for k in ("tracking_ms","overlay_verify_ms","record_stage_ms")]
         require(min(pieces) >= 0 and math.isclose(sum(pieces),row["latency_ms"],abs_tol=1e-6)
                 and row["latency_ms"] > 0, "Sai thời gian thành phần")
-    require(p["journal_mode"] == "wal" and p["save_failures"] == 0
+    # The pinned clip must exercise the complete evidence path in both modes.
+    require(p["journal_mode"] == "wal" and p["save_failures"] == 0 and p["verified_records"] > 0
+            and 0 <= p["reference_images"] <= p["verified_records"]
             and sum(x["saved"] for x in trace) == p["verified_records"] == p["confirmed_alerts_saved"]
             and p["decoded_images"] == 3*p["verified_records"]
             and sum(len(x["alerts"]) for x in trace) == p["verified_records"]+p["duplicate_alerts"],
@@ -186,7 +190,8 @@ def inspect_run(r, mode, trial):
     return dict(mode=mode, fps=p["effective_throughput_fps"],hz=p["actual_infer_hz"],
                 first_ms=p["first_infer_ms"], p50_ms=p["infer_latency_p50_ms"], **stats,
                 meets_file_rate=None if trial else meets, roi_calls=sum(x["roi_calls"] for x in trace),
-                saved=p["verified_records"],cpu_pct=p["cpu_percent_mean"],peak_mib=p["rss_peak_mib"],
+                saved=p["verified_records"],reference_images=p["reference_images"],
+                cpu_pct=p["cpu_percent_mean"],peak_mib=p["rss_peak_mib"],
                 start_c=p["soc_temp_start_c"],peak_c=p["soc_temp_peak_c"])
 
 
@@ -213,6 +218,7 @@ def aggregate(runs, trial):
             raw.append(dict(run=index,mode=mode,warmup=int(j==0),**{k:v for k,v in row.items() if k!="alerts"},
                             alerts=encode(row["alerts"]).strip().replace("\n","")))
     lines = ["CHẠY THỬ • Không dùng làm kết quả Pi 4" if trial else "PI 4 • 8/8 lượt đã kiểm tra",
+             PROTOCOL + " • Lọc hộp che khuất và chọn ảnh tham chiếu như Monitor.",
              "A = 640 cố định. B = 640 tự chuyển lên 960. Xác minh ROI bật cả hai.",
              "P95 và số lượt vượt 500 ms bỏ lần đầu của từng tiến trình."]
     if not trial:
@@ -348,13 +354,13 @@ def run(trial):
         finally:
             status = ("THU" if trial else "DA_DO_XONG") if ready else "CHUA_XONG"
             (folder/"trang_thai.txt").write_text(f"{status} {len(runs)}/{len(plan)}\n",encoding="utf8")
-            partial = root/("DO_DANG_"+stamp+".zip")
+            partial = root/("DO_DANG_FINAL_"+stamp+".zip")
             archive(folder,partial)
             print("Thư mục dữ liệu:",folder,flush=True)
             if not ready:
                 print("CHUA_XONG • Gửi gói lỗi sau khi kiểm tra log:",partial,flush=True)
         verify(partial)
-        final = root/(("THU_" if trial else "KQ_PI4_AB_")+stamp+".zip")
+        final = root/(("THU_FINAL_" if trial else "KQ_PI4_AB_FINAL_")+stamp+".zip")
         partial.rename(final)
         print(status, f"{len(runs)}/{len(plan)}", final, flush=True)
         print("SHA256",sha256(final.read_bytes()).hexdigest(),flush=True)
@@ -362,6 +368,11 @@ def run(trial):
 
 def main():
     os.chdir(ROOT)
+    # PYTHONIOENCODING below configures child processes only. Keep redirected logs
+    # and standalone verification readable on Windows as well as on the Pi.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     os.environ.update(YOLO_OFFLINE="true",YOLO_AUTOINSTALL="false",MPLBACKEND="Agg",
                       PYTHONUNBUFFERED="1",PYTHONDONTWRITEBYTECODE="1",PYTHONIOENCODING="utf8")
     cli = argparse.ArgumentParser(description=__doc__)
