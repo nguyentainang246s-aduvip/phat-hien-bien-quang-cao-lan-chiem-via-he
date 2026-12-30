@@ -2,11 +2,13 @@
 
 **Đồ án cử nhân CNTT · Nguyễn Đức Tài Năng · 20224083 · YOLO11n**
 
+**Mốc bảo vệ sau mục 28** · `v15-defense-28` · [Phân công học và đổi vai cho hai thành viên](docs/bao_ve_2_nguoi.md) · [Mã băm 19 tệp đối chiếu](docs/bao_ve_v15.sha256).
+
 Hệ thống hỗ trợ cán bộ xem xét biển hiệu và biển quảng cáo từ một góc camera cố định. AI đề xuất hồ sơ `pending`. Người có thẩm quyền trong ứng dụng xem ảnh, đối chiếu hoàn cảnh và ghi quyết định. Hệ thống không tự xử phạt.
 
 **Mô hình** · YOLO11n trên `v15_1_final`, dùng ONNX trên CPU. Lượt chính ở 640 px có thể chuyển sang 960 px. Xác minh ROI là lượt riêng ở 640 px. [Báo cáo v15](BAN_GIAO_V15/03_BAO_CAO/Do_an.pdf) · [14 video có nhãn](BAN_GIAO_V15/02_THUC_NGHIEM/du_lieu/gt14/scenes.csv) · [7 cảnh kiểm tra chức năng](BAN_GIAO_V15/02_THUC_NGHIEM/du_lieu/tinh_huong/minh_hoa.html)
 
-**Trình diễn trên Windows** · Sau khi cài `.venv-demo` theo mục 2, nhấp đúp [CHAY_DEMO.cmd](CHAY_DEMO.cmd) ở thư mục gốc. Để xem nhanh, nhấn **Enter** cho Monitor chạy cảnh 01 rồi mở Dashboard.
+**Trình diễn trên Windows** · Sau khi cài `.venv-demo` theo mục 2, nhấp đúp [CHAY_DEMO.cmd](CHAY_DEMO.cmd) ở thư mục gốc. Để xem nhanh, nhấn **Enter** cho Monitor chạy cảnh 01 rồi mở Dashboard. Khi bảo vệ, chọn **6** để mở Dashboard với hồ sơ mới, toàn khung và xác minh ROI như phép đo GT14. [Kịch bản và căn cứ số liệu](docs/bao_ve_v15.md).
 
 **Thêm video** · Đăng nhập quản trị rồi vào **Video AI** hoặc **Vùng ROI** và chọn **＋ Thêm video** để tải MP4 trực tiếp từ máy.
 
@@ -63,11 +65,12 @@ Mở `CHAY_DEMO.cmd` bằng File Explorer. Tệp này tự chuyển đến thư 
 | **3** | Xem Monitor trực tiếp trên cảnh 01 bằng OpenCV. Nhấn **q** hoặc **Esc** trong cửa sổ video để dừng sớm. |
 | **4** | Mở ROI Studio. Đăng nhập quản trị nếu cần lưu vùng mới. |
 | **5** | Đo 100 khung của `video test.mp4` bằng ONNX. Khi đo thành công, lưu báo cáo Markdown trong `artifacts/demo/`. Nếu trùng dấu thời gian, thêm hậu tố `_1`, `_2`… để giữ các báo cáo cũ. |
+| **6** | Phiên bảo vệ mới, dùng thư mục riêng `artifacts/demo/gt14-…/`. Đăng nhập để lưu hồ sơ. |
 | **0** | Thoát menu. |
 
 **Trở về menu từ Web** · Dừng video, lưu hoặc hoàn tất thao tác trên Web, sau đó nhấn **Enter** trong cửa sổ lệnh. Đóng tab riêng lẻ vẫn để máy chủ chạy. Mỗi lượt dùng một cổng trống trên `127.0.0.1`. Nếu trình duyệt không tự mở, dùng địa chỉ vừa in trong cửa sổ lệnh.
 
-**Dữ liệu** · Các chế độ dùng chung `artifacts/demo/demo.db` và `artifacts/demo/evidence/`. Hồ sơ được giữ lại giữa các lượt. Chạy lại cùng clip có thể bị chặn lưu trùng. Vùng lưu từ ROI Studio tại `configs/local_roi/` dùng chung với ứng dụng. Monitor ưu tiên vùng đã lưu theo nội dung video và chạy `--edge-roi`. Dashboard khởi động với cắt ROI và mức bỏ khung theo `performance.pi4_frame_skip`. Benchmark dùng tệp đối chứng `configs/roi_video_test.json` và đo từng khung.
+**Dữ liệu** · Các mục 1–5 dùng lại `artifacts/demo/demo.db` và `artifacts/demo/evidence/`. Hồ sơ được giữ lại giữa các lượt. Chạy lại cùng clip có thể bị chặn lưu trùng. Vùng lưu từ ROI Studio tại `configs/local_roi/` dùng chung với ứng dụng. Monitor ưu tiên vùng đã lưu theo nội dung video và chạy `--edge-roi`. Dashboard ở mục 1, 2 khởi động với cắt ROI và mức bỏ khung theo `performance.pi4_frame_skip`. Benchmark dùng tệp đối chứng `configs/roi_video_test.json` và đo từng khung.
 
 Để kiểm tra trước buổi bảo vệ mà không tạo hồ sơ, chạy `.\.venv-demo\Scripts\python.exe -B -X utf8 scripts/launch_demo.py --check`. Ngoài kiểm tra môi trường, cấu hình, tệp ONNX, tài nguyên Web và hai cặp video/ROI, lệnh này đọc khung đầu của cảnh 01 để tính kích thước vùng cắt sau khi thêm đệm. Chọn **1** để kiểm chứng suy luận và ghi ảnh thực tế.
 
@@ -75,7 +78,7 @@ Mở `CHAY_DEMO.cmd` bằng File Explorer. Tệp này tự chuyển đến thư 
 
 ### Bộ cài Windows
 
-**Cài lần đầu để trình diễn** · Chỉ cần bộ demo ở khối lệnh đầu tiên. Sau khi kiểm tra môi trường đạt, mở `CHAY_DEMO.cmd` và nhấn **Enter**. Bộ kiểm thử và bộ tải dữ liệu là tùy chọn. Nên có mạng để pip lấy những gói chưa lưu đệm.
+**Cài lần đầu để trình diễn** · Chỉ cần bộ demo ở khối lệnh đầu tiên. Sau khi kiểm tra môi trường đạt, mở `CHAY_DEMO.cmd` và chọn **6** để bảo vệ hoặc **Enter** để xem nhanh. Bộ kiểm thử và bộ tải dữ liệu là tùy chọn. Nên có mạng để pip lấy những gói chưa lưu đệm.
 
 Dùng **Python 3.12 64 bit** trong PowerShell. Máy kiểm tra dùng Python 3.12.10. Tạo môi trường riêng cho demo và tải dữ liệu để mỗi môi trường chỉ có một gói cung cấp `cv2`. Trên máy đã có `.venv-demo`, bắt đầu bằng lệnh kiểm tra ở dòng cuối.
 
@@ -136,8 +139,8 @@ python main.py --mode dashboard --port 8501 --db data/demo_dashboard.db --eviden
 ```
 
 - **Chỉ xem** cho phép xem hồ sơ và phát video. Luồng AI mở khi chưa đăng nhập sẽ không ghi hồ sơ. Không công khai máy chủ demo có tài khoản mặc định.
-- **Video AI** phát tệp trong `data/videos`. Chọn chế độ và thông số trước khi bấm vào tệp. Video gốc chỉ phát hình. Lớp phủ AI khi đã đăng nhập có thể ghi hồ sơ chờ duyệt. Tùy chọn **Ghi nhận lại** bỏ qua chống trùng, chỉ dùng khi chủ động thử trên dữ liệu tách riêng. Rời tab sẽ dừng trình phát. MJPEG không hỗ trợ tạm dừng tại cùng một khung như video gốc.
-- **Cấu hình trình diễn** lấy giá trị phiên sau khi áp dụng cờ khởi động vào YAML. Có thể thử bỏ qua 3 khung trên CPU. Các mức 0, 1, 2, 3, 5, 11 chỉ áp dụng cho trình phát. Chưa có phép đo xác nhận trên Pi 4.
+- **Video AI** phát tệp trong `data/videos`. Chọn chế độ và thông số trước khi bấm vào tệp. Video gốc chỉ phát hình. Lớp phủ AI khi đã đăng nhập có thể ghi hồ sơ chờ duyệt. Tùy chọn **Ghi nhận lại** bỏ qua chống trùng ở vòng đầu tiên của lần phát được chọn, chỉ dùng khi chủ động thử trên dữ liệu tách riêng. Rời tab sẽ dừng trình phát. MJPEG không hỗ trợ tạm dừng tại cùng một khung như video gốc.
+- **Cấu hình trình diễn** lấy giá trị phiên sau khi áp dụng cờ khởi động vào YAML. Có thể thử bỏ qua 3 khung trên CPU. Các mức 0, 1, 2, 3, 5, 11 chỉ áp dụng cho trình phát. Đối chứng Pi 4 ngày 29/12 chỉ xét mức bỏ 11 khung trên tệp 24 FPS.
 - **Hồ sơ** cho phép lọc theo ngày và trạng thái. Gõ `#5` để tìm đúng mã hồ sơ hoặc nhập tên camera hay `track 5`. Ô tìm kiếm áp dụng cho tối đa 300 hồ sơ vừa tải, hiển thị 12 thẻ mỗi lượt. Bấm ảnh để phóng to, **So ảnh gốc** để đối chiếu và **Kiểm tra SHA-256** để đối chiếu từng lớp ảnh đã lưu. Hồ sơ bổ sung và hồ sơ ban đầu hiển thị mã của nhau để tra cứu bằng ô tìm kiếm.
 - **Phân quyền** cho phép cán bộ và đội trưởng duyệt, bác bỏ hoặc đánh dấu đã xử lý. Chỉ đội trưởng được mở lại hồ sơ đã đóng. Quản trị viên quản lý tài khoản và lưu ROI, không duyệt hồ sơ. Nhật ký dành cho đội trưởng và quản trị viên. Khi có xung đột, hủy thao tác rồi làm mới để xem quyết định trước đó.
 - **Khóa tài khoản** thu hồi các phiên của người đó trong tiến trình Dashboard. Sau khi mở khóa, cần đăng nhập lại. Phiên có thời hạn 8 giờ. Nếu phiên không còn hiệu lực khi luồng AI chuẩn bị lưu cảnh báo, trình phát dừng trước khi ghi hồ sơ đó. Nếu có cấu hình PIN tương thích cho công cụ cũ, PIN chỉ mang quyền cán bộ. Xem [kịch bản diễn tập phân quyền](docs/maintenance/check_21_7_4.py).
@@ -213,7 +216,7 @@ Thử với `video test.mp4`, chọn bỏ qua 11 khung ở nguồn 24 FPS và gi
 
 - Bật cho một phiên bằng `python main.py --mode dashboard --no-roi-crop --roi-recheck`. Dùng `--no-roi-recheck` để tắt. Monitor và benchmark cũng nhận các cờ này.
 - Cấu hình chung `enhancements.roi_recheck.enabled` mặc định là `false`. Cần ROI có độ phân giải tham chiếu và bộ lọc chuyển động đang bật. Nếu vùng cắt không hợp lệ hoặc bằng toàn khung, bỏ qua bước phụ.
-- Chỉ nạp bộ dự đoán phụ khi cần. Nếu suy luận phụ gặp lỗi, hệ thống tắt bước này cho phiên hiện tại và tiếp tục nhận diện toàn khung. Chi phí RAM và tốc độ trên Pi 4 cần đo riêng.
+- Chỉ nạp bộ dự đoán phụ khi cần. Nếu suy luận phụ gặp lỗi, hệ thống tắt bước này cho phiên hiện tại và tiếp tục nhận diện toàn khung. Đợt đo Pi 4 dùng xác minh phụ ở cả hai nhánh, chưa tách riêng chi phí của lượt này.
 
 [Xem cách xác minh và số liệu kiểm thử](docs/reports/muc_26_6_39/README.md)
 
@@ -221,12 +224,13 @@ Thử với `video test.mp4`, chọn bỏ qua 11 khung ở nguồn 24 FPS và gi
 
 **Đo cuối YOLO11n v15 trên Pi 4** · [Tạo PI4_DOI_CHUNG_FINAL.zip và chạy 8 lượt](docs/doi_chung_pi4_v15/README.md) · [Prompt cho AI của Tuấn](docs/doi_chung_pi4_v15/PROMPT_AI_TUAN.txt) · [Kết quả đợt ABC trước đó](docs/reports/pi4_abc_20261226/README.md). Giao thức `pi4_scales_v2` so sánh 640 cố định với 640 tự tăng lên 960, giữ xác minh ROI ở cả hai chế độ và tính cả bước chọn ảnh tham chiếu của Monitor.
 
-[Bộ triển khai Pi 4](deploy/pi4/README_PI4.md) lấy kích thước cơ sở và mức bỏ khung từ `detector.imgsz` và `performance.pi4_frame_skip` trong YAML. Mặc định là 640 px, skip 11, tương ứng 2 lượt AI/giây ở nguồn 24 FPS. Tracker có thể tăng lên 960 px. Cấu hình 960 px cố định được đo riêng.
+[Bộ triển khai Pi 4](deploy/pi4/README_PI4.md) lấy kích thước cơ sở và mức bỏ khung từ `detector.imgsz` và `performance.pi4_frame_skip` trong YAML. Mặc định là 640 px, skip 11, tương ứng 2 lượt AI/giây ở nguồn 24 FPS. Tracker có thể tăng lên 960 px. Cấu hình 960 px cố định được đo riêng. Dùng `--fixed-640` trên trình chạy Pi để chọn nhánh A với xác minh ROI. Đợt v2 ngày 29/12/2026 trên tệp mô phỏng lặp ghi nhận trung vị P95 xử lý từng lượt là 303,670 ms với A (4/4 lượt đạt), 593,359 ms với B (0/4 lượt đạt).
 
 Sau khi cài bằng `bash deploy/pi4/setup_pi4.sh` trên Pi, chạy từ thư mục gốc bằng Python của môi trường Linux vừa tạo.
 
 ```bash
 .venv/bin/python deploy/pi4/run_pi4.py check
+.venv/bin/python deploy/pi4/run_pi4.py demo --fixed-640
 .venv/bin/python deploy/pi4/benchmark_pi4.py --max-frames 240
 .venv/bin/python deploy/pi4/benchmark_pi4.py --duration-seconds 300 --profile pi4
 ```
@@ -235,7 +239,7 @@ Chế độ thời lượng tự lặp clip tại cuối tệp. Để tạo vide
 
 ## 3. Kết quả v15
 
-Trên sáu video mô phỏng có 45 đối tượng được gán nhãn, YOLO11n tạo 38 cảnh báo đúng, bỏ sót 5 đối tượng và không tạo cảnh báo thừa. Có hai đối tượng âm. F1 theo đối tượng đạt **93,83%** ở cả hai nhịp lấy mẫu 2 và 8 Hz trên toàn khung. Bảy video hồi quy được kiểm tra riêng. Kết quả này chưa xác nhận hiệu năng ngoài đường hoặc trên Raspberry Pi 4.
+Trên 14 video mô phỏng có 87 nhãn, cấu hình toàn khung và xác minh ROI cho **63 TP, 4 FP, 13 FN, 11 TN**. Precision 94,03%, Recall 82,89%, F1 88,11%. GT14 là đánh giá hồi cứu có hỗ trợ gán nhãn. H12–H14 từng dùng khi phát triển. H01–H11 cho Recall 76,47%. Bảy video chức năng và bộ sáu clip dùng trong phát triển được tách riêng.
 
 [Báo cáo tích hợp và cách tái lập](docs/reports/muc_26_6_36/README.md) · [Ô huấn luyện YOLO11n trên Colab](scripts/train_colab.py)
 
@@ -249,7 +253,7 @@ python -m pytest -q
 
 ### Chấm video trên Dashboard và dòng lệnh
 
-Trên Dashboard, chọn **Video AI → Đánh giá video · Ground Truth**. Chọn bộ sáu video có nhãn rồi nhấn **Chạy đánh giá**. Phép chấm dùng ROI đã cố định. Tệp tải lên và ROI tự vẽ không thay đổi bộ nhãn. Dùng `python scripts/check_frozen_gt.py` để kiểm tra trước khi chấm.
+Trên Dashboard chọn **Video AI → Đánh giá video · Ground Truth → Xem GT14 đã chốt** để chấm vết lưu. Để suy luận lại, đăng nhập quản trị hoặc giám sát, chọn **GT14** và nhấn **Chạy đánh giá**. Cần đủ 14 tệp gốc theo `GT_V15_14.json`, bao gồm 11 MP4 trong `ground truth/` có thể thiếu khi chỉ tải Git. Không trộn ROI tự vẽ hoặc tệp tải lên vào phép chấm. Bộ 6 video có lệnh kiểm tra riêng `python scripts/check_frozen_gt.py`.
 
 Dùng `--help` hoặc `-h` để đọc hướng dẫn trước khi tải thư viện AI. Nếu bỏ qua `--out-dir`, mỗi lần chạy tự tạo một thư mục riêng trong `artifacts/runs/evaluation/`. Xem đường dẫn in trên màn hình. Nếu muốn đặt tên, chọn một thư mục **chưa tồn tại**, kể cả khi lần trước bị ngắt.
 
@@ -257,14 +261,14 @@ Dùng `--help` hoặc `-h` để đọc hướng dẫn trước khi tải thư v
 python src/evaluation/evaluate_videos.py --help
 python src/evaluation/stress_test_synthetic.py --help
 
-# Chấm sáu video và thử tải riêng
+# Chấm bộ 6 video phát triển và thử tải riêng
 python src/evaluation/evaluate_videos.py --out-dir "artifacts/runs/evaluation/cham-01"
 python src/evaluation/stress_test_synthetic.py --out-dir "artifacts/runs/evaluation/tai-01"
 ```
 
 - **Chỉ sử dụng kết quả có tệp `COMPLETE`**. Cả hai lệnh xuất JSON và Markdown. Lệnh chấm có thêm `per_video.csv`, `per_object.csv`, `evaluation_run.log` và thư mục `video_eval_crops/`. Nếu gặp lỗi, giữ thư mục dở dang để xem nguyên nhân và chạy lại với tên mới.
 - Kiểm tra `$LASTEXITCODE` ngay sau từng lệnh. Trợ giúp hoặc chạy thành công trả `0`. Lỗi ghi hoặc xử lý trả `1`, sai tham số hoặc trùng thư mục trả `2`, Ctrl+C trong khi đánh giá trả `130`.
-- Dashboard chỉ nạp lại kết quả sáu video đã hoàn tất, khớp giao thức chấm, nhãn và SHA-256 của trọng số đang dùng. Nếu chưa có kết quả phù hợp, hãy chạy đánh giá trên Web.
+- Dashboard ghi rõ nguồn và thời điểm chấm. Khi chưa có lượt đo mới, giao diện ưu tiên vết GT14. Gói thu gọn thiếu vết có thể hiện bộ 6 video với tên riêng. Nút xem GT14 luôn yêu cầu vết đúng SHA-256.
 
 ### Chấm cảnh báo theo từng biển
 

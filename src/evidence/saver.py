@@ -159,7 +159,7 @@ class EvidenceSaver:
             stamped_frame = roi_frame.copy() if roi_frame is not None else frame.copy()
             font = cv2.FONT_HERSHEY_SIMPLEX
             cv2.rectangle(stamped_frame, (x1_clamped, y1_clamped), (x2_clamped, y2_clamped), (0, 0, 255), 2)
-            box_label = f"VI PHAM ID:#{track_id} ({overlap_pct:.1f}%)"
+            box_label = f"CANH BAO ID:#{track_id} ({overlap_pct:.1f}%)"
             (bw, bh), _ = cv2.getTextSize(box_label, font, 0.55, 2)
             lbl_top = max(0, y1_clamped - bh - 8)
             cv2.rectangle(stamped_frame, (x1_clamped, lbl_top), (x1_clamped + bw + 10, y1_clamped), (0, 0, 255), -1)

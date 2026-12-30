@@ -6,9 +6,11 @@ Bản `pi4_scales_v2` đo cùng chuỗi xác minh, lọc hộp khi che khuất, 
 
 ## Lấy gói
 
-Nếu đã nhận ZIP chuẩn từ nhóm, đối chiếu [SHA-256 của tệp](PI4_DOI_CHUNG_FINAL.zip.sha256) rồi chép nguyên tệp vào Home trên Pi. Nếu dùng GitHub, cập nhật nhánh `main` trong bản sao sạch rồi chạy lệnh dưới đây tại gốc kho với Python 3.11+. Trình đóng gói chỉ cần thư viện chuẩn. Git lưu mã, mô hình, video và danh sách kiểm tra để tái tạo gói.
+Nếu đã nhận ZIP chuẩn từ nhóm, đối chiếu [SHA-256 của tệp](PI4_DOI_CHUNG_FINAL.zip.sha256) rồi chép nguyên tệp vào Home trên Pi. Phép đo ngày 29/12/2026 dùng bản `7be2731`. Khi cần tái tạo đúng gói đo từ Git, dùng thư mục riêng theo các lệnh dưới đây. Nhánh hiện tại đã sửa giao diện, lưu ảnh và trình chạy Pi, do đó không thay khóa cũ bằng mã băm từ nhánh hiện tại. Trình đóng gói chỉ cần thư viện chuẩn của Python 3.11+.
 
 ```bash
+git worktree add --detach ../DATN_PI4_7be2731 7be2731
+cd ../DATN_PI4_7be2731
 python3 -B docs/doi_chung_pi4_v15/dong_goi.py
 ```
 

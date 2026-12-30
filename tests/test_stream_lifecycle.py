@@ -43,9 +43,9 @@ def stream(monkeypatch):
     handler = Mock()
     cfg = web.with_overrides(utils.load_settings(), skip_frames=0)
 
-    def run(save=False, overlay=False):
+    def run(save=False, overlay=False, force=False):
         web.DashboardHandler.stream_ai_video(handler, VIDEO, 42, session_id="a", cfg=cfg,
-                                             overlay=overlay, save_evidence=save)
+                                             overlay=overlay, save_evidence=save, force_save=force)
 
     return SimpleNamespace(run=run, cap=cap, handler=handler, tracker=tracker)
 
@@ -64,6 +64,19 @@ def test_web_hides_predicted_boxes_chips_and_concurrent_count(stream, monkeypatc
     assert [e["track_id"] for e in info["events"]] == [2]
     assert info["objects_count"] == info["active_confirmed_count"] == 1
     assert info["violations_count"] == 2 and info["saved_new_count"] == 0
+
+
+def test_manual_save_is_consumed_before_automatic_replay(stream, monkeypatch):
+    from evidence.recorder import EvidenceRecorder
+    seen = []
+    monkeypatch.setattr(EvidenceRecorder, "observe", lambda self, *args: seen.append(self.force_save))
+    monkeypatch.setattr(web, "build_evidence_from_settings", Mock())
+    stream.handler._get_current_user.return_value = {"role": "officer"}
+    stream.cap.get.side_effect = lambda prop: {cv2.CAP_PROP_FPS: 8, cv2.CAP_PROP_FRAME_COUNT: 1}.get(prop, 0)
+    stream.cap.read.side_effect = [(True, FRAME.copy()), (False, None)] * 2
+    stream.cap.set.side_effect = [True, False]
+    stream.run(save=True, force=True)
+    assert seen == [True, False]
 
 
 def test_rewind_clears_only_round_alerts(stream, monkeypatch):

@@ -32,7 +32,7 @@ import cv2
 import numpy as np
 
 from roi.source import FileROI
-from roi.storage import ROIError, write_roi
+from roi.storage import ROIError, parse_config, write_roi
 
 if hasattr(sys.stdout, 'reconfigure'):
     sys.stdout.reconfigure(encoding='utf-8')
@@ -222,6 +222,16 @@ def run_roi_tool(source_path: str = None, output_config: str = None):
     return not save_failed
 
 
+def export_live_roi(source, target, camera_id):
+    """Chuyển vùng đã vẽ trên ảnh hiệu chuẩn thành tệp mới cho camera cùng góc."""
+    if not camera_id.strip() or Path(target).suffix.lower() != ".json":
+        raise ROIError("Cần mã camera và tệp đích .json mới.")
+    data = parse_config(Path(source).read_bytes())
+    res = data["resolution"]
+    width, height = (res["width"], res["height"]) if isinstance(res, dict) else res
+    return write_roi(target, data["polygons"], width, height, camera_id.strip(), expected_revision="")
+
+
 def run_batch_roi_drawer(img_dir: str = "data/images"):
     """Duyệt lần lượt tất cả các ảnh trong thư mục để người dùng vẽ ROI liên tục."""
     if not os.path.exists(img_dir):
@@ -242,7 +252,6 @@ def run_batch_roi_drawer(img_dir: str = "data/images"):
     for idx, img_name in enumerate(images, start=1):
         img_path = os.path.join(img_dir, img_name)
         print(f"\n [ẢNH {idx}/{len(images)}]: {img_name}")
-        print(f"   Lưu file cấu hình tại: {cfg_path}")
         run_roi_tool(img_path)
 
     print("\n" + "=" * 70)
@@ -258,9 +267,19 @@ if __name__ == "__main__":
     parser.add_argument("--all", action="store_true", help="Duyệt lần lượt tất cả các ảnh trong data/images")
     parser.add_argument("--dir", type=str, default="data/images", help="Thư mục chứa các ảnh cần vẽ ROI tuần tự")
 
+    parser.add_argument("--export-live", metavar="CAMERA_ID",
+                        help="Xuất ROI từ tệp JSON hiệu chuẩn sang tệp mới cho camera cùng góc")
     args = parser.parse_args()
 
-    if args.all or (args.source is None and len(sys.argv) == 1):
+    if args.export_live is not None:
+        if not args.source or not args.output or args.all:
+            parser.error("Cần tệp JSON nguồn, tệp đích mới và --export-live CAMERA_ID")
+        try:
+            export_live_roi(args.source, args.output, args.export_live)
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
+        print(f"Đã xuất ROI cho camera {args.export_live} tại {args.output}")
+    elif args.all or (args.source is None and len(sys.argv) == 1):
         run_batch_roi_drawer(args.dir)
     elif args.source and os.path.isdir(args.source):
         run_batch_roi_drawer(args.source)

@@ -82,6 +82,9 @@ def settings_for_cli(args):
         roi_recheck=getattr(args, "roi_recheck", None),
         db=args.db, evidence_dir=args.evidence_dir, roi_crop=True if args.edge_roi else args.roi_crop,
     )
+    if getattr(args, "fixed_640", False):
+        cfg["fixed_640"] = True
+        cfg["enhancements"]["zero_retraining"]["enable_multiscale_confirm"] = False
     if args.onnx or args.edge or args.edge_roi:
         cfg["performance"]["use_onnx"] = True
     if args.model is not None:
@@ -395,7 +398,7 @@ def run_monitor_mode(args):
                     if temporal_status == TrackState.CONFIRMED:
                         current_frame_confirmed += 1
                         sw_idx = sp.get("sidewalk_index", 1)
-                        label = f"VI PHAM VH#{sw_idx} ({sp['overlap_pct']}%)"
+                        label = f"CANH BAO VH#{sw_idx} ({sp['overlap_pct']}%)"
 
                         if is_new_alert:
                             delivered = recorder.record(item, clean_frame, base_roi_frame)
@@ -439,7 +442,7 @@ def run_monitor_mode(args):
             draw_fps_badge(frame, fps_val, reader.fps, estimated=reader.fps_estimated)
 
             obj_cnt = len(verified_objects) if is_infer_frame else last_object_count
-            hud_text = f"Bien: {obj_cnt} | Nghi van: {current_frame_suspected} | Di chuyen: {current_frame_moving} | VI PHAM: {current_frame_confirmed}"
+            hud_text = f"Bien: {obj_cnt} | Nghi van: {current_frame_suspected} | Di chuyen: {current_frame_moving} | CANH BAO: {current_frame_confirmed}"
             hud_color = (0, 0, 255) if current_frame_confirmed > 0 else ((0, 165, 255) if current_frame_suspected > 0 else (0, 255, 0))
             cv2.putText(frame, hud_text, (max(10, reader.width - 560), 32),
                         cv2.FONT_HERSHEY_SIMPLEX, 0.60, hud_color, 2, cv2.LINE_AA)
@@ -488,7 +491,7 @@ def run_monitor_mode(args):
         print(f"  • Tốc độ xử lý trung bình                : {rates['processing_fps']:.3f} FPS")
         print(f"  • Số lượt suy luận AI                    : {inference_count}")
         print(f"  • Tần suất suy luận AI                   : {rates['inference_hz']:.3f} Hz")
-        print(f"  • Tổng số sự kiện vi phạm được ghi nhận  : {recorder.saved_count}")
+        print(f"  • Tổng số hồ sơ cảnh báo đã lưu  : {recorder.saved_count}")
         print(f"  • Lượt bỏ qua do trùng hồ sơ             : {recorder.duplicate_count}")
         print(f"  • Lượt lưu thất bại sau khi thử lại      : {recorder.failed_count}")
         print(f"  • Sự kiện chưa lưu được: {verifier.unresolved_alerts}")
@@ -603,6 +606,8 @@ Ví dụ sử dụng:
                         help="Monitor với ONNX, cắt ROI và performance.pi4_frame_skip. Đồng bộ khi phát tệp.")
     parser.add_argument("--onnx", action="store_true",
                         help="Ưu tiên detector.onnx_path khi có tệp ONNX")
+    parser.add_argument("--fixed-640", action="store_true",
+                        help="Giữ đầu vào ở 640 px, tắt pha xác nhận đa tỉ lệ")
     parser.add_argument("--imgsz", type=int, default=None,
                         help="Ghi đè detector.imgsz")
     parser.add_argument("--roi-recheck", action=argparse.BooleanOptionalAction, default=None,
@@ -631,6 +636,10 @@ Ví dụ sử dụng:
                         help="Dùng công cụ vẽ ROI bằng cửa sổ OpenCV cũ thay vì Web ROI Studio")
 
     args = parser.parse_args(argv)
+    if args.fixed_640:
+        if args.imgsz not in (None, 640):
+            parser.error("--fixed-640 không dùng với kích thước khác 640")
+        args.imgsz = 640
 
     if args.demo_web and (args.mode not in ("roi", "dashboard") or args.opencv):
         parser.error("--demo-web chỉ dùng với Dashboard hoặc ROI Studio trên Web")

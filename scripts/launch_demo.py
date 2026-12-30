@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, mkdtemp
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,6 +23,7 @@ MENU = """
   3   Monitor        Xem cảnh 01 trong cửa sổ OpenCV
   4   ROI Studio     Vẽ và lưu vùng vỉa hè
   5   Benchmark      Đo 100 khung và xuất báo cáo
+  6   Bảo vệ         Web · Toàn khung + xác minh ROI · Hồ sơ mới
   0   Thoát
 """
 
@@ -144,13 +145,30 @@ def publish_report(pending):
         return report
 
 
+def run_defense():
+    """Mỗi lần chọn là một phiên độc lập. Không xóa hồ sơ của lần trước."""
+    check_inputs("dashboard")
+    DEMO.mkdir(parents=True, exist_ok=True)
+    folder = Path(mkdtemp(dir=DEMO, prefix="gt14-"))
+    print(f"Phiên bảo vệ · Hồ sơ riêng tại {folder.resolve()}")
+    print("Toàn khung · Xác minh ROI · 640 → 960 · 1/12 khung")
+    if any(Path("configs/local_roi").glob("*.json")):
+        print("[LƯU Ý] Trình phát ưu tiên vùng đã vẽ tại máy. GT14 dùng riêng vùng đã chốt.")
+    return run_command("dashboard", [
+        sys.executable, "-B", "-X", "utf8", "main.py", "--mode", "dashboard",
+        "--demo-web", "--port", "0", "--onnx", "--imgsz", "640",
+        "--skip-frames", "11", "--no-roi-crop", "--roi-recheck",
+        "--db", str(folder / "demo.db"), "--evidence-dir", str(folder / "evidence"),
+    ])
+
+
 def menu():
-    print(f"Dữ liệu demo được giữ lại giữa các lần chạy tại {DEMO.resolve()}")
+    print(f"Các mục 1–5 dùng lại dữ liệu tại {DEMO.resolve()}")
     print("Lưu trong ROI Studio sẽ cập nhật vùng cục bộ dùng chung với ứng dụng.")
     modes = {"2": "dashboard", "3": "monitor", "4": "roi", "5": "benchmark"}
     while True:
         print(MENU)
-        choice = input("Chọn 0–5, nhấn Enter để demo nhanh > ").strip() or "1"
+        choice = input("Chọn 0–6, nhấn Enter để demo nhanh > ").strip() or "1"
         if choice == "0":
             return
         try:
@@ -158,10 +176,12 @@ def menu():
                 check_inputs("dashboard")
                 if run_mode("monitor", headless=True):
                     run_mode("dashboard")
+            elif choice == "6":
+                run_defense()
             elif choice in modes:
                 run_mode(modes[choice])
             else:
-                print("Vui lòng chọn số từ 0 đến 5.")
+                print("Vui lòng chọn số từ 0 đến 6.")
         except (OSError, ValueError, ImportError) as exc:
             print(f"[LỖI] {exc}")
 

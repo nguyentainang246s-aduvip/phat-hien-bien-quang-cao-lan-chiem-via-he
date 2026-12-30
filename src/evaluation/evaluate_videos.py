@@ -414,7 +414,7 @@ def evaluate_single_video(
         f"[TRACKS] {OBSERVATION_PROTOCOL} | {len(tracks_summary)} ID | "
         f"{counts['observed_boxes']} quan sat | {counts['coasted_boxes']} hop tam\n"
         f"{'-'*75}\n"
-        f"{'Track ID':<10} | {'Quan sat':<8} | {'Hop tam':<7} | {'Avg Conf':<10} | {'Avg Overlap':<12} | {'Trang thai phan quyet'}\n"
+        f"{'Track ID':<10} | {'Quan sat':<8} | {'Hop tam':<7} | {'Avg Conf':<10} | {'Avg Overlap':<12} | {'Trang thai ky thuat'}\n"
         f"{'-'*75}"
     )
     print(perf_report)
@@ -432,13 +432,13 @@ def evaluate_single_video(
 
         if status_str == TrackState.CONFIRMED:
             confirmed_count += 1
-            status_display = "[VI PHAM] CONFIRMED"
+            status_display = "[CANH BAO] CONFIRMED"
         elif status_str == TrackState.SUSPECTED:
             suspected_count += 1
             status_display = "[NGHI VAN] SUSPECTED"
         else:
             normal_count += 1
-            status_display = "[HOP LE] NORMAL"
+            status_display = "[KHONG BAO] NORMAL"
 
         line_str = (f"#{tid:<9} | {info['total_detections']:<8} | {info['coasted_boxes']:<7} | "
                     f"{avg_c*100:>5.1f}%    | {avg_ov:>6.1f}%      | {status_display}")
@@ -448,7 +448,7 @@ def evaluate_single_video(
 
     summary_str = (
         f"{'-'*75}\n"
-        f"[KET QUA] CONFIRMED (Vi pham): {confirmed_count} | SUSPECTED (Nghi van): {suspected_count} | NORMAL (Hop le): {normal_count}\n"
+        f"[KET QUA] CONFIRMED (Canh bao): {confirmed_count} | SUSPECTED (Nghi van): {suspected_count} | NORMAL (Khong bao): {normal_count}\n"
         f"{'='*75}\n"
     )
     print(summary_str)
@@ -711,14 +711,7 @@ def run_full_evaluation(progress_callback=None, custom_logger=None, cfg=None, *,
                 "python_version": platform.python_version()
             },
             "integrity_hashes": tracked_hashes,
-            "legal_basis": {
-                "decree": "Nghị định 168/2024/NĐ-CP",
-                "article": "Điều 12",
-                "effective_date": "2025-01-01",
-                "scope": "Quy định xử phạt hành vi đặt, treo biển hiệu, biển quảng cáo trên lòng đường, hè phố trái quy định",
-                "fines_vnd": "2-3 triệu đồng (cá nhân), 4-6 triệu đồng (tổ chức)",
-                "system_classification": "Hệ thống Hỗ trợ Ra Quyết định (Decision Support System - Human-in-the-Loop)"
-            },
+            "system_classification": "Hỗ trợ quyết định. Cảnh báo cần người có thẩm quyền xét duyệt.",
             "configuration": run,
             "metrics_version_b_official": {
                 "description": "Phiên bản B với ROI 8 đỉnh trên clip mô phỏng thứ nhất",

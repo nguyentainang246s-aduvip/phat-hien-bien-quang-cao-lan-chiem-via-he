@@ -62,6 +62,19 @@ def test_v15_launcher_never_mixes_player_and_recorder_revisions(h):
         with pytest.raises(SystemExit):
             launcher.verify_version(original, {**current, key: 'old'})
 
+def test_defense_profile_rejects_mixed_and_missing_files(h):
+    import launch_v15 as launcher
+    original = {key: 'old' for key in launcher.CONFIDENCE_FIX_DIGESTS}
+    current = {**original, **launcher.DEFENSE_DIGESTS}
+    launcher.verify_version(original, current)
+    for key in launcher.DEFENSE_DIGESTS:
+        with pytest.raises(SystemExit):
+            launcher.verify_version(original, {**current, key: 'broken'})
+    current.pop("src/evaluation/gt14.py")
+    with pytest.raises(SystemExit):
+        launcher.verify_version(original, current)
+
+
 @pytest.mark.parametrize('mode',['dashboard','monitor'])
 def test_v15_profile_matches_evaluation(h,mode,monkeypatch):
     import main

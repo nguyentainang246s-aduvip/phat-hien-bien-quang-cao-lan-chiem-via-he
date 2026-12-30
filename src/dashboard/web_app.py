@@ -76,7 +76,7 @@ def player_html(cfg):
     det = cfg["detector"]
     defaults = {
         "CONF": (det["conf_threshold"], (0.10, 0.15, 0.20, 0.25, 0.30), "Độ nhạy", "%"),
-        "IMGSZ": (det["imgsz"], (640, 960, 1280), "Độ nét", "px"),
+        "IMGSZ": (det["imgsz"], (640,) if cfg.get("fixed_640") else (640, 960, 1280), "Độ nét", "px"),
         "SKIP": (cfg["performance"]["frame_skip"], (0, 1, 2, 3, 5, 11), "Bỏ qua", " khung"),
     }
     crop_checked = "checked" if cfg["enhancements"]["roi_crop"]["enabled"] else ""
@@ -123,8 +123,11 @@ def player_settings(cfg, query):
     conf = number("conf", float)
     if conf == cfg["detector"]["conf_threshold"]:
         conf = None
+    size = number("imgsz", int)
+    if cfg.get("fixed_640") and size not in (None, 640):
+        raise ConfigError("Phiên này chỉ dùng 640 px.")
     return with_overrides(cfg, skip_frames=number("skip", int),
-                          conf=conf, imgsz=number("imgsz", int),
+                          conf=conf, imgsz=size,
                           roi_crop=switch("roi_crop"), roi_recheck=switch("roi_recheck"))
 
 
@@ -1930,7 +1933,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
                             <!-- Tùy chọn ghi nhận lại khi kiểm thử video trùng -->
                             <label id="force-save-label" hidden style="display:inline-flex;align-items:center;gap:6px;font-size:0.78rem;color:#cbd5e1;cursor:pointer;padding:5px 9px;border-radius:6px;background:rgba(15,23,42,0.7);border:1px solid var(--border);" title="Cho phép lưu hồ sơ mới khi phát lại video kiểm thử dù vị trí đó đã có hồ sơ chờ duyệt cũ trong CSDL">
-                                <input type="checkbox" id="player-force-save" onchange="onPlayerSettingChange()"> Ghi nhận lại (bỏ chống trùng)
+                                <input type="checkbox" id="player-force-save" onchange="onPlayerSettingChange()"> Ghi nhận lại (chỉ vòng đầu)
                                 </label>
                                 <span id="preview-hint" style="font-size:.82rem;color:var(--accent)">Chỉ xem · Không lưu hồ sơ</span>
                         </div>
@@ -1970,6 +1973,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     <div id="eval-actions" hidden>
                         <select id="eval-mode-select" class="eval-select" aria-label="Phạm vi đánh giá"
                                 onchange="byId('eval-video-select').hidden = this.value !== 'single'">
+                            <option value="gt14">GT14 · 14 video · 87 nhãn</option>
                             <option value="batch">GT v1.1 · 6 video · 45 nhãn</option>
                             <option value="legacy">Đối chứng cũ · 3 video · 16 nhãn</option>
                             <option value="single">GT v1.1 · Chọn một video</option>
@@ -1979,6 +1983,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                             <i id="btn-start-icon" class="fa-solid fa-play"></i><span id="btn-start-text">Chạy đánh giá</span>
                         </button>
                     </div>
+                    <button type="button" class="eval-select" id="eval-ref" onclick="loadEvaluationResults(true)">Xem GT14 đã chốt</button>
                     <div id="eval-progress" hidden>
                         <div class="eval-progress-meta"><span id="eval-progress-label" role="status"></span><span id="eval-progress-pct"></span></div>
                         <div class="eval-progress-bar-bg"><div class="eval-progress-bar-fill" id="eval-progress-fill"></div></div>
@@ -2072,11 +2077,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     </div>
                 </div>
 
-                <!-- Nhật ký kiểm toán bất biến (SUPERVISOR & ADMIN) -->
+                <!-- Nhật ký kiểm toán (SUPERVISOR & ADMIN) -->
                 <div class="audit-card">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
                         <h3 style="margin:0; font-size:1rem; color:#f8fafc;">
-                            <i class="fa-solid fa-clock-rotate-left" style="color:#38bdf8;"></i> Nhật Ký Kiểm Toán Bất Biến (Audit Trail — Append-Only)
+                            <i class="fa-solid fa-clock-rotate-left" style="color:#38bdf8;"></i> Nhật ký kiểm toán · Chỉ ghi nối tiếp qua ứng dụng
                         </h3>
                         <button class="btn-forensic" onclick="loadAuditLogs()"><i class="fa-solid fa-rotate"></i> Làm mới</button>
                     </div>
@@ -3232,6 +3237,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     const tabSid = window.__playerTabSid || (window.__playerTabSid = Math.random().toString(36).slice(2, 10));
                     const forceSaveEl = document.getElementById('player-force-save');
                     const forceSaveFlag = (forceSaveEl && forceSaveEl.checked) ? 1 : 0;
+                    if (forceSaveFlag) forceSaveEl.checked = false;
                     const token = currentStreamToken;
                     imgPlayer.onerror = async () => {
                         if (token !== currentStreamToken || currentPlayerMode !== 'ai') return;
@@ -3602,6 +3608,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
         function setEvalRunningUI(isRunning) {
             evalRunning = isRunning;
+            byId('eval-ref').disabled = isRunning;
             byId('eval-mode-select').disabled = byId('eval-video-select').disabled = isRunning;
             byId('eval-progress').hidden = !isRunning;
             if (isRunning) {
@@ -3658,12 +3665,15 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             if (screen) screen.textContent = '';
         }
 
-        async function loadEvaluationResults() {
+        async function loadEvaluationResults(archive = false) {
             try {
-                const res = await fetch('/api/eval/results');
-                if (!res.ok) return;
+                const res = await fetch('/api/eval/results?scope=' + (archive ? 'gt14' : 'current'));
                 const data = await res.json();
-                if (data && (data.metrics_version_b_official || data.results || data.gt_eval)) {
+                if (!res.ok) {
+                    showToast(data.error || 'Không thể nạp kết quả GT14.', true);
+                    return;
+                }
+                if (data && (data.metrics_gt14 || data.metrics_version_b_official || data.results || data.gt_eval)) {
                     renderEvaluationResults(data);
                 }
             } catch (e) {
@@ -3675,7 +3685,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             const container = document.getElementById('eval-academic-body');
             if (!container) return;
 
-            const isBatch = !!data.metrics_version_b_official;
+            const isGT14 = !!data.metrics_gt14;
+            const isBatch = isGT14 || !!data.metrics_version_b_official;
             const meta = data.metadata || {};
             const origin = document.getElementById('eval-provenance');
             if (origin) {
@@ -3692,7 +3703,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             byId('eval-summary').hidden = true;
             if (tsLabel) {
                 const scope = isBatch ? (data.videos || []).length + ' video' : data.video;
-                const version = meta.ground_truth_version === 'legacy' ? 'Đối chứng cũ' :
+                const version = isGT14 ? (meta.source === 'archive'
+                    ? 'GT14 · Chấm lại vết đã lưu' : 'GT14 · Chạy lại từ video gốc') :
+                    meta.ground_truth_version === 'legacy' ? 'Đối chứng cũ' :
                     meta.ground_truth_version ? 'GT v' + meta.ground_truth_version : 'Kết quả';
                 tsLabel.textContent = [version, scope, meta.generated_at].filter(Boolean).join(' · ');
             }
@@ -3747,7 +3760,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 ? bounds.map(v => formatRate(v, 1)).join(' – ') : 'N/A';
 
             if (isBatch) {
-                const mb = data.metrics_version_b_official;
+                const mb = data.metrics_gt14 || data.metrics_version_b_official;
+                if (isGT14 && origin) origin.textContent += ' Toàn khung · Xác minh ROI · 640 → 960 px · 1/12 khung.';
                 const addSummary = (name, m) => {
                     const tr = document.createElement('tr');
                     for (const val of [name, m.total_ground_truth_objects, m.true_positives, m.false_positives,
@@ -3759,7 +3773,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     summary.append(tr);
                 };
                 for (const video of data.videos || []) {
-                    if (video.metrics) addSummary(video.video_path.split('/').pop(), video.metrics);
+                    if (video.metrics) addSummary(video.label || video.video_path.split('/').pop(), video.metrics);
                 }
                 if (summary.childElementCount) {
                     addSummary('Tổng', mb);
@@ -3769,7 +3783,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     origin.textContent += ` ${mb.total_ground_truth_objects} nhãn · ${mb.total_tracks} track · `
                         + `${mb.evaluation_row_count} dòng đối chiếu · ${mb.unmatched_tn_count} TN không ghép được track.`;
                 }
-                const fpsRange = `${mb.pipeline_throughput_fps_min} – ${mb.pipeline_throughput_fps_max} FPS`;
+                const fpsRange = isGT14 ? `${meta.inference_count} lượt AI` : `${mb.pipeline_throughput_fps_min} – ${mb.pipeline_throughput_fps_max} FPS`;
 
                 if (kpiGrid) {
                     kpiGrid.innerHTML = `
@@ -3793,11 +3807,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon" style="background: rgba(245, 158, 11, 0.15); color: var(--warning);"><i class="fa-solid fa-bolt"></i></div>
-                            <div class="stat-label">Xử lý không khóa nhịp</div>
+                            <div class="stat-label">${isGT14 ? 'Số lượt bám vết' : 'Xử lý không khóa nhịp'}</div>
                             <div class="stat-value" style="color: var(--warning); font-size: 1.55rem;">${fpsRange}</div>
-                            <div class="stat-sub">Tần suất AI: ${Number.isFinite(mb.inference_hz_min) && Number.isFinite(mb.inference_hz_max)
+                            <div class="stat-sub">${isGT14 ? '20 lượt/video · 24 FPS nguồn' : 'Tần suất AI: ' + (Number.isFinite(mb.inference_hz_min) && Number.isFinite(mb.inference_hz_max)
                                 ? `${mb.inference_hz_min} – ${mb.inference_hz_max} Hz`
-                                : (mb.estimated_inference_rate_hz ? 'ước tính ' + mb.estimated_inference_rate_hz : 'N/A')}</div>
+                                : (mb.estimated_inference_rate_hz ? 'ước tính ' + mb.estimated_inference_rate_hz : 'N/A'))}</div>
                         </div>
                         <div class="stat-card">
                             <div class="stat-icon" style="background: rgba(148, 163, 184, 0.15); color: var(--text-muted);"><i class="fa-solid fa-table-cells"></i></div>
@@ -4167,7 +4181,11 @@ def _eval_worker_func(mode: str, video_name: str):
         EVAL_RUNS.mkdir(parents=True, exist_ok=True)
         prefix = f"web-{mode}-{time.time_ns()}-"
         folder = Path(mkdtemp(prefix=prefix, dir=EVAL_RUNS)).absolute().relative_to(Path.cwd())
-        if mode in ("batch", "legacy"):
+        if mode == "gt14":
+            from evaluation import gt14
+            res = gt14.run(progress=_batch_cb, folder=folder)
+            message = "Đã đo lại GT14 từ 14 video mô phỏng."
+        elif mode in ("batch", "legacy"):
             with _EVAL_LOCK:
                 _EVAL_STATE["message"] = "Đang kiểm tra video, ROI và nhãn đối chiếu…"
             res = ev.run_full_evaluation(progress_callback=_batch_cb, custom_logger=logger,
@@ -4445,6 +4463,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     tracker.reset()
                     if recorder is not None:
                         recorder.reset_views()
+                        recorder.force_save = False  # Chỉ bỏ chống trùng ở lượt phát đầu.
                     ret, frame = video.read()
 
                 frame_idx = video.decoded
@@ -4888,15 +4907,24 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.wfile.write(json.dumps(resp_data, ensure_ascii=False).encode("utf-8"))
 
         elif path == "/api/eval/results":
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.end_headers()
-            res_data = None
+            scope = urllib.parse.parse_qs(parsed.query).get("scope", [""])[0]
             with _EVAL_LOCK:
-                if _EVAL_STATE.get("results"):
-                    res_data = _EVAL_STATE["results"]
+                res_data = _EVAL_STATE.get("results")
+            code = 200
+            if scope == "gt14" or (scope == "current" and not res_data):
+                try:
+                    from evaluation import gt14
+                    res_data = gt14.reference()
+                except (OSError, ValueError) as exc:
+                    # Gói rút gọn có thể thiếu vết. Không gán kết quả sáu clip cho GT14.
+                    res_data = None
+                    if scope == "gt14":
+                        code, res_data = 422, {"error": str(exc)}
             if not res_data:
                 res_data = latest_batch_result(cfg=dashboard_settings())
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.end_headers()
             self.wfile.write(json.dumps(res_data or {}, ensure_ascii=False).encode("utf-8"))
         elif path == "/api/auth/status":
             pin_configured = bool(os.environ.get("DASHBOARD_OFFICER_PIN", "").strip())
@@ -5366,7 +5394,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     return
                 mode = data.get("mode", "batch") if isinstance(data, dict) else None
                 video_name = data.get("video", "") if mode == "single" else ""
-                if (mode not in ("batch", "legacy", "single") or
+                if (mode not in ("batch", "legacy", "single", "gt14") or
                         (mode == "single" and (not isinstance(video_name, str) or not video_name
                          or video_name != os.path.basename(video_name) or chr(92) in video_name
                          or Path(video_name).suffix.lower() not in VIDEO_EXTENSIONS))):
@@ -5396,7 +5424,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     _EVAL_STATE["error"] = None
 
                 try:
-                    detail = video_name or ("batch_3_videos" if mode == "legacy" else "batch_6_videos")
+                    detail = video_name or {"gt14": "gt14_14_videos", "legacy": "batch_3_videos",
+                                            "batch": "batch_6_videos"}[mode]
                     db.log_audit(actor["username"], actor["full_name"], actor["role"],
                                  "EVAL_RUN", "eval", mode, detail, client_host)
                     threading.Thread(target=_eval_worker_func, args=(mode, video_name), daemon=True).start()

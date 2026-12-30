@@ -1,6 +1,6 @@
 # Raspberry Pi 4 Model B · YOLO11n v15 · ONNX CPU
 
-Mục tiêu là một camera cố định trên Linux ARM64, ưu tiên Python 3.11 64 bit. Dùng `models/best.onnx` của YOLO11n huấn luyện trên `v15_1_final`. Lệnh `check` kiểm tra SHA-256 của trọng số mặc định theo `configs/settings.yaml`. [Kết quả tích hợp v15](../../docs/reports/muc_26_6_36/README.md) được đo trên Windows. Cần đo trực tiếp trên Pi 4 trước khi chốt cấu hình triển khai.
+Mục tiêu là một camera cố định trên Linux ARM64, ưu tiên Python 3.11 64 bit. Dùng `models/best.onnx` của YOLO11n huấn luyện trên `v15_1_final`. Lệnh `check` kiểm tra SHA-256 của trọng số mặc định theo `configs/settings.yaml`. [Kết quả tích hợp v15](../../docs/reports/muc_26_6_36/README.md) được đo trên Windows. Phép đo trên Pi 4 ngày 29/12/2026 dùng tệp lặp, chưa kiểm chứng camera trực tiếp dài ngày.
 
 ## 1. Chuẩn bị môi trường
 
@@ -28,6 +28,14 @@ Lệnh đọc khung hình thật từ clip mô phỏng, chạy ONNX và ByteTrac
 ```
 
 Demo chạy `videotesst2.mp4` một lượt với ONNX, đồng bộ, bỏ 11 khung theo YAML và dùng ROI đối chứng. Chế độ này mặc định suy luận toàn khung. Lệnh Dashboard phía trên mở cùng hồ sơ nhưng trình phát lấy mức bỏ 2 khung của YAML. Thêm `--skip-frames 11` vào lệnh Dashboard nếu muốn dùng cùng nhịp lấy mẫu. [ĐÃ XÁC MINH TRONG CODE: deploy/pi4/run_pi4.py:89–101, main.py:66–91, configs/settings.yaml:24–33] Hồ sơ được giữ riêng trong `artifacts/pi4`. Khi chạy lại, hồ sơ cũ có thể chặn ghi trùng. Để xem từ laptop, dùng `ssh -L 8501:127.0.0.1:8501 <tai_khoan>@<dia_chi_pi>` rồi mở [Dashboard](http://127.0.0.1:8501). Không mở trực tiếp cổng ra Internet. Dashboard còn tài khoản mẫu và chế độ xem ảnh cho khách.
+
+### Nhánh A cho thiết bị biên
+
+Dùng `.venv/bin/python deploy/pi4/run_pi4.py demo --fixed-640` cho một lượt `video test.mp4`, ROI B, toàn khung, xác minh ROI, bỏ 11 khung và giữ 640 px. Với camera dùng `monitor --fixed-640 --camera-file /đường/dẫn/camera.json`. Với Dashboard dùng `dashboard --fixed-640`. Trình phát giới hạn cỡ chính ở 640 px. Các phép chấm GT14 dùng cấu hình nghiên cứu riêng. Khi vận hành, không chạy thêm đánh giá GT14 trên Pi.
+
+Cờ này chỉ áp dụng cho tiến trình nhận cờ. Hai dịch vụ mặc định chưa dùng cờ. Để chọn A cho dịch vụ, dùng `systemctl edit` cho từng unit, đặt mục `[Service]`, một dòng `ExecStart=` trống rồi lặp lại dòng `ExecStart` hiện có từ `systemctl cat` với ` --fixed-640` ở cuối. Khởi động lại dịch vụ sau khi kiểm tra cấu hình. Tệp YAML và gói đo gốc được giữ nguyên.
+
+Phép đo `pi4_scales_v2` trên bản 7be2731 ghi nhận trung vị bốn P95 xử lý của A là 303,670 ms và của B là 593,359 ms. Một lượt demo không thay thế tám lượt ABBAABBA và chưa kiểm tra độ trễ camera đến Web.
 
 ### Thử riêng cấu hình cắt ROI của mục 16
 
@@ -64,6 +72,10 @@ Cờ này dành cho `main.py --mode monitor`. Nó dùng ONNX, lấy `performance
 - `meets_file_rate` chỉ đánh giá theo kịp tệp với FPS giải mã, Hz thực và p95. Đọc thêm `save_failures`, `verified_records` và `decoded_images`. Có lỗi lưu sẽ trả mã thoát khác 0. Bài đo dùng thư mục tạm, có thể nằm trên RAM tùy hệ điều hành. Chưa đại diện cho độ trễ RTSP, tuổi khung trực tiếp hoặc độ bền thẻ nhớ.
 
 ## 4. Dịch vụ systemd cho nguồn trực tiếp
+
+Vẽ ROI trên ảnh hoặc clip hiệu chuẩn từ **đúng camera, đúng góc và khung ảnh**. Trên máy có giao diện, chạy `python src/roi_drawer.py anh_camera.png roi_anh.json` rồi lưu bằng phím S. Xuất một tệp mới bằng `python src/roi_drawer.py roi_anh.json roi_cong_01.json --export-live cong_01`. Chép tệp mới đến vị trí cấu hình trên Pi, dùng đường dẫn này trong `camera.json` và kiểm tra lại đa giác trên hình thực. Trình xuất giữ tệp gốc và từ chối ghi đè. Không dùng ROI của clip mẫu cho góc camera khác.
+
+Khi có thiết bị, kiểm tra Monitor tối thiểu 15 phút, ngắt hình 10 giây rồi nối lại. Ghi lại tốc độ lấy mẫu thực, khả năng nối lại và số hồ sơ bị trùng. Đây là kịch bản cần nghiệm thu tại chỗ.
 
 Chỉ dùng khi đã có camera và ROI riêng. Với video mô phỏng, dùng phần 2 hoặc 3. Chạy lệnh kiểm tra trên máy đã cài đặt và có `systemd-analyze`. Bước này không bật dịch vụ.
 

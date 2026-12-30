@@ -33,11 +33,25 @@ CONFIDENCE_FIX_DIGESTS = {
     "src/tracking/verifier.py": "8ba1de6384bdea418ae39dc01b06025c347cf5cfc5224940a2f62b52843f3c9d",
 }
 
+# New independent profile. The experimental lock and previous builds stay intact.
+DEFENSE_DIGESTS = {
+    **CONFIDENCE_FIX_DIGESTS,
+    "main.py": "13f79e3b808a98f2a765b1786d530d587afe3cfcddcd8eb1a0d404e5c961eabf",
+    "src/dashboard/web_app.py": "a3afb2a5fb23e1fcc3f0ba27e35639dd61566dac2fdbbf981be121cc72378928",
+    "src/evaluation/evaluate_videos.py": "88fbac63e149346855115342ca8c6073c14c210bf33820c6478e61022768353d",
+    "src/evaluation/gt14.py": "7d781b070bc13f6b4c8b79d53df16e6312bd05d69803ec789068b34c5b2cc8f3",
+    "src/evidence/saver.py": "535a5285b34befdb353dab1b8efa579f8639e558888fee50ea2e286b899fa610",
+    "src/roi_drawer.py": "022706630ff4e0ec9f17dfa620994a6090b617cff92bf11e57aecdbde2f4248f",
+}
+
+
 def verify_version(original, actual):
-    expected = {**original, **CONFIDENCE_FIX_DIGESTS}
-    if actual in (original, {**original, **V4_DIGESTS}, {**original, **REVIEW_DIGESTS}, expected):
+    expected = {**original, **DEFENSE_DIGESTS}
+    if actual in (original, {**original, **V4_DIGESTS}, {**original, **REVIEW_DIGESTS},
+                  {**original, **CONFIDENCE_FIX_DIGESTS}, expected):
         return
-    changed = [key for key in expected if expected[key] != actual.get(key)]
+    changed = [key for key in sorted(expected.keys() | actual.keys())
+               if expected.get(key) != actual.get(key)]
     raise SystemExit("Không khớp bản chạy v15 đã khóa · " + ", ".join(changed))
 
 def arguments(argv):
@@ -50,7 +64,11 @@ def arguments(argv):
     pins=json.loads((HERE/"lock43.json").read_text("utf8"))
     runtime = {path: digest for path, digest in pins.items()
                if path.startswith(("src/","models/","configs/")) or path=="main.py" or path.endswith("/preset.json")}
-    verify_version(runtime, {path: hashlib.sha256((ROOT/path).read_bytes()).hexdigest() for path in runtime})
+    actual = {path: hashlib.sha256((ROOT/path).read_bytes()).hexdigest() for path in runtime}
+    for path in DEFENSE_DIGESTS.keys() - runtime.keys():
+        if (ROOT/path).is_file():
+            actual[path] = hashlib.sha256((ROOT/path).read_bytes()).hexdigest()
+    verify_version(runtime, actual)
     p=json.loads((HERE/"preset.json").read_text("utf8"))
     opt=p["options"]
     return mode+["--model",p["weights"],"--onnx","--skip-frames",str(opt["skip_frames"]),

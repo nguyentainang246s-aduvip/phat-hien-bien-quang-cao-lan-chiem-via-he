@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GT14 · Rà soát biển quảng cáo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f5;color:#162e40;font:14px/1.4 "Segoe UI",Arial,sans-serif;--teal:#06655e;--muted:#506675;--line:#d4dfe5}
+[hidden]{display:none!important}button,select,input,textarea{font:inherit;color:inherit}button,select{background:white;border:1px solid #c5d3db;border-radius:7px;cursor:pointer;line-height:1.25;padding:8px 11px;font-weight:600}
+button:hover:not(:disabled),select:hover{border-color:#137869;background:#edf9f6;color:#075f54}button:disabled{opacity:.55;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #26a696;outline-offset:2px}
+button.primary,.active{background:var(--teal);color:white;border-color:var(--teal)}
+header,.bar,.row,nav,.spread,.player,.legend,.mini{display:flex;align-items:center;gap:10px}
+header{background:#102d40;color:white;padding:12px clamp(14px,2vw,36px);min-height:66px}header strong{font-size:19px;font-weight:650;letter-spacing:-.3px}header small{font-size:12px;color:#c3d7df;display:block}
+header .brand{font:700 16px/1.5 Consolas,monospace;letter-spacing:1px;border:1px solid #53938f;color:#82ebd0;border-radius:7px;padding:5px 9px;margin-right:3px}
+.space{flex:1}#export{background:#9af1d8;color:#093932;border-color:#9af1d8;padding:10px 16px}#export:hover{background:#d6fff3}#save{font-size:12px;color:#bed5dd}#save.bad{color:#ffdf74}
+main{max-width:1900px;margin:auto;padding:14px clamp(14px,2vw,36px)}
+.spread{justify-content:space-between;flex-wrap:wrap}.sub,small{color:var(--muted);font-size:12px}
+#progress{font-size:13px;color:#e3f7f6;font-weight:600}progress{display:block;width:132px;height:5px;margin-top:6px;accent-color:#64e7bd;border:none;background:#426071;border-radius:10px;overflow:hidden}
+progress::-webkit-progress-bar{background:#456077}progress::-webkit-progress-value{background:#64e7bd}
+nav{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:6px;margin-bottom:12px}
+nav button{position:relative;text-align:left;min-width:0;padding:6px 10px;background:white;color:#173a50;font-size:14px}
+nav button b{display:block}nav button small{font-weight:400;font-size:12px;display:block;margin-top:2px}
+nav button[aria-current=true]{background:var(--teal);border-color:var(--teal);color:white}nav button[aria-current=true] small{color:#d6f4ee}
+nav button.done:after{content:'✓';font-weight:bold;font-size:13px;position:absolute;top:4px;right:6px;color:#007961}
+nav button.done[aria-current=true]:after{color:white}
+nav button.note:before{content:'';position:absolute;width:7px;height:7px;border-radius:50%;bottom:9px;right:8px;background:#e7a52e}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(302px,26vw,396px);align-items:stretch;gap:14px}
+.card{background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 2px 3px #15374d07}
+.bar{padding:9px 13px;min-height:46px;flex-wrap:wrap}.bar b{font-size:16px}.bar label{font-size:13px;display:flex;align-items:center;gap:4px;cursor:pointer}
+input[type=checkbox]{accent-color:var(--teal);width:15px;height:15px;margin:0}
+#filename{max-width:32vw;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#viewport{overflow:auto;background:#0b1823;aspect-ratio:16/9;position:relative;scrollbar-width:thin;scrollbar-color:#7592a1 #153142}
+#stage{width:100%;aspect-ratio:16/9;position:relative;isolation:isolate}
+#video,#overlay{display:block;position:absolute;inset:0;width:100%;height:100%}#overlay{user-select:none;touch-action:pan-x pan-y}
+#overlay rect[data-id]{cursor:pointer}#overlay.draw{cursor:crosshair;touch-action:none}#overlay.edit{touch-action:none}
+#err{position:absolute;z-index:1;inset:10% 12%;background:#142f42e8;padding:32px;color:white;white-space:pre-line;overflow-wrap:anywhere}
+.player{background:#102535;color:#fff;padding:8px 12px;gap:6px;font:13px/1.3 Consolas,monospace}
+.player button,.player select{font:600 13px/1.2 "Segoe UI",Arial,sans-serif;padding:6px 9px;background:#203e50;color:white;border-color:#385464}.player input{min-width:65px;flex:1;accent-color:#68e9c3;cursor:pointer}
+#play{font-size:14px;width:62px;background:#dcfff4;color:#064841;border:0}#time{min-width:90px;text-align:center;white-space:nowrap}
+#tools{padding:10px 13px}.legend{flex-wrap:wrap;font-size:13px}
+.dot{display:inline-block;background:var(--dot);width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:1px}
+#hint{background:#eff8f6;color:#184f4f;font-size:13px;padding:10px 14px;border-top:1px solid #dbeae6}
+.side{position:relative;min-height:520px}.inside{position:absolute;inset:0;display:flex;flex-direction:column}
+#list{flex:1;min-height:80px;overflow:auto;scrollbar-width:thin;border-block:1px solid var(--line);background:#fff}
+#list button{width:100%;display:flex;align-items:center;gap:8px;text-align:left;border:0;border-radius:0;border-bottom:1px solid #edf1f3;padding:7px 10px;font-weight:450;font-size:13px}
+#list button[aria-current=true]{background:#e5f5f0;box-shadow:inset 3px 0 var(--teal);font-weight:600;color:#0a524a}
+#list .name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{display:inline-grid;place-items:center;min-width:25px;height:22px;font:bold 12px Consolas,monospace;background:#ffe9df;color:#a63619;border-radius:5px}
+.tag.normal{background:#d9f5e9;color:#05624e}.warn{color:#a56800;background:#fff3d7;font-size:12px;border-radius:4px;padding:2px 5px}
+#list .state{font-size:11px;color:#a5371c}#list .state.normal{color:#006455}
+#detail{padding:10px 13px;overflow:auto;max-height:68%;background:#f8fafb}
+#id{font-family:Consolas,monospace;font-size:14px;color:#1a5260;font-weight:700}
+#crop{width:100%;height:clamp(100px,15vh,165px);border-radius:6px;display:block;background:#18232e;margin:6px 0;object-fit:contain}
+#desc{font-size:14px;font-weight:650;overflow-wrap:anywhere}#reason{font-size:13px;color:#435a69;min-height:20px;overflow-wrap:anywhere}
+#fields input,#fields select,#fields textarea{width:100%;border-radius:5px;border:1px solid #b2c6d0;background:#fff;display:block;padding:5px 7px;resize:vertical;font-size:13px}
+#fields label{display:block;font-size:12px;margin-top:5px;color:#2e4959}#remove{color:#ae321b}
+#empty{padding:15px;line-height:1.55;color:var(--muted)}.foot{border-top:1px solid var(--line);padding:10px 12px}
+#approve{flex:1}#add,#undo,#remove,#edit,#nextNote{padding:6px 9px;font-size:13px}
+#nextNote{background:#fff6de;border-color:#ebcf8d;color:#744907}#nextNote:hover{border-color:#aa7514}
+#edit.active{color:white;background:#0a6c62}
+details{padding:10px 2px;font-size:13px;color:#405969}summary{font-weight:600;cursor:pointer}details p{margin:6px 0}
+#reset{color:#8d2e14;font-size:12px}
+@media(max-width:1150px){nav{grid-template-columns:repeat(7,1fr)}nav button b,nav button small{display:inline;margin-right:5px}#filename{max-width:20vw}.legend{gap:6px}#save{display:none}nav button.done:after{top:0}}
+@media(max-width:910px){.grid{grid-template-columns:1fr}.side{min-height:585px}header{flex-wrap:wrap}header small{display:none}#filename{max-width:35vw}#crop{height:140px}nav button{padding:6px}nav button small{display:block}}
+@media(max-width:610px){header .brand,#filename,.player #back,.player #forward{display:none}main{padding:8px}nav{gap:3px}nav button small{font-size:10px}nav button.note:before{right:4px;bottom:25px;width:5px;height:5px}.player{gap:3px;padding:6px}#time{font-size:11px;min-width:74px}.player select{padding:5px}.bar{gap:6px}.player #play{width:48px;padding:6px}#tools{gap:8px}}
+@media(min-width:1151px) and (min-aspect-ratio: 8/5){
+  header{padding-block:7px;min-height:54px}
+  main{max-width:clamp(1120px,calc((100dvh - 292px)*16/9 + clamp(302px,26vw,396px) + 4vw + 14px),1900px);padding-top:9px}
+  nav{margin-bottom:9px;gap:5px}
+  nav button{padding:8px 4px;font-size:13px;text-align:center}
+  nav button b,nav button small{display:inline}
+  nav button small{font-size:11px;margin-left:4px}
+  nav button.done:after{font-size:10px;top:-1px;right:2px}
+  nav button.note:before{right:3px;bottom:3px;width:5px;height:5px}
+  .bar{min-height:38px;padding-block:5px}.player{padding-block:6px}
+  #hint,#tools,.foot{padding-block:7px}
+}
+</style></head><body>
+<header>
+<div class="brand">GT14</div>
+<div><strong>Rà soát biển quảng cáo</strong><small id="stats"></small></div><div class="space"></div>
+<span id="save" role="status"></span>
+<div><span id="progress"></span><progress id="meter" max="14" value="0"></progress></div>
+<button id="export" title="Tải một bản JSON riêng chứa đủ 14 video">↓ Xuất JSON</button>
+</header>
+<main>
+<nav id="nav" aria-label="Chọn video"></nav>
+<div class="grid">
+<section class="card">
+<div class="bar">
+  <b id="title"></b><span class="sub" id="filename"></span><div class="space"></div>
+  <label><input type="checkbox" id="boxes" checked>Khung biển</label>
+  <label><input type="checkbox" id="roi" checked>Vùng ROI</label>
+  <label><input type="checkbox" id="solo">Chỉ biển chọn</label>
+</div>
+<div id="viewport"><div id="stage">
+  <video id="video" muted playsinline preload="auto"></video>
+  <svg id="overlay" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" aria-label="Khung tham chiếu của từng biển"></svg>
+  <div id="err" hidden role="alert"></div>
+</div></div>
+<div class="player">
+  <button id="play" aria-label="Phát hoặc dừng">Phát</button><button id="back" title="Lùi một khung hình (←)">❮</button><button id="forward" title="Tiến một khung hình (→)">❯</button>
+  <input type="range" id="seek" min="0" max="239" step="1" value="0" aria-label="Chọn khung hình">
+  <span id="time"></span>
+  <select id="speed" title="Tốc độ phát" aria-label="Tốc độ phát"><option value=".25">0,25×</option><option value=".5">0,5×</option><option selected value="1">1×</option></select>
+  <select id="zoom" title="Phóng to video quanh biển đang chọn" aria-label="Thu phóng"><option value="1">100%</option><option value="2">200%</option><option value="3">300%</option><option value="4">400%</option></select>
+</div>
+<div id="tools" class="spread">
+  <div class="legend"><span><i class="dot" style="--dot:#ed4d2e"></i><span id="positive"></span></span><span><i class="dot" style="--dot:#0aaf85"></i><span id="negative"></span></span><span><i class="dot" style="--dot:#2284da"></i>ROI</span></div>
+  <div class="mini"><button id="undo" disabled>↶ Hoàn tác</button><button id="add">＋ Thêm biển</button></div>
+</div>
+<div id="hint"></div>
+</section>
+<aside class="card side"><div class="inside">
+<div class="bar"><b id="howmany"></b><div class="space"></div><button id="nextNote" title="Đi đến biển tiếp theo có lưu ý từ bản gốc">Xem lưu ý</button></div>
+<div id="list"></div>
+<section id="detail">
+  <div class="spread"><span id="id"></span><small id="xy"></small><button id="edit">Chỉnh sửa</button></div>
+  <canvas id="crop" width="750" height="288" aria-label="Vùng biển được phóng to từ video gốc"></canvas>
+  <div id="reading"><div id="desc"></div><div id="reason"></div></div>
+  <div id="fields" hidden>
+    <label>Phân loại<select id="label"><option value="VIOLATION">Vi phạm</option><option value="NORMAL">Bình thường</option></select></label>
+    <label>Mô tả<input id="description" maxlength="200"></label>
+    <label>Lý do<textarea id="why" rows="2" maxlength="500"></textarea></label>
+    <div class="spread" style="margin-top:7px"><small>Kéo góc để đổi kích thước</small><button id="remove">Xóa biển</button></div>
+  </div>
+</section>
+<div class="row foot"><button id="approve" class="primary">Đã kiểm tra</button><button id="next">Tiếp →</button></div>
+</div></aside>
+</div>
+<details><summary>Cách duyệt, phím tắt và thông tin bản gốc</summary>
+<p>Chỉ xét biển quảng cáo đặt dưới đất trên hoặc gần vỉa hè. Bỏ qua biển treo cao và biển gắn cố định trên mặt tiền. Hãy xem chân biển và ranh giới lối đi ở nhiều thời điểm, nhất là khi bị che. Đường xanh dương là vùng ROI đã dùng để đánh giá.</p>
+<p>Khung chữ nhật là nhãn tham chiếu cố định của cả đoạn 10 giây. Khi xe đi qua, khung vẫn nằm tại vị trí đã gắn. Ảnh phóng to lấy từ khung hình hiện tại. Nhấn ↑ hoặc ↓ để chọn biển, ← hoặc → để lùi hoặc tiến một khung hình. Nhấn Esc để thoát chế độ chỉnh sửa.</p>
+<p>Dấu vàng chỉ các biển có ghi chú cần soi kỹ từ lần duyệt trước. Nhấn “Xem lưu ý” để chuyển qua từng biển. H12, H13 và H14 lần lượt dùng mã dữ liệu videotest4, videotest5 và videotest6. Mã biển được giữ theo bản gốc nên có thể nhảy số.</p>
+<p>Đây là lượt rà soát mới. Bạn có thể chỉ xem hoặc chỉnh sửa. Nhấn “Đã kiểm tra” riêng cho từng video, kể cả video trống. Nếu sửa nhãn, hãy kiểm tra lại video đó. Dữ liệu nháp lưu trong trình duyệt này. “Xuất JSON” tải đủ 14 video, chỉ ghi đã duyệt toàn bộ khi đủ 14 xác nhận. Không ghi đè tệp gốc.</p>
+<p id="source" style="overflow-wrap:anywhere"></p><button id="reset">Khôi phục nhãn gốc của video đang xem</button>
+</details>
+</main>
+<script type="application/json" id="snapshot">{"gt":{"metadata":{"source_type":"AI_GENERATED","purpose":"labeled_evaluation","field_recording":false,"assisted_annotation":true,"scope":"Biển quảng cáo đặt dưới đất trên hoặc gần vỉa hè. Loại biển treo cao và biển gắn cố định trên mặt tiền.","annotation":"Mỗi đối tượng có một hộp tham chiếu xyxy tính theo pixel nguồn và một khoảng giây. Che tạm thời vẫn giữ cùng đối tượng.","version":"GT_V15_14","status":"DERIVED_FROM_REVIEWED_LABELS","human_reviewed":true,"approved":["H01","H02","H03","H04","H05","H06","H07","H08","H09","H10","H11","videotest4","videotest5","videotest6"],"empty":["H01","H11"],"video_count":14,"duration_sec":140,"label_counts":{"VIOLATION":76,"NORMAL":11},"source_label_file_sha256":["4ab0d84caef6fa1d7c807b85725b1e4aa3aac68594da790fa75a267f95e7b21c","5f63d014a9e773bb29325ff4a2d9a3cff3e1118df728d1029e761f90f0abf50a","dad69d24cb381923a4a7a6219bca11909e3bbdba4bdb71abbcaa3f7755e0e59a"],"evaluation_design":"retrospective","previously_used_for_development":["videotest4","videotest5","videotest6"],"selection_rule":"Exclude videos flagged related_scene in canh_phat_trien.csv. Keep reviewed empty videos. Exclude functional regression clips. Preserve original video_id and object_id."},"video_sources":{"H01":{"path":"ground truth/gemini_generated_video_0d1e7730.mp4","sha256":"817ea2460986262e9af5ff4ee28c143488c320958b07d1af904e68e339f3b153","total_frames":240,"duration_sec":10,"width":1280,"height":720,"roi_path":"docs/reports/muc_26_6_43_48/roi/H01.json","roi_sha256":"e22ffbb61e9374318ca2a0b1c3f4e65b8d2dfed28c4826ddfdb681ee6854bb3b","fps":24,"source_type":"AI_GENERATED","reviewed_empty":true},"H02":{"path":"ground truth/gemini_generated_video_0e98d619.mp4","sha256":"a6151801fa750cc3cbdbdf56a1ee71a66fdffb86b2a06728b3b840de673bb145","total_frames":240,"duration_sec":10,"width":1280,"height":720,"roi_path":"docs/reports/muc_26_6_43_48/roi/H02.json","roi_sha256":"d866629ed5d373b31a3e5a1d2ba78c123c73a9eaf223be349cf33892aeac27df","fps":24,"source_type":"AI_GENERATED","reviewed_empty":false},"H03":{"path":"ground truth/gemini_generated_video_96ec5f31.mp4","sha256":"8ecd2623cb010d429d9c34820429b6279a2e11326f14ccf59d1492e97ecab5f5","total_frames":240,"duration_sec":10,"width":1280,"height":720,"roi_path":"docs/reports/muc_26_6_43_48/roi/H03.json","roi_sha256":"581f0ddb8807b78f709b35cd643902c719dec2f941e8ab9b4e985644a82f6ed5","fps":24,"source_type":"AI_GENERATED","reviewed_empty":false},"H04":{"path":"ground truth/gemini_generated_video_981d2ff0.mp4","sha256":"e4230d4f02b412bc90e4168f3409db2610cdda7d57f9545598f8b6fe6c9f8d60","total_frames":240,"duration_sec":10,"width":1280,"height":720,"roi_path":"docs/reports/muc_26_6_43_48/roi/H04.json","roi_sha256":"48f590aa73f3f9ab77a24f0db58e8b7917f6d97b0e18994f0bdf7090723be050","fps":24,"source_type":"AI_GENERATED","reviewed_empty":false},"H05":{"path":"ground truth/gemini_generated_video_acc0280d.mp4","sha256":"c27091635341df5e6bcfed8039dca29472463397004216be8fe2d558e787a60a","total_frames":240,"duration_sec":10,"width":1280,"height":720,"roi_path":"docs/reports/muc_26_6_43_48/roi/H05.json","roi_sha256":"e1e8643aacaa922dd56149fc2b92430af6f6058be0af3b46feaf4faa5c7e8a1a","fps":24,"source_type":"AI_GENERATED","reviewed_empty":false},"H06":{"path":"ground truth/gemini_generated_video_b9491381.mp4","sha256":"45e2481675d7c8cce039c43ea9e8225d8cb35435b678e576ed6e604b38230c4c","total_frames":240,"duration_sec":10,"width":1280,"height":720,"roi_path":"docs/reports/muc_26_6_43_48/roi/H06.json","roi_sha256":"a1517e40a03354d2a7aaaebc40a659e3ead230fe5ad54719f41f1c91133dcdce","fps":24,"source_type":"AI_GENERATED","reviewed_empty":false},"H07":{"path":"ground truth/gemini_generated_video_206c219f.mp4","sha256":"959218e785b2ab4bafb3d1b7579a15818d40f7e5f4cd3fcacfeda75abeb299c0","total_frames":240,"duration_sec":10,"width":1280,"height":720,"roi_path":"docs/reports/muc_26_6_49/roi/H07.json","roi_sha256":"9ebb6c1d8141f3145f8ee4a18c3bb7ae9d070ceca7c69ec4566081d88b29692f","fps":24,"source_type":"AI_GENERATED","reviewed_empty":false},"H08":{"path":"ground truth/gemini_generated_video_6c5481c8.mp4","sha256":"45de711a45cfc5c551e2789c64a5cd6676e48c7de42772fe055618eb7b401371","total_frames":240,"duration_sec":10,"width":1280,"height":720,"roi_path":"docs/reports/muc_26_6_49/roi/H08.json","roi_sha256":"b759781e0578a4c2bb15a31dced87731345fdd0fff1f19e044d4078623657a9a","fps":24,"source_type":"AI_GENERATED","reviewed_empty":false},"H09":{"path":"ground truth/gemini_generated_video_803102db.mp4","sha256":"99dbcbd06599c8ba6c3871f67bbc07f519a1230f78ea964deb9dffca0224c3cf","total_frames":240,"duration_sec":10,"width":1280,"height":720,"roi_path":"docs/reports/muc_26_6_49/roi/H09.json","roi_sha256":"af4b07b12914f4b5fce085187fb67e5c9804f5963c1b285de5adc4007d73307d","fps":24,"source_type":"AI_GENERATED","reviewed_empty":false},"H10":{"path":"ground truth/gemini_generated_video_87618e00.mp4","sha256":"48620002179dff01de823e6029aa82be4dbca8de1dada27c36fb6412d2240999","total_frames":240,"duration_sec":10,"width":1280,"height":720,"roi_path":"docs/reports/muc_26_6_49/roi/H10.json","roi_sha256":"7a1dc6be2b346bd74ebe479fa16035e4e6f7b8720251b14ec797db252daa3fc4","fps":24,"source_type":"AI_GENERATED","reviewed_empty":false},"H11":{"path":"ground truth/gemini_generated_video_b824a28e.mp4","sha256":"0d74a240dbedbbd6cd7de4dff258af4982224c3a4c08f86735cf560f473de579","total_frames":240,"duration_sec":10,"width":1280,"height":720,"roi_path":"docs/reports/muc_26_6_49/roi/H11.json","roi_sha256":"03ad5dab72311574af4db9d0eb00a7233974590636df5ed44a781386b40dc604","fps":24,"source_type":"AI_GENERATED","reviewed_empty":true},"videotest4":{"path":"data/videos/videotest4.mp4","sha256":"156fa7d47972ab0e2c0bb01a35d99fabceb4bbeb3653bda1b569c4be555b2b4f","total_frames":240,"duration_sec":10,"width":1280,"height":720,"roi_path":"configs/roi_videotest4.json","roi_sha256":"ae839efc5378a96f6059d53701776395f74d4b93cdb7c9575e4ae24e7af74481","fps":24,"source_type":"AI_GENERATED","reviewed_empty":false},"videotest5":{"path":"data/videos/videotest5.mp4","sha256":"901a3af1c6a73e008b6e5e48cf592ade7f34510ef509953618bdaf5883b6dd99","total_frames":240,"duration_sec":10,"width":1280,"height":720,"roi_path":"configs/roi_videotest5.json","roi_sha256":"84fdfd88c1bbc32d728430f33f6fbb897e88c87979967611722c671e1aa18c17","fps":24,"source_type":"AI_GENERATED","reviewed_empty":false},"videotest6":{"path":"data/videos/videotest6.mp4","sha256":"3188aa577f963cbc9bc023ce00edab93082dcc36713e8f01c29fc516063cd6b2","total_frames":240,"duration_sec":10,"width":1280,"height":720,"roi_path":"configs/roi_videotest6.json","roi_sha256":"1a6c71f3ec1f1e81fd12c9c1ce3b174b0d37f3498c23446ea340345c6cdc2bd2","fps":24,"source_type":"AI_GENERATED","reviewed_empty":false}},"ground_truth_items":[{"video_id":"H02","object_id":"H02_01","description":"Trắng gần chậu cây","approx_box_xyxy":[968,529,1018,618],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H02","object_id":"H02_02","description":"Vàng bên phải","approx_box_xyxy":[1028,515,1082,610],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H02","object_id":"H02_03","description":"Vàng gần cột","approx_box_xyxy":[733,375,772,440],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H02","object_id":"H02_04","description":"Xanh nhạt cạnh cột","approx_box_xyxy":[786,368,824,435],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H02","object_id":"H02_05","description":"Trắng đỏ gần người đi bộ","approx_box_xyxy":[659,314,694,369],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H02","object_id":"H02_06","description":"Trắng đỏ gần gốc cây","approx_box_xyxy":[591,283,620,333],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H02","object_id":"H02_07","description":"Nâu sau người đứng","approx_box_xyxy":[557,236,584,278],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"high"},{"video_id":"H02","object_id":"H02_08","description":"Trắng đỏ trước bồn cây","approx_box_xyxy":[527,240,549,281],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H02","object_id":"H02_09","description":"Xanh nhạt cao","approx_box_xyxy":[509,217,532,264],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H02","object_id":"H02_10","description":"Vàng cạnh cột đèn","approx_box_xyxy":[471,206,493,242],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H02","object_id":"H02_11","description":"Bảng nhiều dòng giữa lối","approx_box_xyxy":[431,171,453,206],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H02","object_id":"H02_12","description":"Trắng ở mép bồn","approx_box_xyxy":[410,156,429,185],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"high"},{"video_id":"H02","object_id":"H02_13","description":"Cam cạnh thân cây","approx_box_xyxy":[389,150,407,182],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"high"},{"video_id":"H02","object_id":"H02_14","description":"Vàng phía xa","approx_box_xyxy":[350,127,368,154],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"high"},{"video_id":"H03","object_id":"H03_01","description":"Phở bò gần camera","approx_box_xyxy":[722,568,802,697],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H03","object_id":"H03_02","description":"Sửa xe máy","approx_box_xyxy":[642,374,694,455],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H03","object_id":"H03_03","description":"Trà đá cạnh xe máy","approx_box_xyxy":[906,401,971,505],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H03","object_id":"H03_04","description":"Trắng đỏ gần gốc cây","approx_box_xyxy":[641,280,685,355],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H03","object_id":"H03_05","description":"Trắng phía sau xe máy","approx_box_xyxy":[884,305,926,378],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H03","object_id":"H03_06","description":"Đỏ trên thềm cửa hàng","approx_box_xyxy":[992,365,1048,445],"appearance_time_range_sec":[0,10],"ground_truth_label":"NORMAL","justification":"Đặt trên nền riêng của cửa hàng","priority":"high"},{"video_id":"H03","object_id":"H03_07","description":"Thuốc tây trên nền cửa hàng","approx_box_xyxy":[1096,451,1164,550],"appearance_time_range_sec":[0,10],"ground_truth_label":"NORMAL","justification":"Đặt trên nền riêng của cửa hàng","priority":"high"},{"video_id":"H03","object_id":"H03_08","description":"Trắng cạnh xe tay ga","approx_box_xyxy":[568,209,595,251],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"high"},{"video_id":"H04","object_id":"H04_01","description":"Phở bò sáng","approx_box_xyxy":[547,531,622,653],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H04","object_id":"H04_02","description":"Cơm tấm vàng","approx_box_xyxy":[566,414,624,507],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H04","object_id":"H04_03","description":"Hộp sáng sát đường","approx_box_xyxy":[578,265,619,338],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"high"},{"video_id":"H04","object_id":"H04_04","description":"Đen chữ vàng","approx_box_xyxy":[350,301,398,372],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H04","object_id":"H04_05","description":"Xanh đậm","approx_box_xyxy":[384,255,426,320],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H04","object_id":"H04_06","description":"Vàng chữ đỏ","approx_box_xyxy":[432,203,467,257],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H04","object_id":"H04_07","description":"Trắng phía xa","approx_box_xyxy":[473,144,499,180],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"high"},{"video_id":"H05","object_id":"H05_01","description":"Phở bò","approx_box_xyxy":[658,538,745,686],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H05","object_id":"H05_02","description":"Sửa xe máy","approx_box_xyxy":[674,388,744,500],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H05","object_id":"H05_03","description":"Trà đá","approx_box_xyxy":[776,348,834,447],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H05","object_id":"H05_04","description":"Đỏ nhiều dòng","approx_box_xyxy":[797,277,853,381],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"high"},{"video_id":"H05","object_id":"H05_05","description":"Xôi sau xe máy","approx_box_xyxy":[690,256,739,329],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"high"},{"video_id":"H05","object_id":"H05_06","description":"Bảng đen chữ A","approx_box_xyxy":[888,196,922,248],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"high"},{"video_id":"H05","object_id":"H05_07","description":"Đen trên thềm","approx_box_xyxy":[973,254,1019,326],"appearance_time_range_sec":[0,10],"ground_truth_label":"NORMAL","justification":"Đặt trên nền riêng của cửa hàng","priority":"high"},{"video_id":"H05","object_id":"H05_08","description":"Nhà thuốc","approx_box_xyxy":[1042,299,1115,405],"appearance_time_range_sec":[0,10],"ground_truth_label":"NORMAL","justification":"Đặt trên nền riêng của cửa hàng","priority":"standard"},{"video_id":"H05","object_id":"H05_09","description":"Cơm tấm trên bậc","approx_box_xyxy":[1103,364,1190,487],"appearance_time_range_sec":[0,10],"ground_truth_label":"NORMAL","justification":"Đặt trên nền riêng của cửa hàng","priority":"standard"},{"video_id":"H06","object_id":"H06_01","description":"Trắng đỏ tiền cảnh","approx_box_xyxy":[711,589,775,690],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H06","object_id":"H06_02","description":"Bảng chữ A","approx_box_xyxy":[798,543,868,644],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H06","object_id":"H06_03","description":"Cà phê","approx_box_xyxy":[902,448,961,536],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H06","object_id":"H06_04","description":"Vàng lối phải","approx_box_xyxy":[986,366,1042,446],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H06","object_id":"H06_05","description":"Vàng cuối lối phải","approx_box_xyxy":[1094,288,1135,346],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H06","object_id":"H06_06","description":"Nghiêng trái","approx_box_xyxy":[147,391,182,461],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H06","object_id":"H06_07","description":"Trắng đỏ bên trái","approx_box_xyxy":[280,311,329,383],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H06","object_id":"H06_08","description":"Trắng sát mép đường","approx_box_xyxy":[281,267,322,322],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H06","object_id":"H06_09","description":"Trắng xanh gần cột","approx_box_xyxy":[230,264,276,332],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H06","object_id":"H06_10","description":"Vàng góc đối diện","approx_box_xyxy":[546,181,574,227],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H06","object_id":"H06_11","description":"Trắng góc đối diện","approx_box_xyxy":[719,184,745,229],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"standard"},{"video_id":"H06","object_id":"H06_12","description":"Trắng sát quầy","approx_box_xyxy":[577,164,604,206],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đặt trên lối đi","priority":"high"},{"video_id":"H07","object_id":"H07_01","description":"Phở bò · cơm bình dân","approx_box_xyxy":[550,442,691,635],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Hai chân trên nền xám.","priority":"standard"},{"video_id":"H07","object_id":"H07_02","description":"Sửa xe · thay dầu","approx_box_xyxy":[617,267,694,387],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Hai chân trước bồn cây.","priority":"standard"},{"video_id":"H07","object_id":"H07_03","description":"Cà phê · trà đá","approx_box_xyxy":[906,307,1000,452],"appearance_time_range_sec":[0,10],"ground_truth_label":"NORMAL","justification":"Người duyệt phân loại lại","priority":"high"},{"video_id":"H07","object_id":"H07_04","description":"Nhà thuốc GPP","approx_box_xyxy":[757,159,809,245],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Cạnh xe máy, chân trên phần lát xám.","priority":"standard"},{"video_id":"H07","object_id":"H07_05","description":"Bảng vàng sát cây","approx_box_xyxy":[638,134,682,210],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Chân gần bồn cây, chữ bị biến dạng.","priority":"high"},{"video_id":"H07","object_id":"H07_06","description":"Bảng đỏ cạnh tủ kính","approx_box_xyxy":[731,96,772,155],"appearance_time_range_sec":[0,10],"ground_truth_label":"NORMAL","justification":"Người duyệt phân loại lại","priority":"high"},{"video_id":"H08","object_id":"H08_01","description":"Cà phê · sinh tố","approx_box_xyxy":[334,466,435,611],"appearance_time_range_sec":[0,10],"ground_truth_label":"NORMAL","justification":"Chân bảng chữ A trên nền gạch đỏ cạnh bàn ghế.","priority":"standard"},{"video_id":"H08","object_id":"H08_02","description":"Sửa xe máy","approx_box_xyxy":[488,231,554,333],"appearance_time_range_sec":[0,10],"ground_truth_label":"NORMAL","justification":"Nằm trên gạch hồng sát mép dốc.","priority":"high"},{"video_id":"H08","object_id":"H08_03","description":"Bảng đỏ gần cột","approx_box_xyxy":[562,120,610,200],"appearance_time_range_sec":[0,10],"ground_truth_label":"NORMAL","justification":"Trên nền hồng trước quán.","priority":"standard"},{"video_id":"H09","object_id":"H09_01","description":"Sửa xe máy · vá săm","approx_box_xyxy":[578,215,678,361],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Hai chân trên hè, xe tải đi ngang che một phần.","priority":"standard"},{"video_id":"H09","object_id":"H09_02","description":"Cơm tấm · bún chả","approx_box_xyxy":[844,270,947,442],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Chân đặt trên hè trước bậc đỏ, xe tải đi qua.","priority":"standard"},{"video_id":"H10","object_id":"H10_01","description":"Bảng nhỏ sát cửa nhà thuốc","approx_box_xyxy":[750,202,776,255],"appearance_time_range_sec":[0,10],"ground_truth_label":"NORMAL","justification":"Có vẻ là bảng đứng trên thềm cao. Xóa nếu là bảng gắn tường hoặc tủ hàng.","priority":"high"},{"video_id":"videotest4","object_id":"V4_OBJ_1","description":"Bún bò Huế · bên trái","approx_box_xyxy":[193,468,258,576],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Biển gần mép vỉa hè bên trái."},{"video_id":"videotest4","object_id":"V4_OBJ_2","description":"Bảng vàng sáng bên trái","approx_box_xyxy":[374,305,408,361],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Biển đứng trước cửa, gần người đi bộ."},{"video_id":"videotest4","object_id":"V4_OBJ_3","description":"Bún · bảng vàng phía sau","approx_box_xyxy":[416,279,451,335],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Nằm trên lối đi phía trái."},{"video_id":"videotest4","object_id":"V4_OBJ_4","description":"Biển trắng sau bảng bún","approx_box_xyxy":[445,265,466,316],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Bị che một phần, kích thước nhỏ."},{"video_id":"videotest4","object_id":"V4_OBJ_5","description":"Biển sáng ở cuối phố","approx_box_xyxy":[477,231,497,258],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Khó thấy chân do lóa sáng."},{"video_id":"videotest4","object_id":"V4_OBJ_6","description":"Nhà nghỉ · nền vàng","approx_box_xyxy":[872,525,1012,720],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Chân biển bị cắt ở mép dưới. Kiểm tra bậc thềm."},{"video_id":"videotest4","object_id":"V4_OBJ_7","description":"Hải sản","approx_box_xyxy":[763,434,837,568],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Biển xanh đứng bên phải."},{"video_id":"videotest4","object_id":"V4_OBJ_8","description":"Phở gà","approx_box_xyxy":[732,378,791,487],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Đế bị che một phần sau biển Hải sản."},{"video_id":"videotest4","object_id":"V4_OBJ_9","description":"Phở · nền vàng","approx_box_xyxy":[705,309,757,392],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Biển bên phải ở xa."},{"video_id":"videotest5","object_id":"V5_OBJ_1","description":"Cháo gà · nền vàng","approx_box_xyxy":[910,541,1046,712],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Kiểm tra chân gần mép bậc cửa."},{"video_id":"videotest5","object_id":"V5_OBJ_2","description":"Vịt gà · nền trắng","approx_box_xyxy":[836,418,937,565],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Khung đứng trên lối đi."},{"video_id":"videotest5","object_id":"V5_OBJ_3","description":"Biển chữ đỏ lớn","approx_box_xyxy":[790,267,844,357],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Xác nhận điểm tựa phía dưới."},{"video_id":"videotest5","object_id":"V5_OBJ_4","description":"Bún · biển hẹp","approx_box_xyxy":[839,266,869,340],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Có thể gắn vào cửa hàng, xem chân biển."},{"video_id":"videotest5","object_id":"V5_OBJ_5","description":"Biển vàng phía xa","approx_box_xyxy":[773,221,803,269],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Biển nhỏ ở rìa vỉa hè."},{"video_id":"videotest6","object_id":"V6_OBJ_1","description":"Laptop giá rẻ","approx_box_xyxy":[918,557,999,698],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Biển trên nền gạch đỏ, kiểm tra ranh cửa hàng."},{"video_id":"videotest6","object_id":"V6_OBJ_2","description":"Bảng giá trước cột điện","approx_box_xyxy":[793,531,858,632],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Biển có khung đứng bên phải."},{"video_id":"videotest6","object_id":"V6_OBJ_3","description":"Biển sáng cạnh xe máy","approx_box_xyxy":[756,429,818,524],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Biển vàng sát lề đường."},{"video_id":"videotest6","object_id":"V6_OBJ_4","description":"Biển vàng cạnh cột","approx_box_xyxy":[810,427,863,503],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Xem lại điểm tựa dưới biển."},{"video_id":"videotest6","object_id":"V6_OBJ_5","description":"Biển vàng xa bên phải","approx_box_xyxy":[757,350,784,412],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Biển nhỏ bị khuất ở rìa mái."},{"video_id":"videotest6","object_id":"V6_OBJ_7","description":"Biển đỏ sát lòng đường","approx_box_xyxy":[199,568,261,655],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Biển đỏ đặt bên trái, gần vạch lề."},{"video_id":"videotest6","object_id":"V6_OBJ_8","description":"Biển vàng bên trái","approx_box_xyxy":[142,534,206,628],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Chân biển bị xe máy che một phần."},{"video_id":"videotest6","object_id":"V6_OBJ_9","description":"Biển đỏ sau xe máy","approx_box_xyxy":[72,554,135,640],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Khó xác định có chân đặt trên hè hay treo."},{"video_id":"videotest6","object_id":"V6_OBJ_11","description":"Biển trắng trước cửa hàng","approx_box_xyxy":[302,420,340,505],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Sát bậc cửa và xe máy."},{"video_id":"videotest6","object_id":"V6_OBJ_12","description":"Hộp đèn xanh bên trái","approx_box_xyxy":[492,351,518,398],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Hộp sáng có chân bên lối đi."},{"video_id":"videotest6","object_id":"V6_OBJ_14","description":"Biển xanh xa bên trái","approx_box_xyxy":[555,290,578,321],"appearance_time_range_sec":[0,10],"ground_truth_label":"VIOLATION","justification":"Cạnh bảng đỏ, chưa thấy rõ chân."}]},"roi":{"H01":[[[0,518],[340,335],[811,102],[923,72],[958,74],[271,719],[0,719]]],"H02":[[[284,81],[368,83],[581,192],[760,263],[999,388],[1279,613],[1279,719],[1115,719],[531,295]]],"H03":[[[515,119],[573,118],[664,224],[829,298],[935,368],[1111,545],[1279,703],[1279,719],[688,719]]],"H04":[[[523,102],[604,114],[650,719],[54,719],[177,561],[267,434],[348,307],[436,203]]],"H05":[[[717,130],[811,121],[905,185],[975,295],[949,318],[1095,503],[1279,529],[1279,719],[613,719]]],"H06":[[[596,719],[1098,305],[1173,237],[1279,295],[1279,719]],[[0,445],[171,279],[221,253],[325,311],[353,347],[342,391],[270,446],[0,551]],[[434,189],[515,168],[705,148],[821,194],[746,235],[636,244],[544,232]]],"H07":[[[598,93],[709,57],[758,146],[847,288],[957,451],[1105,719],[505,719]]],"H08":[[[414,719],[520,423],[553,393],[637,145],[683,47],[776,47],[875,719]]],"H09":[[[0,79],[178,163],[384,220],[652,308],[1279,499],[1279,702],[0,172]]],"H10":[[[210,181],[288,150],[531,216],[881,362],[890,437],[1279,609],[1279,719],[1083,719]]],"H11":[[[0,643],[252,414],[446,232],[533,163],[596,155],[562,719],[0,719]]],"videotest4":[[[796,714],[1097,717],[674,182],[617,204],[723,577],[798,714]],[[164,717],[0,714],[5,617],[508,200],[528,233]]],"videotest5":[[[829,714],[1062,710],[767,145],[734,138]]],"videotest6":[[[202,712],[9,716],[49,630],[603,260],[603,320]],[[783,712],[1095,719],[772,269],[738,266]]]},"hash":"918f9d9a2b9c114b9b96d3557577b687b9f0e819e6940b7fe05126e09730482a"}</script>
+
+<script>
+'use strict';
+const data=JSON.parse(document.getElementById('snapshot').textContent);
+const src=data.gt, sources=src.video_sources, keys=Object.keys(sources);
+const notes=new Set(['H10_01','V4_OBJ_5','V4_OBJ_6','V5_OBJ_1','V5_OBJ_4','V6_OBJ_1','V6_OBJ_9','V6_OBJ_14']);
+const aliases=Object.fromEntries(keys.map((k,i)=>[k,'H'+String(i+1).padStart(2,'0')]));
+const $=s=>document.getElementById(s);
+const v=$('video'), svg=$('overlay'), canvas=$('crop'), ctx=canvas.getContext('2d');
+const clone=val=>JSON.parse(JSON.stringify(val));
+const store='datn-gt14-review-v1-'+data.hash;
+let st={items:clone(src.ground_truth_items),checked:[],scene:'H02',current:null}, failed=false;
+try {
+  const saved=JSON.parse(localStorage.getItem(store));
+  if(saved&&keys.includes(saved.scene)&&Array.isArray(saved.items)&&Array.isArray(saved.checked))st=saved;
+} catch { failed=true; }
+const all=k=>st.items.filter(g=>g.video_id===k);
+const group=()=>all(st.scene);
+const chosen=()=>group().find(g=>g.object_id===st.current);
+const spec=()=>sources[st.scene];
+const currentNotes=()=>st.items.filter(g=>notes.has(g.object_id));
+const ready=()=>v.readyState>=2&&!v.error&&v.videoWidth===spec().width&&v.videoHeight===spec().height;
+const counts=items=>({VIOLATION:items.filter(g=>g.ground_truth_label==='VIOLATION').length,NORMAL:items.filter(g=>g.ground_truth_label==='NORMAL').length});
+const clamp=(x,l,r)=>Math.max(l,Math.min(r,x));
+const rectOf=g=>drag&&drag.id===g.object_id ? drag.box : g.approx_box_xyxy;
+let edit=false,add=false,drag=null,historyStack=[];
+function showSave(){
+  $('save').classList.toggle('bad',failed);
+  $('save').textContent=failed?'Không lưu được nháp · Hãy xuất JSON':'Lưu nháp tại máy';
+}
+function save(){
+  try{localStorage.setItem(store,JSON.stringify(st));failed=false;}catch{failed=true;}
+  showSave();
+}
+function remember(){
+  historyStack.push(clone(st));
+  if(historyStack.length>100)historyStack.shift();
+  st.checked=st.checked.filter(k=>k!==st.scene);
+}
+function button(parent,action){
+  const b=document.createElement('button');
+  b.onclick=action;parent.append(b);return b;
+}
+function span(parent,text,cls='',tag='span'){
+  const e=document.createElement(tag);e.textContent=text;e.className=cls;parent.append(e);return e;
+}
+function renderNav(){
+  $('nav').replaceChildren();
+  for(const k of keys){
+    const items=all(k),b=button($('nav'),()=>go(k));
+    b.dataset.scene=aliases[k];
+    b.setAttribute('aria-current',String(k===st.scene));
+    b.classList.toggle('done',st.checked.includes(k));
+    b.classList.toggle('note',items.some(g=>notes.has(g.object_id)));
+    b.title=aliases[k]+' · '+sources[k].path+(st.checked.includes(k)?' · Đã kiểm tra':'');
+    span(b,aliases[k],'','b');span(b,items.length+' biển','','small');
+  }
+  const nb=counts(st.items);
+  $('stats').textContent='14 video mô phỏng  ·  '+st.items.length+' biển  ·  '+nb.VIOLATION+' vi phạm  ·  '+nb.NORMAL+' bình thường';
+  $('progress').textContent=st.checked.length+'/14 đã kiểm tra';$('meter').value=st.checked.length;
+}
+function renderList(){
+  const list=$('list'),items=group(),n=counts(items),marked=currentNotes();
+  $('nextNote').hidden=!marked.length;
+  $('nextNote').textContent='Xem lưu ý ('+marked.length+') →';
+  $('howmany').textContent=items.length+' biển';
+  $('positive').textContent=n.VIOLATION+' vi phạm';
+  $('negative').textContent=n.NORMAL+' bình thường';
+  list.replaceChildren();
+  if(!items.length){
+    const e=span(list,'','','div');e.id='empty';
+    span(e,'Chưa có khung biển trong cảnh này.','','b');
+    span(e,'Xem cả video để kiểm tra xem có biển đặt trên mặt đất bị bỏ sót hay không. Nếu không có, bạn vẫn có thể đánh dấu đã kiểm tra.','','p');
+  }
+  let active;
+  for(const g of items){
+    const b=button(list,()=>select(g.object_id));
+    const normal=g.ground_truth_label==='NORMAL', isSel=g.object_id===st.current;
+    const name=g.description||g.object_id;
+    b.setAttribute('aria-current',String(isSel));b.title=g.object_id+' · '+name;
+    span(b,g.object_id.split('_').pop(),'tag'+(normal?' normal':''));
+    span(b,name,'name');
+    if(notes.has(g.object_id))span(b,'!','warn').title='Ghi chú từ bản gốc';
+    span(b,normal?'Bình thường':'Vi phạm','state'+(normal?' normal':''));
+    if(isSel)active=b;
+  }
+  if(active){
+    const ar=active.getBoundingClientRect(),lr=list.getBoundingClientRect();
+    if(ar.top<lr.top||ar.bottom>lr.bottom)list.scrollTop+=ar.top-lr.top-(lr.height-ar.height)/2;
+  }
+}
+function render(){
+  const g=chosen(),checked=st.checked.includes(st.scene);
+  $('title').textContent=aliases[st.scene];
+  $('filename').textContent=spec().path.split('/').pop();$('filename').title=spec().path;
+  $('undo').disabled=!historyStack.length;
+  $('approve').textContent=checked?'✓ Đã kiểm tra':'Đánh dấu đã kiểm tra';
+  $('approve').classList.toggle('primary',!checked);
+  $('approve').title=checked?'Nhấn để bỏ đánh dấu':'Xác nhận video đang xem';
+  $('detail').hidden=!g||add;
+  $('add').classList.toggle('active',add);$('add').textContent=add?'Hủy vẽ':'＋ Thêm biển';
+  $('edit').classList.toggle('active',edit);$('edit').textContent=edit?'Xong':'Chỉnh sửa';
+  $('reading').hidden=edit;$('fields').hidden=!edit;$('crop').hidden=edit;
+  svg.classList.toggle('draw',add);svg.classList.toggle('edit',edit);
+  if(g){
+    $('id').textContent=g.object_id;
+    $('desc').textContent=g.description;$('reason').textContent=g.justification||'';
+    $('label').value=g.ground_truth_label;$('description').value=g.description;$('why').value=g.justification||'';
+    $('xy').textContent=g.approx_box_xyxy.join(', ');
+  }
+  $('hint').textContent=add?'Kéo chuột qua hai góc đối diện của biển, sau đó chọn nhãn và ghi lý do.':
+    edit?'Kéo trong khung để di chuyển hoặc kéo một góc để chỉnh kích thước. Nhấn Xong khi đã sửa.':
+    g?'Chọn biển trên hình hoặc trong danh sách để soi chân biển. Khung GT đứng yên cả khi biển bị che.':
+    'Hãy kiểm tra cả đoạn video, kể cả khi chưa có khung. Chỉ xét biển đặt dưới đất trên hoặc gần vỉa hè.';
+  renderNav();renderList();draw();updateFrame();
+}
+function go(k,which){
+  v.pause();drag=null;edit=add=false;
+  if(k!==st.scene)historyStack=[];
+  st.scene=k;st.current=all(k).find(g=>g.object_id===which)?.object_id||group()[0]?.object_id||null;
+  $('err').hidden=true;$('zoom').value='1';$('stage').style.width='100%';$('solo').checked=false;$('boxes').checked=true;
+  $('seek').max=spec().total_frames-1;
+  v.src=encodeURI(spec().path);v.playbackRate=+$('speed').value;
+  render();save();
+}
+function center(){
+  const scale=+$('zoom').value, view=$('viewport'), layer=$('stage'),g=chosen();
+  layer.style.width=scale*100+'%';
+  const [x,y,X,Y]=g?g.approx_box_xyxy:[0,0,spec().width,spec().height];
+  view.scrollTo(layer.clientWidth*(x+X)/2/spec().width-view.clientWidth/2,layer.clientHeight*(y+Y)/2/spec().height-view.clientHeight/2);
+  draw();
+}
+function select(id){
+  st.current=id;drag=null;edit=add=false;$('boxes').checked=true;
+  render();save();center();
+}
+const elem=(tag,attrs,text='')=>{
+  const e=document.createElementNS(svg.namespaceURI,tag);
+  for(const [attr,value] of Object.entries(attrs))e.setAttribute(attr,value);
+  if(text)e.textContent=text;svg.append(e);return e;
+};
+function draw(){
+  svg.replaceChildren();
+  const u=1280/Math.max(svg.getBoundingClientRect().width,320);
+  if($('roi').checked)for(const p of data.roi[st.scene]){
+    elem('polygon',{points:p.map(a=>a.join(',')).join(' '),stroke:'#2eabff',fill:'#1481ee','fill-opacity':.075,'stroke-width':2*u,'pointer-events':'none'});
+  }
+  if(!$('boxes').checked)return;
+  const current=chosen();
+  for(const g of group()){
+    const on=g===current;
+    if(!on&&$('solo').checked)continue;
+    const [x,y,X,Y]=rectOf(g);
+    const color=g.ground_truth_label==='NORMAL'?'#14f2ac':'#ff5236';
+    const geo={x,y,width:X-x,height:Y-y};
+    elem('rect',{...geo,fill:'none',stroke:'#07111d','stroke-opacity':.8,'stroke-width':3*u,'pointer-events':'none'});
+    elem('rect',{...geo,'data-id':g.object_id,fill:color,'fill-opacity':on ? .07 : .015,stroke:color,'stroke-width':(on?2.5:1.7)*u,style:'cursor:'+(on&&edit?'move':add?'crosshair':'pointer')});
+    const number=g.object_id.split('_').pop(),bw=Math.max(16,number.length*7+5)*u,bh=14*u;
+    const bx=Math.min(x,1280-bw),by=y>bh?y-bh:y;
+    elem('rect',{x:bx,y:by,width:bw,height:bh,rx:2*u,fill:on?'#ffda4b':g.ground_truth_label==='NORMAL'?'#006650':'#b52d18','data-pick':g.object_id,style:'cursor:pointer'});
+    elem('text',{x:bx+bw/2,y:by+bh*.76,'font-size':11*u,'font-weight':700,'font-family':'Arial','text-anchor':'middle',fill:on?'#102535':'white','pointer-events':'none'},number);
+  }
+  if(current){
+    const [x,y,X,Y]=rectOf(current);
+    for(const [idx,[a,b,c,d]] of [[x,y,1,1],[X,y,-1,1],[X,Y,-1,-1],[x,Y,1,-1]].entries()){
+      if(edit)elem('circle',{cx:a,cy:b,r:5*u,fill:'#ffe475',stroke:'#102535','stroke-width':1.2*u,'data-corner':idx,style:'cursor:'+(idx%2?'nesw':'nwse')+'-resize'});
+      else elem('path',{d:'M '+(a+c*6*u)+' '+b+' H '+a+' V '+(b+d*6*u),fill:'none',stroke:'#ffdf4f','stroke-width':2.6*u,'pointer-events':'none'});
+    }
+  }
+  if(add&&drag){
+    const [x,y,X,Y]=drag.box;elem('rect',{x,y,width:X-x,height:Y-y,fill:'#fff4a3','fill-opacity':.15,stroke:'#ffdc49','stroke-width':2*u});
+  }
+}
+function crop(){
+  if(canvas.hidden)return;
+  const g=chosen(),w=canvas.width,h=canvas.height;
+  ctx.clearRect(0,0,w,h);
+  if(!ready()||!g)return;
+  const [x,y,X,Y]=rectOf(g),scale=Math.min(w/(X-x+42),h/(Y-y+23));
+  ctx.save();ctx.translate(w/2,h/2);ctx.scale(scale,scale);ctx.translate(-(x+X)/2,-(y+Y)/2);
+  ctx.drawImage(v,0,0);ctx.strokeStyle='#ffe15b';ctx.lineWidth=3/scale;ctx.strokeRect(x,y,X-x,Y-y);ctx.restore();
+}
+function updateFrame(){
+  const pos=v.currentTime||0;
+  $('time').textContent=pos.toFixed(2).replace('.',',')+' / '+spec().duration_sec+' s';
+  $('seek').value=Math.floor(pos*spec().fps+.001);
+  $('play').textContent=v.paused?'Phát':'Dừng';
+  for(const k of ['play','back','forward','approve','add','edit'])$(k).disabled=!ready();
+  crop();
+}
+function onFrame(){updateFrame();if(!v.paused)requestAnimationFrame(onFrame);}
+function seek(frame){
+  v.pause();v.currentTime=(clamp(frame,0,spec().total_frames-1)+.01)/spec().fps;
+}
+function unavailable(){
+  $('err').hidden=false;$('err').textContent='Không thể hiển thị video đúng kích thước. Hãy mở DUYET_GT14.html tại thư mục dự án bằng Edge hoặc Chrome và kiểm tra tệp sau.\n'+spec().path;updateFrame();
+}
+v.addEventListener('error',unavailable);
+v.onloadedmetadata=()=>{if(v.videoWidth!==spec().width||v.videoHeight!==spec().height)unavailable();};
+for(const evt of ['loadeddata','canplay','seeked','pause','ended','timeupdate'])v.addEventListener(evt,updateFrame);
+v.onplay=onFrame;
+$('play').onclick=()=>v.paused?v.play().catch(updateFrame):v.pause();
+$('speed').onchange=()=>{v.playbackRate=+$('speed').value;};
+$('back').onclick=()=>seek(Math.floor(v.currentTime*spec().fps+.001)-1);
+$('forward').onclick=()=>seek(Math.floor(v.currentTime*spec().fps+.001)+1);
+$('seek').oninput=e=>seek(+e.target.value);
+$('zoom').onchange=center;
+$('boxes').onchange=()=>{if(!$('boxes').checked)edit=add=false;render();};
+$('roi').onchange=draw;
+$('solo').onchange=()=>{$('boxes').checked=true;draw();};
+window.addEventListener('resize',draw);
+
+$('next').onclick=()=>go(keys[(keys.indexOf(st.scene)+1)%keys.length]);
+$('nextNote').onclick=()=>{
+  const pending=currentNotes();if(!pending.length)return;
+  const g=pending[(pending.indexOf(chosen())+1)%pending.length];
+  if(g.video_id===st.scene)select(g.object_id);else go(g.video_id,g.object_id);
+};
+$('approve').onclick=()=>{
+  if(!ready())return;
+  if(st.checked.includes(st.scene))st.checked=st.checked.filter(k=>k!==st.scene);
+  else st.checked.push(st.scene);
+  edit=add=false;render();save();
+};
+$('edit').onclick=()=>{v.pause();add=false;edit=!edit;$('boxes').checked=true;render();};
+$('add').onclick=()=>{v.pause();edit=false;add=!add;$('solo').checked=false;$('boxes').checked=true;render();};
+$('remove').onclick=()=>{
+  if(!chosen()||!confirm('Xóa '+st.current+' khỏi bản nháp?'))return;
+  remember();st.items=st.items.filter(g=>g.object_id!==st.current);select(group()[0]?.object_id||null);
+};
+$('undo').onclick=()=>{
+  if(!historyStack.length)return;
+  st=historyStack.pop();edit=add=false;drag=null;render();save();
+};
+$('reset').onclick=()=>{
+  if(!confirm('Khôi phục riêng '+aliases[st.scene]+' về nhãn gốc và bỏ đánh dấu đã kiểm tra?'))return;
+  remember();
+  st.items=keys.flatMap(k=>k===st.scene?clone(src.ground_truth_items.filter(g=>g.video_id===k)):all(k));
+  select(group()[0]?.object_id||null);
+};
+$('label').onchange=()=>{
+  const g=chosen();if(!g||g.ground_truth_label===$('label').value)return;
+  remember();g.ground_truth_label=$('label').value;
+  const original=src.ground_truth_items.find(o=>o.object_id===st.current);
+  if(!original||g.justification===original.justification||g.justification==='Người duyệt phân loại lại'){
+    g.justification=original&&original.ground_truth_label===g.ground_truth_label?original.justification:'Người duyệt phân loại lại';
+  }
+  render();save();
+};
+for(const [control,field] of [['description','description'],['why','justification']]){
+  const input=$(control);let first=true;
+  input.onfocus=()=>first=true;
+  input.oninput=()=>{
+    const g=chosen();if(!g)return;
+    if(first){remember();first=false;}
+    g[field]=input.value;save();renderList();renderNav();
+    $('approve').textContent='Đánh dấu đã kiểm tra';$('approve').classList.add('primary');$('undo').disabled=false;
+  };
+}
+function point(e){
+  const r=svg.getBoundingClientRect();
+  return [clamp(Math.round((e.clientX-r.left)*1280/r.width),0,1280),clamp(Math.round((e.clientY-r.top)*720/r.height),0,720)];
+}
+function ordered(a,b,c,d){return [Math.min(a,c),Math.min(b,d),Math.max(a,c),Math.max(b,d)];}
+svg.onpointerdown=e=>{
+  if(e.button!==0||!e.isPrimary||!ready()||!$('boxes').checked)return;
+  const hit=e.target.dataset,id=hit.id||hit.pick;
+  if(!add&&id&&(!edit||id!==st.current||hit.pick)){select(id);return;}
+  if(!add&&(!edit||(!id&&hit.corner===undefined)))return;
+  v.pause();
+  const [x,y]=point(e),box=add?[x,y,x,y]:chosen().approx_box_xyxy.slice();
+  drag={id:add?null:st.current,start:[x,y],original:box,box,corner:hit.corner,pid:e.pointerId};
+  svg.setPointerCapture(e.pointerId);
+};
+function updateDrag(e){
+  if(!drag||e.pointerId!==drag.pid)return;
+  const [x,y]=point(e),[a,b,c,d]=drag.original,[u,w]=drag.start;
+  if(add)drag.box=ordered(u,w,x,y);
+  else if(drag.corner!==undefined){
+    const anchor=[[c,d],[a,d],[a,b],[c,b]][+drag.corner];
+    drag.box=ordered(x,y,...anchor);
+  }else{
+    const dx=clamp(x-u,-a,1280-c),dy=clamp(y-w,-b,720-d);
+    drag.box=[a+dx,b+dy,c+dx,d+dy];
+  }
+  draw();
+}
+svg.onpointermove=updateDrag;
+svg.onpointercancel=()=>{drag=null;draw();};
+svg.onpointerup=e=>{
+  if(!drag||e.pointerId!==drag.pid)return;
+  updateDrag(e);const p=drag.box;drag=null;
+  if(p[2]-p[0]<4||p[3]-p[1]<4){draw();return;}
+  if(add){
+    remember();
+    const prefix=st.scene+'_M';let n=1;
+    while(st.items.some(g=>g.object_id===prefix+n))n++;
+    st.current=prefix+n;
+    const obj={video_id:st.scene,object_id:st.current,approx_box_xyxy:p,ground_truth_label:'VIOLATION',description:'Biển bổ sung',appearance_time_range_sec:[0,spec().duration_sec],justification:'Bổ sung khi rà soát',priority:'standard'};
+    st.items=keys.flatMap(k=>k===st.scene?[...all(k),obj]:all(k));edit=true;add=false;
+  }else if(p.some((a,i)=>a!==chosen().approx_box_xyxy[i])){
+    remember();chosen().approx_box_xyxy=p;
+  }
+  render();save();
+};
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){drag=null;edit=add=false;render();return;}
+  if(drag||e.altKey||e.ctrlKey||e.metaKey||e.target.matches('input:not([type=checkbox]),select,textarea'))return;
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault();$(e.key==='ArrowLeft'?'back':'forward').click();
+  }
+  if(group().length&&(e.key==='ArrowUp'||e.key==='ArrowDown')){
+    e.preventDefault();const items=group(),i=items.indexOf(chosen())+(e.key==='ArrowUp'?-1:1);
+    select(items[(i+items.length)%items.length].object_id);
+  }
+  if(e.code==='Space'&&e.target===document.body){e.preventDefault();$('play').click();}
+});
+$('export').onclick=()=>{
+  const out=clone(src),m=out.metadata;
+  const approved=keys.filter(k=>st.checked.includes(k)),done=approved.length===keys.length;
+  out.ground_truth_items=st.items;
+  m.approved=approved;m.human_reviewed=done;m.status=done?'REVIEWED':'DRAFT';
+  m.empty=keys.filter(k=>!all(k).length);
+  m.label_counts=counts(st.items);m.review_base_sha256=data.hash;
+  m.reviewed_at_utc=done?new Date().toISOString():null;
+  for(const k of keys)out.video_sources[k].reviewed_empty=m.empty.includes(k)&&approved.includes(k);
+  const name='GT_V15_14_'+(done?'reviewed':'draft')+'_'+new Date().toISOString().replace(/[-:.]/g,'')+'.json';
+  const a=document.createElement('a');
+  a.download=name;a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)+'\n'],{type:'application/json'}));
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+$('source').textContent='Nhãn gốc GT_V15_14.json · SHA-256 '+data.hash;
+go(st.scene,st.current);
+</script></body></html>

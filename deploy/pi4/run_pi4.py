@@ -18,6 +18,7 @@ from database.db import ViolationDatabase
 from deploy.pi4.pi_runtime import cpu_model, cpu_providers, verify_records
 from evidence.recorder import EvidenceRecorder
 from roi.roi_manager import ROIManager
+from roi.source import resolve_roi
 from utils.config_loader import build_evidence_from_settings, build_tracker_from_settings, load_settings
 
 CLIP = "data/videos/videotesst2.mp4"
@@ -84,19 +85,22 @@ def read_camera(path):
                 raise ValueError
     except (OSError, ValueError, TypeError, KeyError):
         raise ValueError("Cần JSON có source là luồng trực tiếp hoặc chỉ số camera và roi là tệp cấu hình") from None
-    manager = ROIManager(roi)
+    manager = resolve_roi(source, roi, live=True)
     if not manager.polygons or not manager.orig_width or not manager.orig_height:
         raise ValueError("Cần vùng ROI hợp lệ kèm độ phân giải tham chiếu")
     return source, roi
 
 
-def app_args(mode, cfg, camera_file=None):
+def app_args(mode, cfg, camera_file=None, *, fixed640=False):
     model = cpu_model(cfg)
     common = ["--model", model, "--onnx", "--skip-frames", str(cfg["performance"]["pi4_frame_skip"])]
+    if fixed640:
+        common.extend(["--fixed-640", "--roi-recheck", "--no-roi-crop"])
     if mode == "dashboard":
         return ["--mode", "dashboard", "--port", "8501", *common]
     if mode == "demo":
-        source, roi = CLIP, ROI
+        source, roi = (("data/videos/video test.mp4", "configs/roi_video_test_version_b.json")
+                       if fixed640 else (CLIP, ROI))
         common.extend(["--db", "artifacts/pi4/demo.db", "--evidence-dir", "artifacts/pi4/demo_evidence"])
     elif mode == "monitor":
         source, roi = read_camera(camera_file)
@@ -109,7 +113,10 @@ def run():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("check", "demo", "monitor", "dashboard"))
     parser.add_argument("--camera-file", type=Path, help="Tệp JSON cục bộ của monitor")
+    parser.add_argument("--fixed-640", action="store_true", help="Nhánh A · 640 px cố định và xác minh ROI")
     args = parser.parse_args()
+    if args.mode == "check" and args.fixed_640:
+        parser.error("Dùng --fixed-640 với demo, monitor hoặc dashboard")
     os.chdir(ROOT)
     cfg = load_settings()
     if args.mode == "check":
@@ -123,7 +130,7 @@ def run():
         camera_file = Path(directory) / "camera.json"
     from main import main
 
-    main(app_args(args.mode, cfg, camera_file))
+    main(app_args(args.mode, cfg, camera_file, fixed640=args.fixed_640))
 
 
 if __name__ == "__main__":
