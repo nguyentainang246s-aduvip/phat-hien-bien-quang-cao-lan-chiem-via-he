@@ -44,11 +44,22 @@ DEFENSE_DIGESTS = {
     "src/roi_drawer.py": "022706630ff4e0ec9f17dfa620994a6090b617cff92bf11e57aecdbde2f4248f",
 }
 
+# Only accept the new web page together with its matching scripts and stylesheet.
+DASHBOARD29_DIGESTS = {
+    "src/dashboard/web_app.py": "15b454c5b92c392ac5a6bf5e8f64590f62bbadeeca2a3d063acc9802a8303beb",
+    "src/dashboard/review.js": "d601149b87d8fed4cf7c101e66bf9e0d9604c2f27a3c50db6a5f1151a84bd040",
+    "src/dashboard/dashboard.css": "6ff6221b17ec3b42dffb36ddf25a23ee643b161254dd6f2159b97df940b6b420",
+    "src/dashboard/upload.js": "0c132a89fb6bd1507844a2eabe9da0399c615ba0728596302e22d35557b6e1e9",
+}
+
 
 def verify_version(original, actual):
     expected = {**original, **DEFENSE_DIGESTS}
     if actual in (original, {**original, **V4_DIGESTS}, {**original, **REVIEW_DIGESTS},
                   {**original, **CONFIDENCE_FIX_DIGESTS}, expected):
+        return
+    expected = {**expected, **DASHBOARD29_DIGESTS}
+    if actual == expected:
         return
     changed = [key for key in sorted(expected.keys() | actual.keys())
                if expected.get(key) != actual.get(key)]
@@ -68,6 +79,11 @@ def arguments(argv):
     for path in DEFENSE_DIGESTS.keys() - runtime.keys():
         if (ROOT/path).is_file():
             actual[path] = hashlib.sha256((ROOT/path).read_bytes()).hexdigest()
+    page = "src/dashboard/web_app.py"
+    if actual.get(page) == DASHBOARD29_DIGESTS[page]:
+        for path in DASHBOARD29_DIGESTS.keys() - actual.keys():
+            if (ROOT/path).is_file():
+                actual[path] = hashlib.sha256((ROOT/path).read_bytes()).hexdigest()
     verify_version(runtime, actual)
     p=json.loads((HERE/"preset.json").read_text("utf8"))
     opt=p["options"]

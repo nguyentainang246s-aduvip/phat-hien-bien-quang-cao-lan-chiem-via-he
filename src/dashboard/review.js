@@ -2,6 +2,11 @@
 const byId = id => document.getElementById(id);
 const caseGrid = byId('violations-grid');
 const dateFilter = byId('case-date');
+const sourceFilter = byId('case-source');
+function filterSource() {
+    visibleCount = pageSize;
+    renderCases();
+}
 const caseSearch = byId('case-search');
 const statuses = {
     all: ['Tất cả', 'layer-group'],
@@ -39,6 +44,7 @@ byId('case-statuses').addEventListener('click', event => {
 function resetReview(status = 'all') {
     selectStatus(status);
     caseSearch.value = '';
+    sourceFilter.value = '';
     dateFilter.value = 'all';
     switchMainTab('violations');
 }
@@ -90,6 +96,10 @@ async function loadData() {
         });
         matchingTotal = counts[selectedStatus] || 0;
         caseList = records;
+        const previous = sourceFilter.value;
+        const sources = [...new Set(records.map(r => r.camera_id).filter(Boolean))].sort();
+        sourceFilter.replaceChildren(new Option('Tất cả nguồn', ''), ...sources.map(s => new Option(s, s)));
+        if (sources.includes(previous)) sourceFilter.value = previous;
         visibleCount = pageSize;
         renderCases();
         byId('last-update').textContent = 'Cập nhật ' + new Date().toLocaleTimeString('vi-VN');
@@ -123,12 +133,13 @@ byId('more-cases').onclick = () => {
 function renderCases() {
     const query = caseSearch.value.trim().toLowerCase();
     const filtered = caseList.filter(v => {
+        if (sourceFilter.value && sourceFilter.value !== v.camera_id) return false;
         if (query.startsWith('#')) return '#' + v.id === query;
         return [v.id, v.camera_id, 'track #' + v.track_id, 'track ' + v.track_id]
             .some(value => String(value).toLowerCase().includes(query));
     });
     const shown = filtered.slice(0, visibleCount);
-    byId('clear-search').hidden = !query && selectedStatus === 'all' && dateFilter.value === 'all';
+    byId('clear-search').hidden = !query && !sourceFilter.value && selectedStatus === 'all' && dateFilter.value === 'all';
     byId('case-count').textContent = `Hiển thị ${shown.length}/${filtered.length} hồ sơ`;
     if (caseList.length < matchingTotal) {
         byId('case-count').textContent += ` · Chỉ tìm trong ${caseList.length}/${matchingTotal} hồ sơ mới nhất. Hãy lọc ngày.`;
@@ -181,7 +192,7 @@ function renderCardHtml(v) {
         <div class="case-body">
             <div class="case-title"><h2>Hồ sơ #${id}</h2><time>${escapeHtml(stamp)}</time></div>
             <div class="case-source"><i class="fa-solid fa-video"></i>${escapeHtml(v.camera_id)} · Track #${escapeHtml(v.track_id)}</div>
-            <div class="case-metrics">
+            <details class="case-details"><summary>Chi tiết và minh chứng</summary><div class="case-metrics">
                 ${metric('Độ tin cậy AI', v.confidence == null ? NaN : v.confidence * 100)}
                 ${metric('Giao với ROI', v.overlap_pct)}
             </div>
@@ -190,6 +201,7 @@ function renderCardHtml(v) {
                 <button data-action="verify" title="Đối chiếu SHA-256 của từng ảnh đã lưu"><i class="fa-solid fa-shield-check"></i>Kiểm tra SHA-256</button>
             </div>
             <div class="integrity-badge" role="status" id="integrity-badge-${id}"></div>
+            </details>
             <div class="case-actions">${reviewActions(status)}</div>
             ${v.supplements_id ? `<div class="case-audit">Bổ sung cho hồ sơ #${Number(v.supplements_id)}</div>` : ''}
             ${v.supplemented_by ? `<div class="case-audit">Có bằng chứng bổ sung tại hồ sơ #${Number(v.supplemented_by)}</div>` : ''}

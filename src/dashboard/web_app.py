@@ -45,7 +45,6 @@ if os.path.exists(_venv_py) and os.path.normcase(sys.executable) != os.path.norm
         result = subprocess.run([_venv_py] + sys.argv)
         sys.exit(result.returncode)
 
-from video_catalog import load_catalog
 from camera.video_file import VideoFile, VideoReadError, frame_count
 from database import ViolationDatabase
 from database.db import EvidenceIntegrityError, MAX_DISMISS_REASON
@@ -71,8 +70,8 @@ def dashboard_settings():
     return _dashboard_cfg if _dashboard_cfg is not None else load_settings()
 
 
-def player_html(cfg):
-    """Dùng chung các giá trị đã kiểm tra cho giao diện và API MJPEG."""
+def player_html(cfg, *, research=False):
+    """Máy chủ chọn cấu hình. Chỉ trang nghiên cứu tải bộ điều khiển thử nghiệm."""
     det = cfg["detector"]
     defaults = {
         "CONF": (det["conf_threshold"], (0.10, 0.15, 0.20, 0.25, 0.30), "Độ nhạy", "%"),
@@ -80,7 +79,9 @@ def player_html(cfg):
         "SKIP": (cfg["performance"]["frame_skip"], (0, 1, 2, 3, 5, 11), "Bỏ qua", " khung"),
     }
     crop_checked = "checked" if cfg["enhancements"]["roi_crop"]["enabled"] else ""
-    html = HTML_TEMPLATE.replace("__ROI_CROP_CHECKED__", crop_checked)
+    html = (HTML_TEMPLATE if research else OPERATIONS_TEMPLATE).replace("__ROI_CROP_CHECKED__", crop_checked)
+    html = html.replace("__CROP_DEFAULT__", json.dumps(bool(crop_checked)))
+    html = html.replace("__RECHECK_DEFAULT__", json.dumps(cfg["enhancements"]["roi_recheck"]["enabled"]))
     recheck = cfg["enhancements"]["roi_recheck"]["enabled"]
     html = html.replace("__ROI_RECHECK_CHECKED__", "checked" if recheck else "")
     try:
@@ -88,6 +89,8 @@ def player_html(cfg):
     except ConfigError:
         label = "Chưa có trọng số"
     html = html.replace("__DETECTOR_LABEL__", escape(label))
+    if not research:
+        return html
     for key, (default, choices, label, unit) in defaults.items():
         options = []
         for value in dict.fromkeys((default, *choices)):
@@ -99,13 +102,7 @@ def player_html(cfg):
                 text = "Ngưỡng theo cấu hình"
             options.append(f'<option value="{value}"{selected}>{text}</option>')
         html = html.replace(f"__{key}_OPTIONS__", "".join(options))
-    try:
-        names = [escape(Path(v["video_path"]).name) for v in load_catalog()]
-    except (OSError, ValueError, KeyError):
-        names = []
-    options = "".join(f'<option value="{name}">{name}</option>' for name in names)
-    return html.replace("__EVAL_OPTIONS__", options)
-
+    return html
 
 def player_settings(cfg, query):
     def number(name, cast):
@@ -209,7 +206,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Giám sát vỉa hè · Duyệt cảnh báo</title>
+    <title>Giám sát vỉa hè</title>
     <style>
         :root {
             --bg-dark: #0b1120;
@@ -523,16 +520,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             align-items: center;
             gap: 6px;
         }
-        .roi-studio-grid {
-            display: grid;
-            grid-template-columns: 360px 1fr;
-            gap: 1.5rem;
-            margin-bottom: 2rem;
-            align-items: start;
-        }
-        @media (max-width: 1024px) {
-            .roi-studio-grid { grid-template-columns: 1fr; }
-        }
         .roi-sidebar {
             background: var(--card-bg);
             border: 1px solid var(--border);
@@ -624,52 +611,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             background: rgba(59, 130, 246, 0.12);
             box-shadow: 0 0 0 1px var(--primary);
         }
-        .roi-video-card-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 8px;
-        }
-        .roi-video-filename {
-            font-weight: 600;
-            font-size: 0.88rem;
-            color: #fff;
-            word-break: break-all;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .roi-video-filename i { color: #60a5fa; }
-        .badge-roi-status {
-            font-size: 0.72rem;
-            font-weight: 600;
-            padding: 3px 8px;
-            border-radius: 12px;
-            white-space: nowrap;
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-        }
-        .badge-roi-status.configured {
-            background: var(--success-bg);
-            color: var(--success);
-            border: 1px solid rgba(16, 185, 129, 0.3);
-        }
-        .badge-roi-status.missing {
-            background: var(--warning-bg);
-            color: var(--warning);
-            border: 1px solid rgba(245, 158, 11, 0.3);
-        }
-        .roi-video-meta {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 0.76rem;
-            color: var(--text-muted);
-        }
-        .roi-video-meta span { display: flex; align-items: center; gap: 4px; }
-
-        /* Workspace / Canvas Area */
         .roi-workspace {
             background: var(--card-bg);
             border: 1px solid var(--border);
@@ -920,275 +861,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             to { transform: translateY(0); opacity: 1; }
         }
 
-        /* ====================================================================
-           LIVE AI VIDEO PLAYER & TESTING STUDIO (PHÁT & KIỂM THỬ VIDEO TRỰC TIẾP)
-           ==================================================================== */
-        .player-studio-grid {
-            display: grid;
-            grid-template-columns: 340px 1fr;
-            gap: 1.5rem;
-            margin-bottom: 2rem;
-            align-items: start;
-        }
-        @media (max-width: 1024px) {
-            .player-studio-grid { grid-template-columns: 1fr; }
-        }
-
-        /* Sidebar Playlist */
-        .player-sidebar {
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 1.2rem;
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-        .player-sidebar-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-weight: 700;
-            font-size: 0.95rem;
-            color: #fff;
-        }
-        .player-video-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            max-height: 620px;
-            overflow-y: auto;
-            padding-right: 4px;
-        }
-        .player-video-card {
-            background: #0f172a;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 10px;
-            display: flex;
-            gap: 12px;
-            align-items: center;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            position: relative;
-        }
-        .player-video-card:hover {
-            border-color: #475569;
-            transform: translateX(4px);
-            background: #1e293b;
-        }
-        .player-video-card.active {
-            border-color: var(--primary);
-            background: rgba(59, 130, 246, 0.14);
-            box-shadow: 0 4px 14px rgba(59, 130, 246, 0.25);
-        }
-        .pvc-thumb-box {
-            position: relative;
-            width: 84px;
-            height: 54px;
-            border-radius: 6px;
-            overflow: hidden;
-            background: #000;
-            flex-shrink: 0;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        .pvc-thumb-img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-        .pvc-play-overlay {
-            position: absolute;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.35);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #fff;
-            font-size: 0.9rem;
-            opacity: 0.7;
-            transition: opacity 0.2s;
-        }
-        .player-video-card:hover .pvc-play-overlay { opacity: 1; color: var(--primary); }
-        .player-video-card.active .pvc-play-overlay {
-            background: rgba(59, 130, 246, 0.45);
-            opacity: 1;
-            color: #fff;
-        }
-        .pvc-info {
-            flex: 1;
-            min-width: 0;
-            display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-        .pvc-title {
-            font-size: 0.88rem;
-            font-weight: 700;
-            color: #fff;
-            overflow-wrap: anywhere;
-        }
-        .pvc-meta-row {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-        .pvc-badge-roi {
-            font-size: 0.68rem;
-            padding: 2px 6px;
-            border-radius: 4px;
-            font-weight: 600;
-        }
-        .pvc-badge-roi.has-roi { background: rgba(16, 185, 129, 0.2); color: #34d399; }
-        .pvc-badge-roi.no-roi { background: rgba(148, 163, 184, 0.15); color: #94a3b8; }
-        .pvc-playing-tag {
-            font-size: 0.72rem;
-            color: #38bdf8;
-            font-weight: 700;
-            display: none;
-            align-items: center;
-            gap: 4px;
-        }
-        .player-video-card.active .pvc-playing-tag { display: flex; }
-
-        /* Cinema Player Workspace */
-        .player-cinema-box {
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-        }
-        .player-screen-frame {
-            position: relative;
-            background: #020617;
-            width: 100%;
-            height: 520px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-        }
-        @media (max-width: 768px) {
-            .player-screen-frame { height: 320px; }
-        }
-        #ai-live-stream-player {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            display: block;
-            background: #000;
-        }
-        #raw-video-player {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-            display: none;
-            background: #000;
-        }
-        .player-screen-placeholder {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            color: var(--text-dim);
-            gap: 12px;
-            background: #070b14;
-            z-index: 2;
-        }
-        .player-screen-placeholder i { font-size: 4rem; color: #334155; }
-        .player-screen-placeholder h3 { color: #94a3b8; font-size: 1.15rem; font-weight: 700; }
-        .player-screen-placeholder p { font-size: 0.85rem; max-width: 440px; text-align: center; color: var(--text-muted); }
-
-        /* HUD Overlay on Screen */
-        .player-hud-top {
-            flex-wrap: wrap;
-            gap: 6px;
-            position: absolute;
-            top: 14px;
-            left: 14px;
-            right: 14px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            z-index: 10;
-            pointer-events: none;
-        }
-        #player-hud-title {
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-        .player-hud-title-badge {
-            max-width: 100%;
-            background: rgba(15, 23, 42, 0.88);
-            backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            padding: 6px 14px;
-            border-radius: 8px;
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: #fff;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-        }
-        .hud-live-tag {
-            background: #ef4444;
-            color: #fff;
-            font-size: 0.65rem;
-            font-weight: 800;
-            padding: 2px 7px;
-            border-radius: 4px;
-            letter-spacing: 0.6px;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            animation: pulseLive 1.5s infinite;
-        }
-        @keyframes pulseLive {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
-        .player-hud-stats-group {
-            flex-wrap: wrap;
-            display: flex;
-            gap: 8px;
-        }
-        .hud-stat-chip {
-            background: rgba(15, 23, 42, 0.88);
-            backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            padding: 6px 12px;
-            border-radius: 8px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            color: #38bdf8;
-            font-family: 'Consolas', monospace;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        /* Player Control Toolbar */
-        .player-controls-bar {
-            background: #0f172a;
-            border-top: 1px solid var(--border);
-            padding: 12px 18px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
-        }
         .player-btn-group {
             display: flex;
             align-items: center;
@@ -1251,107 +923,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             color: #fff;
         }
 
-        /* Live Detection Feed Bar */
-        .player-live-feed {
-            background: #090e1a;
-            border-top: 1px solid rgba(255, 255, 255, 0.06);
-            padding: 12px 18px;
-        }
-        .player-live-feed-header {
-            font-size: 0.8rem;
-            font-weight: 700;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .player-live-feed-chips {
-            display: flex;
-            gap: 8px;
-            overflow-x: auto;
-            padding-bottom: 4px;
-        }
-        .live-obj-chip {
-            background: #0f172a;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 6px 12px;
-            font-size: 0.8rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-shrink: 0;
-            font-weight: 600;
-        }
-        .live-obj-chip.chip-confirmed {
-            border-color: rgba(239, 68, 68, 0.5);
-            background: rgba(239, 68, 68, 0.12);
-            color: #fca5a5;
-        }
-        .live-obj-chip.chip-suspected {
-            border-color: rgba(245, 158, 11, 0.5);
-            background: rgba(245, 158, 11, 0.12);
-            color: #fde68a;
-        }
-        .live-obj-chip.chip-normal {
-            border-color: rgba(16, 185, 129, 0.5);
-            background: rgba(16, 185, 129, 0.12);
-            color: #a7f3d0;
-        }
-
-        /* ====================================================================
-           EVALUATION STUDIO (KIỂM THỬ & ĐÁNH GIÁ VIDEO)
-           ==================================================================== */
-        .eval-dashboard-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin-bottom: 24px;
-        }
-        @media (max-width: 900px) {
-            .eval-dashboard-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-        .eval-control-card, .eval-telemetry-card {
-            background: var(--card-bg);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 20px;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-            display: flex;
-            flex-direction: column;
-        }
-        .eval-card-header {
-            font-size: 0.95rem;
-            font-weight: 700;
-            color: var(--text-main);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-            padding-bottom: 12px;
-            margin-bottom: 16px;
-        }
-        .eval-card-header i {
-            color: var(--purple);
-        }
-        .eval-card-body {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            flex: 1;
-        }
-        .eval-label {
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: var(--text-muted);
-            margin-bottom: 6px;
-            display: block;
-        }
+<!--research-->
         .eval-select {
             width: 100%;
             background: #0f172a;
@@ -1365,13 +937,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         }
         .eval-select:focus {
             border-color: var(--primary);
-        }
-        .eval-action-buttons {
-            display: flex;
-            gap: 10px;
-            margin-top: auto;
-            padding-top: 8px;
-            flex-wrap: wrap;
         }
         .btn-eval-primary {
             background: linear-gradient(135deg, #3b82f6, #2563eb);
@@ -1398,37 +963,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             cursor: not-allowed;
             transform: none;
         }
-        .btn-eval-secondary {
-            background: #334155;
-            color: #f8fafc;
-            border: 1px solid #475569;
-            border-radius: 8px;
-            padding: 10px 16px;
-            font-weight: 600;
-            font-size: 0.88rem;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            transition: all 0.2s;
-        }
-        .btn-eval-secondary:hover {
-            background: #475569;
-        }
-        .btn-eval-danger {
-            background: linear-gradient(135deg, #ef4444, #dc2626);
-            color: #ffffff;
-            border: none;
-            border-radius: 8px;
-            padding: 10px 16px;
-            font-weight: 600;
-            font-size: 0.88rem;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            transition: all 0.2s;
-        }
         .eval-progress-meta {
             display: flex;
             justify-content: space-between;
@@ -1451,125 +985,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             border-radius: 999px;
             transition: width 0.25s ease-out;
             box-shadow: 0 0 12px rgba(59, 130, 246, 0.6);
-        }
-        .eval-telemetry-stats {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            margin-top: 6px;
-        }
-        .telemetry-box {
-            background: #0f172a;
-            border: 1px solid #334155;
-            border-radius: 8px;
-            padding: 10px 8px;
-            text-align: center;
-        }
-        .telemetry-val {
-            font-size: 1.15rem;
-            font-weight: 700;
-            color: #38bdf8;
-            font-family: 'Consolas', monospace;
-        }
-        .telemetry-lbl {
-            font-size: 0.72rem;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-            margin-top: 2px;
-        }
-        .eval-console-wrapper {
-            background: #070b14;
-            border: 1px solid #1e293b;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
-            margin-bottom: 24px;
-        }
-        .eval-console-header {
-            background: #0f172a;
-            padding: 10px 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid #1e293b;
-        }
-        .console-title {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: #94a3b8;
-            font-family: 'Consolas', monospace;
-        }
-        .live-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #10b981;
-            display: inline-block;
-            box-shadow: 0 0 8px #10b981;
-        }
-        .console-actions {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-        .console-autoscroll-toggle {
-            font-size: 0.78rem;
-            color: var(--text-muted);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            user-select: none;
-        }
-        .btn-console-clear {
-            background: transparent;
-            border: 1px solid #334155;
-            color: var(--text-muted);
-            padding: 4px 10px;
-            border-radius: 6px;
-            font-size: 0.75rem;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .btn-console-clear:hover {
-            color: var(--text-main);
-            border-color: #64748b;
-        }
-        .eval-console-screen {
-            padding: 14px 16px;
-            font-family: 'Consolas', 'Courier New', monospace;
-            font-size: 0.82rem;
-            line-height: 1.55;
-            color: #38bdf8;
-            max-height: 260px;
-            min-height: 150px;
-            overflow-y: auto;
-            white-space: pre-wrap;
-            word-break: break-all;
-            margin: 0;
-            background: #070b14;
-        }
-        .results-section-title {
-            font-size: 1.15rem;
-            font-weight: 700;
-            color: var(--text-main);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 16px;
-        }
-        .results-section-title i {
-            color: var(--primary);
-        }
-        .results-timestamp {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            font-weight: 400;
-            margin-left: auto;
         }
         .eval-crop-thumb {
             width: 60px;
@@ -1626,6 +1041,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             display: inline-block;
         }
 
+<!--/research-->
+
         /* Footer */
         footer {
             border-top: 1px solid var(--border);
@@ -1643,20 +1060,20 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         <div class="topbar-inner">
             <div class="wordmark"><span class="brand-mark"><i class="fa-solid fa-video"></i></span>Giám sát vỉa hè</div>
             <nav class="main-tabs" aria-label="Phân hệ">
-                <button id="btn-tab-violations" class="nav-tab-btn active" onclick="switchMainTab('violations')"><i class="fa-solid fa-clipboard-list"></i>Hồ sơ</button>
-                <button id="btn-tab-roi" class="nav-tab-btn" onclick="switchMainTab('roi')"><i class="fa-solid fa-draw-polygon"></i>Vùng ROI</button>
-                <button id="btn-tab-eval" class="nav-tab-btn" onclick="switchMainTab('eval')"><i class="fa-solid fa-play-circle"></i>Video AI</button>
-                <button id="btn-tab-audit" class="nav-tab-btn" style="display:none" onclick="switchMainTab('audit')"><i class="fa-solid fa-user-shield"></i>Kiểm toán</button>
+                <button id="btn-tab-eval" class="nav-tab-btn active" onclick="switchMainTab('eval')">Giám sát</button>
+                <button id="btn-tab-violations" class="nav-tab-btn" onclick="switchMainTab('violations')">Hồ sơ</button>
+                <button id="btn-tab-audit" class="nav-tab-btn" style="display:none" onclick="switchMainTab('audit')">Quản trị</button>
+
             </nav>
             <div class="header-user-box" id="header-user-box"></div>
         </div>
     </header>
     <div class="container">
-        <main id="tab-view-violations">
+        <main id="tab-view-violations" style="display:none">
             <div class="review-heading">
                 <div>
-                    <h1>Duyệt cảnh báo</h1>
-                    <p>Đối chiếu ảnh gốc và vùng vỉa hè trước khi xác nhận hoặc bác bỏ hồ sơ do AI đề xuất.</p>
+                    <h1>Hồ sơ cảnh báo</h1>
+
                 </div>
                 <div class="review-refresh">
                     <span id="last-update"></span>
@@ -1673,6 +1090,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     <i class="fa-solid fa-calendar"></i>
                     <select id="case-date" aria-label="Ngày ghi nhận" onchange="loadData()"><option value="all">Tất cả các ngày</option></select>
                 </label>
+                <select id="case-source" class="control" aria-label="Nguồn trong danh sách đã tải" onchange="filterSource()"><option value="">Tất cả nguồn</option></select>
                 <button class="link-button" id="clear-search" hidden onclick="resetReview()">Xóa bộ lọc</button>
                 <span id="case-count" role="status"></span>
             </div>
@@ -1680,305 +1098,14 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             <button id="more-cases" class="control" hidden>Xem thêm hồ sơ <i class="fa-solid fa-arrow-down"></i></button>
         </main>
 
-        <!-- TAB 2: STUDIO CẤU HÌNH VỈA HÈ (MULTI-ROI) CHO TẤT CẢ VIDEO -->
-        <div id="tab-view-roi" style="display: none;">
-            <!-- Banner hướng dẫn Studio -->
-            <div class="workflow-banner" style="border-left-color: #10b981;">
-                <div class="workflow-banner-text">
-                    <i class="fa-solid fa-compass-drafting" style="color: var(--success); margin-right: 6px;"></i>
-                    <strong>Vùng vỉa hè (ROI).</strong> Chọn video rồi vẽ vùng. Chỉ quản trị viên được lưu. Bản chỉnh sửa dùng cho lần phát AI tiếp theo và giữ nguyên vùng đối chứng.
-                </div>
-                <div class="roi-header-stats">
-                    <span class="badge-pill-stat"><i class="fa-solid fa-video"></i> <span id="roi-video-count-badge">0</span> Video</span>
-                    <span class="badge-pill-stat" style="background: rgba(16, 185, 129, 0.15); color: var(--success); border-color: rgba(16, 185, 129, 0.3);">
-                        <i class="fa-solid fa-check"></i> <span id="roi-configured-count-badge">0</span> Đã có ROI
-                    </span>
-                </div>
-            </div>
-
-            <!-- Layout 2 cột: Danh sách Video & Canvas Workspace -->
-            <div class="roi-studio-grid">
-                <!-- Sidebar: Danh sách video -->
-                <div class="roi-sidebar">
-                    <div class="roi-sidebar-header">
-                        <div class="sidebar-title">
-                            <i class="fa-solid fa-film"></i>
-                            <span>Thư viện video</span>
-                        </div>
-                        <button class="btn-sidebar-refresh" onclick="loadRoiVideos()" title="Quét lại thư mục">
-                            <i class="fa-solid fa-rotate-right"></i>
-                        </button>
-                    </div>
-
-                    __UPLOAD_CONTROLS__
-                    <div class="roi-search-box">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        <input type="text" id="roi-video-search" placeholder="Tìm kiếm video..." oninput="filterRoiVideoList()">
-                    </div>
-
-                    <div class="roi-video-list" id="roi-video-list">
-                        <!-- Render qua JS -->
-                    </div>
-                </div>
-
-                <!-- Workspace: Canvas & Công cụ vẽ -->
-                <div class="roi-workspace">
-                    <!-- Toolbar điều khiển -->
-                    <div class="roi-toolbar">
-                        <div class="roi-toolbar-left">
-                            <div class="active-video-badge" id="roi-current-video-title">
-                                <i class="fa-solid fa-video"></i> Chưa chọn video
-                            </div>
-                            <div class="roi-meta-badge" id="roi-current-meta">
-                                1280 &times; 720 px
-                            </div>
-                            <div class="roi-cursor-coord" id="roi-cursor-coord">
-                                X: 0 | Y: 0
-                            </div>
-                        </div>
-
-                        <div class="roi-toolbar-actions">
-                            <button class="roi-btn roi-btn-primary" onclick="finishCurrentPolygon()" title="Chốt vùng hiện tại và bắt đầu vẽ vùng tiếp theo (Phím N)">
-                                <i class="fa-solid fa-plus"></i> Chốt Vùng (+ Vùng Mới)
-                            </button>
-                            <button class="roi-btn roi-btn-secondary" onclick="undoVertex()" title="Xóa đỉnh vừa chấm gần nhất (Chuột phải / Phím Backspace)">
-                                <i class="fa-solid fa-rotate-left"></i> Hoàn Tác (Undo)
-                            </button>
-                            <button class="roi-btn roi-btn-secondary" onclick="clearCurrentPolygon()" title="Xóa vùng đang vẽ dở (Phím C)">
-                                <i class="fa-solid fa-eraser"></i> Xóa Đang Vẽ
-                            </button>
-                            <button class="roi-btn roi-btn-danger" onclick="clearAllPolygons()" title="Xóa tất cả các vùng">
-                                <i class="fa-solid fa-trash-can"></i> Xóa Hết
-                            </button>
-                            <button class="roi-btn roi-btn-success" id="save-roi" hidden onclick="saveRoiConfigToServer()" title="Lưu cấu hình ra file JSON (Phím S)">
-                                <i class="fa-solid fa-floppy-disk"></i> Lưu Cấu Hình ROI
-                            </button>
-                            <button class="roi-btn" style="background: rgba(139, 92, 246, 0.22); border: 1px solid rgba(139, 92, 246, 0.5); color: #c4b5fd;" onclick="testCurrentVideoFromRoi()" title="Phát với ROI đã lưu. AI có thể tạo hồ sơ chờ duyệt.">
-                                <i class="fa-solid fa-play"></i> Thử ROI với AI
-                            </button>
-                        </div>
-                    </div>
-
-                    <div id="roi-audit-note" role="status" hidden style="color:#fbbf24;padding:8px 14px">
-                        Nhật ký ROI đang chờ đối soát. Chọn lại video để kiểm tra trước khi lưu tiếp.
-                    </div>
-                    <!-- Khung Canvas -->
-                    <div class="roi-canvas-container" id="roi-canvas-container">
-                        <canvas id="roiCanvas"></canvas>
-                        <div class="roi-canvas-placeholder" id="roi-canvas-placeholder">
-                            <i class="fa-solid fa-photo-film"></i>
-                            <h3>Chưa chọn video để vẽ ROI</h3>
-                            <p>Nhấp vào bất kỳ video nào trong danh sách bên trái để tải khung hình và cấu hình tọa độ vỉa hè.</p>
-                        </div>
-                        <div class="roi-canvas-loader" id="roi-canvas-loader" style="display: none;">
-                            <i class="fa-solid fa-circle-notch fa-spin"></i>
-                            <span>Đang trích xuất khung hình video...</span>
-                        </div>
-                    </div>
-
-                    <!-- HUD hướng dẫn & Tóm tắt vùng đã vẽ -->
-                    <div class="roi-hud-bar">
-                        <div class="roi-hud-tips">
-                            <span class="hud-tip"><i class="fa-solid fa-mouse"></i> <strong>Chuột trái:</strong> Chấm đỉnh</span>
-                            <span class="hud-tip"><i class="fa-solid fa-mouse-pointer"></i> <strong>Chuột phải:</strong> Undo đỉnh</span>
-                            <span class="hud-tip"><kbd>N</kbd> Chốt vùng mới</span>
-                            <span class="hud-tip"><kbd>S</kbd> Lưu JSON</span>
-                            <span class="hud-tip"><kbd>C</kbd> Xóa điểm dở</span>
-                        </div>
-                        <div class="roi-regions-summary" id="roi-regions-summary">
-                            <!-- Các badge vùng vỉa hè được render qua JS -->
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div> <!-- /#tab-view-roi -->
-
-        <!-- TAB 3: PHÁT & KIỂM THỬ VIDEO AI TRỰC TIẾP (LIVE AI VIDEO PLAYER) -->
-        <div id="tab-view-eval" style="display: none;">
-            <!-- Workflow Banner -->
-            <div class="workflow-banner" style="border-left-color: #8b5cf6;">
-                <div class="workflow-banner-text">
-                    <i class="fa-solid fa-play-circle" style="color: var(--purple); margin-right: 6px;"></i>
-                    <strong>Phát lại video.</strong> Chọn chế độ trước khi chọn tệp. Lớp phủ AI có thể lưu hồ sơ chờ duyệt. Chế độ video gốc chỉ phát hình.
-                </div>
-                <div class="roi-header-stats">
-                    <span class="badge-pill-stat" id="player-active-video-pill">
-                        <i class="fa-solid fa-film"></i> <span id="player-active-video-name">Chưa chọn video</span>
-                    </span>
-                    <span class="badge-pill-stat" style="background: rgba(16, 185, 129, 0.15); color: var(--success); border-color: rgba(16, 185, 129, 0.3);">
-                        <i class="fa-solid fa-circle" id="player-status-dot" style="font-size: 8px;"></i>
-                        <span id="player-status-text" role="status">Sẵn sàng</span>
-                    </span>
-                </div>
-            </div>
-
-            <!-- Two-column Grid: Danh sách Video (Trái) & Khung Chiếu Video (Phải) -->
-            <div class="player-studio-grid">
-                <!-- Cột trái: Playlist tất cả video -->
-                <div class="player-sidebar">
-                    <div class="player-sidebar-header">
-                        <div class="sidebar-title">
-                            <i class="fa-solid fa-film" style="color: var(--primary);"></i>
-                            <span>Video cục bộ</span>
-                        </div>
-                        <button class="btn-sidebar-refresh" onclick="loadPlayerVideos()" title="Quét lại thư mục video">
-                            <i class="fa-solid fa-rotate-right"></i>
-                        </button>
-                    </div>
-
-                    __UPLOAD_CONTROLS__
-                    <div class="roi-search-box">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        <input type="text" id="player-video-search" placeholder="Tìm video..." oninput="filterPlayerVideoList()">
-                    </div>
-
-                    <div class="player-video-list" id="player-video-list">
-                        <!-- Rendered by JS -->
-                    </div>
-                </div>
-
-                <!-- Cột phải: Khung Chiếu Cinema Player & Điều Khiển -->
-                <div class="player-cinema-box">
-                    <!-- Khung Màn Hình Video 16:9 -->
-                    <div class="player-screen-frame">
-                        <!-- HUD nổi trên video -->
-                        <div class="player-hud-top" id="player-hud-top">
-                            <div class="player-hud-title-badge">
-                                <span class="hud-live-tag">VIDEO AI</span>
-                                <span id="player-hud-title">Chưa chọn video</span>
-                            </div>
-                            <div class="player-hud-stats-group">
-                                <div class="hud-stat-chip"><i class="fa-solid fa-gauge"></i> <span id="player-stat-fps">– FPS</span></div>
-                                <div class="hud-stat-chip"><i class="fa-solid fa-clock"></i> <span id="player-stat-frame">Khung 0/0</span></div>
-                                <div class="hud-stat-chip" style="color: #f87171;"><i class="fa-solid fa-triangle-exclamation"></i> <span id="player-stat-viol">0 cảnh báo</span></div>
-                            </div>
-                        </div>
-
-                        <!-- 1. Trình phát luồng AI (MJPEG Stream) -->
-                        <img id="ai-live-stream-player" alt="Luồng Video AI">
-
-                        <!-- 2. Trình phát Video Gốc (HTML5 MP4) -->
-                        <video id="raw-video-player" controls playsinline></video>
-
-                        <!-- Màn hình chờ khi chưa chọn video -->
-                        <div class="player-screen-placeholder" id="player-screen-placeholder">
-                            <i class="fa-solid fa-circle-play"></i>
-                            <h3>Chưa chọn video để phát</h3>
-                            <p>Chọn video trong danh sách để bắt đầu. Với dữ liệu đồ án, đây là video mô phỏng.</p>
-                        </div>
-                    </div>
-
-                    <!-- Thanh Điều Khiển Phát Video -->
-                    <div class="player-controls-bar">
-                        <div class="player-btn-group">
-                            <button id="btn-player-play" class="btn-pctrl btn-pctrl-primary" onclick="resumeLiveStream()" title="Phát video">
-                                <i class="fa-solid fa-play"></i> Phát
-                            </button>
-                            <button id="btn-player-pause" class="btn-pctrl" onclick="pauseLiveStream()" hidden>
-                                <i class="fa-solid fa-pause"></i> Tạm dừng
-                            </button>
-                            <button class="btn-pctrl" onclick="restartLiveStream()" title="Phát lại từ đầu">
-                                <i class="fa-solid fa-rotate-left"></i> Phát Lại
-                            </button>
-                            <button class="btn-pctrl" onclick="stopLiveStream()" title="Dừng phát">
-                                <i class="fa-solid fa-stop"></i> Dừng
-                            </button>
-                        </div>
-
-                        <div class="player-crop-control">
-                            <label class="player-crop-switch">
-                                <input id="player-roi-crop" type="checkbox" role="switch" autocomplete="off"
-                                       aria-describedby="player-crop-status player-crop-hint"
-                                       onchange="onPlayerCropChange(this)" __ROI_CROP_CHECKED__>
-                                Cắt ROI
-                            </label>
-                            <label class="player-crop-switch" title="Kiểm tra thêm biển tĩnh có độ tin cậy thấp ở 640 px. Tự tắt Cắt ROI.">
-                                <input id="player-roi-recheck" type="checkbox" role="switch" autocomplete="off"
-                                       aria-describedby="player-crop-status player-crop-hint"
-                                       onchange="onPlayerCropChange(this)" __ROI_RECHECK_CHECKED__>
-                                Xác minh ROI
-                            </label>
-                            <div class="player-crop-info">
-                                <span id="player-crop-status" role="status"></span>
-                                <span id="player-crop-hint">Đổi chế độ sẽ phát lại từ đầu.</span>
-                            </div>
-                        </div>
-
-                        <div class="player-options-group">
-                            <!-- Chuyển đổi chế độ: AI vs Video Gốc -->
-                            <div class="player-mode-switch">
-                                <button id="mode-btn-ai" class="mode-btn active" onclick="setPlayerMode('ai')">
-                                    <i class="fa-solid fa-robot"></i> Lớp Phủ AI
-                                </button>
-                                <button id="mode-btn-raw" class="mode-btn" onclick="setPlayerMode('raw')">
-                                    <i class="fa-solid fa-film"></i> Video Gốc (MP4)
-                                </button>
-                            </div>
-
-                            <small id="detector-label">__DETECTOR_LABEL__</small>
-                            <!-- Độ nhạy (Confidence) -->
-                            <select id="player-conf-select" class="eval-select" style="width: auto; padding: 6px 10px; font-size: 0.8rem;" onchange="onPlayerSettingChange()" title="Độ nhạy AI (Confidence Threshold)">
-                                __CONF_OPTIONS__
-                            </select>
-
-                            <!-- Độ phân giải AI (Imgsz) -->
-                            <select id="player-imgsz-select" class="eval-select" style="width: auto; padding: 6px 10px; font-size: 0.8rem;" onchange="onPlayerSettingChange()" title="Độ phân giải nạp vào AI">
-                                __IMGSZ_OPTIONS__
-                            </select>
-
-                            <!-- Lựa chọn Frame Skip -->
-                            <select id="player-skip-select" class="eval-select" style="width: auto; padding: 6px 10px; font-size: 0.8rem;" onchange="onPlayerSkipChange()" title="Bỏ qua khung hình">
-                                __SKIP_OPTIONS__
-                            </select>
-
-                            <!-- Tùy chọn ghi nhận lại khi kiểm thử video trùng -->
-                            <label id="force-save-label" hidden style="display:inline-flex;align-items:center;gap:6px;font-size:0.78rem;color:#cbd5e1;cursor:pointer;padding:5px 9px;border-radius:6px;background:rgba(15,23,42,0.7);border:1px solid var(--border);" title="Cho phép lưu hồ sơ mới khi phát lại video kiểm thử dù vị trí đó đã có hồ sơ chờ duyệt cũ trong CSDL">
-                                <input type="checkbox" id="player-force-save" onchange="onPlayerSettingChange()"> Ghi nhận lại (chỉ vòng đầu)
-                                </label>
-                                <span id="preview-hint" style="font-size:.82rem;color:var(--accent)">Chỉ xem · Không lưu hồ sơ</span>
-                        </div>
-                    </div>
-
-                    <!-- Banner thông báo khi có vi phạm trong video -->
-                    <div id="player-violation-alert" class="player-viol-banner" style="display: none;">
-                        <div class="pvb-left">
-                            <i class="fa-solid fa-triangle-exclamation" style="font-size: 1.1rem; color: #ef4444;"></i>
-                            <span id="player-viol-alert-text">Có cảnh báo từ AI</span>
-                        </div>
-                        <button class="btn-goto-viol-tab" onclick="resetReview('pending')">
-                            <i class="fa-solid fa-clipboard-check"></i> Xem hồ sơ chờ duyệt &rarr;
-                        </button>
-                    </div>
-
-                    <!-- Dòng Sự Kiện Vi Phạm Thời Gian Thực -->
-                    <div class="player-live-feed">
-                        <div class="player-live-feed-header">
-                            <i class="fa-solid fa-bullseye" style="color: var(--primary);"></i>
-                            <span>Kết quả nhận diện của AI</span>
-                        </div>
-                        <div class="player-live-feed-chips" id="player-live-chips">
-                            <span style="font-size: 0.8rem; color: var(--text-dim); padding: 4px 0;">Chưa phát video AI</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Bảng Mở Rộng: Chỉ Số Đánh Giá Học Thuật & Ground Truth -->
-            <div style="background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 24px; overflow: hidden;">
-                <button type="button" id="eval-toggle" onclick="toggleEvalAcademicMetrics()" aria-expanded="false" aria-controls="eval-academic-body">
-                    <i class="fa-solid fa-chart-pie"></i> Đánh giá video · Ground Truth
-                    <i id="eval-metrics-chevron" class="fa-solid fa-chevron-down"></i>
-                </button>
-                <div id="eval-academic-body" style="padding: 20px; display: none;">
+        <main id="tab-view-eval">
+<!--research-->
+            <section class="research" aria-label="Đánh giá GT14">
+                <a href="/">← Về giám sát</a>
+                <h1>Đánh giá GT14</h1>
+                <p>14 video mô phỏng · 87 nhãn. Phép đo dùng cấu hình GT14 riêng, độc lập với trình phát.</p>
+                <div id="eval-academic-body">
                     <div id="eval-actions" hidden>
-                        <select id="eval-mode-select" class="eval-select" aria-label="Phạm vi đánh giá"
-                                onchange="byId('eval-video-select').hidden = this.value !== 'single'">
-                            <option value="gt14">GT14 · 14 video · 87 nhãn</option>
-                            <option value="batch">GT v1.1 · 6 video · 45 nhãn</option>
-                            <option value="legacy">Đối chứng cũ · 3 video · 16 nhãn</option>
-                            <option value="single">GT v1.1 · Chọn một video</option>
-                        </select>
-                        <select id="eval-video-select" class="eval-select" aria-label="Video cần chấm" hidden>__EVAL_OPTIONS__</select>
                         <button class="btn-eval-primary" id="btn-start-eval" hidden onclick="startEvaluation()">
                             <i id="btn-start-icon" class="fa-solid fa-play"></i><span id="btn-start-text">Chạy đánh giá</span>
                         </button>
@@ -2001,11 +1128,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                             <tbody id="eval-summary-body"></tbody>
                         </table>
                     </div>
-                    <div class="table-container" style="margin-top: 20px;">
-                        <div class="table-header-title" style="padding: 16px 20px 8px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
-                            <i class="fa-solid fa-table-list" style="color: var(--primary);"></i>
-                            Đối chiếu từng đối tượng với nhãn tham chiếu
-                        </div>
+                    <details class="gt-breakdown">
+                        <summary>Đối chiếu từng đối tượng với nhãn tham chiếu</summary>
+                        <div class="table-container">
                         <table class="data-table" id="eval-gt-table">
                             <thead>
                                 <tr>
@@ -2021,31 +1146,230 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                                     <th style="width: 110px; text-align: center;">Phân Loại</th>
                                 </tr>
                             </thead>
-                            <tbody id="eval-gt-tbody">
-                                <!-- Rendered by JS -->
-                            </tbody>
+                            <tbody id="eval-gt-tbody"></tbody>
                         </table>
+                        </div>
+                    </details>
+                </div>
+            </section>
+<!--/research-->
+            <div class="monitor-grid">
+                <div class="roi-sidebar">
+                    <div class="roi-sidebar-header">
+                        <div class="sidebar-title">
+                            <i class="fa-solid fa-film"></i>
+                            <span>Video <span id="roi-video-count-badge"></span></span>
+                        </div>
+                        <button class="btn-sidebar-refresh" onclick="loadRoiVideos(true)" aria-label="Quét lại video" title="Quét lại thư mục">
+                            <i class="fa-solid fa-rotate-right"></i>
+                        </button>
+                    </div>
+
+                    __UPLOAD_CONTROLS__
+                    <div class="roi-search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="roi-video-search" placeholder="Tìm video" aria-label="Tìm video" oninput="filterRoiVideoList()">
+                    </div>
+
+                    <div class="roi-video-list" id="roi-video-list">
+                        <!-- Render qua JS -->
                     </div>
                 </div>
+                <div class="monitor-main">
+                    <div class="monitor-head">
+                        <h1 id="player-active-video-name">Giám sát video</h1>
+                        <button class="control" id="edit-roi" onclick="toggleEditor()">Thiết lập ROI</button>
+                    </div>
+                    <section id="tab-view-roi" style="display:none" aria-label="Thiết lập vùng vỉa hè">
+                <div class="roi-workspace">
+                    <!-- Toolbar điều khiển -->
+                    <div class="roi-toolbar">
+                        <div class="roi-toolbar-left">
+                            <div class="active-video-badge" id="roi-current-video-title">
+                                <i class="fa-solid fa-video"></i> Chưa chọn video
+                            </div>
+                            <div class="roi-meta-badge" id="roi-current-meta">
+
+                            </div>
+                            <div class="roi-cursor-coord" id="roi-cursor-coord">
+                                X: 0 | Y: 0
+                            </div>
+                        </div>
+
+                        <div class="roi-toolbar-actions">
+                            <button class="roi-btn roi-btn-primary" onclick="finishCurrentPolygon()" title="Chốt vùng hiện tại và bắt đầu vẽ vùng tiếp theo (Phím N)">
+                                <i class="fa-solid fa-plus"></i> Chốt vùng
+                            </button>
+                            <button class="roi-btn roi-btn-secondary" onclick="undoVertex()" title="Xóa đỉnh vừa chấm gần nhất (Chuột phải / Phím Backspace)">
+                                <i class="fa-solid fa-rotate-left"></i> Hoàn tác
+                            </button>
+                            <button class="roi-btn roi-btn-secondary" onclick="clearCurrentPolygon()" title="Xóa vùng đang vẽ dở (Phím C)">
+                                <i class="fa-solid fa-eraser"></i> Xóa nét vẽ
+                            </button>
+                            <button class="roi-btn roi-btn-danger" onclick="clearAllPolygons()" title="Xóa tất cả các vùng">
+                                <i class="fa-solid fa-trash-can"></i> Xóa hết
+                            </button>
+                            <button class="roi-btn roi-btn-success" id="save-roi" hidden onclick="saveRoiConfigToServer()" title="Lưu cấu hình ra file JSON (Phím S)">
+                                <i class="fa-solid fa-floppy-disk"></i> Lưu ROI
+                            </button>
+                            <button class="roi-btn" style="background: rgba(139, 92, 246, 0.22); border: 1px solid rgba(139, 92, 246, 0.5); color: #c4b5fd;" onclick="testCurrentVideoFromRoi()" title="Phát với ROI đã lưu. AI có thể tạo hồ sơ chờ duyệt.">
+                                <i class="fa-solid fa-play"></i> Phát với ROI
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="roi-audit-note" role="status" hidden style="color:#fbbf24;padding:8px 14px">
+                        Nhật ký ROI đang chờ đối soát. Chọn lại video để kiểm tra trước khi lưu tiếp.
+                    </div>
+                    <!-- Khung Canvas -->
+                    <div class="roi-canvas-container" id="roi-canvas-container">
+                        <canvas id="roiCanvas"></canvas>
+                        <div class="roi-canvas-placeholder" id="roi-canvas-placeholder">
+                            <i class="fa-solid fa-photo-film"></i>
+                            <h3>Chưa chọn video để vẽ ROI</h3>
+                            <p>Chọn video trong thư viện.</p>
+                        </div>
+                        <div class="roi-canvas-loader" id="roi-canvas-loader" style="display: none;">
+                            <i class="fa-solid fa-circle-notch fa-spin"></i>
+                            <span>Đang trích xuất khung hình video...</span>
+                        </div>
+                    </div>
+
+                    <!-- HUD hướng dẫn & Tóm tắt vùng đã vẽ -->
+                    <div class="roi-hud-bar">
+                        <div class="roi-hud-tips">
+                            <span class="hud-tip"><i class="fa-solid fa-mouse"></i> <strong>Chuột trái:</strong> Chấm đỉnh</span>
+                            <span class="hud-tip"><i class="fa-solid fa-mouse-pointer"></i> <strong>Chuột phải:</strong> Bỏ đỉnh</span>
+                            <span class="hud-tip"><kbd>N</kbd> Chốt vùng mới</span>
+                            <span class="hud-tip"><kbd>S</kbd> Lưu ROI</span>
+                            <span class="hud-tip"><kbd>C</kbd> Xóa điểm dở</span>
+                        </div>
+                        <div class="roi-regions-summary" id="roi-regions-summary">
+                            <!-- Các badge vùng vỉa hè được render qua JS -->
+                        </div>
+                    </div>
+                </div>
+                    </section>
+                    <section id="monitor-player" aria-label="Trình phát">
+                        <div class="screen">
+                            <img id="ai-live-stream-player" alt="Video có lớp phủ AI">
+                            <video id="raw-video-player" controls playsinline></video>
+                            <div id="player-screen-placeholder">
+                                <svg width="64" height="52" viewBox="0 0 64 52" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M3 17V5h14M47 5h14v12M61 35v12H47M17 47H3V35"/>
+                                    <path d="M26 16v20l16-10Z" fill="currentColor"/>
+                                </svg>
+                                <strong id="screen-message">Chọn video để xem</strong>
+                                <span>Thiết lập vùng vỉa hè trước khi chạy AI.</span>
+                            </div>
+                        </div>
+                        <div class="transport">
+                        <div class="player-btn-group">
+                            <button id="btn-player-play" class="btn-pctrl btn-pctrl-primary" onclick="resumeLiveStream()" title="Phát video">
+                                <i class="fa-solid fa-play"></i> Phát
+                            </button>
+                            <button id="btn-player-pause" class="btn-pctrl" onclick="pauseLiveStream()" hidden>
+                                <i class="fa-solid fa-pause"></i> Tạm dừng
+                            </button>
+                            <button class="btn-pctrl" id="btn-player-replay" onclick="restartLiveStream()" title="Phát lại từ đầu">
+                                <i class="fa-solid fa-rotate-left"></i> Phát lại
+                            </button>
+                            <button class="btn-pctrl" id="btn-player-stop" onclick="stopLiveStream()" title="Dừng phát">
+                                <i class="fa-solid fa-stop"></i> Dừng
+                            </button>
+                        </div>
+                            <div class="player-mode-switch">
+                                <button id="mode-btn-ai" class="mode-btn active" onclick="setPlayerMode('ai')">
+                                    <i class="fa-solid fa-robot"></i> Lớp phủ AI
+                                </button>
+                                <button id="mode-btn-raw" class="mode-btn" onclick="setPlayerMode('raw')">
+                                    <i class="fa-solid fa-film"></i> Video gốc
+                                </button>
+                            </div>
+                            <label id="save-label" hidden><input type="checkbox" id="player-save" onchange="updateSaveControl()" checked autocomplete="off"> Lưu hồ sơ</label>
+                            <span id="preview-hint">Chỉ xem</span>
+                        </div>
+                        <div class="readouts">
+                            <strong id="player-status-text" role="status">Sẵn sàng</strong>
+                            <span id="player-hud-top" hidden><span id="player-stat-fps"></span> <span id="player-stat-frame"></span></span>
+                            <small id="detector-label">__DETECTOR_LABEL__</small>
+                        </div>
+                        <span id="player-crop-status" role="status"></span>
+                        <div class="counts" aria-label="Trạng thái video AI">
+                            <span>Đang theo dõi <b id="count-active">–</b></span>
+                            <span>Nghi vấn <b id="count-suspect">–</b></span>
+                            <span>Cảnh báo trong phiên <b id="count-alert">–</b></span>
+                            <span>Hồ sơ mới <b id="count-record">–</b></span>
+                        </div>
+                    <!-- Banner thông báo khi có vi phạm trong video -->
+                    <div id="player-violation-alert" class="player-viol-banner" style="display: none;">
+                        <div class="pvb-left">
+                            <i class="fa-solid fa-triangle-exclamation" style="font-size: 1.1rem; color: #ef4444;"></i>
+                            <span id="player-viol-alert-text">Có cảnh báo từ AI</span>
+                        </div>
+                        <button class="btn-goto-viol-tab" onclick="resetReview('pending')">
+                            <i class="fa-solid fa-clipboard-check"></i> Xem hồ sơ chờ duyệt &rarr;
+                        </button>
+                    </div>
+
+                        <div id="player-live-chips">Chưa phát video AI</div>
+<!--research-->
+                    <details class="lab-controls"><summary>Tùy chỉnh trình phát thử nghiệm</summary>
+                        <div class="player-crop-control">
+                            <label class="player-crop-switch">
+                                <input id="player-roi-crop" type="checkbox" role="switch" autocomplete="off"
+                                       aria-describedby="player-crop-status"
+                                       onchange="onPlayerCropChange(this)" __ROI_CROP_CHECKED__>
+                                Cắt ROI
+                            </label>
+                            <label class="player-crop-switch" title="Kiểm tra thêm biển tĩnh có độ tin cậy thấp ở 640 px. Tự tắt Cắt ROI.">
+                                <input id="player-roi-recheck" type="checkbox" role="switch" autocomplete="off"
+                                       aria-describedby="player-crop-status"
+                                       onchange="onPlayerCropChange(this)" __ROI_RECHECK_CHECKED__>
+                                Xác minh ROI
+                            </label>
+                        </div>
+                            <!-- Độ nhạy (Confidence) -->
+                            <select id="player-conf-select" class="eval-select" style="width: auto; padding: 6px 10px; font-size: 0.8rem;" onchange="onPlayerSettingChange()" title="Độ nhạy AI (Confidence Threshold)">
+                                __CONF_OPTIONS__
+                            </select>
+
+                            <!-- Độ phân giải AI (Imgsz) -->
+                            <select id="player-imgsz-select" class="eval-select" style="width: auto; padding: 6px 10px; font-size: 0.8rem;" onchange="onPlayerSettingChange()" title="Độ phân giải nạp vào AI">
+                                __IMGSZ_OPTIONS__
+                            </select>
+
+                            <!-- Lựa chọn Frame Skip -->
+                            <select id="player-skip-select" class="eval-select" style="width: auto; padding: 6px 10px; font-size: 0.8rem;" onchange="onPlayerSettingChange()" title="Bỏ qua khung hình">
+                                __SKIP_OPTIONS__
+                            </select>
+
+                            <!-- Tùy chọn ghi nhận lại khi kiểm thử video trùng -->
+                            <label id="repeat-label" hidden style="display:inline-flex;align-items:center;gap:6px;font-size:0.78rem;color:#cbd5e1;cursor:pointer;padding:5px 9px;border-radius:6px;background:rgba(15,23,42,0.7);border:1px solid var(--border);" title="Cho phép lưu hồ sơ mới khi phát lại video kiểm thử dù vị trí đó đã có hồ sơ chờ duyệt cũ trong CSDL">
+                                <input type="checkbox" id="player-force-save" onchange="onPlayerSettingChange()"> Ghi nhận lại (chỉ vòng đầu)
+                                </label>
+                    </details>
+<!--/research-->
+                    </section>
+                </div>
             </div>
-        </div> <!-- /#tab-view-eval -->
+        </main>
 
         <!-- TAB 4: NHẬT KÝ KIỂM TOÁN & QUẢN LÝ PHÂN QUYỀN RBAC (SUPERVISOR / ADMIN) -->
         <div id="tab-view-audit" style="display: none;">
-            <div class="workflow-banner">
-                <div class="workflow-banner-text">
-                    <i class="fa-solid fa-scale-balanced" style="color: #fcd34d; margin-right: 6px;"></i>
-                    <strong>Quyền truy cập.</strong> Quản trị viên quản lý tài khoản và cấu hình ROI.
-                    Cán bộ duyệt hồ sơ. Đội trưởng có thể duyệt và mở lại hồ sơ đã đóng.
+            <div class="admin-head"><h1>Quản trị</h1>
+                <div class="player-mode-switch">
+                    <button id="admin-accounts" class="mode-btn" onclick="openAdmin(true)">Tài khoản</button>
+                    <button id="admin-history" class="mode-btn" onclick="openAdmin(false)">Nhật ký</button>
                 </div>
             </div>
-
             <div class="audit-grid">
+
                 <!-- Quản lý tài khoản (chỉ ADMIN) -->
                 <div class="audit-card" id="admin-users-panel" style="display: none;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
                         <h3 style="margin:0; font-size:1rem; color:#f8fafc;">
-                            <i class="fa-solid fa-users-gear" style="color:#c084fc;"></i> Quản Lý Tài Khoản &amp; Phân Quyền (Chỉ ADMIN)
+                            <i class="fa-solid fa-users-gear" style="color:#c084fc;"></i> Tài khoản người dùng
                         </h3>
                         <button class="btn-forensic" onclick="loadUsersList()"><i class="fa-solid fa-rotate"></i> Tải lại</button>
                     </div>
@@ -2078,10 +1402,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 </div>
 
                 <!-- Nhật ký kiểm toán (SUPERVISOR & ADMIN) -->
-                <div class="audit-card">
+                <div class="audit-card" id="admin-history-panel" hidden>
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
                         <h3 style="margin:0; font-size:1rem; color:#f8fafc;">
-                            <i class="fa-solid fa-clock-rotate-left" style="color:#38bdf8;"></i> Nhật ký kiểm toán · Chỉ ghi nối tiếp qua ứng dụng
+                            <i class="fa-solid fa-clock-rotate-left" style="color:#38bdf8;"></i> Nhật ký hoạt động
                         </h3>
                         <button class="btn-forensic" onclick="loadAuditLogs()"><i class="fa-solid fa-rotate"></i> Làm mới</button>
                     </div>
@@ -2292,11 +1616,15 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             byId('save-roi').hidden = currentUser?.role !== 'admin';
             for (const panel of uploadBoxes) panel.hidden = currentUser?.role !== 'admin';
             if (currentUser?.role !== 'admin') resetUpload();
-            byId('btn-start-eval').hidden = !['admin', 'supervisor'].includes(currentUser?.role);
-            byId('eval-actions').hidden = byId('btn-start-eval').hidden;
-            byId('force-save-label').hidden = !currentUser;
-            byId('preview-hint').hidden = !!currentUser;
-            if (!currentUser) byId('player-force-save').checked = false;
+            if (byId('btn-start-eval')) {
+                byId('btn-start-eval').hidden = !['admin', 'supervisor'].includes(currentUser?.role);
+                byId('eval-actions').hidden = byId('btn-start-eval').hidden;
+                byId('repeat-label').hidden = !currentUser;
+                if (!currentUser) byId('player-force-save').checked = false;
+            }
+            byId('player-save').checked = !!currentUser;
+            updateSaveControl();
+
             if (currentUser) {
                 const r = currentUser.role;
                 const roles = {officer: 'Cán bộ', supervisor: 'Đội trưởng', admin: 'Quản trị'};
@@ -2344,10 +1672,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 });
                 const data = await res.json();
                 if (res.ok && data.ok) {
+                    // Phiên chỉ xem đang phát không thể bật ghi giữa chừng.
+                    if (currentStreamToken && currentPlayerMode === 'ai') stopLiveStream();
                     currentUser = data.user;
                     renderAuthHeader();
                     closeLoginModal();
-                    loadData();
+                    if (activeView === 'violations') loadData();
                 } else {
                     if (errBox) {
                         errBox.textContent = data.error || 'Đăng nhập thất bại.';
@@ -2363,6 +1693,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         }
 
         function clearSession() {
+            stopLiveStream();
             sessionStorage.removeItem('dashboard_officer_pin');
             currentUser = null;
             byId('users-tbody').replaceChildren();
@@ -2395,7 +1726,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 return;
             }
             clearSession();
-            if (!byId('btn-tab-violations').classList.contains('active')) switchMainTab('violations');
+            switchMainTab('eval');
             openLoginModal();
             if (auditFailed) {
                 byId('login-error-msg').textContent = 'Đã đăng xuất nhưng không ghi được nhật ký.';
@@ -2509,55 +1840,80 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             return headers;
         }
 
+        let activeView = '';
+        let editingRoi = false;
+        let selectedName = '';
 
-        /* ====================================================================
-           CHUYỂN ĐỔI TAB CHÍNH: HỒ SƠ VI PHẠM <-> STUDIO ROI <-> KIỂM THỬ VIDEO
-           ==================================================================== */
-        function switchMainTab(tabName) {
-            const tabViol = document.getElementById('tab-view-violations');
-            const tabRoi = document.getElementById('tab-view-roi');
-            const tabEval = document.getElementById('tab-view-eval');
-            const tabAudit = document.getElementById('tab-view-audit');
-            const btnViol = document.getElementById('btn-tab-violations');
-            const btnRoi = document.getElementById('btn-tab-roi');
-            const btnEval = document.getElementById('btn-tab-eval');
-            const btnAudit = document.getElementById('btn-tab-audit');
-            if (tabName !== 'eval' && tabEval.style.display !== 'none') stopLiveStream();
-            // Ẩn tất cả tab và bỏ active class
-            if (tabViol) tabViol.style.display = 'none';
-            if (tabRoi) tabRoi.style.display = 'none';
-            if (tabEval) tabEval.style.display = 'none';
-            if (tabAudit) tabAudit.style.display = 'none';
-            if (btnViol) btnViol.classList.remove('active');
-            if (btnRoi) btnRoi.classList.remove('active');
-            if (btnEval) btnEval.classList.remove('active');
-            if (btnAudit) btnAudit.classList.remove('active');
+        function openAdmin(accounts) {
+            const admin = currentUser?.role === 'admin';
+            if (!admin && currentUser?.role !== 'supervisor') return;
+            accounts = accounts && admin;
+            byId('admin-accounts').hidden = !admin;
+            byId('admin-accounts').classList.toggle('active', accounts);
+            byId('admin-history').classList.toggle('active', !accounts);
+            byId('admin-users-panel').style.display = accounts ? 'block' : 'none';
+            byId('admin-history-panel').hidden = accounts;
+            if (accounts) loadUsersList();
+            else loadAuditLogs();
+        }
 
-            if (tabName === 'roi') {
-                if (tabRoi) tabRoi.style.display = 'block';
-                if (btnRoi) btnRoi.classList.add('active');
-                if (allVideosList.length === 0) {
-                    loadRoiVideos();
-                }
-            } else if (tabName === 'eval') {
-                if (tabEval) tabEval.style.display = 'block';
-                if (btnEval) btnEval.classList.add('active');
-                initEvalTab();
-            } else if (tabName === 'audit') {
-                if (!currentUser || (currentUser.role !== 'supervisor' && currentUser.role !== 'admin')) {
-                    alert('Chỉ Đội trưởng (SUPERVISOR) hoặc Quản trị viên (ADMIN) được truy cập Nhật ký Kiểm toán.');
-                    switchMainTab('violations');
-                    return;
-                }
-                if (tabAudit) tabAudit.style.display = 'block';
-                if (btnAudit) btnAudit.classList.add('active');
-                loadAuditLogs();
-                if (currentUser.role === 'admin') loadUsersList();
-            } else {
-                if (tabViol) tabViol.style.display = 'block';
-                if (btnViol) btnViol.classList.add('active');
-                loadData();
+        function switchMainTab(name) {
+            const roi = name === 'roi';
+            if (name === 'audit' && !['admin','supervisor'].includes(currentUser?.role)) return;
+            activeView = roi ? 'eval' : name;
+            if (activeView !== 'eval') {
+                if (currentStreamToken) stopLiveStream();
+                if (evalPollInterval) clearInterval(evalPollInterval);
+                evalPollInterval = null;
             }
+            for (const view of ['violations', 'eval', 'audit']) {
+                const active = view === activeView;
+                byId('tab-view-' + view).style.display = active ? 'block' : 'none';
+                byId('btn-tab-' + view).classList.toggle('active', active);
+            }
+            if (activeView === 'violations') return loadData();
+            if (activeView === 'audit') return openAdmin(currentUser.role === 'admin');
+            if (roi && !editingRoi) toggleEditor();
+            loadRoiVideos();
+            if (byId('eval-ref') && !evalPollInterval) checkInitialEvalStatus();
+        }
+
+        function toggleEditor() {
+            if (byId('tab-view-roi').inert) return;
+            if (editingRoi && hasRoiDraft() && !confirm('Bỏ các thay đổi ROI chưa lưu?')) return;
+            if (currentStreamToken) stopLiveStream();
+            editingRoi = !editingRoi;
+            byId('tab-view-roi').style.display = editingRoi ? 'block' : 'none';
+            byId('monitor-player').hidden = editingRoi;
+            byId('edit-roi').textContent = editingRoi ? '← Trình phát' : 'Thiết lập ROI';
+            if (editingRoi) {
+                const name = selectedName || allVideosList[0]?.filename;
+                if (name) selectVideo(name);
+            } else {
+                ++roiRequestId;
+                currentImage = null;
+                if (selectedName) prepareVideo(selectedName);
+            }
+        }
+
+        function chooseVideo(name) {
+            if (byId('tab-view-roi').inert) return;
+            if (editingRoi) return selectVideo(name);
+            prepareVideo(name);
+        }
+
+        function prepareVideo(name) {
+            stopLiveStream();
+            selectedName = currentStreamVideo = name;
+            updateSaveControl();
+            byId('player-active-video-name').textContent = name;
+            byId('player-status-text').textContent = 'Sẵn sàng';
+            const video = allVideosList.find(v => v.filename === name);
+            byId('screen-message').textContent = video?.has_roi ? 'Nhấn Phát để bắt đầu' : 'Video chưa có vùng giám sát';
+            byId('player-screen-placeholder').lastElementChild.textContent = video?.has_roi
+                ? video.regions_count + ' vùng ROI · ' + video.width + ' × ' + video.height
+                : 'Chọn Thiết lập ROI để vẽ vùng vỉa hè.';
+            filterRoiVideoList();
         }
 
         /* ====================================================================
@@ -2586,65 +1942,50 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             { fill: 'rgba(245, 158, 11, 0.28)', stroke: '#f59e0b', text: '#fbbf24', dot: '#f59e0b' }
         ];
 
+        let catalogLoaded = false;
+        let catalogPending = false;
+
         function renderRoiCatalog() {
             filterRoiVideoList();
-            byId('roi-video-count-badge').innerText = allVideosList.length;
-            byId('roi-configured-count-badge').innerText = allVideosList.filter(v => v.has_roi).length;
+            byId('roi-video-count-badge').textContent = allVideosList.length;
         }
 
-        async function loadRoiVideos() {
+        async function loadRoiVideos(refresh = false) {
+            if (catalogPending || (catalogLoaded && !refresh)) return;
+            catalogPending = true;
             const version = videoListVersion;
             try {
-                const res = await fetch('/api/roi/videos');
-                if (!res.ok) throw new Error('Không thể tải danh sách video');
+                const res = await fetch('/api/roi/videos', {cache:'no-store'});
+                if (!res.ok) throw new Error();
                 const videos = await res.json();
                 if (version !== videoListVersion) return;
                 allVideosList = videos;
+                catalogLoaded = true;
                 renderRoiCatalog();
-
-                // Tự động nạp video đầu tiên nếu chưa chọn
-                if (!currentVideo && allVideosList.length > 0) {
-                    selectVideo(allVideosList[0].filename);
-                }
-            } catch (err) {
-                console.error('Lỗi loadRoiVideos:', err);
+                if (editingRoi && !currentVideo && videos.length) selectVideo(videos[0].filename);
+            } catch {
+                showToast('Không tải được thư viện. Hãy quét lại video.', true);
+            } finally {
+                catalogPending = false;
             }
         }
 
         function renderRoiVideoList(videos) {
-            const listEl = document.getElementById('roi-video-list');
-            if (!videos || videos.length === 0) {
-                listEl.innerHTML = `
-                    <div style="text-align: center; color: var(--text-dim); padding: 2rem 1rem; font-size: 0.85rem;">
-                        <i class="fa-solid fa-film" style="font-size: 2rem; margin-bottom: 8px; color: #334155;"></i>
-                        <p>Không tìm thấy video phù hợp</p>
-                    </div>
-                `;
-                return;
-            }
-
-            listEl.innerHTML = videos.map(v => {
-                const isActive = currentVideo && currentVideo.filename === v.filename ? 'active' : '';
-                const statusBadge = v.has_roi
-                    ? `<span class="badge-roi-status configured"><i class="fa-solid fa-circle-check"></i> Đã có ROI (${v.regions_count} vùng / ${v.points_count} đỉnh)</span>`
-                    : `<span class="badge-roi-status missing"><i class="fa-solid fa-circle-exclamation"></i> Chưa có ROI</span>`;
-
-                return `
-                    <button class="roi-video-card ${isActive}" data-video="${escapeHtml(v.filename)}" onclick="selectVideo(this.dataset.video)">
-                        <div class="roi-video-card-top">
-                            <div class="roi-video-filename">
-                                <i class="fa-solid fa-video"></i> ${escapeHtml(v.filename)}
-                            </div>
-                        </div>
-                        <div>${statusBadge}</div>
-                        <div class="roi-video-meta">
-                            <span><i class="fa-solid fa-expand"></i> ${v.width}&times;${v.height}</span>
-                            <span><i class="fa-solid fa-gauge"></i> ${v.fps} FPS</span>
-                            <span><i class="fa-solid fa-hard-drive"></i> ${v.size_mb} MB</span>
-                        </div>
-                    </button>
-                `;
-            }).join('');
+            const list = byId('roi-video-list');
+            list.replaceChildren(...videos.map(v => {
+                const card = document.createElement('button');
+                card.className = 'roi-video-card';
+                card.dataset.video = v.filename;
+                card.classList.toggle('active', v.filename === selectedName);
+                card.onclick = () => chooseVideo(v.filename);
+                const duration = v.fps ? Math.round(v.total_frames / v.fps) : 0;
+                const info = [duration ? duration + ' s' : '', v.height + 'p'].filter(Boolean).join(' · ');
+                card.innerHTML = '<span class="file-name"></span><span class="file-info">' +
+                    (v.has_roi ? '<b>' + v.regions_count + ' ROI</b>' : 'Chưa có ROI') + ' · ' + info + '</span>';
+                card.title = card.firstChild.textContent = v.filename;
+                return card;
+            }));
+            if (!videos.length) list.textContent = 'Chưa có video phù hợp.';
         }
 
         function filterRoiVideoList() {
@@ -2663,7 +2004,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 card.points_count = data.total_points;
             }
             filterRoiVideoList();
-            byId('roi-configured-count-badge').innerText = allVideosList.filter(v => v.has_roi).length;
+
         }
 
         let roiRequestId = 0;
@@ -2681,6 +2022,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             const requestId = ++roiRequestId;
             setRoiAuditPending(false);
             currentVideo = vid;
+            selectedName = fname;
+            byId('player-active-video-name').textContent = fname;
             currentImage = null;
             canvas.style.display = 'none';
             byId('roi-current-video-title').textContent = fname;
@@ -2981,6 +2324,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     }
 
                     updateRoiSummary(video, data);
+                    loadRoiVideos(true);  // Cùng nội dung có thể được lưu dưới nhiều tên.
                     updateRegionsSummary();
                     redrawCanvas();
                 } else {
@@ -3045,7 +2389,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         // Lắng nghe phím tắt bàn phím
         window.addEventListener('keydown', (e) => {
             const tabRoi = document.getElementById('tab-view-roi');
-            if (!tabRoi || tabRoi.inert || tabRoi.style.display === 'none') return;
+            if (activeView !== "eval" || !tabRoi || tabRoi.inert || tabRoi.style.display === 'none') return;
             if (e.target.closest('input, textarea, select, [contenteditable]') || document.querySelector('dialog[open]')) return;
             if (e.altKey || e.metaKey || (e.ctrlKey && !['s', 'z'].includes(e.key.toLowerCase()))) return;
             if (e.key === 'n' || e.key === 'N') {
@@ -3072,22 +2416,39 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         let currentStreamToken = null;
         let lastStreamToken = 0;
         let streamTelemetryInterval = null;
-        let currentFrameSkip = Number(document.getElementById('player-skip-select').value);
-        let currentConfidence = Number(document.getElementById('player-conf-select').value);
-        let currentImgsz = Number(document.getElementById('player-imgsz-select').value);
-        let currentPlayerMode = 'ai'; // 'ai' or 'raw'
-        let allPlayerVideos = [];
-        const cropSwitch = byId('player-roi-crop');
-        const recheckSwitch = byId('player-roi-recheck');
+        let currentPlayerMode = 'ai';
+        const cropSwitch = byId('player-roi-crop') || {checked:__CROP_DEFAULT__};
+        const recheckSwitch = byId('player-roi-recheck') || {checked:__RECHECK_DEFAULT__};
+        let telemetryPending = null;
+
+        function updateSaveControl() {
+            const raw = currentPlayerMode === 'raw';
+            byId('save-label').hidden = raw || !currentUser;
+            byId('preview-hint').hidden = !raw && !!currentUser;
+            byId('player-save').disabled = !!currentStreamToken;
+            byId('btn-player-play').disabled = !currentStreamVideo || (!raw && !!currentStreamToken);
+            byId('btn-player-pause').disabled = !currentStreamToken;
+            byId('btn-player-replay').disabled = !currentStreamVideo;
+            byId('btn-player-stop').disabled = !currentStreamToken;
+            if (byId('repeat-label')) byId('repeat-label').hidden = raw || !currentUser || !byId('player-save').checked;
+        }
+
+        function updateCounts(data = {}) {
+            const events = data.events || [];
+            byId('count-active').textContent = data.events ? (data.tracked_count ?? events.length) : '–';
+            byId('count-suspect').textContent = data.events ? (data.suspected_count ?? events.filter(e => e.status === 'SUSPECTED').length) : '–';
+            byId('count-alert').textContent = data.violations_count ?? '–';
+            byId('count-record').textContent = data.saving_enabled ? (data.saved_new_count || 0) : '–';
+        }
         updatePlayerCropStatus();
 
         function updatePlayerCropStatus(active = null, data = {}) {
             const status = byId('player-crop-status');
             const raw = currentPlayerMode === 'raw';
             cropSwitch.disabled = recheckSwitch.disabled = raw;
-            byId('player-crop-hint').hidden = raw;
             const fallback = !raw && ((cropSwitch.checked && active === false) ||
                 (recheckSwitch.checked && data.roi_recheck_active === false));
+            status.hidden = raw || (!byId('eval-ref') && !data.roi_recheck_failed && !fallback);
             status.classList.toggle('crop-fallback', fallback);
             let text = 'Toàn khung';
             if (raw) text = 'Chỉ dùng với lớp phủ AI';
@@ -3118,73 +2479,6 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         let evalLogOffset = 0;
         let evalRunning = false;
 
-        function initEvalTab() {
-            initPlayerStudio();
-            checkInitialEvalStatus();
-            loadEvaluationResults();
-        }
-
-        async function initPlayerStudio() {
-            await loadPlayerVideos();
-        }
-
-        async function loadPlayerVideos() {
-            const version = videoListVersion;
-            try {
-                const res = await fetch('/api/roi/videos');
-                const videos = await res.json();
-                if (version !== videoListVersion) return;
-                allPlayerVideos = videos;
-                filterPlayerVideoList();
-            } catch (e) {
-                byId('player-video-list').textContent = 'Không tải được danh sách. Hãy quét lại thư mục video.';
-            }
-        }
-
-        function renderPlayerVideoList(videos) {
-            const container = document.getElementById('player-video-list');
-            if (!container) return;
-
-            if (!videos || videos.length === 0) {
-                container.innerHTML = `<div style="text-align: center; color: var(--text-dim); padding: 2rem 1rem;">Không tìm thấy video phù hợp</div>`;
-                return;
-            }
-
-            container.innerHTML = videos.map(v => {
-                const isActive = (currentStreamToken && currentStreamVideo === v.filename);
-                const roiBadge = v.has_roi
-                    ? `<span class="pvc-badge-roi has-roi"><i class="fa-solid fa-check"></i> Đã có ROI</span>`
-                    : `<span class="pvc-badge-roi no-roi"><i class="fa-solid fa-circle-question"></i> Chưa có ROI</span>`;
-
-                return `
-                    <button class="player-video-card ${isActive ? 'active' : ''}" data-video="${escapeHtml(v.filename)}" onclick="selectAndPlayVideo(this.dataset.video)">
-                        <div class="pvc-thumb-box">
-                            <img src="/api/roi/frame?video=${encodeURIComponent(v.filename)}" class="pvc-thumb-img" alt="${escapeHtml(v.filename)}">
-                            <div class="pvc-play-overlay">
-                                <i class="fa-solid fa-play"></i>
-                            </div>
-                        </div>
-                        <div class="pvc-info">
-                            <div class="pvc-title" title="${escapeHtml(v.filename)}">${escapeHtml(v.filename).replaceAll('_', '_<wbr>')}</div>
-                            <div class="pvc-meta-row">
-                                ${roiBadge}
-                                <span style="font-size: 0.72rem; color: var(--text-muted);">${v.width && v.height ? v.width + ' × ' + v.height : '–'}</span>
-                            </div>
-                            <div class="pvc-playing-tag">
-                                <i class="fa-solid fa-circle-play"></i> Đã chọn
-                            </div>
-                        </div>
-                    </button>
-                `;
-            }).join('');
-        }
-
-        function filterPlayerVideoList() {
-            const q = (document.getElementById('player-video-search').value || '').toLowerCase().trim();
-            const filtered = allPlayerVideos.filter(v => v.filename.toLowerCase().includes(q));
-            renderPlayerVideoList(filtered);
-        }
-
         function selectAndPlayVideo(videoName) {
             currentStreamVideo = videoName;
             lastStreamToken = Math.max(Date.now(), lastStreamToken + 1);
@@ -3193,23 +2487,15 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             byId('player-live-chips').textContent = currentPlayerMode === 'ai' ? 'Đang tải mô hình…' : 'Đang xem video gốc';
             byId('player-stat-fps').textContent = '– FPS';
             byId('player-stat-frame').textContent = 'Khung –';
-            byId('player-stat-viol').textContent = '– cảnh báo';
-            // Cập nhật giao diện thẻ được chọn
-            document.querySelectorAll('.player-video-card').forEach(c => {
-                if (c.getAttribute('data-video') === videoName) {
-                    c.classList.add('active');
-                } else {
-                    c.classList.remove('active');
-                }
-            });
+
+            updateCounts();
+            updateSaveControl();
+            byId('player-hud-top').hidden = currentPlayerMode !== 'ai';
 
             // Ẩn placeholder
             const placeholder = document.getElementById('player-screen-placeholder');
             if (placeholder) placeholder.style.display = 'none';
 
-            // Cập nhật tiêu đề HUD
-            const titleElem = document.getElementById('player-hud-title');
-            if (titleElem) titleElem.textContent = videoName;
             const activePill = document.getElementById('player-active-video-name');
             if (activePill) activePill.textContent = videoName;
             const statusText = document.getElementById('player-status-text');
@@ -3219,7 +2505,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
             // Bắt đầu telemetry polling
             if (streamTelemetryInterval) clearInterval(streamTelemetryInterval);
-            if (currentPlayerMode === 'ai') streamTelemetryInterval = setInterval(pollStreamTelemetry, 500);
+            streamTelemetryInterval = currentPlayerMode === 'ai' ? setInterval(pollStreamTelemetry, 500) : null;
         }
 
         function updatePlayerSource() {
@@ -3249,7 +2535,15 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                         byId('player-live-chips').textContent = 'Kiểm tra video, vùng ROI và mô hình AI hoặc chọn Video Gốc.';
                     };
                     imgPlayer.style.display = 'block';
-                    imgPlayer.src = `/api/stream/video?name=${encodeURIComponent(currentStreamVideo)}&token=${currentStreamToken}&sid=${encodeURIComponent(tabSid)}&skip=${currentFrameSkip}&overlay=1&conf=${currentConfidence}&imgsz=${currentImgsz}&roi_crop=${cropSwitch.checked ? 1 : 0}&roi_recheck=${recheckSwitch.checked ? 1 : 0}&force_save=${forceSaveFlag}`;
+                    const save = byId('player-save').checked ? 1 : 0;
+                    const params = new URLSearchParams({name:currentStreamVideo, token, sid:tabSid, overlay:1, save});
+                    if (byId('player-skip-select')) {
+                        for (const key of ['skip','conf','imgsz']) params.set(key, byId('player-' + key + '-select').value);
+                        params.set('roi_crop', Number(cropSwitch.checked));
+                        params.set('roi_recheck', Number(recheckSwitch.checked));
+                        params.set('force_save', forceSaveFlag);
+                    }
+                    imgPlayer.src = '/api/stream/video?' + params;
                 }
             } else {
                 if (imgPlayer) {
@@ -3291,6 +2585,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         rawVideo.onplay = () => {
             if (currentStreamToken && currentPlayerMode === 'raw') byId('player-status-text').textContent = 'Đang phát';
         };
+        rawVideo.onerror = () => {
+            if (!currentStreamToken || currentPlayerMode !== 'raw') return;
+            stopLiveStream();
+            byId('player-status-text').textContent = 'Trình duyệt không phát được video gốc. Kiểm tra tệp và định dạng.';
+        };
         rawVideo.onended = () => {
             if (currentPlayerMode === 'raw') stopLiveStream();
         };
@@ -3299,7 +2598,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         function stopLiveStream() {
             currentStreamToken = 0;
             updatePlayerCropStatus();
-            document.querySelectorAll('.player-video-card.active').forEach(card => card.classList.remove('active'));
+            updateCounts();
+            updateSaveControl();
+            byId('player-hud-top').hidden = true;
             byId('player-violation-alert').style.display = 'none';
             byId('player-live-chips').textContent = 'Chưa phát video AI';
             const imgPlayer = document.getElementById('ai-live-stream-player');
@@ -3319,45 +2620,31 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 streamTelemetryInterval = null;
             }
             const statusText = document.getElementById('player-status-text');
-            if (statusText) statusText.textContent = 'Đã Dừng';
+            if (statusText) statusText.textContent = 'Đã dừng';
         }
 
         function setPlayerMode(mode) {
+            if (currentPlayerMode === mode) return;
             currentPlayerMode = mode;
             const btnAi = document.getElementById('mode-btn-ai');
             const btnRaw = document.getElementById('mode-btn-raw');
             if (btnAi) btnAi.classList.toggle('active', mode === 'ai');
             if (btnRaw) btnRaw.classList.toggle('active', mode === 'raw');
             byId('btn-player-pause').hidden = mode !== 'raw';
-            byId('player-hud-top').hidden = mode !== 'ai';
+            updateSaveControl();
             if (currentStreamToken) selectAndPlayVideo(currentStreamVideo);
             else updatePlayerCropStatus();
         }
 
-        function onPlayerSkipChange() {
-            const select = document.getElementById('player-skip-select');
-            if (select) {
-                const val = parseInt(select.value, 10);
-                if (Number.isInteger(val)) currentFrameSkip = val;
-                if (currentStreamToken && currentStreamVideo && currentPlayerMode === 'ai') {
-                    selectAndPlayVideo(currentStreamVideo);
-                }
-            }
-        }
-
         function onPlayerSettingChange() {
-            const confSelect = document.getElementById('player-conf-select');
-            const imgszSelect = document.getElementById('player-imgsz-select');
-            if (confSelect) currentConfidence = Number(confSelect.value);
-            if (imgszSelect) currentImgsz = Number(imgszSelect.value);
-            if (currentStreamToken && currentStreamVideo && currentPlayerMode === 'ai') {
-                selectAndPlayVideo(currentStreamVideo);
-            }
+            if (currentStreamToken && currentPlayerMode === 'ai') restartLiveStream();
         }
 
         async function pollStreamTelemetry() {
             const token = currentStreamToken;
             if (!token || !currentStreamVideo || currentPlayerMode !== 'ai') return;
+            if (telemetryPending === token) return;
+            telemetryPending = token;
             try {
                 const res = await fetch(`/api/stream/telemetry?video=${encodeURIComponent(currentStreamVideo)}&sid=${encodeURIComponent(window.__playerTabSid)}`);
                 if (!res.ok) return;
@@ -3379,10 +2666,11 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 }
 
                 const frameStat = document.getElementById('player-stat-frame');
+
                 if (frameStat) frameStat.textContent = `Lượt ${data.playback_round || 1} · Khung ${data.current_frame || 0}/${data.total_frames || '?'}`;
 
-                const violStat = document.getElementById('player-stat-viol');
-                if (violStat) violStat.textContent = `${data.active_confirmed_count || 0} đang thấy · ${data.round_alerts || 0} cảnh báo lượt này`;
+                if (data.status === 'streaming') updateCounts(data);
+
 
                 const violAlert = document.getElementById('player-violation-alert');
                 const violAlertText = document.getElementById('player-viol-alert-text');
@@ -3412,55 +2700,20 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 } else if (chipsContainer && data.roi_ready === false) {
                     chipsContainer.textContent = 'Chỉ xem · Chưa có ROI đúng nguồn · Không xét vi phạm hoặc lưu hồ sơ';
                 } else if (chipsContainer && data.events && data.events.length > 0) {
-                    chipsContainer.innerHTML = data.events.map(ev => {
-                        let badgeClass = 'chip-normal';
-                        let icon = 'fa-check';
-                        let statusLabel = 'Chưa cảnh báo';
-                        if (ev.status === 'MOVING') {
-                            statusLabel = 'Đang di chuyển';
-                            icon = 'fa-arrow-right';
-                        } else if (ev.status === 'CONFIRMED') {
-                            badgeClass = 'chip-confirmed';
-                            icon = 'fa-triangle-exclamation';
-                            statusLabel = 'Cảnh báo AI';
-                        } else if (ev.status === 'SUSPECTED') {
-                            badgeClass = 'chip-suspected';
-                            icon = 'fa-clock';
-                            statusLabel = 'Nghi vấn';
-                        }
-                        return `
-                            <div class="live-obj-chip ${badgeClass}">
-                                <i class="fa-solid ${icon}"></i>
-                                <span>Track #${ev.track_id}</span>
-                                <span style="font-weight: 700;">${statusLabel}</span>
-                                <span style="opacity: 0.8; font-size: 0.72rem;">(${Math.round(ev.overlap)}% giao ROI)</span>
-                            </div>
-                        `;
-                    }).join('');
+                    chipsContainer.textContent = '';
                 } else if (chipsContainer && data.status === 'streaming') {
                     chipsContainer.textContent = 'Chưa phát hiện biển trong khung hình này.';
                 }
-            } catch (e) {}
-        }
-
-        function toggleEvalAcademicMetrics() {
-            const body = document.getElementById('eval-academic-body');
-            const icon = document.getElementById('eval-metrics-chevron');
-            if (!body) return;
-            const isHidden = (body.style.display === 'none');
-            body.style.display = isHidden ? 'block' : 'none';
-            byId('eval-toggle').setAttribute('aria-expanded', String(isHidden));
-            if (icon) {
-                icon.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
-            }
-            if (isHidden) {
-                loadEvaluationResults();
+            } catch {
+                if (token === currentStreamToken) byId('player-status-text').textContent = 'Mất kết nối · Đang thử lại';
+            } finally {
+                if (telemetryPending === token) telemetryPending = null;
             }
         }
 
         async function testCurrentVideoFromRoi() {
             if (!currentVideo || !currentImage) {
-                showToast('Chưa chọn video nào trong ROI Studio để test!', true);
+                showToast('Hãy chọn video để thiết lập ROI.', true);
                 return;
             }
             if (hasRoiDraft() || !currentVideo.has_roi) {
@@ -3473,7 +2726,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 const res = await fetch('/api/roi/config?video=' + encodeURIComponent(video.filename));
                 if (!res.ok) throw new Error();
                 const latest = await res.json();
-                if (requestId !== roiRequestId || byId('tab-view-roi').style.display === 'none') return;
+                if (requestId !== roiRequestId || activeView !== 'eval' || !editingRoi) return;
                 if (hasRoiDraft() || byId('tab-view-roi').inert ||
                     latest.source_sha256 !== video.source_sha256 || latest.revision !== video.revision) {
                     showToast('Vùng ROI hoặc nguồn đã thay đổi. Hãy kiểm tra và mở lại video.', true);
@@ -3483,36 +2736,25 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 showToast('Không kiểm tra được ROI đã lưu. Hãy thử lại.', true);
                 return;
             }
-            switchMainTab('eval');
+            toggleEditor();
             setPlayerMode('ai');
             selectAndPlayVideo(video.filename);
         }
 
-        async function startEvaluation(explicitMode = null, explicitVideo = null) {
+<!--research-->
+        async function startEvaluation() {
             if (evalRunning) return;
             const user = currentUser;
-
-            const modeSelect = document.getElementById('eval-mode-select');
-            const videoSelect = document.getElementById('eval-video-select');
-            
-            let mode = explicitMode || (modeSelect ? modeSelect.value : 'batch');
-            let videoName = explicitVideo || (videoSelect && mode === 'single' ? videoSelect.value : '');
-
-            if (mode === 'single' && !videoName) {
-                alert('Vui lòng chọn video để kiểm thử!');
-                return;
-            }
-
+            const mode = 'gt14';
+            if (currentStreamToken) stopLiveStream();
             setEvalRunningUI(true);
-            evalLogOffset = 0;
-            const consoleScreen = document.getElementById('eval-console-screen');
-            if (consoleScreen) consoleScreen.textContent = `[${new Date().toLocaleTimeString()}] Bắt đầu tiến trình kiểm thử (${mode.toUpperCase()})...\n`;
 
+            evalLogOffset = 0;
             try {
                 const res = await fetch('/api/eval/run', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ mode: mode, video: videoName })
+                    body: JSON.stringify({mode})
                 });
                 if (sessionExpired(res, user)) {
                     setEvalRunningUI(false);
@@ -3539,12 +2781,15 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 const res = await fetch('/api/eval/status?since=0');
                 if (!res.ok) return;
                 const data = await res.json();
+                if (activeView !== 'eval') return;
                 if (data.status === 'running') {
                     setEvalRunningUI(true);
                     if (evalPollInterval) clearInterval(evalPollInterval);
                     evalPollInterval = setInterval(pollEvalStatus, 600);
-                } else if (data.status === 'completed' && data.has_results) {
-                    loadEvaluationResults();
+                } else {
+                    setEvalRunningUI(false);
+                    if (data.status === 'completed' && data.has_results) loadEvaluationResults();
+                    if (data.status === 'error') showToast(data.error || 'Lỗi đánh giá GT14.', true);
                 }
             } catch (e) {}
         }
@@ -3555,19 +2800,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 if (!res.ok) return;
                 const data = await res.json();
 
-                if (data.new_logs && data.new_logs.length > 0) {
-                    const screen = document.getElementById('eval-console-screen');
-                    if (screen) {
-                        data.new_logs.forEach(l => {
-                            screen.textContent += l + String.fromCharCode(10);
-                        });
-                        evalLogOffset = data.total_logs;
-                        const autoscroll = document.getElementById('eval-autoscroll');
-                        if (autoscroll && autoscroll.checked) {
-                            screen.scrollTop = screen.scrollHeight;
-                        }
-                    }
-                }
+                evalLogOffset = data.total_logs || 0;
 
                 const pct = Math.min(100, Math.max(0, data.percent || 0));
                 const fill = document.getElementById('eval-progress-fill');
@@ -3578,27 +2811,17 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 const metaLabel = document.getElementById('eval-progress-label');
                 if (metaLabel) metaLabel.textContent = data.message || 'Đang thực thi...';
 
-                const frameStat = document.getElementById('eval-stat-frame');
-                if (frameStat) frameStat.textContent = `${data.current_frame} / ${data.total_frames}`;
-
-                const fpsStat = document.getElementById('eval-stat-fps');
-                if (fpsStat) fpsStat.textContent = `${data.fps || 0.0} FPS`;
-
-                const timeStat = document.getElementById('eval-stat-time');
-                if (timeStat) timeStat.textContent = `${data.elapsed_sec || 0.0}s`;
-
+                if (activeView !== 'eval') return;
                 if (data.status === 'completed') {
                     if (evalPollInterval) clearInterval(evalPollInterval);
                     evalPollInterval = null;
                     setEvalRunningUI(false);
-                    updateStatusPill('completed');
                     showToast('Đã hoàn thành kiểm thử video thành công!', 'success');
                     loadEvaluationResults();
                 } else if (data.status === 'error') {
                     if (evalPollInterval) clearInterval(evalPollInterval);
                     evalPollInterval = null;
                     setEvalRunningUI(false);
-                    updateStatusPill('error');
                     alert('Lỗi kiểm thử: ' + (data.error || data.message));
                 }
             } catch (e) {
@@ -3609,60 +2832,16 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         function setEvalRunningUI(isRunning) {
             evalRunning = isRunning;
             byId('eval-ref').disabled = isRunning;
-            byId('eval-mode-select').disabled = byId('eval-video-select').disabled = isRunning;
+
             byId('eval-progress').hidden = !isRunning;
             if (isRunning) {
                 byId('eval-progress-label').textContent = 'Đang chuẩn bị đánh giá…';
                 byId('eval-progress-fill').style.width = '0%';
                 byId('eval-progress-pct').textContent = '0%';
             }
-            const btnStart = document.getElementById('btn-start-eval');
-            const iconStart = document.getElementById('btn-start-icon');
-            const textStart = document.getElementById('btn-start-text');
-            const dot = document.getElementById('console-live-dot');
-
-            if (isRunning) {
-                if (btnStart) btnStart.disabled = true;
-                if (iconStart) iconStart.className = 'fa-solid fa-circle-notch fa-spin';
-                if (textStart) textStart.textContent = 'Đang Chạy Kiểm Thử...';
-                if (dot) dot.style.opacity = '1';
-                updateStatusPill('running');
-            } else {
-                if (btnStart) btnStart.disabled = false;
-                if (iconStart) iconStart.className = 'fa-solid fa-play';
-                if (textStart) textStart.textContent = 'Chạy đánh giá';
-                if (dot) dot.style.opacity = '0.4';
-            }
-        }
-
-        function updateStatusPill(status) {
-            const pill = document.getElementById('eval-status-pill');
-            const dot = document.getElementById('eval-status-dot');
-            const text = document.getElementById('eval-status-text');
-            if (!pill || !dot || !text) return;
-
-            if (status === 'running') {
-                dot.style.color = '#38bdf8';
-                text.textContent = 'Đang Thực Thi';
-                pill.style.borderColor = 'rgba(56, 189, 248, 0.4)';
-            } else if (status === 'completed') {
-                dot.style.color = '#10b981';
-                text.textContent = 'Đã Hoàn Thành';
-                pill.style.borderColor = 'rgba(16, 185, 129, 0.4)';
-            } else if (status === 'error') {
-                dot.style.color = '#ef4444';
-                text.textContent = 'Có Lỗi Xảy Ra';
-                pill.style.borderColor = 'rgba(239, 68, 68, 0.4)';
-            } else {
-                dot.style.color = 'var(--text-dim)';
-                text.textContent = 'Sẵn Sàng';
-                pill.style.borderColor = 'var(--border)';
-            }
-        }
-
-        function clearConsoleLog() {
-            const screen = document.getElementById('eval-console-screen');
-            if (screen) screen.textContent = '';
+            byId('btn-start-eval').disabled = isRunning;
+            byId('btn-start-icon').className = isRunning ? 'fa-solid fa-circle-notch fa-spin' : 'fa-solid fa-play';
+            byId('btn-start-text').textContent = isRunning ? 'Đang đánh giá…' : 'Chạy đánh giá';
         }
 
         async function loadEvaluationResults(archive = false) {
@@ -3673,7 +2852,8 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     showToast(data.error || 'Không thể nạp kết quả GT14.', true);
                     return;
                 }
-                if (data && (data.metrics_gt14 || data.metrics_version_b_official || data.results || data.gt_eval)) {
+                if (!archive && !data?.metrics_gt14) return loadEvaluationResults(true);
+                if (data?.metrics_gt14) {
                     renderEvaluationResults(data);
                 }
             } catch (e) {
@@ -3875,21 +3055,13 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             }
         }
 
-        // Khởi động trang web dựa theo tham số URL (?tab=roi hoặc ?tab=eval)
+<!--/research-->
+
         async function initAppOnLoad() {
             await fetchCurrentUser();
-            const urlParams = new URLSearchParams(window.location.search);
-            const tabParam = urlParams.get('tab');
-            if (tabParam === 'roi') {
-                switchMainTab('roi');
-            } else if (tabParam === 'eval') {
-                switchMainTab('eval');
-            } else {
-                loadData();
-            }
-            if (!currentUser) {
-                openLoginModal();
-            }
+            const tab = new URLSearchParams(window.location.search).get('tab');
+            switchMainTab(['roi','violations'].includes(tab) ? tab : 'eval');
+            if (!currentUser) openLoginModal();
         }
 
         if (document.readyState === 'loading') {
@@ -3914,7 +3086,7 @@ UPLOAD_CONTROLS = """
     <progress value="0" max="100" aria-label="Tiến độ tải video" hidden></progress>
     <span class="upload-status" role="status"></span>
     <button type="button" class="link-button upload-cancel" onclick="pendingUpload?.abort()" hidden>Hủy tải</button>
-    <button type="button" class="link-button upload-open" hidden>Mở trong ROI Studio →</button>
+    <button type="button" class="link-button upload-open" hidden>Thiết lập ROI →</button>
 </div>
 """
 HTML_TEMPLATE = HTML_TEMPLATE.replace(
@@ -3928,6 +3100,9 @@ HTML_TEMPLATE = HTML_TEMPLATE.replace(
 ).replace(
     "__REVIEW_SCRIPT__", Path(__file__).with_name("review.js").read_text(encoding="utf-8")
 )
+# Tách một lần khi khởi động, không gửi mã đo GT14 đến màn hình vận hành.
+OPERATIONS_TEMPLATE = re.sub(r"<!--research-->.*?<!--/research-->", "", HTML_TEMPLATE, flags=re.S)
+HTML_TEMPLATE = HTML_TEMPLATE.replace("<!--research-->", "").replace("<!--/research-->", "")
 
 
 # ==============================================================================
@@ -4394,7 +3569,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 if save_evidence:
                     error_code = 422
                     error_message = "Missing or mismatched ROI. Open ROI Studio or view original video."
-                    raise VideoReadError("Chưa có ROI đúng nguồn. Mở ROI Studio hoặc xem Video Gốc.")
+                    raise VideoReadError("Chưa có ROI đúng nguồn. Chọn Thiết lập ROI hoặc xem Video gốc.")
                 # Khách vẫn xem được toàn khung, không xét vùng và không tạo hồ sơ.
                 roi_manager = ROIManager("", data={})
 
@@ -4549,6 +3724,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                         "playback_round": playback_round,
                         "round_alerts": verifier.alert_count - previous_alerts,
                         "active_confirmed_count": sum(e["status"] == "CONFIRMED" for e in events),
+                        "tracked_count": len(events),
+                        "suspected_count": sum(e["status"] == "SUSPECTED" for e in events),
                         "saving_enabled": recorder is not None,
                         "violations_count": verifier.alert_count,
                         "saved_new_count": recorder.saved_count if recorder else 0,
@@ -4673,7 +3850,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.end_headers()
-            self.wfile.write(player_html(dashboard_settings()).encode("utf-8"))
+            research = urllib.parse.parse_qs(parsed.query).get("tab") == ["research"]
+            self.wfile.write(player_html(dashboard_settings(), research=research).encode("utf-8"))
 
         elif path == "/api/stats":
             self.send_response(200)
@@ -4774,7 +3952,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 self.end_headers()
                 self.wfile.write(b"Missing name parameter")
                 return
-            save_evidence = self._get_current_user() is not None
+            # Tham số xem trước chỉ có thể tắt ghi, không cấp quyền ghi.
+            save_evidence = self._get_current_user() is not None and query_params.get("save", ["1"]) == ["1"]
             self.stream_ai_video(
                 video_name, token, overlay=overlay, session_id=session_id, cfg=selected,
                 force_save=force_save and save_evidence, save_evidence=save_evidence,
@@ -5467,17 +4646,18 @@ def run_dashboard(port: int = PORT, host: str = "127.0.0.1", initial_tab: str = 
     server = ThreadingHTTPServer((host, port), DashboardHandler)
     port = server.server_port
     print("=" * 75)
-    print(" DASHBOARD GIÁM SÁT CCTV, STUDIO VẼ ROI & PHÁT VIDEO AI ĐÃ KHỞI ĐỘNG THÀNH CÔNG!")
+    print(" Đã khởi động Dashboard giám sát vỉa hè.")
     print(" Truy cập an toàn tại trình duyệt:")
     if initial_tab == "roi":
         roi_url = f"http://127.0.0.1:{port}/?tab=roi"
-        print(f"    {roi_url}   (Studio Cấu Hình ROI Vỉa Hè)")
+        print(f"    {roi_url}   (Thiết lập ROI)")
     elif initial_tab == "eval":
-        print(f"    http://127.0.0.1:{port}/?tab=eval  (Phát & Kiểm Thử Video AI Trực Tiếp)")
+        print(f"    http://127.0.0.1:{port}/?tab=eval  (Giám sát video)")
     else:
-        print(f"    http://127.0.0.1:{port}            (Duyệt hồ sơ cảnh báo)")
-        print(f"    http://127.0.0.1:{port}/?tab=roi   (Studio Cấu Hình ROI Vỉa Hè)")
-        print(f"    http://127.0.0.1:{port}/?tab=eval  (Phát & Kiểm Thử Video AI Trực Tiếp)")
+        print(f"    http://127.0.0.1:{port}            (Giám sát và duyệt hồ sơ)")
+        print(f"    http://127.0.0.1:{port}/?tab=roi   (Thiết lập ROI)")
+        print(f"    http://127.0.0.1:{port}/?tab=eval  (Giám sát video)")
+        print(f"    http://127.0.0.1:{port}/?tab=research  (Nghiên cứu GT14 trên PC)")
     print("=" * 75)
     if not interactive:
         print("Nhấn 'Ctrl + C' trong Terminal để dừng máy chủ Dashboard.")

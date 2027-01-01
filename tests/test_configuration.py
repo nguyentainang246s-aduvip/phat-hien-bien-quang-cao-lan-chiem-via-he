@@ -180,7 +180,7 @@ def test_dashboard_uses_config_for_player_and_paths(tmp_path, monkeypatch):
     open_tab.assert_not_called()
     assert web.db.db_path == str(tmp_path / "demo.sqlite")
     assert (tmp_path / "demo.sqlite").is_file()
-    html = web.player_html(web.dashboard_settings())
+    html = web.player_html(web.dashboard_settings(), research=True)
     for number in ("0.36", "512", "5"):
         assert f'value="{number}" selected' in html
     assert "__SKIP_OPTIONS__" not in html

@@ -129,9 +129,9 @@ dialog::backdrop { background:#030917ce }
 .player-crop-info .crop-fallback { color:#facc75 }
 .player-options-group { flex-basis:100% }
 .player-options-group, .player-btn-group, .roi-toolbar-actions, .roi-toolbar-left, .roi-header-stats, .player-viol-banner { flex-wrap:wrap }
-.player-studio-grid > *, .roi-studio-grid > *, .audit-grid > *, .eval-dashboard-grid > * { min-width:0 }
+.audit-grid > * { min-width:0 }
 .audit-card, .eval-card-body { overflow-x:auto }
-.player-sidebar, .roi-sidebar { min-width:0 }
+.roi-sidebar { min-width:0 }
 @media (max-width:1180px) {
     .topbar-inner, .main-tabs { gap:6px }
     .display-name { max-width:110px }
@@ -151,7 +151,7 @@ dialog::backdrop { background:#030917ce }
     .case-filter strong { margin:0 }
     .case-filter i, #last-update { display:none }
     .review-heading p { max-width:64ch }
-    .player-video-list,.roi-video-list { max-height:215px }
+    .roi-video-list { max-height:215px }
     .workflow-banner { flex-wrap:wrap; margin-bottom:16px }
     .audit-grid { grid-template-columns:minmax(0,1fr) }
     .user-form-row, .roi-toolbar, .roi-hud-bar, .roi-hud-tips { flex-wrap:wrap }
@@ -183,14 +183,8 @@ dialog::backdrop { background:#030917ce }
     .compare-modal-header { padding-right:24px; flex-wrap:wrap }
     .compare-modal-box { width:100%; max-height:80vh }
     .compare-pane img { max-height:26vh }
-    .player-hud-top { flex-wrap:wrap; padding:6px; gap:4px }
-    .player-hud-stats-group { flex-wrap:wrap; gap:4px }
-    .player-hud-title-badge { display:none }
     .hud-stat-chip { font-size:10px; padding:4px }
-    .player-screen-frame { min-height:215px }
-    .player-screen-placeholder { padding:10px }
     .player-options-group { max-width:100% }
-    .player-controls-bar { gap:10px; padding:10px }
     .roi-toolbar-left,.roi-hud-bar,.eval-card-header,.player-live-feed-header { gap:6px; flex-wrap:wrap }
     .roi-studio-grid,.player-studio-grid,.eval-dashboard-grid { grid-template-columns:minmax(0,1fr) }
 }
@@ -308,3 +302,71 @@ dialog::backdrop { background:#030917ce }
 #eval-summary table { min-width:690px; font-variant-numeric:tabular-nums }
 #eval-summary :is(th,td):not(:first-child) { text-align:right }
 #eval-summary tbody tr:last-child { font-weight:700; background:#15314a }
+
+/* Giám sát và thiết lập vùng dùng chung một danh sách video. */
+.monitor-grid { display:grid; grid-template-columns:clamp(246px,22vw,314px) minmax(0,1fr); gap:22px; align-items:start }
+.monitor-main { min-width:0 }
+.monitor-head,.admin-head,.readouts,.transport { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap }
+.monitor-head,.admin-head { margin-bottom:14px }
+.monitor-head h1,.admin-head h1 { margin:0; font-size:20px; overflow-wrap:anywhere; font-weight:650 }
+.monitor-head h1 { flex:1; min-width:140px }
+.roi-sidebar,.roi-workspace,.research,.counts { background:var(--panel); border:1px solid var(--stroke); border-radius:12px; padding:16px }
+.roi-video-list { max-height:clamp(292px,calc(100vh - 310px),720px); gap:6px; padding:2px 6px 2px 2px }
+.roi-video-card { text-align:left; padding:11px; border-radius:8px; gap:5px; flex-shrink:0 }
+.roi-video-card:hover { transform:none; border-color:#50718c }
+.roi-video-card.active { border-color:var(--accent); background:#153238; box-shadow:none }
+.file-name { font-weight:600; font-size:14px; overflow-wrap:anywhere }
+.file-info { color:var(--muted); font-size:12px }
+.file-info b,.sidebar-title i,.roi-video-card.active .file-name { color:var(--accent) }
+.screen { position:relative; aspect-ratio:16/9; max-height:50vh; width:100%; background:#060d18; border-radius:12px; border:1px solid var(--stroke); overflow:hidden }
+#ai-live-stream-player,#raw-video-player { display:none; position:absolute; inset:0; width:100%; height:100%; object-fit:contain }
+#player-screen-placeholder { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:11px; text-align:center; padding:12px; height:100%; color:var(--muted); font-size:14px }
+#player-screen-placeholder svg { color:var(--accent); margin-bottom:6px }
+#player-screen-placeholder strong { font-size:18px; color:white }
+.transport { padding:14px 0; gap:10px }
+.player-btn-group { gap:6px }
+.btn-pctrl { padding:9px 12px; font-size:14px }
+.btn-pctrl-primary,.btn-pctrl-primary:hover { background:var(--accent); color:#062925; border-color:var(--accent) }
+#save-label,#preview-hint,.lab-controls,.case-details { font-size:14px; color:var(--muted) }
+#save-label input,.lab-controls #player-force-save { accent-color:var(--accent); vertical-align:middle; width:16px; height:16px }
+.readouts,#player-live-chips,#player-crop-status { color:var(--muted); font-size:13px; line-height:1.55; overflow-wrap:anywhere }
+.readouts strong { color:var(--accent) }
+.readouts small { font-size:inherit }
+#player-hud-top { font-variant-numeric:tabular-nums }
+#player-crop-status.crop-fallback { color:#ffcf79 }
+.counts { display:grid; grid-template-columns:repeat(4,1fr); margin:12px 0; padding:13px 0; row-gap:14px }
+.counts span { display:grid; gap:5px; padding:0 15px; color:var(--muted); font-size:13px; border-left:1px solid var(--stroke) }
+.counts span:first-child { border:0 }
+.counts b { font-size:21px; color:white; font-variant-numeric:tabular-nums }
+#count-suspect { color:#ffd188 }
+#count-alert { color:#ff9397 }
+#count-record { color:var(--accent) }
+.research { margin-bottom:20px }
+.lab-controls,.case-details { margin-top:12px; padding-block:10px; border-top:1px solid var(--stroke) }
+.lab-controls summary,.case-details summary { cursor:pointer; color:var(--accent); padding-block:5px }
+#case-source { max-width:min(220px,100%); text-overflow:ellipsis }
+@media (max-width:900px) {
+    .monitor-grid { grid-template-columns:minmax(0,1fr); gap:16px }
+    .roi-sidebar { gap:10px; padding:12px }
+    .roi-video-list { max-height:166px }
+    .screen { max-height:none }
+}
+@media (max-width:600px) {
+    .counts { grid-template-columns:1fr 1fr }
+    .counts span:nth-child(odd) { border:0 }
+    #player-screen-placeholder { font-size:12px }
+    #player-screen-placeholder strong { font-size:16px }
+    .monitor-head h1 { font-size:16px }
+    .btn-pctrl { padding:8px 10px }
+    .roi-workspace { padding:10px }
+}
+
+.research a,.gt-breakdown summary { color:var(--accent); cursor:pointer; font-size:14px }
+.research h1 { margin:12px 0 6px; font-size:22px }
+.research p { color:var(--muted); font-size:14px; line-height:1.55 }
+#eval-actions { display:inline-block }
+#eval-ref,.research .btn-eval-primary { width:auto; margin:12px 6px 12px 0; font-size:14px; vertical-align:middle }
+.gt-breakdown { margin-top:14px }
+.gt-breakdown summary { margin-bottom:12px }
+.file-name { display:block; width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.roi-video-card { min-width:0 }

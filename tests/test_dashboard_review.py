@@ -80,6 +80,13 @@ def test_evidence_unrelated_write_error_is_visible(tmp_path, monkeypatch):
 def test_local_dashboard_assets():
     html = web.player_html(web.load_settings())
     page = Page(html)
+    assert {i for i in page.ids if i.startswith("btn-tab-")} == {
+        "btn-tab-eval", "btn-tab-violations", "btn-tab-audit"
+    }
+    assert {"edit-roi", "player-save", "roi-video-list", "roiCanvas"} <= set(page.ids)
+    assert not {"player-video-list", "player-conf-select", "player-force-save",
+                "player-skip-select", "player-roi-recheck", "player-roi-crop",
+                "player-imgsz-select", "eval-gt-table", "btn-start-eval"}.intersection(page.ids)
     assert not any(url.startswith(("http:", "https:", "//")) for url in page.sources)
     assert "fillDemoCreds" not in html
     assert "__REVIEW_SCRIPT__" not in html and "__DASHBOARD_STYLE__" not in html
@@ -92,7 +99,7 @@ def test_local_dashboard_assets():
 def test_player_crop_switch_overrides_only_this_request(default, monkeypatch):
     cfg = web.with_overrides(web.load_settings(), roi_crop=default)
     monkeypatch.setattr(web, "_dashboard_cfg", cfg)
-    html = web.player_html(cfg)
+    html = web.player_html(cfg, research=True)
     switch = html.split('id="player-roi-crop"', 1)[1].split(">", 1)[0]
     assert 'role="switch"' in switch and ("checked" in switch) is default
     assert "__ROI_CROP_CHECKED__" not in html
@@ -121,7 +128,7 @@ def test_player_rejects_invalid_or_duplicate_crop_query(value, monkeypatch):
 def test_player_accepts_demo_skip_without_changing_default(skip):
     cfg = web.load_settings()
     original = cfg["performance"]["frame_skip"]
-    html = web.player_html(cfg)
+    html = web.player_html(cfg, research=True)
     options = html.split('id="player-skip-select"', 1)[1].split("</select>", 1)[0]
     assert f'value="{skip}"' in options
     assert f'value="{original}" selected' in options
@@ -465,3 +472,21 @@ def test_eval_official_or_legacy_is_recorded(dashboard, monkeypatch, records):
         assert called.wait(2)
         assert records.get_audit_logs()[0]["details"] == key
         assert dashboard("eval/run", {"mode": mode}, token)[0] == 409
+
+def test_research_exposes_gt14_without_old_dataset_selectors():
+    page = Page(web.player_html(web.load_settings(), research=True))
+    assert {"eval-ref", "btn-start-eval", "eval-gt-table"} <= set(page.ids)
+    assert not {"eval-mode-select", "eval-video-select"}.intersection(page.ids)
+    assert len(page.ids) == len(set(page.ids))
+
+
+@pytest.mark.parametrize("authenticated,save,expected", [
+    (True, "0", False), (False, "1", False), (True, "1", True)
+])
+def test_stream_recording_can_be_disabled_but_never_granted_by_url(authenticated, save, expected):
+    request = Mock(path=f"/api/stream/video?name=clip.mp4&save={save}&force_save=1")
+    request._get_current_user.return_value = {"role": "officer"} if authenticated else None
+    web.DashboardHandler.do_GET(request)
+    options = request.stream_ai_video.call_args.kwargs
+    assert options["save_evidence"] is expected
+    assert options["force_save"] is expected

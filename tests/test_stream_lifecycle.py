@@ -310,10 +310,10 @@ def test_terminal_tab_cache_is_bounded_and_expires(stream, monkeypatch):
 
 @pytest.mark.skipif(not shutil.which("node"), reason="Cần Node.js để chạy JavaScript trình phát")
 def test_player_reports_actual_session_status_and_ignores_late_errors():
-    html = web.player_html(web.load_settings())
+    html = web.player_html(web.load_settings(), research=True)
     script, = re.findall(r"<script[^>]*>(.*?)</script>", html, re.S)
     subprocess.run(["node", "--check"], input=script.encode(), check=True, timeout=15)
-    player = script[script.index("let currentStreamVideo"):script.index("function toggleEvalAcademicMetrics")]
+    player = script[script.index("let currentStreamVideo"):script.index("async function testCurrentVideoFromRoi")]
     harness = """
     const assert = require('node:assert/strict');
     const nodes = {};
@@ -322,6 +322,7 @@ def test_player_reports_actual_session_status_and_ignores_late_errors():
     };
     const document = {getElementById:byId, querySelectorAll:()=>[]};
     const window = {};
+    const currentUser = null;
     const setInterval = () => 1, clearInterval = () => {};
     Date.now = () => 42;
     let info;
@@ -362,7 +363,7 @@ def test_player_reports_actual_session_status_and_ignores_late_errors():
         info = {token:currentStreamToken, status:'streaming', roi_recheck_active:false, roi_recheck_failed:true};
         await pollStreamTelemetry();
         assert.match(byId('player-crop-status').textContent,/Lỗi xác minh/);
-        onPlayerSkipChange();
+        onPlayerSettingChange();
         assert.ok(currentStreamToken > original);
         await stale();
         await pollStreamTelemetry();

@@ -2,7 +2,7 @@
 
 **Đồ án cử nhân CNTT · Nguyễn Đức Tài Năng · 20224083 · YOLO11n**
 
-**Mốc bảo vệ sau mục 28** · `v15-defense-28` · [Phân công học và đổi vai cho hai thành viên](docs/bao_ve_2_nguoi.md) · [Mã băm 19 tệp đối chiếu](docs/bao_ve_v15.sha256).
+**Dashboard 29** · [Hướng dẫn sử dụng, kiểm thử và cập nhật PA2](docs/dashboard_29.md) · [Mã băm phiên bản này](docs/dashboard_29.sha256). Bản đối chứng `v15-defense-28` giữ [phân công học](docs/bao_ve_2_nguoi.md) và [mã băm riêng](docs/bao_ve_v15.sha256).
 
 Hệ thống hỗ trợ cán bộ xem xét biển hiệu và biển quảng cáo từ một góc camera cố định. AI đề xuất hồ sơ `pending`. Người có thẩm quyền trong ứng dụng xem ảnh, đối chiếu hoàn cảnh và ghi quyết định. Hệ thống không tự xử phạt.
 
@@ -10,9 +10,9 @@ Hệ thống hỗ trợ cán bộ xem xét biển hiệu và biển quảng cáo
 
 **Trình diễn trên Windows** · Sau khi cài `.venv-demo` theo mục 2, nhấp đúp [CHAY_DEMO.cmd](CHAY_DEMO.cmd) ở thư mục gốc. Để xem nhanh, nhấn **Enter** cho Monitor chạy cảnh 01 rồi mở Dashboard. Khi bảo vệ, chọn **6** để mở Dashboard với hồ sơ mới, toàn khung và xác minh ROI như phép đo GT14. [Kịch bản và căn cứ số liệu](docs/bao_ve_v15.md).
 
-**Thêm video** · Đăng nhập quản trị rồi vào **Video AI** hoặc **Vùng ROI** và chọn **＋ Thêm video** để tải MP4 trực tiếp từ máy.
+**Thêm video** · Đăng nhập quản trị, chọn **Giám sát → Thêm video**, rồi **Thiết lập ROI** để vẽ và lưu vùng vỉa hè.
 
-**Kiểm tra cảnh bị che** · Trong Video AI, mở `gemini_generated_video_bb75d25e.mp4`, chọn ONNX 640, bỏ 11 khung, bật cắt ROI và tắt xác minh ROI để đối chiếu Phụ lục A.4. Khung 97 chỉ còn ba biển được quan sát. Hộp tạm không được vẽ hay tính thêm thời gian. Giữa hai lượt AI, hình vẫn dùng kết quả lượt gần nhất.
+**Kiểm tra cảnh bị che** · Mở công cụ nghiên cứu trên PC bằng cách thêm `?tab=research` vào cuối địa chỉ trang chủ. Trong **Tùy chỉnh trình phát thử nghiệm**, dùng `gemini_generated_video_bb75d25e.mp4`, chọn 640 px trên phiên ONNX, bỏ 11 khung, bật cắt ROI và tắt xác minh ROI để đối chiếu Phụ lục A.4. Khung 97 chỉ còn ba biển được quan sát. Hộp tạm không được vẽ hay tính thêm thời gian. Giữa hai lượt AI, hình vẫn dùng kết quả lượt gần nhất.
 
 **Đọc bộ đếm** · Cảnh báo của lượt phát bắt đầu lại khi tua. Tổng cảnh báo, hồ sơ mới và số lượt trùng tính cho cả phiên. Phiên chỉ xem không ghi hồ sơ. Khi ảnh xác nhận kém rõ, ảnh chú thích có thể thêm một dải tham chiếu cùng ID và ghi rõ thời gian tương đối. Ảnh gốc và ảnh cắt vẫn ở khung xác nhận.
 
@@ -54,27 +54,27 @@ CLI và trình phát AI của Dashboard là hai điểm vào. Mỗi phiên có t
 
 ### Menu trình diễn trên Windows
 
-Để thấy AI tạo hồ sơ trực tiếp trên Web, mở mục **4** xem ROI rồi về menu chọn **2** và đăng nhập cán bộ. Nếu chỉ cần xem nhanh kết quả, nhấn **Enter** ngay ở menu. Trình diễn chống trùng trước khi đánh dấu hồ sơ đã xử lý.
+Để xem AI tạo hồ sơ, chọn **6**, đăng nhập cán bộ, chọn video đã có ROI, giữ **Lưu hồ sơ** và bấm **Phát**. Sau khi có cảnh báo, chọn **Xem hồ sơ chờ duyệt**. Hãy thử chống trùng trước khi đánh dấu hồ sơ đã xử lý.
 
 Mở `CHAY_DEMO.cmd` bằng File Explorer. Tệp này tự chuyển đến thư mục dự án, chọn Python từ `.venv-demo` và kiểm tra các gói trước khi hiện menu. Nếu chưa có môi trường, thực hiện phần **Bộ cài Windows** bên dưới. Menu không tự tải hay cài thư viện.
 
 | Phím | Cách sử dụng |
 |---|---|
 | **Enter** hoặc **1** | Chạy Monitor trên cảnh 01 mô phỏng, không mở cửa sổ video. Khi Monitor thành công, Dashboard tự mở. Chọn **Chỉ xem** để xem hồ sơ hoặc đăng nhập để duyệt. |
-| **2** | Mở Dashboard xem lại hồ sơ hoặc chọn **Video AI** để phát clip khác. |
+| **2** | Mở Giám sát với cấu hình demo có cắt ROI. Sang **Hồ sơ** để xem kết quả đã lưu. |
 | **3** | Xem Monitor trực tiếp trên cảnh 01 bằng OpenCV. Nhấn **q** hoặc **Esc** trong cửa sổ video để dừng sớm. |
-| **4** | Mở ROI Studio. Đăng nhập quản trị nếu cần lưu vùng mới. |
+| **4** | Mở thẳng **Thiết lập ROI** trong Giám sát. Đăng nhập quản trị để lưu vùng. |
 | **5** | Đo 100 khung của `video test.mp4` bằng ONNX. Khi đo thành công, lưu báo cáo Markdown trong `artifacts/demo/`. Nếu trùng dấu thời gian, thêm hậu tố `_1`, `_2`… để giữ các báo cáo cũ. |
 | **6** | Phiên bảo vệ mới, dùng thư mục riêng `artifacts/demo/gt14-…/`. Đăng nhập để lưu hồ sơ. |
 | **0** | Thoát menu. |
 
 **Trở về menu từ Web** · Dừng video, lưu hoặc hoàn tất thao tác trên Web, sau đó nhấn **Enter** trong cửa sổ lệnh. Đóng tab riêng lẻ vẫn để máy chủ chạy. Mỗi lượt dùng một cổng trống trên `127.0.0.1`. Nếu trình duyệt không tự mở, dùng địa chỉ vừa in trong cửa sổ lệnh.
 
-**Dữ liệu** · Các mục 1–5 dùng lại `artifacts/demo/demo.db` và `artifacts/demo/evidence/`. Hồ sơ được giữ lại giữa các lượt. Chạy lại cùng clip có thể bị chặn lưu trùng. Vùng lưu từ ROI Studio tại `configs/local_roi/` dùng chung với ứng dụng. Monitor ưu tiên vùng đã lưu theo nội dung video và chạy `--edge-roi`. Dashboard ở mục 1, 2 khởi động với cắt ROI và mức bỏ khung theo `performance.pi4_frame_skip`. Benchmark dùng tệp đối chứng `configs/roi_video_test.json` và đo từng khung.
+**Dữ liệu** · Các mục 1–5 dùng lại `artifacts/demo/demo.db` và `artifacts/demo/evidence/`. Hồ sơ được giữ lại giữa các lượt. Chạy lại cùng clip có thể bị chặn lưu trùng. Vùng lưu từ trình vẽ ROI tại `configs/local_roi/` dùng chung với ứng dụng. Monitor ưu tiên vùng đã lưu theo nội dung video và chạy `--edge-roi`. Dashboard ở mục 1, 2 khởi động với cắt ROI và mức bỏ khung theo `performance.pi4_frame_skip`. Benchmark dùng tệp đối chứng `configs/roi_video_test.json` và đo từng khung.
 
 Để kiểm tra trước buổi bảo vệ mà không tạo hồ sơ, chạy `.\.venv-demo\Scripts\python.exe -B -X utf8 scripts/launch_demo.py --check`. Ngoài kiểm tra môi trường, cấu hình, tệp ONNX, tài nguyên Web và hai cặp video/ROI, lệnh này đọc khung đầu của cảnh 01 để tính kích thước vùng cắt sau khi thêm đệm. Chọn **1** để kiểm chứng suy luận và ghi ảnh thực tế.
 
-**Nếu menu báo không cắt được cảnh 01**, chọn **4 → ROI Studio**, mở `gemini_generated_video_144e1ad8.mp4`, chỉnh vùng cho sát vỉa hè rồi lưu và thử lại **1** hoặc **3**. Khi vẽ nhiều vùng, hệ thống cắt theo một hình chữ nhật bao tất cả các vùng. Nếu khung bao cộng đệm phủ kín ảnh, hai lựa chọn này sẽ dừng trước khi chạy AI. Bạn vẫn có thể giữ vùng đó và dùng **2 → Dashboard** để xem toàn cảnh, tắt cắt ROI trong trình phát.
+**Nếu menu báo không cắt được cảnh 01**, chọn **4 → Thiết lập ROI**, mở `gemini_generated_video_144e1ad8.mp4`, chỉnh vùng cho sát vỉa hè rồi lưu và thử lại **1** hoặc **3**. Khi vẽ nhiều vùng, hệ thống cắt theo một hình chữ nhật bao tất cả các vùng. Nếu khung bao cộng đệm phủ kín ảnh, hai lựa chọn này sẽ dừng trước khi chạy AI. Bạn vẫn có thể giữ vùng đó và dùng **6** để chạy toàn khung với xác minh ROI.
 
 ### Bộ cài Windows
 
@@ -139,9 +139,9 @@ python main.py --mode dashboard --port 8501 --db data/demo_dashboard.db --eviden
 ```
 
 - **Chỉ xem** cho phép xem hồ sơ và phát video. Luồng AI mở khi chưa đăng nhập sẽ không ghi hồ sơ. Không công khai máy chủ demo có tài khoản mặc định.
-- **Video AI** phát tệp trong `data/videos`. Chọn chế độ và thông số trước khi bấm vào tệp. Video gốc chỉ phát hình. Lớp phủ AI khi đã đăng nhập có thể ghi hồ sơ chờ duyệt. Tùy chọn **Ghi nhận lại** bỏ qua chống trùng ở vòng đầu tiên của lần phát được chọn, chỉ dùng khi chủ động thử trên dữ liệu tách riêng. Rời tab sẽ dừng trình phát. MJPEG không hỗ trợ tạm dừng tại cùng một khung như video gốc.
-- **Cấu hình trình diễn** lấy giá trị phiên sau khi áp dụng cờ khởi động vào YAML. Có thể thử bỏ qua 3 khung trên CPU. Các mức 0, 1, 2, 3, 5, 11 chỉ áp dụng cho trình phát. Đối chứng Pi 4 ngày 29/12 chỉ xét mức bỏ 11 khung trên tệp 24 FPS.
-- **Hồ sơ** cho phép lọc theo ngày và trạng thái. Gõ `#5` để tìm đúng mã hồ sơ hoặc nhập tên camera hay `track 5`. Ô tìm kiếm áp dụng cho tối đa 300 hồ sơ vừa tải, hiển thị 12 thẻ mỗi lượt. Bấm ảnh để phóng to, **So ảnh gốc** để đối chiếu và **Kiểm tra SHA-256** để đối chiếu từng lớp ảnh đã lưu. Hồ sơ bổ sung và hồ sơ ban đầu hiển thị mã của nhau để tra cứu bằng ô tìm kiếm.
+- **Giám sát** dùng chung danh sách video cho trình phát và trình vẽ ROI. Chọn tệp rồi bấm **Phát**. **Video gốc** cho phép tạm dừng. **Lớp phủ AI** dùng MJPEG, có thể dừng hoặc phát lại từ đầu. Đăng nhập để lưu hồ sơ hoặc bỏ chọn **Lưu hồ sơ** trước khi phát để chỉ xem. Rời trang sẽ dừng phiên. Tùy chọn **Ghi nhận lại** chỉ có trong công cụ nghiên cứu và chỉ bỏ qua chống trùng ở vòng đầu.
+- **Cấu hình trình diễn** lấy giá trị phiên sau khi áp dụng cờ khởi động vào YAML. Trong công cụ nghiên cứu có thể thử bỏ qua 3 khung trên CPU. Các mức 0, 1, 2, 3, 5, 11 chỉ áp dụng cho trình phát. Đối chứng Pi 4 ngày 29/12 chỉ xét mức bỏ 11 khung trên tệp 24 FPS.
+- **Hồ sơ** cho phép lọc theo ngày, trạng thái và nguồn trong danh sách đã tải. Gõ `#5` để tìm đúng mã hồ sơ hoặc nhập tên camera hay `track 5`. Ô tìm kiếm áp dụng cho tối đa 300 hồ sơ vừa tải, hiển thị 12 thẻ mỗi lượt. Bấm ảnh để phóng to, mở **Chi tiết và minh chứng → So sánh gốc** để đối chiếu và **Kiểm tra SHA-256** để đối chiếu từng lớp ảnh đã lưu. Hồ sơ bổ sung và hồ sơ ban đầu hiển thị mã của nhau để tra cứu bằng ô tìm kiếm.
 - **Phân quyền** cho phép cán bộ và đội trưởng duyệt, bác bỏ hoặc đánh dấu đã xử lý. Chỉ đội trưởng được mở lại hồ sơ đã đóng. Quản trị viên quản lý tài khoản và lưu ROI, không duyệt hồ sơ. Nhật ký dành cho đội trưởng và quản trị viên. Khi có xung đột, hủy thao tác rồi làm mới để xem quyết định trước đó.
 - **Khóa tài khoản** thu hồi các phiên của người đó trong tiến trình Dashboard. Sau khi mở khóa, cần đăng nhập lại. Phiên có thời hạn 8 giờ. Nếu phiên không còn hiệu lực khi luồng AI chuẩn bị lưu cảnh báo, trình phát dừng trước khi ghi hồ sơ đó. Nếu có cấu hình PIN tương thích cho công cụ cũ, PIN chỉ mang quyền cán bộ. Xem [kịch bản diễn tập phân quyền](docs/maintenance/check_21_7_4.py).
 - **Tài nguyên ngoại tuyến** gồm `src/dashboard/dashboard.css` và `src/dashboard/review.js`. Giữ hai tệp này bên cạnh `web_app.py` khi sao chép dự án. Khởi động lại Dashboard sau khi cập nhật.
@@ -155,7 +155,7 @@ Khi bấm **Xác nhận** hoặc **Đánh dấu đã xử lý**, máy chủ ki�
 #### Chọn và lưu vùng vỉa hè
 
 - **13 clip có sẵn.** Monitor và Dashboard nhận dạng nội dung video bằng SHA-256, kể cả khi đổi tên. Nếu chưa chỉnh sửa, chương trình lấy ROI từ [danh mục đối chiếu](configs/source_rois.json). Clip `video test.mp4` mặc định dùng B, có thể truyền tường minh ROI A. Danh mục có thêm mã của bản lặp 10 phút.
-- **Thêm video trên Dashboard.** Đăng nhập **Quản trị**, mở **Video AI** hoặc **Vùng ROI**, bấm **＋ Thêm video** rồi chọn một tệp MP4 trên máy. Giới hạn 512 MiB mỗi tệp, ưu tiên H.264 để trình duyệt phát được video gốc. Trong Video AI, bấm **Mở trong ROI Studio**. Trong Vùng ROI, video mới tự mở nếu không có bản vẽ dở. Chấm ít nhất 3 đỉnh, chọn **Lưu Cấu Hình ROI** rồi **Thử ROI với AI**. Khi cần, vẫn có thể chép tệp vào `data/videos/` và quét lại danh sách.
+- **Thêm video trên Dashboard.** Quản trị viên chọn **Giám sát → Thêm video** và chọn MP4 tối đa 512 MiB. Ưu tiên H.264 để trình duyệt phát video gốc. Bấm **Thiết lập ROI** nếu video chưa tự mở. Chấm ít nhất 3 đỉnh, chọn **Chốt vùng → Lưu ROI → Phát với ROI**. Có thể chép tệp vào `data/videos/` rồi quét lại danh sách.
 - **Tệp tải lên** nằm trong `data/videos/uploads/` trên máy chạy Dashboard. Video được giữ qua các lần mở, hiển thị cho người có thể xem Dashboard và bị loại khỏi Git. Mỗi lần nhận một tệp, kiểm tra định dạng và giải mã khung đầu. Hệ thống từ chối trùng tên và ghi nhật ký `VIDEO_UPLOAD` khi thành công. Video mới không tự tham gia bộ chấm điểm. Tệp có cùng nội dung dùng chung ROI theo SHA-256. Khi chưa có ROI, có thể xem Video Gốc. Monitor trả mã `2` và luồng AI có quyền ghi trả HTTP `422` nếu ROI không khớp nguồn.
 - **Muốn dùng vùng đã chỉnh.** Bỏ `--config` để tự chọn `configs/local_roi/<SHA-256 của video>.json`. Sao chép thư mục này khi chuyển sang máy khác vì Git bỏ qua nó. Dùng `--config` với tệp đối chứng đúng nguồn để chạy lại vùng gốc. Phép đánh giá từng clip có nhãn vẫn dùng bản quy định trong danh mục chấm. Camera trực tiếp cần chỉ định ROI thủ công bằng `--config`.
 - **Vẽ bằng OpenCV.** Chạy `python main.py --mode roi --opencv --source "data/videos/gemini_generated_video_144e1ad8.mp4"` cho cảnh 01. Thay tên tệp nếu cần. Bấm **S** để ghi, **Q** hoặc **Esc** để thoát. Vùng vẽ dở, đỉnh trùng, vùng tự cắt hoặc vượt biên đều bị từ chối. Nếu một tab khác đã lưu, mở lại video trước khi sửa tiếp.
@@ -175,7 +175,7 @@ Trên Web, **cảnh báo** tính theo sự kiện trong phiên phát AI, bao g�
 
 #### Khởi động trình phát AI
 
-Khi chọn video, chờ **Đang khởi tạo AI…** chuyển sang **Đang phát**. Nếu gặp lỗi, xem thông báo bên dưới khung hình. Với HTTP `422`, kiểm tra vùng vỉa hè trong ROI Studio. Với `503`, thử mở Video Gốc rồi kiểm tra tệp, mô hình và cấu hình AI. Một phiên mới trong cùng tab sẽ thay phiên cũ. Các tab khác có thể chọn cách cắt ROI riêng cho cùng video.
+Sau khi chọn video và bấm **Phát**, chờ **Đang khởi tạo AI…** chuyển sang **Đang phát**. Nếu gặp lỗi, xem thông báo bên dưới khung hình. Với HTTP `422`, kiểm tra vùng vỉa hè trong **Thiết lập ROI**. Với `503`, thử mở Video Gốc rồi kiểm tra tệp, mô hình và cấu hình AI. Một phiên mới trong cùng tab sẽ thay phiên cũ. Các thẻ nghiên cứu có thể chọn cách cắt ROI riêng cho cùng video.
 
 #### Đọc kết quả tốc độ
 
@@ -198,7 +198,7 @@ python main.py --mode monitor --source data/videos/videotesst2.mp4 --config conf
 
 #### Thử phát hiện biển nhỏ bằng cách cắt theo ROI
 
-Trong **Video AI → Lớp Phủ AI**, chọn một video rồi dùng công tắc **Cắt ROI** ngay dưới khung hình. Tắt để xem kết quả trên toàn khung. Bật để ưu tiên biển nhỏ. Khi đổi chế độ trong lúc phát, video chạy lại từ đầu và AI bắt đầu bám vết lại. Chọn **Chỉ xem** khi so sánh để tránh ghi thêm hồ sơ.
+Trong **Tùy chỉnh trình phát thử nghiệm** tại `/?tab=research`, chọn một video rồi dùng công tắc **Cắt ROI** trong phần này. Tắt để xem kết quả trên toàn khung. Bật để ưu tiên biển nhỏ. Khi đổi chế độ trong lúc phát, video chạy lại từ đầu và AI bắt đầu bám vết lại. Chọn **Chỉ xem** khi so sánh để tránh ghi thêm hồ sơ.
 
 Khi có dòng **Đang cắt ROI**, AI thực sự đang dùng phần ảnh cắt. Nếu hiện **Đang dùng toàn khung · Kiểm tra ROI**, hãy kiểm tra đa giác và độ phân giải trong cấu hình của video. Công tắc bị khóa khi xem **Video Gốc (MP4)**. Lựa chọn chỉ có hiệu lực trong tab đang mở. Tải lại trang sẽ lấy lại mặc định của máy chủ.
 
@@ -210,7 +210,7 @@ Tracker dùng toàn khung nếu vùng cắt không hợp lệ, vượt biên ho�
 
 #### Xác minh biển tĩnh có độ tin cậy thấp
 
-Trong **Video AI → Lớp Phủ AI**, chọn **Chỉ xem** rồi bật **Xác minh ROI**. Luồng chính vẫn chạy trên toàn khung. Bộ đếm cạnh công tắc cho biết số lần AI đã kiểm tra thêm vùng vỉa hè. Công tắc **Cắt ROI** và **Xác minh ROI** loại trừ nhau. Đổi lựa chọn sẽ phát lại từ đầu.
+Trong **Tùy chỉnh trình phát thử nghiệm** tại `/?tab=research`, chọn **Chỉ xem** rồi bật **Xác minh ROI**. Luồng chính vẫn chạy trên toàn khung. Bộ đếm cạnh công tắc cho biết số lần AI đã kiểm tra thêm vùng vỉa hè. Công tắc **Cắt ROI** và **Xác minh ROI** loại trừ nhau. Đổi lựa chọn sẽ phát lại từ đầu.
 
 Thử với `video test.mp4`, chọn bỏ qua 11 khung ở nguồn 24 FPS và giữ nguyên ngưỡng theo cấu hình. Với ROI đối chứng mặc định, kết quả mong đợi sau một lượt là 4 cảnh báo khi tắt và 5 khi bật. Nếu đã vẽ ROI khác, số liệu có thể thay đổi.
 
@@ -253,7 +253,7 @@ python -m pytest -q
 
 ### Chấm video trên Dashboard và dòng lệnh
 
-Trên Dashboard chọn **Video AI → Đánh giá video · Ground Truth → Xem GT14 đã chốt** để chấm vết lưu. Để suy luận lại, đăng nhập quản trị hoặc giám sát, chọn **GT14** và nhấn **Chạy đánh giá**. Cần đủ 14 tệp gốc theo `GT_V15_14.json`, bao gồm 11 MP4 trong `ground truth/` có thể thiếu khi chỉ tải Git. Không trộn ROI tự vẽ hoặc tệp tải lên vào phép chấm. Bộ 6 video có lệnh kiểm tra riêng `python scripts/check_frozen_gt.py`.
+Trên PC mở `/?tab=research` rồi chọn **Xem GT14 đã chốt** để chấm vết lưu. Để suy luận lại, đăng nhập quản trị hoặc giám sát, nhấn **Chạy đánh giá**. Cần đủ 14 tệp gốc theo `GT_V15_14.json`, bao gồm 11 MP4 trong `ground truth/` có thể thiếu khi chỉ tải Git. Không trộn ROI tự vẽ hoặc tệp tải lên vào phép chấm. Bộ 6 video có lệnh kiểm tra riêng `python scripts/check_frozen_gt.py`.
 
 Dùng `--help` hoặc `-h` để đọc hướng dẫn trước khi tải thư viện AI. Nếu bỏ qua `--out-dir`, mỗi lần chạy tự tạo một thư mục riêng trong `artifacts/runs/evaluation/`. Xem đường dẫn in trên màn hình. Nếu muốn đặt tên, chọn một thư mục **chưa tồn tại**, kể cả khi lần trước bị ngắt.
 

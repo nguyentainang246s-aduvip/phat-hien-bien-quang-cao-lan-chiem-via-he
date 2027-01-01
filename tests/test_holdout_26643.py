@@ -75,6 +75,18 @@ def test_defense_profile_rejects_mixed_and_missing_files(h):
         launcher.verify_version(original, current)
 
 
+def test_dashboard_profile_rejects_mixed_assets(h):
+    import launch_v15 as launcher
+    original = {key: 'old' for key in launcher.CONFIDENCE_FIX_DIGESTS}
+    current = {**original, **launcher.DEFENSE_DIGESTS, **launcher.DASHBOARD29_DIGESTS}
+    launcher.verify_version(original, current)
+    for key in launcher.DASHBOARD29_DIGESTS:
+        with pytest.raises(SystemExit):
+            launcher.verify_version(original, {**current, key: 'broken'})
+        with pytest.raises(SystemExit):
+            launcher.verify_version(original, {k: v for k, v in current.items() if k != key})
+
+
 @pytest.mark.parametrize('mode',['dashboard','monitor'])
 def test_v15_profile_matches_evaluation(h,mode,monkeypatch):
     import main

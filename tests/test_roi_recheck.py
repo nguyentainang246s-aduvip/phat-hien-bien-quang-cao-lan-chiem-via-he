@@ -35,8 +35,8 @@ def test_player_recheck():
     base = cfg.load_settings()
     on = web.player_settings(base, {"roi_recheck": ["1"]})
     assert on["enhancements"]["roi_recheck"]["enabled"]
-    assert 'id="player-roi-recheck"' in web.player_html(on)
-    assert "roi_recheck=" in web.player_html(on)
+    switch = web.player_html(on, research=True).split('id="player-roi-recheck"', 1)[1].split(">", 1)[0]
+    assert "checked" in switch
     assert web.player_settings(on, {"roi_recheck":["0"]}) == base
     for bad in (["2"], ["0","1"], [""]):
         with pytest.raises(ValueError):

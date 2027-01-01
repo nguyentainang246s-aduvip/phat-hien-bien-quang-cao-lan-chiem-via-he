@@ -1,4 +1,4 @@
-// Hai tab dùng chung một hàng đợi tải lên, mỗi lần chỉ nhận một tệp.
+// Chỉ nhận một tệp mỗi lần. Không ghi đè vùng đang vẽ.
 const uploadPicker = byId('upload-video-file');
 const uploadBoxes = document.querySelectorAll('.video-upload');
 const uploadLimit = Number(uploadPicker.dataset.maxMib);
@@ -16,7 +16,11 @@ function uploadStatus(message, {error = false, percent = null, filename = ''} = 
         const open = box.querySelector('.upload-open');
         open.hidden = !filename;
         open.onclick = filename ? () => {
-            switchMainTab('roi');
+            if (!editingRoi) {
+                selectedName = filename;
+                toggleEditor();
+                return;
+            }
             byId('roi-video-search').value = '';
             filterRoiVideoList();
             selectVideo(filename);
@@ -50,13 +54,11 @@ async function videoAdded(filename, user) {
         const added = videos.find(v => v.filename === filename);
         if (!added) throw new Error();
         const ordered = [added, ...videos.filter(v => v !== added)];
-        allPlayerVideos = ordered;
+        catalogLoaded = true;
         allVideosList = ordered;
-        byId('player-video-search').value = '';
         byId('roi-video-search').value = '';
-        filterPlayerVideoList();
         renderRoiCatalog();
-        const openNow = byId('tab-view-roi').style.display !== 'none' && !hasRoiDraft();
+        const openNow = activeView === 'eval' && editingRoi && !byId('tab-view-roi').inert && !hasRoiDraft();
         uploadStatus('Đã thêm ' + filename, {filename: openNow ? '' : filename});
         if (openNow) await selectVideo(filename);
     } catch {
@@ -74,7 +76,7 @@ uploadPicker.onchange = () => {
     if (!file.size) return fail('Video trống. Hãy chọn tệp khác.');
     if (file.size > uploadLimit * 1024 * 1024) return fail('Video vượt quá ' + uploadLimit + ' MiB.');
     const key = file.name.normalize('NFC').toLowerCase();
-    if ([...allVideosList, ...allPlayerVideos].some(video => video.filename.normalize('NFC').toLowerCase() === key)) {
+    if (allVideosList.some(video => video.filename.normalize('NFC').toLowerCase() === key)) {
         return fail('Tên video đã tồn tại. Hãy đổi tên tệp trước khi thêm.');
     }
     const xhr = new XMLHttpRequest();
