@@ -70,7 +70,15 @@ def dashboard_settings():
     return _dashboard_cfg if _dashboard_cfg is not None else load_settings()
 
 
-def player_html(cfg, *, research=False):
+def _account_sections(html, personal):
+    """Strip alternate HTML and inline JS sections, before inserting user data."""
+    keep, omit = ("personal", "accounts") if personal else ("accounts", "personal")
+    html = re.sub(f"<!--{omit}-->.*?<!--/{omit}-->", "", html, flags=re.S)
+    html = html.replace(f"<!--{keep}-->", "").replace(f"<!--/{keep}-->", "")
+    return html.replace("__AUDIT_TITLE__", "Nhật ký" if personal else "Quản trị")
+
+
+def player_html(cfg, *, research=False, personal=False):
     """Máy chủ chọn cấu hình. Chỉ trang nghiên cứu tải bộ điều khiển thử nghiệm."""
     det = cfg["detector"]
     defaults = {
@@ -80,6 +88,8 @@ def player_html(cfg, *, research=False):
     }
     crop_checked = "checked" if cfg["enhancements"]["roi_crop"]["enabled"] else ""
     html = (HTML_TEMPLATE if research else OPERATIONS_TEMPLATE).replace("__ROI_CROP_CHECKED__", crop_checked)
+    # Both launchers share the same dashboard. Only the server selects the account UI.
+    html = _account_sections(html, personal)
     html = html.replace("__CROP_DEFAULT__", json.dumps(bool(crop_checked)))
     html = html.replace("__RECHECK_DEFAULT__", json.dumps(cfg["enhancements"]["roi_recheck"]["enabled"]))
     recheck = cfg["enhancements"]["roi_recheck"]["enabled"]
@@ -1062,10 +1072,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             <nav class="main-tabs" aria-label="Phân hệ">
                 <button id="btn-tab-eval" class="nav-tab-btn active" onclick="switchMainTab('eval')">Giám sát</button>
                 <button id="btn-tab-violations" class="nav-tab-btn" onclick="switchMainTab('violations')">Hồ sơ</button>
-                <button id="btn-tab-audit" class="nav-tab-btn" style="display:none" onclick="switchMainTab('audit')">Quản trị</button>
+                <button id="btn-tab-audit" class="nav-tab-btn" style="display:none" onclick="switchMainTab('audit')">__AUDIT_TITLE__</button>
 
             </nav>
+<!--accounts-->
             <div class="header-user-box" id="header-user-box"></div>
+<!--/accounts-->
         </div>
     </header>
     <div class="container">
@@ -1357,14 +1369,17 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 
         <!-- TAB 4: NHẬT KÝ KIỂM TOÁN & QUẢN LÝ PHÂN QUYỀN RBAC (SUPERVISOR / ADMIN) -->
         <div id="tab-view-audit" style="display: none;">
+<!--accounts-->
             <div class="admin-head"><h1>Quản trị</h1>
                 <div class="player-mode-switch">
                     <button id="admin-accounts" class="mode-btn" onclick="openAdmin(true)">Tài khoản</button>
                     <button id="admin-history" class="mode-btn" onclick="openAdmin(false)">Nhật ký</button>
                 </div>
             </div>
+<!--/accounts-->
             <div class="audit-grid">
 
+<!--accounts-->
                 <!-- Quản lý tài khoản (chỉ ADMIN) -->
                 <div class="audit-card" id="admin-users-panel" style="display: none;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -1401,6 +1416,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                     </div>
                 </div>
 
+<!--/accounts-->
                 <!-- Nhật ký kiểm toán (SUPERVISOR & ADMIN) -->
                 <div class="audit-card" id="admin-history-panel" hidden>
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -1414,8 +1430,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                             <thead>
                                 <tr>
                                     <th style="width:155px;">Thời gian</th>
+<!--accounts-->
                                     <th>Tài khoản</th>
                                     <th style="width:105px;">Vai trò</th>
+<!--/accounts-->
                                     <th style="width:130px;">Hành động</th>
                                     <th style="width:110px;">Đối tượng</th>
                                     <th>Chi tiết nghiệp vụ</th>
@@ -1430,6 +1448,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         </div> <!-- /#tab-view-audit -->
     </div>
 
+<!--accounts-->
     <!-- Modal Đăng nhập Hệ thống RBAC -->
     <dialog id="loginOverlay" class="desk-dialog" aria-labelledby="login-title">
         <form onsubmit="submitLogin(event)">
@@ -1446,6 +1465,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         </form>
     </dialog>
 
+<!--/accounts-->
     <!-- Image Modal Preview (Single & Side-by-Side Raw Forensic Comparison) -->
     <dialog class="modal" id="imageModal" aria-label="Ảnh hồ sơ" onclick="closeModal()">
         <button class="modal-close" aria-label="Đóng ảnh">&times;</button>
@@ -1591,6 +1611,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             }
         }
 
+<!--accounts-->
         /* API Call & RBAC Session State */
         let currentUser = null;
         let dashboardPinRequired = false;
@@ -1734,6 +1755,24 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             }
         }
 
+<!--/accounts-->
+<!--personal-->
+        const currentUser = Object.freeze({full_name: 'Cá nhân'});
+        function sessionExpired() { return false; }
+        function getOfficerHeaders() { return {'Content-Type':'application/json'}; }
+        function openAdmin() {
+            byId('admin-history-panel').hidden = false;
+            loadAuditLogs();
+        }
+        function initPersonal() {
+            byId('btn-tab-audit').style.display = 'inline-flex';
+            for (const panel of uploadBoxes) panel.hidden = false;
+            for (const id of ['save-roi', 'btn-start-eval', 'eval-actions']) {
+                if (byId(id)) byId(id).hidden = false;
+            }
+            updateSaveControl();
+        }
+<!--/personal-->
         async function loadAuditLogs() {
             const tbody = document.getElementById('audit-logs-tbody');
             const user = currentUser;
@@ -1754,8 +1793,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 tbody.innerHTML = logs.map(l => `
                     <tr>
                         <td style="font-family:monospace;font-size:0.78rem;">${escapeHtml(l.timestamp)}</td>
+<!--accounts-->
                         <td><strong>@${escapeHtml(l.username)}</strong><br><span style="font-size:0.72rem;color:var(--text-muted);">${escapeHtml(l.full_name)}</span></td>
                         <td><span class="role-pill role-${escapeHtml(l.role)}">${escapeHtml(l.role)}</span></td>
+<!--/accounts-->
                         <td><code>${escapeHtml(l.action)}</code></td>
                         <td>${escapeHtml(l.target_type)} ${escapeHtml(l.target_id)}</td>
                         <td style="font-size:0.8rem;">${escapeHtml(l.details)}</td>
@@ -1765,6 +1806,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             } catch (e) {}
         }
 
+<!--accounts-->
         async function loadUsersList() {
             const tbody = document.getElementById('users-tbody');
             if (!tbody || !currentUser || currentUser.role !== 'admin') return;
@@ -1840,11 +1882,13 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             return headers;
         }
 
+<!--/accounts-->
         let activeView = '';
         let editingRoi = false;
         let selectedName = '';
 
-        function openAdmin(accounts) {
+<!--accounts-->
+        function openAdmin(accounts = currentUser?.role === 'admin') {
             const admin = currentUser?.role === 'admin';
             if (!admin && currentUser?.role !== 'supervisor') return;
             accounts = accounts && admin;
@@ -1857,9 +1901,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
             else loadAuditLogs();
         }
 
+<!--/accounts-->
         function switchMainTab(name) {
             const roi = name === 'roi';
+<!--accounts-->
             if (name === 'audit' && !['admin','supervisor'].includes(currentUser?.role)) return;
+<!--/accounts-->
             activeView = roi ? 'eval' : name;
             if (activeView !== 'eval') {
                 if (currentStreamToken) stopLiveStream();
@@ -1872,7 +1919,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
                 byId('btn-tab-' + view).classList.toggle('active', active);
             }
             if (activeView === 'violations') return loadData();
-            if (activeView === 'audit') return openAdmin(currentUser.role === 'admin');
+            if (activeView === 'audit') return openAdmin();
             if (roi && !editingRoi) toggleEditor();
             loadRoiVideos();
             if (byId('eval-ref') && !evalPollInterval) checkInitialEvalStatus();
@@ -2265,10 +2312,12 @@ HTML_TEMPLATE = """<!DOCTYPE html>
         async function saveRoiConfigToServer() {
             const user = currentUser;
             if (byId('save-roi').disabled) return;
+<!--accounts-->
             if (currentUser?.role !== 'admin') {
                 showToast('Chỉ quản trị viên được lưu cấu hình ROI.', true);
                 return;
             }
+<!--/accounts-->
             const video = currentVideo;
             const requestId = roiRequestId;
             if (!video || !currentImage) {
@@ -3058,10 +3107,17 @@ HTML_TEMPLATE = """<!DOCTYPE html>
 <!--/research-->
 
         async function initAppOnLoad() {
+<!--accounts-->
             await fetchCurrentUser();
+<!--/accounts-->
+<!--personal-->
+            initPersonal();
+<!--/personal-->
             const tab = new URLSearchParams(window.location.search).get('tab');
             switchMainTab(['roi','violations'].includes(tab) ? tab : 'eval');
+<!--accounts-->
             if (!currentUser) openLoginModal();
+<!--/accounts-->
         }
 
         if (document.readyState === 'loading') {
@@ -3089,16 +3145,21 @@ UPLOAD_CONTROLS = """
     <button type="button" class="link-button upload-open" hidden>Thiết lập ROI →</button>
 </div>
 """
+def _account_script(filename):
+    script = Path(__file__).with_name(filename).read_text(encoding="utf-8")
+    return script.replace("/*accounts*/", "<!--accounts-->").replace("/*/accounts*/", "<!--/accounts-->")
+
+
 HTML_TEMPLATE = HTML_TEMPLATE.replace(
     "__UPLOAD_CONTROLS__", UPLOAD_CONTROLS
 ).replace("__MAX_MIB__", str(MAX_MIB)).replace(
-    "__UPLOAD_SCRIPT__", Path(__file__).with_name("upload.js").read_text(encoding="utf-8")
+    "__UPLOAD_SCRIPT__", _account_script("upload.js")
 ).replace(
     "__MAX_DISMISS_REASON__", str(MAX_DISMISS_REASON)
 ).replace(
     "__DASHBOARD_STYLE__", Path(__file__).with_name("dashboard.css").read_text(encoding="utf-8")
 ).replace(
-    "__REVIEW_SCRIPT__", Path(__file__).with_name("review.js").read_text(encoding="utf-8")
+    "__REVIEW_SCRIPT__", _account_script("review.js")
 )
 # Tách một lần khi khởi động, không gửi mã đo GT14 đến màn hình vận hành.
 OPERATIONS_TEMPLATE = re.sub(r"<!--research-->.*?<!--/research-->", "", HTML_TEMPLATE, flags=re.S)
@@ -3842,6 +3903,8 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 except OSError:
                     pass
 
+    personal = False
+
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
@@ -3851,7 +3914,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.end_headers()
             research = urllib.parse.parse_qs(parsed.query).get("tab") == ["research"]
-            self.wfile.write(player_html(dashboard_settings(), research=research).encode("utf-8"))
+            self.wfile.write(player_html(dashboard_settings(), research=research, personal=getattr(self, "personal", False)).encode("utf-8"))
 
         elif path == "/api/stats":
             self.send_response(200)
@@ -4459,7 +4522,9 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 old_status = existing_rec.get("status", "pending")
                 expected = data.get("expected_status", old_status)
                 # Chỉ Đội trưởng (supervisor) mới được phép MỞ LẠI hồ sơ đã bác bỏ hoặc đã hoàn thành
-                if expected == old_status and old_status in ("dismissed", "resolved") and actor["role"] != "supervisor":
+                personal = getattr(self, "personal", False)
+                if (not personal and expected == old_status and old_status in ("dismissed", "resolved")
+                        and actor["role"] != "supervisor"):
                     self.send_response(403)
                     self.send_header("Content-Type", "application/json; charset=utf-8")
                     self.end_headers()
@@ -4470,7 +4535,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                     return
 
                 # Tự động đóng dấu tên cán bộ từ phiên đăng nhập (chống giả mạo reviewed_by)
-                reviewed_by = f"{actor['full_name']} (@{actor['username']})"[:80]
+                reviewed_by = actor["full_name"] if personal else f"{actor['full_name']} (@{actor['username']})"[:80]
                 # Chống ghi đè quyết định từ màn hình cũ, kể cả khi có ghi đồng thời.
                 if expected == old_status and new_status not in _REVIEW_TARGETS.get(old_status, ()):
                     self.send_response(400)

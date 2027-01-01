@@ -53,12 +53,24 @@ DASHBOARD29_DIGESTS = {
 }
 
 
+# Dashboard 29 shared template with a separate loopback-only launcher.
+PERSONAL29_DIGESTS = {
+    **DASHBOARD29_DIGESTS,
+    "src/dashboard/web_app.py": "9ed5ee900e02de6349ceced785ca85ff010274f37ddea986a2a17ead820b65b8",
+    "src/dashboard/review.js": "80d4a7568229d20a7065b326e2b9a526fd4b363c864cf3733d4e8a3da267acef",
+    "src/dashboard/upload.js": "19abc5e5162f674d68f1ffbb3b7c5fb5099191705714c5bc748d8d9090f045c0",
+    "src/dashboard/personal.py": "7997ffa8aa76dc1cc1b5286536ed40242c9df21ab2d632341fec30a5ee006eac",
+}
+
+
 def verify_version(original, actual):
     expected = {**original, **DEFENSE_DIGESTS}
     if actual in (original, {**original, **V4_DIGESTS}, {**original, **REVIEW_DIGESTS},
                   {**original, **CONFIDENCE_FIX_DIGESTS}, expected):
         return
-    expected = {**expected, **DASHBOARD29_DIGESTS}
+    if actual == {**expected, **DASHBOARD29_DIGESTS}:
+        return
+    expected = {**expected, **PERSONAL29_DIGESTS}
     if actual == expected:
         return
     changed = [key for key in sorted(expected.keys() | actual.keys())
@@ -80,8 +92,10 @@ def arguments(argv):
         if (ROOT/path).is_file():
             actual[path] = hashlib.sha256((ROOT/path).read_bytes()).hexdigest()
     page = "src/dashboard/web_app.py"
-    if actual.get(page) == DASHBOARD29_DIGESTS[page]:
-        for path in DASHBOARD29_DIGESTS.keys() - actual.keys():
+    for profile in (DASHBOARD29_DIGESTS, PERSONAL29_DIGESTS):
+        if actual.get(page) != profile[page]:
+            continue
+        for path in profile.keys() - actual.keys():
             if (ROOT/path).is_file():
                 actual[path] = hashlib.sha256((ROOT/path).read_bytes()).hexdigest()
     verify_version(runtime, actual)

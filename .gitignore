@@ -35,6 +35,7 @@ data/surveillance.db-shm
 data/surveillance.db-wal
 data/surveillance.db-journal
 artifacts/demo/
+artifacts/personal/
 configs/local_roi/
 artifacts/evidence/records/
 artifacts/evidence/crops/

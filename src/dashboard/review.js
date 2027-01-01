@@ -150,17 +150,21 @@ function renderCases() {
 }
 
 function reviewActions(status) {
+/*accounts*/
     const role = currentUser?.role;
     if (!role) return '<span>Chỉ xem · <button class="link-button" onclick="openLoginModal()">Đăng nhập để duyệt</button></span>';
     if (role === 'admin') return '<span>Quản trị viên chỉ được xem hồ sơ.</span>';
     if (!['officer', 'supervisor'].includes(role)) return '';
+/*/accounts*/
     if (status === 'pending' || status === 'confirmed') {
         const pending = status === 'pending';
         return `<button class="control primary" data-action="${pending ? 'confirmed' : 'resolved'}">
             <i class="fa-solid fa-check"></i>${pending ? 'Xác nhận' : 'Đánh dấu đã xử lý'}</button>
             <button class="control reject" data-action="dismissed"><i class="fa-solid fa-xmark"></i>Bác bỏ</button>`;
     }
+/*accounts*/
     if (role !== 'supervisor') return '<span>Chỉ đội trưởng được mở lại hồ sơ.</span>';
+/*/accounts*/
     return `<button class="control" data-action="${status === 'resolved' ? 'confirmed' : 'pending'}">
         <i class="fa-solid fa-rotate-left"></i>Mở lại hồ sơ</button>`;
 }
@@ -296,10 +300,12 @@ reviewForm.onsubmit = async event => {
                     badge.textContent = error.textContent;
                 }
             }
+/*accounts*/
             if (response.status === 401) {
                 clearSession();
                 error.textContent = 'Phiên không còn hiệu lực. Hãy hủy thao tác và đăng nhập lại.';
             }
+/*/accounts*/
             return;
         }
         reviewDialog.close();

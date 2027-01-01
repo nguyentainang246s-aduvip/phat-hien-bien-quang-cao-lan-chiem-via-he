@@ -70,7 +70,10 @@ uploadPicker.onchange = () => {
     const file = uploadPicker.files[0];
     uploadPicker.value = '';
     const user = currentUser;
-    if (!file || pendingUpload || user?.role !== 'admin') return;
+    if (!file || pendingUpload) return;
+    /*accounts*/
+    if (user?.role !== 'admin') return;
+    /*/accounts*/
     const fail = message => uploadStatus(message, {error: true});
     if (!file.name.toLowerCase().endsWith('.mp4')) return fail('Hãy chọn tệp MP4.');
     if (!file.size) return fail('Video trống. Hãy chọn tệp khác.');

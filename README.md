@@ -2,7 +2,17 @@
 
 **Đồ án cử nhân CNTT · Nguyễn Đức Tài Năng · 20224083 · YOLO11n**
 
-**Dashboard 29** · [Hướng dẫn sử dụng, kiểm thử và cập nhật PA2](docs/dashboard_29.md) · [Mã băm phiên bản này](docs/dashboard_29.sha256). Bản đối chứng `v15-defense-28` giữ [phân công học](docs/bao_ve_2_nguoi.md) và [mã băm riêng](docs/bao_ve_v15.sha256).
+### Dashboard 29 dùng cá nhân trên Windows
+
+Sau khi cài `.venv-demo` theo mục 2, nhấp đúp [CHAY_CA_NHAN.cmd](CHAY_CA_NHAN.cmd). Trang tự mở trên máy này, không cần tài khoản. Trong **Giám sát**, chọn video, bật **Lớp phủ AI** và **Lưu hồ sơ** rồi nhấn **Phát**. Nhấn **Enter** trong cửa sổ lệnh để tắt ứng dụng.
+
+Với video mới, chọn **Thêm video** (MP4 tối đa 512 MiB), **Thiết lập ROI**, chấm ít nhất ba đỉnh quanh vỉa hè rồi chọn **Chốt vùng → Lưu ROI**. Thư viện và các vùng vẽ cục bộ dùng chung với bản có tài khoản. Cảnh báo của bản cá nhân lưu riêng trong `artifacts/personal/`. Chỉ dùng trên máy cá nhân tin cậy.
+
+Trong **Hồ sơ**, lọc theo trạng thái, ngày hoặc nguồn. Mở **Chi tiết và minh chứng** để so ảnh gốc và kiểm tra SHA-256. Chọn **Xác nhận** hoặc **Bác bỏ** kèm lý do. Có thể đánh dấu đã xử lý hoặc mở lại hồ sơ đã xử lý, đã bác bỏ. **Nhật ký** ghi nhận thao tác chung dưới tên Cá nhân. Trang nghiên cứu vẫn ở `?tab=research`.
+
+### Dashboard 29 có tài khoản
+
+**Dashboard 29** · [Hướng dẫn sử dụng, kiểm thử và cập nhật PA2](docs/dashboard_29.md) · [Mã băm bản gốc v15-dashboard-29](docs/dashboard_29.sha256). Mã nguồn dùng chung hiện tại có bộ mã băm riêng `PERSONAL29_DIGESTS` trong [trình kiểm tra phiên bản](docs/reports/muc_26_6_43_48/launch_v15.py). Bản đối chứng `v15-defense-28` giữ [phân công học](docs/bao_ve_2_nguoi.md) và [mã băm riêng](docs/bao_ve_v15.sha256).
 
 Hệ thống hỗ trợ cán bộ xem xét biển hiệu và biển quảng cáo từ một góc camera cố định. AI đề xuất hồ sơ `pending`. Người có thẩm quyền trong ứng dụng xem ảnh, đối chiếu hoàn cảnh và ghi quyết định. Hệ thống không tự xử phạt.
 

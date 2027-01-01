@@ -21,6 +21,8 @@
 /src/roi_drawer.py text eol=crlf
 /src/video_catalog.py text eol=crlf
 /src/dashboard/web_app.py text eol=crlf
+/src/dashboard/personal.py text eol=lf
+/CHAY_CA_NHAN.cmd text eol=crlf
 /src/dashboard/dashboard.css text eol=crlf
 /src/dashboard/review.js text eol=crlf
 /src/dashboard/upload.js text eol=lf
